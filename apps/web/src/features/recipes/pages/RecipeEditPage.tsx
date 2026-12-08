@@ -276,7 +276,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
               <TextField id="field-title" label={t.recipes.fieldTitle} placeholder={t.recipes.fieldTitlePlaceholder} value={form.title} onChange={(e) => set('title', e.target.value)} aria-invalid={!!err('title')} />
             </Field>
             <TextArea label={t.recipes.fieldDescription} rows={2} value={form.description} onChange={(e) => set('description', e.target.value)} />
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 items-end gap-3">
               <Field error={err('servings')}>
                 <TextField id="field-servings" label={t.recipes.fieldServings} inputMode="numeric" value={form.servings} onChange={(e) => set('servings', e.target.value)} aria-invalid={!!err('servings')} />
               </Field>
