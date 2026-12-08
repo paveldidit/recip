@@ -6,6 +6,7 @@ import { UpdatePrompt } from './UpdatePrompt';
 import { ToastHost } from '../ui';
 import { NotFound } from './NotFound';
 import { consumeShareTarget } from './share-target';
+import { OnboardingGuard } from '../features/onboarding/OnboardingGuard';
 
 function Loading() {
   return <div className="min-h-dvh" aria-busy="true" />;
@@ -14,13 +15,16 @@ function Loading() {
 function Shell({ fullscreen }: { fullscreen?: boolean }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   useEffect(() => {
     const target = consumeShareTarget();
     if (target) navigate(target, { replace: true });
   }, [navigate]);
   return (
     <>
+      <OnboardingGuard />
       <Suspense fallback={<Loading />}>
         <Outlet />
       </Suspense>
