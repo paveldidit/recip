@@ -1,11 +1,12 @@
 import type { RecipeIngredient } from '../../models/recipe';
-import { getUnit } from './units';
+import { getUnit, normalizeMetric } from './units';
 
 /** Rounds a scaled amount sensibly for its unit (0.5 not 0.4999, pieces to halves). */
 export function roundAmount(value: number, unit?: string): number {
   const u = getUnit(unit);
   let step: number;
   if (u?.roundTo) step = u.roundTo;
+  else if (unit === 'kg' || unit === 'l') step = 0.05;
   else if (!unit) step = 0.5;
   else if (value >= 500) step = 10;
   else if (value >= 50) step = 5;
@@ -50,6 +51,7 @@ export function formatAmount(value: number, unit?: string): string {
 /** "200 g", "1 ½ EL", "2–3 Stk." */
 export function formatQuantity(ing: Pick<RecipeIngredient, 'amount' | 'amountMax' | 'unit'>): string {
   if (ing.amount === undefined) return '';
+  ing = normalizeMetric(ing) as typeof ing;
   const u = getUnit(ing.unit);
   const many = (ing.amountMax ?? ing.amount) > 1;
   const unitLabel = u ? (many ? u.label.many : u.label.one) : (ing.unit ?? '');

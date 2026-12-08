@@ -48,7 +48,8 @@ export interface MetricAmount {
 }
 
 /** Rounds a converted metric value to a sensible kitchen step (1 below 20, 5 below 250, else 10). */
-export function roundMetric(value: number): number {
+export function roundMetric(value: number, kind: 'mass' | 'volume' = 'mass'): number {
+  if (kind === 'volume' && value >= 50) return Math.round(value / 10) * 10;
   if (value < 20) return Math.max(1, Math.round(value));
   if (value < 250) return Math.round(value / 5) * 5;
   return Math.round(value / 10) * 10;
@@ -67,7 +68,7 @@ export function toMetric(
   const u = getUnit(value.unit);
   if (!u || u.metric || !u.factor) return value;
   const dens = u.kind === 'volume' ? opts.densityGPerMl : undefined;
-  const conv = (x: number | undefined) => (x === undefined ? undefined : roundMetric(x * u.factor! * (dens ?? 1)));
+  const conv = (x: number | undefined) => (x === undefined ? undefined : roundMetric(x * u.factor! * (dens ?? 1), u.kind === 'mass' || dens ? 'mass' : 'volume'));
   const out: MetricAmount = { unit: u.kind === 'mass' || dens ? 'g' : 'ml' };
   const amount = conv(value.amount);
   const amountMax = conv(value.amountMax);
