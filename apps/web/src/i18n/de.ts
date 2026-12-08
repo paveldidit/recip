@@ -4,8 +4,14 @@
  */
 import { common, diet, nav, sync, temperature } from './de/common';
 import { filters, sorts } from './de/filters';
+import { random } from './de/random';
+import { leftovers } from './de/leftovers';
+import { shopping } from './de/shopping';
 
 export const de = {
+  random,
+  leftovers,
+  shopping,
   common,
   nav,
   diet,
