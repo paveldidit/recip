@@ -17,3 +17,11 @@ Kurzformat: **Entscheidung** – Grund – Alternativen.
 11. **Lokale Geheimnisse** (Token, Worker-Schlüssel) nur in IndexedDB (`kv`) des Geräts. – Nie im Code-Repo, nie im Daten-Repo.
 12. **Playwright 1.63** (statt neuester Version) – passt zu den in der Entwicklungsumgebung vorinstallierten Browsern. WebKit ist dort nicht installiert, iPhone-Abläufe werden mit Chromium + iPhone-Viewport emuliert; echtes Safari prüft der Auftraggeber auf dem Gerät.
 13. **Schriften nur im Latin-Subset** selbst gehostet (`@fontsource`). – Kleinerer Offline-Cache.
+
+## Import-Dienst (Worker)
+
+14. **HTML-Parsing mit `node-html-parser`** – reines JavaScript, klein, läuft im Worker und in Tests. – linkedom/jsdom (größer bzw. im Worker nicht lauffähig).
+15. **SSRF-Schutz** über Namens- und IP-Prüfung jeder Weiterleitung, nur Ports 80/443; DNS-Auflösung ist im Worker nicht prüfbar, Cloudflare blockt interne Netze zusätzlich.
+16. **Extraktor-Strategie:** das erste vollständige Ergebnis (Zutaten + Schritte) gewinnt, sonst das vollständigste Teilergebnis mit Warnung.
+17. **`/image` lehnt SVG ab** (könnte Skripte enthalten).
+18. **KptnCook:** Teilen-Links leiten auf eine Web-Seite weiter, die laut öffentlichen Berichten nur eine Vorschau enthält. Der Extraktor nutzt nur standardisierte Daten (JSON-LD/Microdata); fehlen sie, leitet die App zum Screenshot-Import. Muss mit einem echten Link geprüft werden (siehe `apps/worker/KPTNCOOK.md`).
