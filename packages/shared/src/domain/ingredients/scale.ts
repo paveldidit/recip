@@ -1,11 +1,12 @@
 import type { RecipeIngredient } from '../../models/recipe';
-import { getUnit } from './units';
+import { getUnit, normalizeMetric } from './units';
 
 /** Rounds a scaled amount sensibly for its unit (0.5 not 0.4999, pieces to halves). */
 export function roundAmount(value: number, unit?: string): number {
   const u = getUnit(unit);
   let step: number;
   if (u?.roundTo) step = u.roundTo;
+  else if (unit === 'kg' || unit === 'l') step = 0.05;
   else if (!unit) step = 0.5;
   else if (value >= 500) step = 10;
   else if (value >= 50) step = 5;
@@ -47,15 +48,14 @@ export function formatAmount(value: number, unit?: string): string {
   return new Intl.NumberFormat('de-DE', { maximumFractionDigits: value < 10 ? 2 : 1 }).format(value);
 }
 
-/** "200 g", "1 ½ EL", "2–3 Stk." */
+/** "200 g", "1 ½ EL", "2–3 Stk.", "1,5 kg" (≥ 1000 g/ml switch to kg/l) */
 export function formatQuantity(ing: Pick<RecipeIngredient, 'amount' | 'amountMax' | 'unit'>): string {
   if (ing.amount === undefined) return '';
-  const u = getUnit(ing.unit);
-  const many = (ing.amountMax ?? ing.amount) > 1;
-  const unitLabel = u ? (many ? u.label.many : u.label.one) : (ing.unit ?? '');
-  const num =
-    ing.amountMax !== undefined
-      ? `${formatAmount(ing.amount, ing.unit)}–${formatAmount(ing.amountMax, ing.unit)}`
-      : formatAmount(ing.amount, ing.unit);
+  const q = normalizeMetric({ amount: ing.amount, ...(ing.amountMax !== undefined ? { amountMax: ing.amountMax } : {}), ...(ing.unit ? { unit: ing.unit } : {}) });
+  const amount = q.amount ?? ing.amount;
+  const u = getUnit(q.unit);
+  const many = (q.amountMax ?? amount) > 1;
+  const unitLabel = u ? (many ? u.label.many : u.label.one) : (q.unit ?? '');
+  const num = q.amountMax !== undefined ? `${formatAmount(amount, q.unit)}–${formatAmount(q.amountMax, q.unit)}` : formatAmount(amount, q.unit);
   return unitLabel ? `${num} ${unitLabel}` : num;
 }

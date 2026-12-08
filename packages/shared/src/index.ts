@@ -11,6 +11,8 @@ export * from './domain/ingredients/scale';
 export * from './domain/text/timers';
 export * from './domain/text/imperial';
 export * from './domain/classify/diet';
+export * from './domain/classify/match';
+export * from './domain/classify/meal-type';
 export * from './domain/classify/rules';
 export * from './domain/classify/run';
 export * from './domain/recipes/leftovers';

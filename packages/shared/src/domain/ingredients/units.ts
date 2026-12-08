@@ -47,9 +47,19 @@ export interface MetricAmount {
   unit?: string;
 }
 
+/** Rounds a converted metric value to a sensible kitchen step (1 below 20, 5 below 250, else 10). */
+export function roundMetric(value: number, kind: 'mass' | 'volume' = 'mass'): number {
+  if (kind === 'volume' && value >= 50) return Math.round(value / 10) * 10;
+  if (value < 20) return Math.max(1, Math.round(value));
+  if (value < 250) return Math.round(value / 5) * 5;
+  return Math.round(value / 10) * 10;
+}
+
 /**
- * Converts imperial amounts to metric. Dry goods in cups use the ingredient
- * density (g/ml) when known, otherwise ml. Metric input is returned unchanged.
+ * Converts imperial amounts to metric: oz/lb → g, cup/fl oz/pint/quart → ml. Cups of dry goods
+ * use the ingredient density (g/ml) when known and become grams. Results are rounded to kitchen
+ * steps (1 cup flour → 125 g, 1 cup → 240 ml, 8 oz → 225 g) and normalised (≥ 1000 g → kg).
+ * Metric input is returned unchanged (tbsp/tsp already resolve to EL/TL via aliases).
  */
 export function toMetric(
   value: MetricAmount,
@@ -57,33 +67,29 @@ export function toMetric(
 ): MetricAmount {
   const u = getUnit(value.unit);
   if (!u || u.metric || !u.factor) return value;
-  const conv = (x: number | undefined) => (x === undefined ? undefined : x * u.factor!);
-  let amount = conv(value.amount);
-  let amountMax = conv(value.amountMax);
-  let unit: string;
-  if (u.kind === 'mass') {
-    unit = 'g';
-  } else if (opts.densityGPerMl) {
-    amount = amount === undefined ? undefined : amount * opts.densityGPerMl;
-    amountMax = amountMax === undefined ? undefined : amountMax * opts.densityGPerMl;
-    unit = 'g';
-  } else {
-    unit = 'ml';
-  }
-  const out: MetricAmount = { unit };
+  const dens = u.kind === 'volume' ? opts.densityGPerMl : undefined;
+  const conv = (x: number | undefined) => (x === undefined ? undefined : roundMetric(x * u.factor! * (dens ?? 1), u.kind === 'mass' || dens ? 'mass' : 'volume'));
+  const out: MetricAmount = { unit: u.kind === 'mass' || dens ? 'g' : 'ml' };
+  const amount = conv(value.amount);
+  const amountMax = conv(value.amountMax);
   if (amount !== undefined) out.amount = amount;
   if (amountMax !== undefined) out.amountMax = amountMax;
   return normalizeMetric(out);
 }
 
+const trim = (x: number) => Number(x.toFixed(2));
+
 /** g ≥ 1000 → kg, ml ≥ 1000 → l. Keeps spoons as they are. */
 export function normalizeMetric(v: MetricAmount): MetricAmount {
   if (v.amount === undefined) return v;
-  if (v.unit === 'g' && v.amount >= 1000) {
-    return { ...v, unit: 'kg', amount: v.amount / 1000, ...(v.amountMax !== undefined ? { amountMax: v.amountMax / 1000 } : {}) };
-  }
-  if (v.unit === 'ml' && v.amount >= 1000) {
-    return { ...v, unit: 'l', amount: v.amount / 1000, ...(v.amountMax !== undefined ? { amountMax: v.amountMax / 1000 } : {}) };
-  }
-  return v;
+  const big = (v.unit === 'g' || v.unit === 'ml') && v.amount >= 1000;
+  if (!big) return v;
+  const out: MetricAmount = { ...v, unit: v.unit === 'g' ? 'kg' : 'l', amount: trim(v.amount / 1000) };
+  if (v.amountMax !== undefined) out.amountMax = trim(v.amountMax / 1000);
+  return out;
+}
+
+/** Degrees Fahrenheit → Celsius, rounded to the nearest 5. */
+export function fahrenheitToCelsius(f: number): number {
+  return Math.round(((f - 32) * 5) / 9 / 5) * 5;
 }
