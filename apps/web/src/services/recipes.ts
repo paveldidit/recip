@@ -87,10 +87,11 @@ export async function saveRecipe(draft: RecipeDraft & { id?: string }, opts: { i
     diet,
     createdAt: existing?.createdAt ?? nowStamp(),
   } as Recipe;
+  // NOTE: the repository merges with the stored record, so fields must be
+  // cleared with an explicit `undefined` (deleting the key would keep the old value).
   if (opts.inbox !== undefined) rec.inbox = opts.inbox;
-  if (!rec.inbox) delete rec.inbox;
-  if (issues.length) rec.issues = issues;
-  else delete rec.issues;
+  if (!rec.inbox) rec.inbox = undefined;
+  rec.issues = issues.length ? issues : undefined;
   return repos.recipes.put(rec);
 }
 

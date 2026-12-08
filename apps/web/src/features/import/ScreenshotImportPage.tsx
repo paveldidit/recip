@@ -1,0 +1,260 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, ImagePlus, Loader2, ScanText, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { fmt, t } from '../../i18n';
+import { assembleRecipe, recognizeScreenshots, saveScreenshotRecipe } from '../../services/import';
+import { reorder } from '../../services/import-lib/grouping';
+import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
+import type { OcrProgress } from '../../services/ocr';
+import { Button, Chip, IconButton, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
+import { ProgressBar } from '../../ui/ProgressBar';
+import { cx } from '../../ui/cx';
+import { CropTool, type PickedImage } from './components/CropTool';
+
+type Step = 'pick' | 'ocr' | 'assign';
+
+const kinds: LineKind[] = ['title', 'ingredient', 'step', 'ignore'];
+const kindStyle: Record<LineKind, string> = {
+  title: 'bg-highlight text-on-highlight',
+  ingredient: 'bg-accent-soft text-accent-strong',
+  step: 'bg-surface text-text',
+  ignore: 'bg-bg text-muted',
+};
+
+let seq = 0;
+
+export default function ScreenshotImportPage() {
+  const navigate = useNavigate();
+  const [step, setStep] = useState<Step>('pick');
+  const [images, setImages] = useState<PickedImage[]>([]);
+  const [progress, setProgress] = useState<OcrProgress>();
+  const [error, setError] = useState<string>();
+  const [lines, setLines] = useState<ClassifiedLine[]>([]);
+  const [open, setOpen] = useState<number>();
+  const [title, setTitle] = useState('');
+  const [servings, setServings] = useState(2);
+  const [recognizedServings, setRecognizedServings] = useState<number>();
+  const [ingredientsText, setIngredientsText] = useState('');
+  const [stepsText, setStepsText] = useState('');
+  const [photo, setPhoto] = useState<Blob>();
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string>();
+  const input = useRef<HTMLInputElement>(null);
+  const abort = useRef<AbortController | undefined>(undefined);
+  const urls = useRef<string[]>([]);
+
+  useEffect(
+    () => () => {
+      abort.current?.abort();
+      urls.current.forEach((u) => URL.revokeObjectURL(u));
+    },
+    [],
+  );
+
+  function addFiles(list: FileList | null) {
+    if (!list?.length) return;
+    const added = Array.from(list)
+      .filter((f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|heic)$/i.test(f.name))
+      .map((file) => {
+        const url = URL.createObjectURL(file);
+        urls.current.push(url);
+        return { id: `s${++seq}`, file, url };
+      });
+    setImages((prev) => [...prev, ...added]);
+    if (input.current) input.current.value = '';
+  }
+
+  function removeImage(id: string) {
+    setImages((prev) => prev.filter((i) => i.id !== id));
+  }
+
+  function applyLines(next: ClassifiedLine[]) {
+    setLines(next);
+    const asm = assembleRecipe(next);
+    setTitle((prev) => asm.title || prev);
+    setIngredientsText(asm.ingredients.join('\n'));
+    setStepsText(asm.steps.join('\n'));
+  }
+
+  async function recognize() {
+    setError(undefined);
+    setStep('ocr');
+    setProgress(undefined);
+    abort.current = new AbortController();
+    try {
+      const result = await recognizeScreenshots(images.map((i) => i.file), setProgress, abort.current.signal);
+      if (result.lines.length === 0) {
+        setError(t.import.screenshot.nothingRecognized);
+        setStep('pick');
+        return;
+      }
+      setRecognizedServings(result.servings);
+      setServings(result.servings ?? 2);
+      setOpen(undefined);
+      applyLines(result.lines);
+      setStep('assign');
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setError(t.import.screenshot.ocrFailed);
+      setStep('pick');
+    }
+  }
+
+  function setKind(index: number, kind: LineKind) {
+    applyLines(lines.map((l, i) => (i === index ? { ...l, kind } : l)));
+    setOpen(undefined);
+  }
+
+  async function create() {
+    const ingredients = ingredientsText.split('\n').map((l) => l.trim()).filter(Boolean);
+    const steps = stepsText.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!title.trim()) return setFormError(t.import.screenshot.needTitle);
+    if (ingredients.length === 0 && steps.length === 0) return setFormError(t.import.screenshot.needContent);
+    setFormError(undefined);
+    setSaving(true);
+    try {
+      const rec = await saveScreenshotRecipe({ title, servings, ingredients, steps, ...(photo ? { image: photo } : {}) });
+      navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
+    } catch {
+      setFormError(t.import.screenshot.createFailed);
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Page>
+      <PageHeader title={t.import.screenshot.title} back="/import" />
+
+      {step === 'pick' && (
+        <div className="space-y-4">
+          <p className="text-muted">{t.import.screenshot.intro}</p>
+          <input ref={input} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => addFiles(e.target.files)} />
+
+          {images.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => input.current?.click()}
+              className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border bg-surface text-accent-strong"
+            >
+              <ImagePlus size={32} aria-hidden />
+              <span className="font-bold">{t.import.screenshot.pick}</span>
+            </button>
+          ) : (
+            <>
+              <div>
+                <h2 className="section-title">{t.import.screenshot.order}</h2>
+                <p className="meta">{t.import.screenshot.orderHint}</p>
+              </div>
+              <ul className="space-y-2">
+                {images.map((img, i) => (
+                  <li key={img.id} className="flex items-center gap-3 rounded-card bg-surface p-2">
+                    <img src={img.url} alt="" className="h-20 w-14 shrink-0 rounded-control object-cover" />
+                    <span className="min-w-0 flex-1 font-semibold">{fmt(t.import.screenshot.imageN, { n: i + 1 })}</span>
+                    <IconButton icon={ArrowUp} label={t.import.screenshot.moveUp} disabled={i === 0} onClick={() => setImages((p) => reorder(p, i, i - 1))} />
+                    <IconButton icon={ArrowDown} label={t.import.screenshot.moveDown} disabled={i === images.length - 1} onClick={() => setImages((p) => reorder(p, i, i + 1))} />
+                    <IconButton icon={X} label={t.import.screenshot.remove} onClick={() => removeImage(img.id)} />
+                  </li>
+                ))}
+              </ul>
+              <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
+                {t.import.screenshot.addMore}
+              </Button>
+              <p className="meta">{t.import.screenshot.firstTimeHint}</p>
+              <Button size="lg" block icon={ScanText} onClick={() => void recognize()}>
+                {t.import.screenshot.recognize}
+              </Button>
+            </>
+          )}
+          {error && (
+            <p role="alert" className="rounded-control bg-danger-soft p-3 text-danger">
+              {error}
+            </p>
+          )}
+        </div>
+      )}
+
+      {step === 'ocr' && (
+        <div className="space-y-3 py-6">
+          <p className="flex items-center gap-2 font-bold">
+            <Loader2 size={20} className="animate-spin" aria-hidden />
+            {t.import.screenshot.recognizing}
+          </p>
+          <ProgressBar value={progress?.ratio ?? 0} label={t.import.screenshot.recognizing} />
+          <p className="meta">
+            {progress && progress.status !== 'loading' ? fmt(t.import.screenshot.progress, { i: progress.index + 1, n: progress.total }) : t.import.screenshot.progressLoading}
+          </p>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              abort.current?.abort();
+            }}
+          >
+            {t.common.cancel}
+          </Button>
+        </div>
+      )}
+
+      {step === 'assign' && (
+        <div className="space-y-6">
+          <TextField label={t.import.screenshot.titleLabel} value={title} onChange={(e) => setTitle(e.target.value)} />
+
+          <div className="flex items-center gap-3">
+            <span className="font-semibold">{t.import.screenshot.servingsLabel}</span>
+            <Stepper value={servings} onChange={setServings} label={t.import.screenshot.servingsLabel} />
+            {recognizedServings && <span className="meta">{fmt(t.import.screenshot.servingsRecognized, { n: recognizedServings })}</span>}
+          </div>
+
+          <section>
+            <h2 className="section-title">{t.import.screenshot.assignTitle}</h2>
+            <p className="meta mb-2">{t.import.screenshot.assignHint}</p>
+            <ul className="space-y-1.5">
+              {lines.map((line, i) => (
+                <li key={i} className="rounded-control bg-surface">
+                  <button
+                    type="button"
+                    aria-expanded={open === i}
+                    onClick={() => setOpen(open === i ? undefined : i)}
+                    className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left"
+                  >
+                    <span className={cx('shrink-0 rounded-chip px-2 py-0.5 text-xs font-bold', kindStyle[line.kind])}>{t.import.screenshot.kind[line.kind]}</span>
+                    <span className={cx('min-w-0 flex-1 text-[0.95rem] break-words', line.kind === 'ignore' && 'text-muted line-through')}>{line.text}</span>
+                  </button>
+                  {open === i && (
+                    <div className="flex flex-wrap gap-2 px-3 pb-3" role="group" aria-label={t.import.screenshot.assignTitle}>
+                      {kinds.map((k) => (
+                        <Chip key={k} active={line.kind === k} aria-label={fmt(t.import.screenshot.setKind, { kind: t.import.screenshot.kind[k] })} onClick={() => setKind(i, k)}>
+                          {t.import.screenshot.kind[k]}
+                        </Chip>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="space-y-4">
+            <TextArea label={t.import.screenshot.ingredientsLabel} hint={t.import.screenshot.ingredientsHint} rows={7} value={ingredientsText} onChange={(e) => setIngredientsText(e.target.value)} />
+            <TextArea label={t.import.screenshot.stepsLabel} hint={t.import.screenshot.stepsHint} rows={9} value={stepsText} onChange={(e) => setStepsText(e.target.value)} />
+            <p className="meta">{t.import.screenshot.textsChanged}</p>
+          </section>
+
+          <CropTool images={images} value={photo} onChange={setPhoto} />
+
+          {formError && (
+            <p role="alert" className="rounded-control bg-danger-soft p-3 text-danger">
+              {formError}
+            </p>
+          )}
+          <div className="space-y-2">
+            <Button size="lg" block disabled={saving} onClick={() => void create()}>
+              {saving ? t.import.screenshot.creating : t.import.screenshot.create}
+            </Button>
+            <Button variant="ghost" block onClick={() => setStep('pick')}>
+              {t.import.screenshot.back}
+            </Button>
+          </div>
+        </div>
+      )}
+    </Page>
+  );
+}

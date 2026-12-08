@@ -39,3 +39,11 @@ Kurzformat: **Entscheidung** – Grund – Alternativen.
 24. **Bewertungen, Sammlungen, Notizen werden sofort gespeichert** (kein extra Speichern-Knopf).
 25. **Timer im Kochmodus** basieren auf Zeitstempeln und werden in `sessionStorage` gehalten – laufen nach Rückkehr in die App korrekt weiter; auf gesperrten iPhones kann nicht geklingelt werden (Hinweis in der App).
 26. **Demo-Daten** (`?seed=demo`, `?seed=many` für 1000 Rezepte) nur im Entwicklungsmodus bzw. mit `VITE_RECIP_DEMO=1`; im normalen Build nicht enthalten.
+
+## Import-Oberflächen
+
+27. **Import-Warteschlange:** 2 Links gleichzeitig, 1 Screenshot-OCR gleichzeitig, 1,5 s Abstand pro Webseite, 3 Versuche mit wachsender Pause bei Netzfehlern/429. Läuft nach dem Öffnen der App automatisch weiter.
+28. **KptnCook-Links im Massen-Import** werden separat aufgelistet (Hinweis auf Screenshot-Import), wenn der Dienst keine Daten liefert.
+29. **Screenshot-Stapel-Rezepte** bekommen immer den Hinweis „Texterkennung prüfen“ und werden deshalb nicht automatisch gesammelt übernommen.
+30. **Texterkennung (Tesseract.js)** lädt Programm- und Sprachdaten beim ersten Gebrauch aus dem Internet (jsDelivr-CDN) und speichert sie im Offline-Cache. – Mitliefern würde den App-Download um ~15 MB vergrößern.
+31. **Felder löschen über `undefined`**: Repositories mischen neue Werte in den gespeicherten Datensatz (damit unbekannte Felder erhalten bleiben). Ein Feld wird daher mit `undefined` geleert, nicht mit `delete`.

@@ -10,6 +10,7 @@ import { shopping } from './de/shopping';
 import { recipes } from './de/recipes';
 import { collections } from './de/collections';
 import { cook } from './de/cook';
+import { importTexts } from './de/import';
 
 export const de = {
   random,
@@ -25,6 +26,7 @@ export const de = {
   recipes,
   collections,
   cook,
+  import: importTexts,
 };
 
 export type Texts = typeof de;
