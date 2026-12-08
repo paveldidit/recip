@@ -106,16 +106,20 @@ Token für beide Handys. Deine Freundin bzw. dein Freund braucht **kein** eigene
 
 ### Erster Start
 
-1. Beim ersten Öffnen fragt reciP nach euren beiden Namen und wer dieses Handy benutzt.
-2. Dann **Sync einrichten** wählen und eintragen:
-   - **GitHub-Name** (Besitzer): dein GitHub-Benutzername
-   - **Repository:** `recip-data`
+1. Beim ersten Öffnen begrüßt dich reciP. Tippe auf **Los geht's**.
+2. Bei **Wie möchtest du starten?** wählst du **Sync einrichten** und trägst ein:
+   - **GitHub-Benutzername:** dein GitHub-Name
+   - **Name des Daten-Repositorys:** `recip-data`
    - **Branch:** `main` (so lassen)
-   - **Token:** den Token aus Schritt 4 einfügen
-3. **Verbindung testen** → bei Erfolg **Speichern**.
-4. Oben in der App bzw. unter **Mehr** steht jetzt „Synchronisiert“.
+   - **Zugangsschlüssel (Token):** den Token aus Schritt 4 einfügen
+3. **Verbindung testen** → es erscheint „Verbindung klappt.“ → **Speichern und synchronisieren**.
+   (Steht dort „Achtung: Dieses Repository ist öffentlich!“, stelle `recip-data` auf GitHub unter
+   *Settings → General → Danger Zone → Change visibility* auf **Private**.)
+4. Bei **Wer seid ihr?** eure beiden Namen eintragen, dann bei **Wer nutzt dieses Gerät?** dich auswählen → **Fertig**.
+5. Unter **Mehr** steht jetzt „Synchronisiert“.
 
-Du kannst den Sync auch später einrichten: **Mehr → Einstellungen → Sync einrichten**.
+Du kannst auch **Erstmal nur auf diesem Gerät** wählen und den Sync später einrichten:
+**Mehr → Einstellungen → Sync einrichten**.
 
 ## 6. Import-Dienst bei Cloudflare einrichten
 
@@ -155,19 +159,21 @@ einen winzigen Helfer („Worker“) bei Cloudflare. Er speichert nichts und ist
 
 ### 6.4 In der App eintragen
 
-**Mehr → Einstellungen → Import-Dienst:** Adresse und Import-Schlüssel (`RECIP_KEY`) eintragen →
-**Testen** → **Speichern**. Das zweite Handy bekommt beides automatisch per QR-Code (Schritt 7).
+**Mehr → Einstellungen → Import-Dienst:** bei **Adresse des Import-Dienstes** die Adresse aus 6.3 und bei
+**Schlüssel** den `RECIP_KEY` eintragen → **Verbindung testen** („Import-Dienst erreichbar.“) → speichern.
+Das zweite Handy bekommt beides automatisch per QR-Code (Schritt 7) – richte deshalb am besten
+erst den Import-Dienst ein und verbinde danach das zweite Handy.
 
 ## 7. Zweites Handy per QR-Code verbinden
 
-1. Auf dem **zweiten** Handy die App installieren (siehe Schritt 5) und öffnen.
-2. Auf dem **ersten** Handy: **Mehr → Einstellungen → Zweites Gerät verbinden** → der QR-Code erscheint.
-3. Auf dem **zweiten** Handy beim ersten Start **Mit anderem Gerät verbinden** wählen und den QR-Code
-   mit der Kamera scannen (die App fragt nach Kamera-Erlaubnis).
-   Klappt die Kamera nicht: Auf dem ersten Handy **Code kopieren**, z. B. per Nachricht an sich selbst
-   schicken, und auf dem zweiten Handy **Code einfügen** wählen.
-4. Auf dem zweiten Handy auswählen, **wer** es benutzt.
-5. Fertig – nach wenigen Sekunden sind alle Rezepte da.
+1. Auf dem **zweiten** Handy die App installieren (siehe Schritt 5) und öffnen → **Los geht's**.
+2. Auf dem **ersten** Handy: **Mehr → Einstellungen → Zweites Gerät verbinden → QR-Code anzeigen**.
+3. Auf dem **zweiten** Handy **Mit anderem Gerät verbinden** wählen → **QR-Code scannen** und die Kamera
+   auf den Code halten (die App fragt nach Kamera-Erlaubnis).
+   Klappt die Kamera nicht: Auf dem ersten Handy **Einrichtungs-Text kopieren**, z. B. per Nachricht
+   an sich selbst schicken, und auf dem zweiten Handy bei **Oder Einrichtungs-Text einfügen** einfügen → **Verbinden**.
+4. reciP lädt eure Daten. Danach auf dem zweiten Handy bei **Wer nutzt dieses Gerät?** die richtige Person auswählen → **Fertig**.
+5. Fertig – Rezepte, Einkaufsliste usw. sind jetzt auf beiden Handys.
 
 Der QR-Code enthält den Token und den Import-Schlüssel. Zeige ihn nur auf euren eigenen Handys.
 
@@ -183,7 +189,7 @@ inoffiziellen Schnittstellen und **keine** KptnCook-Zugangsdaten. Es gibt drei e
 2. Für alle Favoriten wiederholen. Tipp: alles in **eine** Notiz einfügen, eine Zeile pro Link –
    anderer Text dazwischen stört nicht.
 3. In reciP: **Mehr → Rezept importieren → Mehrere Links / Datei** → die ganze Notiz einfügen →
-   **Import starten**.
+   **… Links importieren**.
 4. Die App arbeitet die Liste im Hintergrund ab (auch wenn du sie zwischendurch schließt).
    Doppelte Rezepte werden übersprungen.
 5. Liefert ein KptnCook-Link keine Rezeptdaten, schlägt die App den Screenshot-Import vor (Weg C).
@@ -215,7 +221,7 @@ Die Datei bitte **nicht** ins Code-Repository legen.
 4. Zutaten und Schritte prüfen, beim Screenshot mit dem Foto den Bildausschnitt fürs Rezeptbild wählen, speichern.
 
 Alle importierten Rezepte landen zuerst im **Import-Posteingang** (**Mehr → Import-Posteingang**).
-Rezepte ohne Auffälligkeiten übernimmst du dort mit einem Tipp gesammelt.
+Mit **Alle ohne Auffälligkeiten übernehmen** übernimmst du alle unproblematischen Rezepte mit einem Tipp; die übrigen öffnest du einzeln, prüfst sie und tippst auf **Übernehmen**.
 
 ## Token erneuern
 
@@ -225,7 +231,7 @@ Wenn reciP meldet „Der Zugangsschlüssel (Token) ist abgelaufen oder ungültig
 2. Den Token `reciP Handys` anklicken → **Regenerate token** → neues Ablaufdatum wählen → **Regenerate token**.
    (Oder einen neuen Token wie in [Schritt 4](#4-zugangsschlüssel-token-erstellen) erstellen.)
 3. Neuen Token kopieren.
-4. Auf einem Handy: **Mehr → Einstellungen → Sync einrichten** → Token ersetzen → **Verbindung testen** → **Speichern**.
+4. Auf einem Handy: **Mehr → Einstellungen → Sync einrichten** → bei **Zugangsschlüssel (Token)** den neuen Token einfügen → **Verbindung testen** → **Speichern und synchronisieren**.
 5. Auf dem anderen Handy genauso – oder dort per QR-Code neu verbinden (Schritt 7).
 
 Es gehen dabei keine Daten verloren: Änderungen werden auf dem Handy gespeichert und übertragen,
