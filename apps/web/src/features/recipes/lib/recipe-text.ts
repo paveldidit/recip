@@ -1,4 +1,4 @@
-import { buildIngredient, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
+import { buildIngredient, splitCombinedLine, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
 
 /** "Für den Teig:" – a short line ending with a colon and no leading amount. */
 export function isGroupHeader(line: string): boolean {
@@ -20,7 +20,9 @@ export function parseIngredientText(text: string, catalog: IngredientCatalog, la
       group = l.slice(0, -1).trim();
       continue;
     }
-    out.push(buildIngredient(l, catalog, { ...(group ? { group } : {}), ...(language ? { language } : {}) }));
+    for (const part of splitCombinedLine(l, catalog)) {
+      out.push(buildIngredient(part, catalog, { ...(group ? { group } : {}), ...(language ? { language } : {}) }));
+    }
   }
   return out;
 }

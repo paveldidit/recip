@@ -1,7 +1,7 @@
 import { buildIngredient, type RecipeDraft } from '@recip/shared';
 import { getCatalog } from '../../../services/catalog';
 import { addToCollection, createCollection } from '../../../services/collections';
-import { addNote, markCooked, rateRecipe, saveRecipe, setFavorite } from '../../../services/recipes';
+import { addNote, markCooked, rateRecipe, saveRecipe, setFavorite, saveRecipes } from '../../../services/recipes';
 import { saveProfile, setLocal } from '../../../services/settings';
 import { getRecipeViews } from '../../../services/recipes';
 import { generateRecipes } from './sample-data';
@@ -128,9 +128,11 @@ export async function seedDemo(opts: { extraRecipes?: number } = {}): Promise<vo
   const c = await createCollection({ name: 'Schnell am Abend', emoji: '🌿', color: 'sage' });
   await addToCollection(c.id, [ids[0]!, ids[2]!, ids[3]!]);
   if (opts.extraRecipes) {
-    for (const r of generateRecipes(opts.extraRecipes)) {
-      const { id: _id, updatedAt: _u, createdAt: _c, ...draft } = r;
-      await saveRecipe(draft);
-    }
+    await saveRecipes(
+      generateRecipes(opts.extraRecipes).map((r) => {
+        const { id: _id, updatedAt: _u, createdAt: _c, ...draft } = r;
+        return draft;
+      }),
+    );
   }
 }

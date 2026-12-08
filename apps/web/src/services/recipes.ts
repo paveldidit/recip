@@ -95,6 +95,24 @@ export async function saveRecipe(draft: RecipeDraft & { id?: string }, opts: { i
   return repos.recipes.put(rec);
 }
 
+/** Saves many drafts in one transaction (bulk import, demo data). */
+export async function saveRecipes(drafts: RecipeDraft[]): Promise<Recipe[]> {
+  const catalog = await getCatalog();
+  const createdAt = nowStamp();
+  return repos.recipes.putMany(
+    drafts.map((draft) => {
+      const issues = draftIssues(draft);
+      return {
+        ...draft,
+        id: draft.id ?? uuid(),
+        diet: draft.dietManual ? draft.diet : deriveDiet(draft.ingredients, (i) => catalog.get(i)),
+        createdAt,
+        issues: issues.length ? issues : undefined,
+      } as Recipe;
+    }),
+  );
+}
+
 export async function deleteRecipe(id: string): Promise<void> {
   await repos.recipes.remove(id);
   const [fav, ratings, notes, entries] = await Promise.all([
