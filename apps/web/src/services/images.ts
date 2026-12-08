@@ -56,3 +56,38 @@ export function useImageUrl(name: string | undefined): string | undefined {
   }, [name, tick]);
   return url;
 }
+
+/** Result of attaching an image to a recipe – store these fields on the recipe. */
+export interface RecipeImageFields {
+  image: string;
+  imageThumb: string;
+  imagePlaceholder: string;
+}
+
+export interface ImageService {
+  /** Resizes/encodes (1200 px + 400 px thumb, WebP/JPEG), stores locally and queues upload. */
+  saveRecipeImage(recipeId: string, source: Blob): Promise<RecipeImageFields>;
+  /** Downloads a remote image URL via the worker proxy, then saveRecipeImage. */
+  saveRecipeImageFromUrl(recipeId: string, url: string): Promise<RecipeImageFields | undefined>;
+  /** Queues deletion of the old files (call when an image is replaced/removed). */
+  discardImages(names: (string | undefined)[]): Promise<void>;
+}
+
+let imageService: ImageService = {
+  async saveRecipeImage() {
+    throw new Error('image service not initialised');
+  },
+  async saveRecipeImageFromUrl() {
+    return undefined;
+  },
+  async discardImages() {},
+};
+
+/** Wired at start-up by the image layer (adapters/images). Signature frozen. */
+export function setImageService(s: ImageService) {
+  imageService = s;
+}
+
+export function images(): ImageService {
+  return imageService;
+}
