@@ -211,6 +211,11 @@ export function useOnboardingDone(): boolean | undefined {
   }, []);
 }
 
+/** Fresh read (the live hook can lag one tick behind a just-finished onboarding). */
+export async function isOnboardingDone(): Promise<boolean> {
+  return !!(await getLocal('onboardingDone'));
+}
+
 export async function completeOnboarding(): Promise<void> {
   await setLocal('onboardingDone', true);
 }

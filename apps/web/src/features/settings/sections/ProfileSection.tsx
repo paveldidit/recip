@@ -1,0 +1,21 @@
+import { t } from '../../../i18n';
+import { Section } from '../../../ui';
+import { DeviceProfilePicker, ProfileNames } from '../components/ProfileEditor';
+
+const T = t.settings.profile;
+
+export default function ProfileSection() {
+  return (
+    <>
+      <Section>
+        <p className="text-muted">{T.intro}</p>
+      </Section>
+      <Section title={T.whoUsesDevice}>
+        <DeviceProfilePicker />
+      </Section>
+      <Section title={T.names}>
+        <ProfileNames />
+      </Section>
+    </>
+  );
+}
