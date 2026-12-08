@@ -48,16 +48,14 @@ export function formatAmount(value: number, unit?: string): string {
   return new Intl.NumberFormat('de-DE', { maximumFractionDigits: value < 10 ? 2 : 1 }).format(value);
 }
 
-/** "200 g", "1 ½ EL", "2–3 Stk." */
+/** "200 g", "1 ½ EL", "2–3 Stk.", "1,5 kg" (≥ 1000 g/ml switch to kg/l) */
 export function formatQuantity(ing: Pick<RecipeIngredient, 'amount' | 'amountMax' | 'unit'>): string {
   if (ing.amount === undefined) return '';
-  ing = normalizeMetric(ing) as typeof ing;
-  const u = getUnit(ing.unit);
-  const many = (ing.amountMax ?? ing.amount) > 1;
-  const unitLabel = u ? (many ? u.label.many : u.label.one) : (ing.unit ?? '');
-  const num =
-    ing.amountMax !== undefined
-      ? `${formatAmount(ing.amount, ing.unit)}–${formatAmount(ing.amountMax, ing.unit)}`
-      : formatAmount(ing.amount, ing.unit);
+  const q = normalizeMetric({ amount: ing.amount, ...(ing.amountMax !== undefined ? { amountMax: ing.amountMax } : {}), ...(ing.unit ? { unit: ing.unit } : {}) });
+  const amount = q.amount ?? ing.amount;
+  const u = getUnit(q.unit);
+  const many = (q.amountMax ?? amount) > 1;
+  const unitLabel = u ? (many ? u.label.many : u.label.one) : (q.unit ?? '');
+  const num = q.amountMax !== undefined ? `${formatAmount(amount, q.unit)}–${formatAmount(q.amountMax, q.unit)}` : formatAmount(amount, q.unit);
   return unitLabel ? `${num} ${unitLabel}` : num;
 }
