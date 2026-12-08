@@ -2,13 +2,12 @@ import { ChevronRight, Puzzle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { t } from '../../i18n';
 import { Page, PageHeader } from '../../ui';
-import { SyncBadge } from '../../app/SyncBadge';
 import { allSettingsSections } from './all-sections';
 
 export default function SettingsPage() {
   return (
     <Page>
-      <PageHeader title={t.settings.title} back actions={<SyncBadge />} />
+      <PageHeader title={t.settings.title} back />
       <ul className="divide-y divide-divider">
         {allSettingsSections().map((s) => {
           const Icon = s.icon ?? Puzzle;
