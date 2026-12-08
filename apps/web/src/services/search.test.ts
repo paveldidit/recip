@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Recipe } from '@recip/shared';
 import { buildSearchIndex, searchRecipeIds } from './search';
 
-const base = { language: 'de', servings: 2, steps: [], diet: 'vegan', temperature: 'hot', createdAt: '', updatedAt: '' } as const;
+const base = { language: 'de' as const, servings: 2, steps: [] as string[], diet: 'vegan' as const, temperature: 'hot' as const, createdAt: '', updatedAt: '' };
 const recipes: Recipe[] = [
   { ...base, id: 'a', title: 'Spätzle mit Linsen', ingredients: [{ raw: '300 g Linsen', name: 'Linsen' }], tags: ['schwäbisch'] },
   { ...base, id: 'b', title: 'Tomatensuppe', ingredients: [{ raw: '500 g Tomaten', name: 'Tomaten' }, { raw: '1 Zwiebel', name: 'Zwiebel' }], tags: ['schnell'] },
