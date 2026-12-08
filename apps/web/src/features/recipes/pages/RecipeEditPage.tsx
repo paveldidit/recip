@@ -388,7 +388,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
         </Section>
       </form>
 
-      <BottomBar>
+      <BottomBar bare>
         {review ? (
           <>
             <Button variant="danger" size="lg" className="shadow-lg shadow-black/10" disabled={busy} onClick={() => setDiscardAsk(true)}>

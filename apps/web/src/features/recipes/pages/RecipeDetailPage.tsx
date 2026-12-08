@@ -224,7 +224,7 @@ export default function RecipeDetailPage() {
       </div>
       <div className="h-24" aria-hidden />
 
-      <BottomBar>
+      <BottomBar bare>
         <IconButton icon={ShoppingBasket} label={t.recipes.shoppingButton} variant="secondary" size={56} className="bg-bg shadow-lg shadow-black/10 ring-1 ring-border" onClick={() => setShopOpen(true)} />
         <Link
           to={`/recipes/${recipe.id}/cook?servings=${servings}`}
