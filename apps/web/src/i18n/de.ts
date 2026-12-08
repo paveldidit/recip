@@ -7,6 +7,9 @@ import { filters, sorts } from './de/filters';
 import { random } from './de/random';
 import { leftovers } from './de/leftovers';
 import { shopping } from './de/shopping';
+import { recipes } from './de/recipes';
+import { collections } from './de/collections';
+import { cook } from './de/cook';
 
 export const de = {
   random,
@@ -19,6 +22,9 @@ export const de = {
   sync,
   filters,
   sorts,
+  recipes,
+  collections,
+  cook,
 };
 
 export type Texts = typeof de;

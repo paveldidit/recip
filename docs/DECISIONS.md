@@ -31,3 +31,11 @@ Kurzformat: **Entscheidung** – Grund – Alternativen.
 19. **Löschen einzelner Einkaufs-Einträge** per Wischen oder langem Drücken (zeigt einen Löschen-Knopf), ohne zusätzliche Rückfrage. – Schnell mit einer Hand; „Liste leeren“ und „Abgehakte entfernen“ fragen nach.
 20. **Eingabe in der Einkaufsliste** wird zerlegt („200 g Mehl“ → Menge, Einheit, Zutat); freie Einträge wie „Spülmittel“ bleiben Text.
 21. **Resteverwertung nutzt dieselben Filter** wie die Rezeptliste (gemeinsamer Filterzustand); ein späterer Vorratsschrank fließt über `available` ein.
+
+## Rezept-Oberfläche
+
+22. **Virtualisierte Rezeptliste** (feste Zeilenhöhen, eigene `VirtualList`) – flüssig auch mit 1000+ Rezepten; Test misst Filter+Sortierung+Suche < 100 ms.
+23. **Favorit als Stern-Knopf**, Durchschnittsbewertung als Text „Ø 4,3“ – keine Verwechslung.
+24. **Bewertungen, Sammlungen, Notizen werden sofort gespeichert** (kein extra Speichern-Knopf).
+25. **Timer im Kochmodus** basieren auf Zeitstempeln und werden in `sessionStorage` gehalten – laufen nach Rückkehr in die App korrekt weiter; auf gesperrten iPhones kann nicht geklingelt werden (Hinweis in der App).
+26. **Demo-Daten** (`?seed=demo`, `?seed=many` für 1000 Rezepte) nur im Entwicklungsmodus bzw. mit `VITE_RECIP_DEMO=1`; im normalen Build nicht enthalten.
