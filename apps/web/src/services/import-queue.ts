@@ -10,6 +10,8 @@ import { mergeOcrPages } from './import-lib/ocr-merge';
 import { isKptnCookUrl } from './import-lib/links';
 import { useLive } from './live';
 
+export type { ImportJob, ImportJobStatus } from '../data/db';
+
 /**
  * Persistent import queue (table `importJobs`, local only). Jobs survive closing the app:
  * `startImportQueue()` re-queues interrupted jobs and keeps working through the list.

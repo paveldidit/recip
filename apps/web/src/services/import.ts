@@ -16,6 +16,9 @@ import { images } from './images';
 import { deleteRecipe, saveRecipe } from './recipes';
 import { useLive } from './live';
 import { isKptnCookUrl } from './import-lib/links';
+import { assembleRecipe, classifyLines, type ClassifiedLine } from './import-lib/classify-lines';
+import { mergeOcrPages } from './import-lib/ocr-merge';
+import { recognizeImages, type OcrProgress } from './ocr';
 
 export { extractLinks, isKptnCookUrl } from './import-lib/links';
 export type { LinkExtraction } from './import-lib/links';
@@ -195,4 +198,42 @@ export async function acceptCleanInboxRecipes(): Promise<number> {
 
 export async function discardInboxRecipe(id: string): Promise<void> {
   await deleteRecipe(id);
+}
+
+// ---------------------------------------------------------------- screenshots
+
+export interface ScreenshotRecognition {
+  lines: ClassifiedLine[];
+  servings?: number;
+}
+
+/** OCR of several screenshots (in order) → merged lines → pre-classified for the assignment screen. */
+export async function recognizeScreenshots(
+  blobs: Blob[],
+  onProgress?: (p: OcrProgress) => void,
+  signal?: AbortSignal,
+): Promise<ScreenshotRecognition> {
+  const pages = await recognizeImages(blobs, onProgress, signal);
+  const c = classifyLines(mergeOcrPages(pages));
+  return { lines: c.lines, ...(c.servings ? { servings: c.servings } : {}) };
+}
+
+export { assembleRecipe };
+
+/** Creates a recipe (inbox) from the assigned/edited screenshot texts. */
+export async function saveScreenshotRecipe(input: {
+  title: string;
+  servings?: number;
+  ingredients: string[];
+  steps: string[];
+  image?: Blob;
+}): Promise<Recipe> {
+  const imported: ImportedRecipe = {
+    title: input.title.trim(),
+    ingredients: input.ingredients.map((text) => ({ text })),
+    steps: input.steps,
+    extractor: 'ocr',
+    ...(input.servings ? { servings: input.servings } : {}),
+  };
+  return saveImportedRecipe(imported, input.image ? { imageBlob: input.image } : {});
 }

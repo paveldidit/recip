@@ -99,6 +99,7 @@ export const importTexts = {
       failed: 'fehlgeschlagen',
     },
     retry: 'Erneut versuchen',
+    attempt: 'Versuch {n}',
     retryFailed: 'Fehlgeschlagene erneut versuchen',
     clear: 'Liste leeren',
     clearTitle: 'Liste leeren?',
