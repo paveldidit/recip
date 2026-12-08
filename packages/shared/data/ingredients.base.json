@@ -1,0 +1,12 @@
+[
+  { "id": "salt", "name": "Salz", "synonyms": ["salt", "meersalz", "sea salt"], "category": "spices", "diet": "vegan", "isStaple": true },
+  { "id": "pepper", "name": "Pfeffer", "synonyms": ["black pepper", "schwarzer pfeffer"], "category": "spices", "diet": "vegan", "isStaple": true },
+  { "id": "zucchini", "name": "Zucchini", "synonyms": ["zucchinis", "zucchino", "courgette", "courgettes"], "category": "vegetables", "diet": "vegan", "isStaple": false },
+  { "id": "onion", "name": "Zwiebel", "synonyms": ["zwiebeln", "onion", "onions"], "category": "vegetables", "diet": "vegan", "isStaple": false },
+  { "id": "feta", "name": "Feta", "synonyms": ["schafskäse", "feta cheese"], "category": "cheese", "diet": "vegetarian", "isStaple": false },
+  { "id": "flour", "name": "Mehl", "synonyms": ["weizenmehl", "flour", "all-purpose flour"], "category": "baking", "diet": "vegan", "isStaple": true, "densityGPerMl": 0.53 },
+  { "id": "cream", "name": "Sahne", "synonyms": ["schlagsahne", "heavy cream", "cream"], "category": "dairy", "diet": "vegetarian", "isStaple": false },
+  { "id": "chicken-breast", "name": "Hähnchenbrust", "synonyms": ["hähnchenbrustfilet", "chicken breast"], "category": "meat", "diet": "meat", "isStaple": false },
+  { "id": "salmon", "name": "Lachs", "synonyms": ["lachsfilet", "salmon"], "category": "fish", "diet": "pescatarian", "isStaple": false },
+  { "id": "olive-oil", "name": "Olivenöl", "synonyms": ["olive oil"], "category": "oils", "diet": "vegan", "isStaple": true }
+]

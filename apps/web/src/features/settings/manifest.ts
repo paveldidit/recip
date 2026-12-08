@@ -1,0 +1,10 @@
+import { lazy } from 'react';
+import { Settings } from 'lucide-react';
+import type { FeatureManifest } from '../../app/feature';
+import { t } from '../../i18n';
+
+export const settingsFeature: FeatureManifest = {
+  id: 'settings',
+  nav: [{ label: t.nav.settings, icon: Settings, path: '/settings', order: 90, placement: 'more' }],
+  routes: [{ path: '/settings', component: lazy(() => import('./SettingsPage')) }],
+};

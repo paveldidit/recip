@@ -1,0 +1,50 @@
+/**
+ * Intermediate format produced by EVERY import path (worker extractors, OCR,
+ * manual entry, file import, later AI). It always runs through the same
+ * client pipeline: parse → match → classify → image → review → save.
+ */
+export interface ImportedIngredientLine {
+  text: string;
+  group?: string;
+}
+
+export interface ImportedRecipe {
+  title: string;
+  description?: string;
+  sourceUrl?: string;
+  sourceName?: string;
+  /** Detected language if known. */
+  language?: 'de' | 'en';
+  /** Absolute image URL from JSON-LD `image` or og:image. */
+  imageUrl?: string;
+  servings?: number;
+  /** Original yield text, e.g. "4 Portionen" or "Makes 12 cookies". */
+  servingsText?: string;
+  prepTimeMin?: number;
+  cookTimeMin?: number;
+  totalTimeMin?: number;
+  ingredients: ImportedIngredientLine[];
+  steps: string[];
+  /** Hints from the source, e.g. recipeCuisine, recipeCategory, keywords. */
+  cuisineHints?: string[];
+  categoryHints?: string[];
+  keywords?: string[];
+  /** Id of the extractor / provider that produced this recipe. */
+  extractor: string;
+  warnings?: string[];
+}
+
+/** Response of the worker's POST /import endpoint. */
+export type ImportResponse =
+  | { ok: true; recipe: ImportedRecipe }
+  | { ok: false; error: ImportErrorCode; message?: string; redirect?: 'screenshot' };
+
+export type ImportErrorCode =
+  | 'invalid-url'
+  | 'fetch-failed'
+  | 'not-html'
+  | 'no-recipe-found'
+  | 'blocked-host'
+  | 'unauthorized'
+  | 'rate-limited'
+  | 'unsupported-source';

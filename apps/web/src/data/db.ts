@@ -1,0 +1,96 @@
+import Dexie, { type Table } from 'dexie';
+import type { SyncRecord } from '@recip/shared';
+import { collections, DB_VERSION } from './collections';
+
+/** Local-only tables (never synced as collections). */
+export interface OutboxEntry {
+  /** `${collection}:${recordId}` */
+  key: string;
+  collection: string;
+  recordId: string;
+  changedAt: string;
+}
+
+export interface KvEntry {
+  key: string;
+  value: unknown;
+}
+
+export interface ImageBlobEntry {
+  name: string;
+  blob: Blob;
+  size: number;
+  cachedAt: string;
+}
+
+export interface ImageQueueEntry {
+  name: string;
+  op: 'upload' | 'delete';
+  queuedAt: string;
+  attempts: number;
+  lastError?: string;
+}
+
+export type ImportJobStatus = 'queued' | 'running' | 'imported' | 'review' | 'duplicate' | 'failed';
+
+export interface ImportJob {
+  id: string;
+  batchId: string;
+  kind: 'url' | 'screenshots';
+  url?: string;
+  /** Local image blobs for screenshot jobs. */
+  images?: Blob[];
+  status: ImportJobStatus;
+  createdAt: string;
+  updatedAt: string;
+  attempts: number;
+  recipeId?: string;
+  duplicateOf?: string;
+  error?: string;
+  errorCode?: string;
+  title?: string;
+}
+
+export interface SyncLogEntry {
+  id?: number;
+  at: string;
+  level: 'info' | 'warn' | 'error';
+  message: string;
+}
+
+export class RecipDb extends Dexie {
+  outbox!: Table<OutboxEntry, string>;
+  kv!: Table<KvEntry, string>;
+  imageBlobs!: Table<ImageBlobEntry, string>;
+  imageQueue!: Table<ImageQueueEntry, string>;
+  importJobs!: Table<ImportJob, string>;
+  syncLog!: Table<SyncLogEntry, number>;
+
+  constructor(name = 'recip') {
+    super(name);
+    const stores: Record<string, string> = {
+      outbox: 'key,collection',
+      kv: 'key',
+      imageBlobs: 'name',
+      imageQueue: 'name,queuedAt',
+      importJobs: 'id,batchId,status,createdAt',
+      syncLog: '++id,at',
+    };
+    for (const c of collections.list()) {
+      stores[c.id] = ['id', c.indexes].filter(Boolean).join(',');
+    }
+    this.version(DB_VERSION).stores(stores);
+  }
+
+  collection<T extends SyncRecord>(id: string): Table<T, string> {
+    return this.table(id) as Table<T, string>;
+  }
+}
+
+export let db = new RecipDb();
+
+/** For tests: use a fresh database. */
+export function resetDb(name = `recip-test-${Math.random()}`): RecipDb {
+  db = new RecipDb(name);
+  return db;
+}

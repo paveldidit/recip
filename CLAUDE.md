@@ -1,0 +1,104 @@
+# reciP – notes for AI sessions
+
+**reciP** (always spelled exactly like this: lower-case `reci`, upper-case `P`; never apply
+`text-transform` to it) is a private recipe PWA for two people (a couple). Offline-first,
+synced through a *private* GitHub data repo, hosted on GitHub Pages. The owner does not
+program – keep the German docs (`README.md`, `SETUP.md`) understandable for non-programmers.
+
+## Language rules
+
+- **Everything technical is English:** code, identifiers, file/folder names (also in the data
+  repo and `docs/`), JSON keys, enum values/ids (`vegetarian`, `hot`, `italian`), branch names,
+  commit messages.
+- **Only what people read is German:** UI texts and the *content* of the documentation.
+- UI texts live in `apps/web/src/i18n/de/*.ts` (aggregated in `i18n/de.ts`, used via `t.<section>.<key>`).
+  No German strings inside components.
+
+## Privacy & copyright (hard rules)
+
+- This repo is **public**. Never commit recipe content (texts, steps, images) from third-party
+  sites, real names, e-mail addresses, tokens, worker keys, the data repo URL or a KptnCook export.
+- Test fixtures must be self-written or heavily shortened/rewritten examples.
+- Recipe images live only in the private data repo. The only binary images here are app icons.
+- `pnpm check:privacy` runs in CI and fails on tokens, e-mails, images outside `public/icons`.
+- Check `git diff` for such things before every PR.
+
+## Layout (pnpm monorepo)
+
+```
+packages/shared/        Shared by web + worker. No UI, no browser storage.
+  config/brand.ts       ONLY place for name, colours, fonts, icon (design tokens)
+  config/*.ts           cuisines, units, ingredient categories, diets (config, not code)
+  data/ingredients.base.json  base ingredient catalog (self-written, de + en synonyms, densities)
+  src/models/           data models (Recipe, ShoppingItem, ... ImportedRecipe)
+  src/contracts/        interfaces: SyncAdapter, RecipeExtractor, FilterDefinition, AiService, ImageStore, Repository, Classifier, ImportProvider
+  src/registry/         generic Registry<T>
+  src/domain/           pure logic: parser, units, catalog matching, scaling, timers, classifiers,
+                        leftovers ranking, shopping aggregation, dedupe, import pipeline, sync merge
+apps/web/               Vite + React + TS + Tailwind v4 PWA
+  src/app/              shell, router (hash routing), bottom nav, feature manifest type, bootstrap
+  src/features/<name>/  feature modules; each has manifest.ts; registered in features/index.ts
+  src/ui/               design-system components (Button, Chip, Sheet, RecipeImage, ...)
+  src/services/         hooks + actions used by the UI (the only thing UI may import besides ui/, i18n/, domain/)
+  src/repositories/     DexieRepository per synced collection
+  src/data/             Dexie db, collection registry (collections.ts), local settings (kv), device clock
+  src/adapters/         sync (GitHub, mock, local-only), images, import (worker client), ai
+  src/domain/           app-side registries: filters/, sorts/ (labels from i18n)
+  src/i18n/             German texts
+apps/worker/            Cloudflare Worker: POST /import, GET /image, /ai/* (not configured yet)
+  src/extractors/       RecipeExtractor implementations + registry
+docs/                   ARCHITECTURE.md, DECISIONS.md, extending/*.md (German content)
+```
+
+## Layering (enforced by ESLint where possible)
+
+UI (`features/`, `ui/`) → `services/` → `repositories/` → `data/` (Dexie) ; `adapters/` behind services.
+UI never imports Dexie, `data/db`, `repositories/` or `adapters/`. Pure logic goes to
+`packages/shared/src/domain` (testable without browser).
+
+## Extension points (registries)
+
+| What | Where | Guide |
+|---|---|---|
+| Feature module (route + nav + settings section) | `apps/web/src/features/index.ts` | `docs/extending/new-feature.md` |
+| Filter | `apps/web/src/domain/filters/index.ts` | `docs/extending/new-filter.md` |
+| Sort | `apps/web/src/domain/sorts/index.ts` | – |
+| Synced collection | `apps/web/src/data/collections.ts` (+ bump `DB_VERSION`) | `docs/extending/new-collection.md` |
+| Recipe source (worker) | `apps/worker/src/extractors/index.ts` | `docs/extending/new-recipe-source.md` |
+| Import path (client) | `apps/web/src/features/import/providers.ts` | – |
+| Classifier | `packages/shared/src/domain/classify/rules.ts` | – |
+| AI | `apps/worker/src/routes/ai.ts` + `apps/web/src/services/ai.ts` | `docs/extending/enable-ai.md` |
+
+## Data & sync rules
+
+- Every synced record: `id`, `updatedAt` (hybrid clock, `nowStamp()`), `updatedBy` (deviceId), `deleted` tombstone.
+- Records are independently mergeable – never store lists two devices could edit concurrently.
+  Deterministic ids where useful: rating `${recipeId}:${profileId}`, favourite `= recipeId`,
+  collection entry `${collectionId}:${recipeId}`.
+- **Preserve unknown fields**: always copy records with spread (`{...prev, ...changes}`), never rebuild them field by field.
+- Data repo files: `data/<collection>.json` = `{ schemaVersion, records }`, images `images/<recipeId>-<hash>.webp` (+ `-thumb`). Images are immutable.
+- Writes go through repositories (stamp + outbox). Never write Dexie tables directly from features.
+
+## Commands
+
+```bash
+pnpm install
+pnpm dev              # web app on http://localhost:5173
+pnpm dev:worker       # worker via wrangler dev (needs apps/worker/.dev.vars, see .dev.vars.example)
+pnpm test             # vitest (shared, worker, web projects)
+pnpm lint && pnpm typecheck && pnpm build
+pnpm check            # all of the above
+pnpm e2e              # Playwright (apps/web/e2e), builds + previews the app
+pnpm check:privacy
+pnpm icons            # regenerate PWA icons from brand.ts
+```
+
+Deploy: push/merge to `main` → GitHub Actions (`deploy-pages.yml`, `deploy-worker.yml`).
+
+## Conventions
+
+- TypeScript strict, `noUncheckedIndexedAccess`. No `any`.
+- Colours/radii/fonts only via tokens (Tailwind classes `bg-surface`, `text-muted`, `bg-accent`, `rounded-card` …). No hex values in components.
+- Icons: lucide-react (stroke icons), no emojis as icons. Touch targets ≥ 44 px. Every icon-only button has `aria-label`.
+- Small commits, English messages. After each milestone: lint, typecheck, tests, build green.
+- Decisions go into `docs/DECISIONS.md` (decision, reason, alternatives).

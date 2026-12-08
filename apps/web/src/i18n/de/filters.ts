@@ -1,0 +1,22 @@
+export const filters = {
+  title: 'Filter',
+  diet: 'Ernährung',
+  cuisine: 'Küche',
+  temperature: 'Warm / kalt',
+  favorites: 'Favoriten',
+  maxTime: 'Max. Zeit',
+  collection: 'Sammlung',
+  all: 'Alle',
+  reset: 'Zurücksetzen',
+  apply: 'Anwenden',
+  resultCount: { one: '{n} Rezept', many: '{n} Rezepte' },
+};
+
+export const sorts = {
+  title: 'Sortierung',
+  recent: 'Zuletzt hinzugefügt',
+  alpha: 'Alphabetisch',
+  lastCooked: 'Zuletzt gekocht',
+  longNotCooked: 'Lange nicht gekocht',
+  rating: 'Bewertung',
+};

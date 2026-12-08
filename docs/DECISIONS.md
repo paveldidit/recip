@@ -1,0 +1,19 @@
+# Entscheidungslog
+
+Kurzformat: **Entscheidung** – Grund – Alternativen.
+
+## Phase A – Fundament
+
+1. **pnpm-Monorepo** (`apps/web`, `apps/worker`, `packages/shared`). – Gemeinsame Typen und Logik für App und Worker ohne Build-Schritt (TS-Quellen werden direkt importiert). – npm-Workspaces (langsamer, schwächere Isolation).
+2. **Vite 8 + React 19 + TypeScript 6.0** – React hat das größte Ökosystem (Router, Dexie-Hooks, Testing). TypeScript 6.0 statt 7, weil `typescript-eslint` 7 noch nicht unterstützt. – Svelte (schlanker, aber weniger vertraut für künftige Sessions).
+3. **Tailwind CSS v4** mit `@theme inline`, das nur auf CSS-Variablen `--recip-*` zeigt. Die Variablen werden aus `packages/shared/config/brand.ts` erzeugt und beim Build in `index.html` eingefügt. – Eine einzige Stelle für Name, Farben, Schrift, Icon; kein Aufblitzen falscher Farben. – Tokens als CSS-Datei pflegen (zweite Quelle neben dem Manifest).
+4. **Hash-Routing** (`#/recipes/…`). – Funktioniert auf GitHub Pages im Unterpfad ohne Server-Konfiguration und offline. Zusätzlich wird `404.html` als Fallback kopiert. – History-Routing mit 404-Trick (fehleranfälliger beim Service Worker).
+5. **Dexie 4 (IndexedDB)**, eine Tabelle pro synchronisierter Sammlung, erzeugt aus der Sammlungs-Registry. – Generisch, eine neue Sammlung = ein Eintrag (+ `DB_VERSION` erhöhen, das verlangt Dexie).
+6. **Favoriten als eigene Sammlung** (`favorites`, Datensatz-ID = Rezept-ID) statt Feld am Rezept. – Sonst würde „Favorit setzen“ auf Gerät A mit „Rezept bearbeiten“ auf Gerät B per last-write-wins kollidieren.
+7. **Deterministische IDs** für Bewertungen (`rezept:person`), Favoriten und Sammlungs-Zuordnungen. – Gleichzeitiges Anlegen auf zwei Geräten erzeugt keine Duplikate.
+8. **Kein Index-Signatur-Typ für unbekannte Felder**, sondern Regel „Datensätze nur per Spread kopieren“. – Index-Signaturen machen `Omit<>`/`Pick<>` in TypeScript unbrauchbar. Unbekannte Felder bleiben trotzdem erhalten.
+9. **Profile und Küchen-Anpassungen** als Datensätze in `settingsShared` (`profile:<id>`, `cuisine:<id>`). – Generischer Schlüssel-Wert-Speicher, jeder Eintrag einzeln mergebar.
+10. **Import-Posteingang** = Rezepte mit `inbox: true` in der normalen `recipes`-Sammlung. – Wird synchronisiert, beide können prüfen; keine Extra-Sammlung nötig.
+11. **Lokale Geheimnisse** (Token, Worker-Schlüssel) nur in IndexedDB (`kv`) des Geräts. – Nie im Code-Repo, nie im Daten-Repo.
+12. **Playwright 1.63** (statt neuester Version) – passt zu den in der Entwicklungsumgebung vorinstallierten Browsern. WebKit ist dort nicht installiert, iPhone-Abläufe werden mit Chromium + iPhone-Viewport emuliert; echtes Safari prüft der Auftraggeber auf dem Gerät.
+13. **Schriften nur im Latin-Subset** selbst gehostet (`@fontsource`). – Kleinerer Offline-Cache.

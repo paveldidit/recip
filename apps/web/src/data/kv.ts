@@ -1,0 +1,46 @@
+import { db } from './db';
+
+/**
+ * Local-only device settings (device id, chosen profile, sync config, UI prefs).
+ * Never synced. Secrets (token, worker key) live here – never in the code repo.
+ */
+export interface LocalSettings {
+  deviceId: string;
+  profileId?: string;
+  /** Clock high-water mark (ms). */
+  clock: number;
+  sync?: {
+    provider: 'github';
+    owner: string;
+    repo: string;
+    branch: string;
+    token: string;
+  };
+  worker?: { url: string; key: string };
+  onboardingDone: boolean;
+  keepAwake: boolean;
+  randomPreferLongNotCooked: boolean;
+  listView: 'list' | 'grid';
+  sortId: string;
+  offlineAllImages: boolean;
+}
+
+export const localDefaults: Omit<LocalSettings, 'deviceId'> = {
+  clock: 0,
+  onboardingDone: false,
+  keepAwake: true,
+  randomPreferLongNotCooked: false,
+  listView: 'list',
+  sortId: 'recent',
+  offlineAllImages: false,
+};
+
+export async function getLocal<K extends keyof LocalSettings>(key: K): Promise<LocalSettings[K] | undefined> {
+  const e = await db.kv.get(key);
+  return (e?.value as LocalSettings[K] | undefined) ?? (localDefaults as Partial<LocalSettings>)[key];
+}
+
+export async function setLocal<K extends keyof LocalSettings>(key: K, value: LocalSettings[K] | undefined): Promise<void> {
+  if (value === undefined) await db.kv.delete(key);
+  else await db.kv.put({ key, value });
+}

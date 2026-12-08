@@ -1,0 +1,17 @@
+# Cloudflare Worker for reciP: recipe import + image proxy (+ later /ai).
+# Deployed by .github/workflows/deploy-worker.yml. Secrets are set via
+# `wrangler secret put` in that workflow – never commit them.
+name = "recip-import"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Comma-separated list of allowed origins for CORS (set in the deploy workflow).
+ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:4173"
+
+# Built-in rate limiting (free plan): 30 requests / 60 s per key.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
