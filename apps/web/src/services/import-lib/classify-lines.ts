@@ -76,14 +76,14 @@ export function classifyLines(rawLines: string[]): Classification {
   let section: 'none' | 'ingredients' | 'steps' = 'none';
   let haveTitle = false;
   let servings: number | undefined;
-  let prev: LineKind = 'ignore';
+  const state = { prev: 'ignore' as LineKind };
 
   for (const raw of rawLines) {
     const text = raw.trim().replace(/\s+/g, ' ');
     if (!text) continue;
     const push = (kind: LineKind) => {
       out.push({ text, kind });
-      if (kind !== 'ignore') prev = kind;
+      if (kind !== 'ignore') state.prev = kind;
     };
 
     const sv = SERVINGS.exec(text);
@@ -121,7 +121,7 @@ export function classifyLines(rawLines: string[]): Classification {
       continue;
     }
     if (section === 'steps') {
-      push(ingredientLike && !isNumberedStep(text) && wordCount(text) <= 4 && prev !== 'step' ? 'ingredient' : 'step');
+      push(ingredientLike && !isNumberedStep(text) && wordCount(text) <= 4 && state.prev !== 'step' ? 'ingredient' : 'step');
       continue;
     }
 
@@ -132,8 +132,8 @@ export function classifyLines(rawLines: string[]): Classification {
     } else if (ingredientLike) push('ingredient');
     else if (isNumberedStep(text) || wordCount(text) >= 6) {
       push('step');
-    } else if (prev === 'step') push('step');
-    else if (prev === 'ingredient' && wordCount(text) <= 3) push('ingredient');
+    } else if (state.prev === 'step') push('step');
+    else if (state.prev === 'ingredient' && wordCount(text) <= 3) push('ingredient');
     else push('ignore');
   }
   return { lines: out, ...(servings ? { servings } : {}) };

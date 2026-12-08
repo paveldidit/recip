@@ -4,6 +4,7 @@
  */
 import { common, diet, nav, sync, temperature } from './de/common';
 import { filters, sorts } from './de/filters';
+import { importTexts } from './de/import';
 
 export const de = {
   common,
@@ -13,6 +14,7 @@ export const de = {
   sync,
   filters,
   sorts,
+  import: importTexts,
 };
 
 export type Texts = typeof de;

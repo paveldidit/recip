@@ -118,7 +118,7 @@ export function extractLinks(content: string, fileName = ''): LinkExtraction {
   const urls: string[] = [];
   const unresolved: string[] = [];
   const name = fileName.toLowerCase();
-  const trimmed = content.trim().replace(/^﻿/, '');
+  const trimmed = content.trim().replace(/^\uFEFF/, '');
   let handled = false;
 
   if (name.endsWith('.json') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
