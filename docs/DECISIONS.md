@@ -47,3 +47,15 @@ Kurzformat: **Entscheidung** – Grund – Alternativen.
 29. **Screenshot-Stapel-Rezepte** bekommen immer den Hinweis „Texterkennung prüfen“ und werden deshalb nicht automatisch gesammelt übernommen.
 30. **Texterkennung (Tesseract.js)** lädt Programm- und Sprachdaten beim ersten Gebrauch aus dem Internet (jsDelivr-CDN) und speichert sie im Offline-Cache. – Mitliefern würde den App-Download um ~15 MB vergrößern.
 31. **Felder löschen über `undefined`**: Repositories mischen neue Werte in den gespeicherten Datensatz (damit unbekannte Felder erhalten bleiben). Ein Feld wird daher mit `undefined` geleert, nicht mit `delete`.
+
+## Sync und Bilder
+
+32. **Git Data API statt „Contents API + SHA“** – alle geänderten Dateien in einem atomaren Commit; trotzdem ETag/SHA-basierte optimistische Sperre (Ref-Update nur als Fast-Forward, 409/422 = Konflikt → neu laden, mergen, erneut schreiben). Leeres Repo: erste Datei per Contents API.
+33. **ETag auf `git/ref`** – Antwort 304 = unverändert und zählt nicht gegen das Rate-Limit; danach Baum (`?recursive=1`) und nur geänderte Dateien laden.
+34. **Stabile Serialisierung** (Schlüssel sortiert, ein Datensatz pro Zeile) – byte-identische Dateien auf beiden Geräten, „unverändert → nicht hochladen“ funktioniert, kleine Diffs im Daten-Repo.
+35. **Erst hochladen, dann lokal schreiben** – stirbt die App dazwischen, wird beim nächsten Sync einfach erneut gemergt.
+36. **Bilder in eigenen, gebündelten Commits nach dem Daten-Sync** – blockieren Rezepttexte und Einkaufsliste nie.
+37. **WebP-Unterstützung wird einmal pro Sitzung geprüft**, sonst JPEG (ältere iOS-Versionen).
+38. **Einstellungen als Liste mit Unterseiten** – übersichtlicher auf dem Handy.
+39. **Einrichtung: erst verbinden, dann Profile** – ein zweites Gerät übernimmt die vorhandenen Profile.
+40. **Import-Dienst-Test** prüft Erreichbarkeit (`/health`) und den Schlüssel (authentifizierte Anfrage).

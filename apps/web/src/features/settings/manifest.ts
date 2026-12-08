@@ -6,5 +6,9 @@ import { t } from '../../i18n';
 export const settingsFeature: FeatureManifest = {
   id: 'settings',
   nav: [{ label: t.nav.settings, icon: Settings, path: '/settings', order: 90, placement: 'more' }],
-  routes: [{ path: '/settings', component: lazy(() => import('./SettingsPage')) }],
+  routes: [
+    { path: '/settings', component: lazy(() => import('./SettingsPage')) },
+    { path: '/settings/:section', component: lazy(() => import('./SettingsSectionPage')) },
+  ],
+  collections: ['settingsShared', 'ingredientsCustom'],
 };

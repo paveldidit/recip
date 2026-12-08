@@ -7,6 +7,7 @@ import { moreFeature } from './more/manifest';
 import { collectionsFeature } from './collections/manifest';
 import { importFeature } from './import/manifest';
 import { settingsFeature } from './settings/manifest';
+import { onboardingFeature } from './onboarding/manifest';
 
 /**
  * All feature modules. Router + navigation are generated from this list.
@@ -21,4 +22,5 @@ export const features: FeatureManifest[] = [
   collectionsFeature,
   importFeature,
   settingsFeature,
+  onboardingFeature,
 ];

@@ -11,6 +11,8 @@ import { recipes } from './de/recipes';
 import { collections } from './de/collections';
 import { cook } from './de/cook';
 import { importTexts } from './de/import';
+import { settings } from './de/settings';
+import { onboarding } from './de/onboarding';
 
 export const de = {
   random,
@@ -27,6 +29,8 @@ export const de = {
   collections,
   cook,
   import: importTexts,
+  settings,
+  onboarding,
 };
 
 export type Texts = typeof de;

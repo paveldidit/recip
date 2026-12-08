@@ -1,0 +1,94 @@
+import { diffRecords, mergeRecords, migrateRecords, stableStringify, type SyncRecord } from '@recip/shared';
+import { collections } from '../data/collections';
+import { store } from '../adapters/sync/controller';
+import { requestSync } from './sync';
+
+/**
+ * "Daten sichern": all synced collections (incl. tombstones) as one JSON file.
+ * Never contains local secrets (token, worker key) – only synced collections.
+ * Import merges with the same LWW logic as the sync (newer data is never overwritten).
+ */
+
+export const BACKUP_FORMAT = 'recip-backup';
+
+export interface BackupFile {
+  format: typeof BACKUP_FORMAT;
+  version: 1;
+  exportedAt: string;
+  collections: Record<string, { schemaVersion: number; records: SyncRecord[] }>;
+}
+
+export class BackupError extends Error {
+  constructor(readonly kind: 'invalid' | 'newer-schema') {
+    super(kind);
+    this.name = 'BackupError';
+  }
+}
+
+export async function buildBackup(now = new Date()): Promise<BackupFile> {
+  const out: BackupFile = { format: BACKUP_FORMAT, version: 1, exportedAt: now.toISOString(), collections: {} };
+  for (const c of collections.list()) {
+    const records = (await store.readAll(c.id)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    out.collections[c.id] = { schemaVersion: c.schemaVersion, records };
+  }
+  return out;
+}
+
+/** Export as downloadable file (`recip-backup-YYYY-MM-DD.json`). */
+export async function exportBackup(): Promise<{ filename: string; blob: Blob }> {
+  const b = await buildBackup();
+  const blob = new Blob([stableStringify(b)], { type: 'application/json' });
+  return { filename: `recip-backup-${b.exportedAt.slice(0, 10)}.json`, blob };
+}
+
+/** Triggers a browser download of a blob. */
+export function saveFile(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+function parseBackup(text: string): BackupFile {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new BackupError('invalid');
+  }
+  const b = raw as Partial<BackupFile>;
+  if (!b || b.format !== BACKUP_FORMAT || !b.collections || typeof b.collections !== 'object') throw new BackupError('invalid');
+  return b as BackupFile;
+}
+
+/** Merges a backup into the local data; returns the number of records taken over. */
+export async function importBackup(text: string): Promise<number> {
+  const b = parseBackup(text);
+  const plan: { id: string; records: SyncRecord[] }[] = [];
+  for (const c of collections.list()) {
+    const part = b.collections[c.id];
+    if (!part || !Array.isArray(part.records)) continue;
+    const version = typeof part.schemaVersion === 'number' ? part.schemaVersion : 1;
+    if (version > c.schemaVersion) throw new BackupError('newer-schema');
+    const incoming = migrateRecords(
+      part.records.filter((r) => r && typeof r.id === 'string' && typeof r.updatedAt === 'string'),
+      version,
+      c.schemaVersion,
+      c.migrations,
+    );
+    const local = await store.readAll(c.id);
+    const { changed } = diffRecords(local, mergeRecords(local, incoming));
+    plan.push({ id: c.id, records: changed });
+  }
+  let n = 0;
+  for (const p of plan) {
+    await store.importRecords(p.id, p.records);
+    n += p.records.length;
+  }
+  if (n > 0) void requestSync('backup-import');
+  return n;
+}

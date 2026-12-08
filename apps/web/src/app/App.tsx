@@ -6,6 +6,7 @@ import { UpdatePrompt } from './UpdatePrompt';
 import { ToastHost } from '../ui';
 import { NotFound } from './NotFound';
 import { consumeShareTarget } from './share-target';
+import { OnboardingGuard } from '../features/onboarding/OnboardingGuard';
 
 function Loading() {
   return <div className="min-h-dvh" aria-busy="true" />;
@@ -23,6 +24,7 @@ function Shell({ fullscreen }: { fullscreen?: boolean }) {
   }, [navigate]);
   return (
     <>
+      <OnboardingGuard />
       <Suspense fallback={<Loading />}>
         <Outlet />
       </Suspense>
