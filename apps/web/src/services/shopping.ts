@@ -1,6 +1,8 @@
-import { uuid, type ShoppingItem } from '@recip/shared';
+import { useMemo } from 'react';
+import { aggregateShopping, parseShoppingEntry, uuid, type ShoppingItem, type ShoppingRow } from '@recip/shared';
 import { repos } from '../repositories';
 import { nowStamp } from '../data/device';
+import { getCatalog } from './catalog';
 import { useLive } from './live';
 
 export interface NewShoppingEntry {
@@ -56,4 +58,29 @@ export async function removeChecked(): Promise<void> {
 export async function clearShopping(): Promise<void> {
   const all = await repos.shopping.all();
   await repos.shopping.removeMany(all.map((i) => i.id));
+}
+
+/** Rows for display: combined per ingredient/unit, unchecked first. */
+export function useShoppingRows(): ShoppingRow[] | undefined {
+  const items = useShoppingItems();
+  return useMemo(() => (items ? aggregateShopping(items) : undefined), [items]);
+}
+
+const EMPTY_TITLES = new Map<string, string>();
+
+/** recipeId → title, for "from recipe …" captions. */
+export function useRecipeTitles(): Map<string, string> {
+  const map = useLive(async () => new Map((await repos.recipes.all()).map((r) => [r.id, r.title] as const)), []);
+  return map ?? EMPTY_TITLES;
+}
+
+/**
+ * Adds typed text ("200 g Mehl", "Spülmittel"). `ingredientId` is set when the
+ * user picked an autocomplete suggestion; otherwise the catalog tries to match.
+ */
+export async function addShoppingFromText(text: string, opts: { ingredientId?: string } = {}): Promise<boolean> {
+  const entry = parseShoppingEntry(text, await getCatalog(), opts.ingredientId);
+  if (!entry) return false;
+  await addToShopping([entry]);
+  return true;
 }

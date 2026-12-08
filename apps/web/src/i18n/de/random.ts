@@ -1,0 +1,18 @@
+export const random = {
+  title: 'Zufall',
+  subtitle: 'Lass dich überraschen, was heute auf den Tisch kommt.',
+  surprise: 'Überrasch mich',
+  again: 'Nochmal',
+  view: 'Ansehen',
+  preferLong: 'Lange nicht Gekochtes bevorzugen',
+  preferLongHint: 'Gerichte, die länger nicht gekocht wurden, kommen öfter dran.',
+  rolling: 'Würfle …',
+  neverCooked: 'Noch nie gekocht',
+  lastCooked: 'Zuletzt gekocht: {date}',
+  emptyNoRecipesTitle: 'Noch keine Rezepte',
+  emptyNoRecipesText: 'Sobald ihr Rezepte gespeichert habt, kann hier gewürfelt werden.',
+  emptyNoMatchTitle: 'Kein Rezept passt',
+  emptyNoMatchText: 'Mit den aktuellen Filtern gibt es kein Rezept. Lockert die Filter ein wenig.',
+  resetFilters: 'Filter zurücksetzen',
+  poolCount: { one: 'Aus {n} passendem Rezept', many: 'Aus {n} passenden Rezepten' },
+};
