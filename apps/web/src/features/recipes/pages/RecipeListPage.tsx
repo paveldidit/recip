@@ -1,6 +1,6 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { BookOpen, Dices, Download, LayoutGrid, List, ListChecks, Plus, PencilLine, Carrot, SearchX, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../../i18n';
 import { setFilter, resetFilters, setQuery, useFilterContext, useFilterState } from '../../../services/filter-state';
 import { useRecipeViews } from '../../../services/recipes';
@@ -23,6 +23,13 @@ function greeting(name: string | undefined): string {
 }
 
 export default function RecipeListPage() {
+  const [params] = useSearchParams();
+  const seed = params.get('seed');
+  useEffect(() => {
+    // Demo data for screenshots – only in dev or in a build made with VITE_RECIP_DEMO=1 (dead code otherwise).
+    if (!(import.meta.env.DEV || import.meta.env.VITE_RECIP_DEMO) || !seed) return;
+    void import('../lib/demo-seed').then((m) => m.seedDemo({ extraRecipes: seed === 'many' ? 1000 : 0 }));
+  }, [seed]);
   const views = useRecipeViews();
   const ctx = useFilterContext();
   const { filters, query } = useFilterState();
