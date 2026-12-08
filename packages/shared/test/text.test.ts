@@ -3,15 +3,15 @@ import { convertImperialInText, detectTimers } from '../src';
 
 describe('convertImperialInText', () => {
   it.each([
-    ['Bake at 400°F for 20 minutes.', 'Bake at 205 °C for 20 minutes.'],
-    ['Preheat to 400 °F.', 'Preheat to 205 °C.'],
-    ['Preheat the oven to 350 degrees F.', 'Preheat the oven to 175 °C.'],
-    ['Heat to 350 degrees Fahrenheit.', 'Heat to 175 °C.'],
+    ['Bake at 400°F for 20 minutes.', 'Bake at 200 °C for 20 minutes.'],
+    ['Preheat to 400 °F.', 'Preheat to 200 °C.'],
+    ['Preheat the oven to 350 degrees F.', 'Preheat the oven to 180 °C.'],
+    ['Heat to 350 degrees Fahrenheit.', 'Heat to 180 °C.'],
     ['Bake at 375F until golden.', 'Bake at 190 °C until golden.'],
     ['Bake at 400°F (200°C) for 10 minutes.', 'Bake at 200 °C for 10 minutes.'],
     ['Bake at 400 °F/200 °C.', 'Bake at 200 °C.'],
     ['Bake at 200°C (400°F).', 'Bake at 200 °C.'],
-    ['Bake at 350-375°F.', 'Bake at 175–190 °C.'],
+    ['Bake at 350-375°F.', 'Bake at 180–190 °C.'],
     ['Use a 9-inch pan.', 'Use a 23-cm pan.'],
     ['Use a 9 inch pan.', 'Use a 23 cm pan.'],
     ['Cut into 2 inches pieces.', 'Cut into 5 cm pieces.'],

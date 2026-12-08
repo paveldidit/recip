@@ -33,6 +33,19 @@ export function buildIngredient(
   return ing;
 }
 
+/**
+ * Splits amount-less lines like "Salz und Pfeffer" / "salt & pepper" into one
+ * line per ingredient when every part is a known catalog ingredient.
+ */
+export function splitCombinedLine(line: string, catalog: IngredientCatalog): string[] {
+  if (/\d/.test(line)) return [line];
+  const core = line.replace(/\(.*?\)/g, ' ').replace(/,.*$/, '').trim();
+  const parts = core.split(/\s+(?:und|and|oder|or|&)\s+|\s*&\s*/i).map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2) return [line];
+  const allKnown = parts.every((p) => catalog.match(p)?.score === 1);
+  return allKnown ? parts : [line];
+}
+
 /** Guesses the language from common words. */
 export function detectLanguage(texts: string[]): 'de' | 'en' {
   const t = ` ${texts.join(' ').toLowerCase()} `;
@@ -59,6 +72,7 @@ export function draftFromImported(imported: ImportedRecipe, ctx: PipelineContext
     imported.language ?? detectLanguage([imported.title, ...imported.ingredients.map((i) => i.text), ...imported.steps]);
   const ingredients = imported.ingredients
     .filter((l) => l.text.trim())
+    .flatMap((l) => splitCombinedLine(l.text, ctx.catalog).map((text) => ({ ...l, text })))
     .map((l) => buildIngredient(l.text, ctx.catalog, { language, ...(l.group ? { group: l.group } : {}) }));
   const groups = [...new Set(ingredients.map((i) => i.group).filter((g): g is string => !!g))];
   const steps = imported.steps.map((s) => (language === 'en' ? convertImperialInText(s) : s)).filter((s) => s.trim());

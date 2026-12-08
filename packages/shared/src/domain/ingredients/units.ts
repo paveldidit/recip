@@ -91,5 +91,8 @@ export function normalizeMetric(v: MetricAmount): MetricAmount {
 
 /** Degrees Fahrenheit → Celsius, rounded to the nearest 5. */
 export function fahrenheitToCelsius(f: number): number {
-  return Math.round(((f - 32) * 5) / 9 / 5) * 5;
+  const c = ((f - 32) * 5) / 9;
+  // Oven temperatures to friendly 10-steps (400 °F → 200 °C, 350 °F → 180 °C), others to 5.
+  const step = c >= 100 ? 10 : 5;
+  return Math.round(c / step) * step;
 }

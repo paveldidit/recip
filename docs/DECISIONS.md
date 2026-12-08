@@ -59,3 +59,15 @@ Kurzformat: **Entscheidung** – Grund – Alternativen.
 38. **Einstellungen als Liste mit Unterseiten** – übersichtlicher auf dem Handy.
 39. **Einrichtung: erst verbinden, dann Profile** – ein zweites Gerät übernimmt die vorhandenen Profile.
 40. **Import-Dienst-Test** prüft Erreichbarkeit (`/health`) und den Schlüssel (authentifizierte Anfrage).
+
+## Zutaten-Logik
+
+41. **Behälter-Einheiten bleiben** („1 Dose (400 g) Kichererbsen“ → 1 Dose, Notiz „400 g“) – so kauft man ein, und es skaliert in ganzen Dosen.
+42. **Metrische Angabe in Klammern gewinnt** bei imperialer Haupteinheit („1 cup (240 ml) water“ → 240 ml); bei metrischer Haupteinheit wird die Klammer verworfen.
+43. **„etwas“, „nach Belieben“, „n. B.“** ergeben keine Menge (Text in der Notiz); nur „optional“/„evtl.“ markiert als optional.
+44. **Runden nach Umrechnung:** g auf 1 (< 20 g), 5 (< 250 g), sonst 10; ml auf 5 (< 50 ml), sonst 10 → 1 cup = 240 ml, 1 cup Mehl = 125 g, 8 oz = 225 g.
+45. **Fahrenheit:** Ofentemperaturen auf 10 °C gerundet (400 °F → 200 °C, 350 °F → 180 °C), sonst auf 5; steht °C schon dabei, wird dieser Wert genommen.
+46. **Katalog-Zuordnung in drei Stufen** (exakt → bereinigt/Plural → Teilwort). Vorratsartikel nie über Wortteile (sonst „Zuckerschoten“ → Zucker); pflanzliche Zusätze (vegan, Soja, Hafer …) verhindern Teiltreffer („vegane Butter“ ≠ Butter).
+47. **Küchen-Erkennung gewichtet** (Titel 4, Tags/Kategorie 3, Beschreibung 1,5, Zutaten 1, Schritte 0,5, Quellangabe +6); spezifische Küche schlägt Oberbegriff.
+48. **„Salz und Pfeffer“** ohne Mengen wird in zwei Zutaten aufgeteilt, wenn beide Teile im Katalog stehen.
+49. **Basis-Katalog mit 479 Zutaten**; einige ähnliche Artikel sind zusammengefasst (z. B. Nudelsorten) und lassen sich per eigenem Synonym/Zutat verfeinern.
