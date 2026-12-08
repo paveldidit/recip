@@ -33,7 +33,9 @@ export default function RandomPage() {
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
   }, []);
-  useEffect(() => clearTimers, [clearTimers]);
+  useEffect(() => {
+    return () => clearTimers();
+  }, [clearTimers]);
 
   const pool = data?.filtered ?? [];
   const current = pool.find((v) => v.recipe.id === pickId);
@@ -103,7 +105,7 @@ export default function RandomPage() {
     body = (
       <div ref={cardRef} className="overflow-hidden rounded-card border border-border bg-bg shadow-sm">
         <Link to={`/recipes/${r.id}`} aria-label={`${t.random.view}: ${r.title}`} className="block">
-          <RecipeImage recipe={r} variant="full" className="aspect-[4/3] w-full" rounded={false} />
+          <RecipeImage recipe={r} variant="full" className="aspect-[16/10] w-full" rounded={false} />
         </Link>
         <div className="space-y-2 p-4">
           <h2 className="page-title !text-[1.5rem]">{r.title}</h2>

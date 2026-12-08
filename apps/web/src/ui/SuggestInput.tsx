@@ -85,7 +85,7 @@ export function SuggestInput({
           ))}
         </ul>
       )}
-      {hasText && suggestions.length === 0 && emptyText && <p className="meta mt-2 px-1">{emptyText}</p>}
+      {hasText && suggestions.length === 0 && emptyText && !message && <p className="meta mt-2 px-1">{emptyText}</p>}
     </div>
   );
 }
