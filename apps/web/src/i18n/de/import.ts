@@ -197,7 +197,7 @@ export const importTexts = {
     groupN: 'Rezept {n}',
     groupCount: { one: '{n} Bild', many: '{n} Bilder' },
     suggestion: '{images} Bilder in {groups} Gruppen vorgeschlagen.',
-    moveTo: 'Verschieben nach',
+    moveTo: 'Nach …',
     moveToNew: 'Neues Rezept',
     mergeUp: 'Mit vorherigem Rezept verbinden',
     splitHere: 'Hier ein neues Rezept beginnen',
