@@ -14,7 +14,9 @@ function Loading() {
 function Shell({ fullscreen }: { fullscreen?: boolean }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   useEffect(() => {
     const target = consumeShareTarget();
     if (target) navigate(target, { replace: true });

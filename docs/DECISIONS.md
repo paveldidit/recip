@@ -25,3 +25,9 @@ Kurzformat: **Entscheidung** – Grund – Alternativen.
 16. **Extraktor-Strategie:** das erste vollständige Ergebnis (Zutaten + Schritte) gewinnt, sonst das vollständigste Teilergebnis mit Warnung.
 17. **`/image` lehnt SVG ab** (könnte Skripte enthalten).
 18. **KptnCook:** Teilen-Links leiten auf eine Web-Seite weiter, die laut öffentlichen Berichten nur eine Vorschau enthält. Der Extraktor nutzt nur standardisierte Daten (JSON-LD/Microdata); fehlen sie, leitet die App zum Screenshot-Import. Muss mit einem echten Link geprüft werden (siehe `apps/worker/KPTNCOOK.md`).
+
+## Zufall, Reste, Einkaufsliste
+
+19. **Löschen einzelner Einkaufs-Einträge** per Wischen oder langem Drücken (zeigt einen Löschen-Knopf), ohne zusätzliche Rückfrage. – Schnell mit einer Hand; „Liste leeren“ und „Abgehakte entfernen“ fragen nach.
+20. **Eingabe in der Einkaufsliste** wird zerlegt („200 g Mehl“ → Menge, Einheit, Zutat); freie Einträge wie „Spülmittel“ bleiben Text.
+21. **Resteverwertung nutzt dieselben Filter** wie die Rezeptliste (gemeinsamer Filterzustand); ein späterer Vorratsschrank fließt über `available` ein.
