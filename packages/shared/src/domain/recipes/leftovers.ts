@@ -12,6 +12,8 @@ export interface LeftoverResult {
   recipe: Recipe;
   used: string[];
   missing: string[];
+  /** Required ingredients without a catalog match (cannot be judged; count as slightly missing). */
+  unmatched: number;
   /** Share of mustUse ingredients used (0..1). */
   coverage: number;
   score: number;
@@ -19,8 +21,13 @@ export interface LeftoverResult {
 
 /**
  * Ranks recipes for "Was muss weg?". Primary: how many mustUse ingredients
- * are used; secondary: few missing (staples and available ones don't count).
- * Recipes using none of the ingredients are dropped.
+ * are used (coverage, weight 100); secondary: few missing (weight 3 each;
+ * staples, optional ingredients and `available` ones don't count; unmatched
+ * required lines count half). Recipes using none of the ingredients are dropped.
+ *
+ * Extending with a pantry ("haben wir da"): pass the pantry's ingredient ids as
+ * `input.available`. They are never reported as missing and therefore never
+ * penalised, while `mustUse` still drives the ranking. Nothing else changes.
  */
 export function rankLeftovers(
   recipes: Recipe[],
@@ -41,7 +48,7 @@ export function rankLeftovers(
     const unmatched = recipe.ingredients.filter((i) => !i.optional && !i.ingredientId).length;
     const coverage = used.length / Math.max(1, must.size);
     const score = coverage * 100 - (missing.length + unmatched * 0.5) * 3;
-    out.push({ recipe, used, missing, coverage, score });
+    out.push({ recipe, used, missing, unmatched, coverage, score });
   }
   return out.sort((a, b) => b.score - a.score || a.recipe.title.localeCompare(b.recipe.title, 'de'));
 }
