@@ -170,7 +170,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## 7. Weißer Balken am unteren Bildschirmrand
 
-- **Status:** offen
+- **Status:** in Arbeit (Ursache gefunden, Änderung mit der Farbarbeit abzustimmen)
 - **Datum:** 2026-12-09
 - **Bereich:** gesamte App, installierte Version auf dem Startbildschirm
 - **Beobachtung:** Unter der App ist ein weißer Balken sichtbar, in dem nur die
@@ -197,6 +197,13 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   - Als Ausweg: Hell als Standard lassen und den Balken akzeptieren, wenn nichts davon
     wirkt.
 - **Material:** Der Balken ist auf den Screenshots dieser Sitzung sichtbar.
+- **Ursache (geprüft, soweit ohne Gerät möglich):** Chrome färbt die Navigationsleiste der
+  installierten App mit `theme_color` aus dem Manifest. Dort steht fest Weiß (`#FFFFFF`). Das
+  `theme-color` der Seite, das bei der Statusleiste geholfen hat, wirkt unten nicht. Die Seite
+  selbst ist bis zum Rand in der App-Farbe gezeichnet, Layout und Höhen sind nicht die Ursache
+  (`DECISIONS.md` Nr. 94, Nr. 61 korrigiert).
+- **Nicht behoben:** Die Abhilfe ist eine andere Farbe im Manifest (`brand.ts`). Das gehört zur
+  Farbarbeit und ist noch abzustimmen. Das Manifest kennt nur eine Farbe für hell und dunkel.
 
 ## 8. Kochmodus: Butter erscheint bei einem Schritt, in dem sie nicht vorkommt
 
