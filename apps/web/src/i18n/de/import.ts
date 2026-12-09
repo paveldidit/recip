@@ -181,6 +181,8 @@ export const importTexts = {
     stepsHint: 'Ein Schritt pro Zeile.',
     textsChanged: 'Eure Änderungen an den Textfeldern werden überschrieben, sobald ihr eine Zeile neu zuordnet.',
     uncertain: 'Menge prüfen',
+    textUncertain: 'Text prüfen',
+    titleUncertain: 'Die Texterkennung war bei einer Titelzeile unsicher. Bitte den Titel mit dem Bild vergleichen, Fehler korrigieren oder die Zeile oben auf „Ignorieren“ setzen.',
     uncertainHint: {
       one: 'In einer Zeile war ein Bruch nicht lesbar. reciP hat ½ eingesetzt, bitte mit dem Bild vergleichen. Im Rezept bleibt die Menge als „Menge geraten“ markiert, bis ihr die Zeile ändert.',
       many: 'In {n} Zeilen war ein Bruch nicht lesbar. reciP hat ½ eingesetzt, bitte mit dem Bild vergleichen. Im Rezept bleiben diese Mengen als „Menge geraten“ markiert, bis ihr die Zeilen ändert.',

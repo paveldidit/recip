@@ -14,7 +14,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## 1. Titel eines importierten Rezepts wird nicht richtig erkannt
 
-- **Status:** offen
+- **Status:** erledigt (bis auf die Erkennung von hellem Text auf Fotos)
 - **Datum:** 2026-12-09
 - **Bereich:** Import über „Screenshots importieren“, Schritt „Zeilen zuordnen“
 - **Beobachtung:** Der Titel steht im Originalscreenshot zweizeilig, in großer Schrift
@@ -35,6 +35,15 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   Schrittansicht mit Zutaten pro Schritt) liegen dem Chat bei, nicht im Repository.
 - **Noch zu klären:** Ob es hilft, die Titelzeilen beim Import automatisch zu einem
   Titel zusammenzufassen und bei unsicherer Erkennung zu markieren.
+- **Umsetzung:** Titelzeilen werden zu einem Titel zusammengefasst, eine unsicher gelesene
+  Zeile zeigt „Text prüfen“, das Titelfeld einen Hinweis (`DECISIONS.md` Nr. 72). Geratene
+  Brüche bleiben im Rezept markiert (Nr. 71). Brüche in kleiner Schrift werden gelesen, wenn
+  die Texterkennung sie als hoch-/tiefgestellte Ziffern liefert, weitere verstümmelte Formen
+  („Y,“, „1%;“) werden als geratenes ½ markiert.
+- **Offen:** Heller Text auf Fotos wird weiterhin schlecht erkannt. Allgemeine
+  Vorverarbeitung (Kontrast, Vergrößern) hat in einem Test nichts gebracht, eine
+  Weiß-Maske für den oberen Bildbereich wäre möglich (Nr. 73), braucht aber echte Screenshots
+  zum Prüfen.
 
 ## 2. Bildauswahl: Zurückscrollen auf dem Bild nicht möglich
 
@@ -163,7 +172,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## 8. Kochmodus: Butter erscheint bei einem Schritt, in dem sie nicht vorkommt
 
-- **Status:** offen
+- **Status:** erledigt
 - **Datum:** 2026-12-09
 - **Bereich:** Kochmodus, Kasten „Dafür brauchst du“ (Schritt 3 von 15)
 - **Beobachtung:** Der Schritt lautet „Süßkartoffel schälen und in Stücke schneiden.“
@@ -198,3 +207,11 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   - Ob das Zusatzwort im Synonym überhaupt als eigener Suchbegriff gelten soll.
 - **Material:** Screenshot des Kochmodus und Screenshot des Originals (Zutatenliste mit
   Mengen) liegen dem Chat bei.
+- **Umsetzung:** Für den Kochmodus zählt bei Namen aus mehreren Wörtern nur noch das
+  Hauptwort als eigener Suchbegriff, keine Form- oder Zubereitungswörter wie „Stücke“,
+  „zum Braten“ oder „gemahlen“ (`DECISIONS.md` Nr. 69). Cashewmus und ähnliche Produkte
+  (Kokosmus, Sardellenpaste, Balsamicocreme) sind eigene Zutaten (Nr. 70). Geratene Mengen
+  bleiben in Zutatenliste, Kochmodus und Editor als „Menge geraten“ markiert, bis die Zeile
+  geändert wird (Nr. 71). Bereits importierte Rezepte haben die Markierung nicht; dort die
+  Mengen einmal von Hand prüfen und das Rezept mit Cashewmus einmal im Editor speichern, damit
+  sie neu zugeordnet wird.

@@ -26,6 +26,12 @@ describe('repairOcrFractions', () => {
     expect(repairOcrFractions('/, TL Kreuzkümmel')).toEqual({ text: '½ TL Kreuzkümmel', uncertain: true });
     expect(repairOcrFractions('17/2 Paprika')).toEqual({ text: '1 ½ Paprika', uncertain: true });
     expect(repairOcrFractions('11/; Zucchini')).toEqual({ text: '1 ½ Zucchini', uncertain: true });
+    // shapes seen when OCR-ing small fractions in a self-made test image
+    expect(repairOcrFractions('Y, Zitrone')).toEqual({ text: '½ Zitrone', uncertain: true });
+    expect(repairOcrFractions('v, TL Chiliflocken')).toEqual({ text: '½ TL Chiliflocken', uncertain: true });
+    expect(repairOcrFractions('1%; Möhren')).toEqual({ text: '1 ½ Möhren', uncertain: true });
+    expect(repairOcrFractions('Yoghurt 150 g')).toEqual({ text: 'Yoghurt 150 g' });
+    expect(repairOcrFractions('v. a. frisch')).toEqual({ text: 'v. a. frisch' });
   });
 
   it('reads small fractions written with superscript/subscript digits or a fraction slash', () => {

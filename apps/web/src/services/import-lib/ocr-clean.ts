@@ -82,8 +82,11 @@ export function repairOcrFractions(line: string): RepairedLine {
   if (mixed) {
     return { text: `${mixed[1]} ½ ${t.slice(mixed[0].length)}`, uncertain: true };
   }
-  // plain broken fraction: "1/, Zitrone", "/, Gurke", "1/; TL Chili"
-  const plain = /^(?:[1l|]?\/)[,;.:]\s*(?=\S)/.exec(t);
+  // whole number + fraction read as a percent sign: "1%; Möhren", "2 % Gurken"
+  const percent = /^(\d)\s?%[,;.:]?\s+(?=\S)/.exec(t);
+  if (percent) return { text: `${percent[1]} ½ ${t.slice(percent[0].length)}`, uncertain: true };
+  // plain broken fraction: "1/, Zitrone", "/, Gurke", "1/; TL Chili", "Y, Zitrone", "v, TL Chili", "%, Gurke"
+  const plain = /^(?:(?:[1l|]?\/)[,;.:]|(?:[Yv¥][,;]|%[,;]?)(?=\s))\s*(?=\S)/.exec(t);
   if (plain) return { text: `½ ${t.slice(plain[0].length)}`, uncertain: true };
   return { text: t };
 }
@@ -94,4 +97,23 @@ export function repairOcrFractions(line: string): RepairedLine {
  */
 export function repairOcrUmlauts(line: string): string {
   return line.replace(/\p{L}*ii\p{L}*/gu, (w) => (/^(shii|hawaii|radii)/i.test(w) || /^\p{Lu}+$/u.test(w) ? w : w.replace(/(?<=\p{L})ii(?=\p{L})/gu, 'ü')));
+}
+
+/** Single letters that are real words in titles ("Pasta à la …", "Brot & Butter"). */
+const SINGLE_OK = new Set(['a', 'à', 'e', 'o', 'y', '&', '+']);
+
+/**
+ * Does an OCR line look misread? Used to mark title lines: many special characters, stray single
+ * letters ("Kar t ffel n") or digits inside words ("K4rtoffeln"). Normal titles with numbers
+ * ("3-Zutaten-Brot") are not flagged.
+ */
+export function looksGarbled(text: string): boolean {
+  const t = text.trim();
+  if (!t) return false;
+  const visible = t.replace(/\s+/g, '');
+  const special = visible.replace(/[\p{L}\d\-'’(),.!?:&+]/gu, '').length;
+  if (special / visible.length > 0.1) return true;
+  const tokens = t.split(/\s+/).map((w) => w.replace(/^[^\p{L}\d&+]+|[^\p{L}\d&+]+$/gu, '')).filter(Boolean);
+  if (tokens.some((w) => w.length === 1 && /\p{L}/u.test(w) && !SINGLE_OK.has(w.toLowerCase()))) return true;
+  return tokens.some((w) => w.split(/[-–]/).some((p) => /\p{L}/u.test(p) && /\d/.test(p) && !/^\d+(er|x|g|kg|ml|l)$/i.test(p)));
 }
