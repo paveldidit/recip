@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, ScanText, Sparkles, X } from 'lucide-react';
 import type { ImportedRecipe } from '@recip/shared';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../i18n';
 import { AI_ISSUE, ai, aiErrorCode, useAiCapability } from '../../services/ai';
 import { assembleRecipe, recognizeScreenshots, saveScreenshotRecipe } from '../../services/import';
@@ -14,6 +14,7 @@ import { cx } from '../../ui/cx';
 import { CropTool, type PickedImage } from './components/CropTool';
 import { PasteImagesButton } from './components/PasteImagesButton';
 import { usePastedImages } from '../../services/clipboard';
+import { takeSharedFiles } from '../../services/shared-files';
 
 type Step = 'pick' | 'ocr' | 'ai' | 'assign';
 
@@ -58,6 +59,18 @@ export default function ScreenshotImportPage() {
   );
 
   usePastedImages((files) => addFiles(files), step === 'pick');
+
+  // Images shared from another app ("Teilen → reciP" on Android).
+  const [params, setParams] = useSearchParams();
+  const shared = params.has('shared');
+  const sharedTaken = useRef(false);
+  useEffect(() => {
+    if (!shared || sharedTaken.current) return;
+    sharedTaken.current = true;
+    setParams({}, { replace: true });
+    void takeSharedFiles().then((files) => addFiles(files));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per share
+  }, [shared]);
 
   function addFiles(list: FileList | File[] | null) {
     if (!list?.length) return;

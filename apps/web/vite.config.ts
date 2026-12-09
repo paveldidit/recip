@@ -54,16 +54,19 @@ export default defineConfig({
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
-        // Android: "Teilen → reciP". The app reads ?share-url/&share-text on start.
+        // Android: "Teilen → reciP" for links and images. The POST is answered by the
+        // service worker (public/share-target-sw.js), which redirects to ?share-target=1&…
         share_target: {
-          action: `${base}?share-target=1`,
-          method: 'GET',
-          params: { title: 'share-title', text: 'share-text', url: 'share-url' },
+          action: `${base}share-target`,
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: { title: 'title', text: 'text', url: 'url', files: [{ name: 'images', accept: ['image/*'] }] },
         },
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         navigateFallback: `${base}index.html`,
+        importScripts: ['share-target-sw.js'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         // OCR language data is cached at runtime when first needed.
         runtimeCaching: [
