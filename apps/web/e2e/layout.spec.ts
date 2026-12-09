@@ -38,6 +38,7 @@ for (const s of screens) {
     const id = page.url().split('/recipes/')[1]!.split(/[/?]/)[0]!;
 
     // all five items of the bottom bar fit, each with its word (U33)
+    await page.goto('./#/shopping');
     const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
     for (const word of ['Rezepte', 'Zufall', 'Reste', 'Einkauf', 'Mehr']) {
       const link = nav.getByRole('link', { name: word });
