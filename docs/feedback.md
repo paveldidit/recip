@@ -147,10 +147,11 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   Navigationsleiste von Android lasse sich aus einer Web-App nicht zuverlässig
   einfärben. Das war eine Annahme, keine Prüfung. Der Eintrag erwähnt nicht,
   dass der Balken auf dem Pixel 9 trotzdem stört.
+- **Getestet:** Der Balken ist im Dunkelmodus (Handy und App) weiß und im Hellmodus
+  ebenfalls deutlich als eigener Streifen erkennbar, nur mit weniger Farbunterschied.
+  Die Ursache liegt also nicht an der Hell/Dunkel-Einstellung, sondern daran, dass
+  der Streifen unter der App nie die App-Farbe hat.
 - **Ideen zum Prüfen (nichts davon ausprobiert):**
-  - Ob die Farbe der Leiste von der Systemeinstellung des Handys (hell/dunkel) abhängt
-    und nicht von der Einstellung in der App. Der Balken ist möglicherweise nur weiß,
-    wenn das Handy hell eingestellt ist, die App aber dunkel.
   - `theme-color` getrennt für hell und dunkel angeben (`media`-Attribut), damit es
     zur Systemeinstellung passt.
   - Die App bis unter die Systemleiste zeichnen (Vollbild-Layout mit
