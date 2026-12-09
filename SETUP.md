@@ -137,10 +137,18 @@ einen winzigen Helfer („Worker“) bei Cloudflare. Er speichert nichts und ist
 
 ### 6.2 API-Token für GitHub
 
-1. Oben rechts auf das Personen-Symbol → **Profile** → links **API Tokens**.
-2. **Create Token** → bei **Edit Cloudflare Workers** auf **Use template** klicken.
-3. **Account Resources:** dein Konto auswählen. **Zone Resources:** **All zones** (wird nicht benutzt, ist aber Pflicht).
-4. **Continue to summary** → **Create Token** → Token kopieren.
+1. In Cloudflare links **Manage Account** → **Account API Tokens** öffnen (oder oben rechts
+   Personen-Symbol → **Profile** → **API Tokens**) → **Create Token**.
+2. **Token name:** z. B. `recip-github-deploy`.
+3. **Permission policies:** die Vorlage **Edit Cloudflare Workers** wählen – nicht „Full account“ oder
+   „Write all resources“, die geben viel zu viele Rechte. Fragt Cloudflare nach Konto oder Zonen:
+   dein Konto auswählen, bei Zonen **All zones**.
+4. **Token expiration:** **No expiration** (bequem) oder **1 year** (dann nach einem Jahr erneuern).
+5. **Client IP address filtering:** leer lassen – GitHub nutzt wechselnde Adressen.
+6. **Continue to summary** → **Create Token** → Token sofort kopieren (er wird nur einmal angezeigt).
+
+Bricht das Veröffentlichen in 6.3 später mit „Authentication error“ ab, den Token stattdessen über
+**Profile → API Tokens** (Personen-Symbol oben rechts) mit derselben Vorlage erstellen.
 
 ### 6.3 Geheimnisse in GitHub hinterlegen
 
