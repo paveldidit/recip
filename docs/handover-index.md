@@ -31,6 +31,18 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
    bleibt die Leiste hell (Nr. 94).
 4. **`README.md` und `SETUP.md`:** Anrede („du“) noch nicht geprüft.
 5. **Aufräumen:** `handover-2026-12.md` überarbeiten, beantwortete Entscheidungen markieren.
+6. **Rückmeldungen aus einem Sammel-Chat („INPUT“, noch nicht umgesetzt, nichts gepusht):**
+   - **Zähler „1 von 1 fertig“ in der Import-Warteschlange** (`ImportHubPage.tsx`, `InboxPage.tsx`,
+     `JobList.tsx`, Text `t.import.queue.summary`). „Fertig“ zählt auch Fehlschläge, Duplikate und
+     Einträge zur Prüfung, und der Zähler bleibt stehen, bis jemand „Liste leeren“ drückt.
+     Vorschlag: Zähler nur zeigen, solange etwas läuft oder wartet, bei einem einzelnen Auftrag gar nicht,
+     am Ende ein Ergebnis nennen („Importiert“, „1 zu prüfen“) mit Link zum Rezept oder Posteingang.
+   - **Rezepte im Auswahlmodus löschen** (`RecipeListPage.tsx`). Die untere Leiste hat nur „Zu Sammlung
+     hinzufügen“. Vorschlag: „Löschen“ mit Rückfrage („3 Rezepte in den Papierkorb verschieben?“), danach
+     endet der Auswahlmodus. `deleteRecipe` und der Papierkorb (30 Tage) gibt es schon.
+     **Offene Entscheidung der Nutzer:** zweiter Knopf neben „Zu Sammlung hinzufügen“ oder ein „Mehr“-Menü?
+   - Der Chat wartete auf das Zeichen, dass die Sammlung komplett ist. Vor dem Umsetzen nachfragen,
+     ob weitere Punkte dazukommen.
 
 ## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
 
