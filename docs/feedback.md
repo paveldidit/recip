@@ -173,16 +173,28 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   Original steht 1 ⅓. Das ist eine der Mengen, bei denen der Import den Bruch nicht
   lesen konnte und ½ eingesetzt hat (siehe Eintrag 1). Die Menge ist damit falsch,
   und der Hinweis „Menge prüfen“ ist im Kochmodus nicht mehr sichtbar.
-- **Stand im Code (nur gelesen):** Die Zuordnung (`ingredientsForStep` in
-  `packages/shared/src/domain/recipes/step-ingredients.ts`) vergleicht nur die
-  Wörter des Schritttextes mit Zutatennamen und Synonymen. Im Schritttext steht kein
-  Wort, das zu Butter passt, und der Katalog-Eintrag „Butter“ hat kein Synonym wie
-  „Stück“ oder „schneiden“. Aus dem Code allein lässt sich der Treffer deshalb nicht
-  erklären.
+- **Ursache (aus Code und Katalog abgeleitet, Nachvollzug der Regeln, nicht in der App nachgestellt):** Die Bearbeitung zeigt
+  den Schritttext und die Zutatenzeile „30g Butter“ richtig. Der Fehler liegt in der
+  Zuordnung im Kochmodus (`ingredientsForStep` in
+  `packages/shared/src/domain/recipes/step-ingredients.ts`). Der Katalog-Eintrag
+  „Butter“ (`ingredients.base.json`) hat das Synonym „butter in stücken“. Die Zuordnung
+  nimmt bei Namen mit mehreren Wörtern zusätzlich das letzte Wort allein als Suchbegriff.
+  Aus „butter in stücken“ wird so „stücken“. Der Schritt enthält „Stücke“, das passt
+  zu „stücken“, und Butter wird angezeigt. Dasselbe kann bei anderen Synonymen mit
+  Mengen- oder Formwörtern am Ende passieren.
+- **Weitere Auffälligkeiten aus den Screenshots der Bearbeitung:**
+  - Mengen mit falschem Bruch (Import hat ½ eingesetzt, Original in Klammern):
+    Zitrone ½ (¼), Süßkartoffeln 1 ½ (1 ⅓), Chiliflocken ½ TL (¼ TL). Das sind
+    drei der fünf gemeldeten Zeilen. In der Zutatenliste ist nicht gekennzeichnet,
+    welche Mengen geraten sind.
+  - „15g Cashewmus“ wird dem Katalogeintrag „Cashewkerne“ zugeordnet (Hinweis „→
+    Cashewkerne“). Cashewmus ist eine andere Zutat. Ursache: „cashewmus“ steht als
+    Synonym bei Cashewkerne. Das wirkt sich auf Einkaufsliste und Vorräte aus.
+  - Zutatenzeilen sind uneinheitlich geschrieben („30g“, „2EL“, „4 EL“). Die Vorschau
+    erkennt sie trotzdem richtig.
 - **Zu prüfen:**
-  - Rezept in der Bearbeitung öffnen: Steht der Schritttext dort ebenfalls nur als ein
-    Satz, oder ist mehr Text dabei (z. B. durch die Zusammenführung der Screenshots)?
-  - Wie die Zutatenzeile „Butter“ gespeichert ist (Name, Katalog-Zuordnung).
-  - Ob es noch weitere Schritte mit unpassenden Zutaten gibt.
+  - Ob es weitere Katalog-Synonyme gibt, die auf Wörter enden, die in Schritttexten
+    häufig vorkommen (Stücke, Scheiben, Würfel).
+  - Ob das Zusatzwort im Synonym überhaupt als eigener Suchbegriff gelten soll.
 - **Material:** Screenshot des Kochmodus und Screenshot des Originals (Zutatenliste mit
   Mengen) liegen dem Chat bei.
