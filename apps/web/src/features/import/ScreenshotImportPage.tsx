@@ -156,7 +156,7 @@ export default function ScreenshotImportPage() {
 
       {step === 'pick' && (
         <div className="space-y-4">
-          <p className="text-muted">{t.import.screenshot.intro}</p>
+          <p className="text-muted">{canAi ? t.import.screenshot.introAi : t.import.screenshot.intro}</p>
           <input ref={input} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => addFiles(e.target.files)} />
 
           {images.length === 0 ? (

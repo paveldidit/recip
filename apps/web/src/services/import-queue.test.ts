@@ -22,6 +22,9 @@ import {
 } from './import-queue';
 import { planUrlList, acceptCleanInboxRecipes } from './import';
 import { setOcrEngine } from './ocr';
+import { setAiService, ai as defaultAi } from './ai';
+import { setImageService, images } from './images';
+import type { AiService } from '@recip/shared';
 
 function recipe(title: string, extra: Partial<ImportedRecipe> = {}): ImportedRecipe {
   return {
@@ -214,6 +217,61 @@ describe('import queue', () => {
     const jobs = await db.importJobs.toArray();
     expect(max).toBe(1);
     expect(jobs.every((j) => j.status === 'failed' && j.images?.length === 1)).toBe(true);
+  });
+
+  it('uses the AI when asked, keeps the cut-out photo and drops the blobs', async () => {
+    const original = defaultAi;
+    const prevImages = images();
+    const saved: Blob[] = [];
+    setImageService({
+      ...prevImages,
+      saveRecipeImage: async (_id, blob) => {
+        saved.push(blob);
+        return { image: 'img.webp', imageThumb: 'img-thumb.webp', imagePlaceholder: '' };
+      },
+    });
+    const recipeFromImages = vi.fn(async () => recipe('KI-Pfanne', { extractor: 'ai-images' }));
+    setAiService({ ...original, recipeFromImages } as AiService);
+    setOcrEngine(async () => {
+      throw new Error('OCR must not run');
+    });
+    const photo = new Blob(['photo']);
+    try {
+      await enqueueScreenshotGroups([{ blobs: [new Blob(['a'])], photo, useAi: true }]);
+      await whenQueueIdle();
+    } finally {
+      setAiService(original);
+      setImageService(prevImages);
+    }
+    const [job] = await db.importJobs.toArray();
+    expect(job?.status).toBe('review');
+    expect(job?.images).toBeUndefined();
+    expect(job?.photo).toBeUndefined();
+    const [rec] = await repos.recipes.all();
+    expect(rec?.title).toBe('KI-Pfanne');
+    expect(rec?.image).toBe('img.webp');
+    expect(rec?.issues).toContain('ai-unchecked');
+    expect(saved).toHaveLength(1); // the stored photo (jsdom's IndexedDB clones Blobs as plain objects)
+  });
+
+  it('falls back to on-device OCR when the AI fails', async () => {
+    const original = defaultAi;
+    setAiService({
+      ...original,
+      recipeFromImages: async () => {
+        throw new Error('offline');
+      },
+    } as AiService);
+    setOcrEngine(async () => [['Pilzpfanne', '250 g Champignons', 'Zubereitung', '1. Braten.']]);
+    try {
+      await enqueueScreenshotGroups([{ blobs: [new Blob(['a'])], useAi: true }]);
+      await whenQueueIdle();
+    } finally {
+      setAiService(original);
+    }
+    const [rec] = await repos.recipes.all();
+    expect(rec?.title).toBe('Pilzpfanne');
+    expect(rec?.issues).toContain('ocr-unchecked');
   });
 
   it('clears the list', async () => {

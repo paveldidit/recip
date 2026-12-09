@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ImagePlus, Merge, Scissors, X } from 'lucide-react';
+import { Crop, ImagePlus, Merge, Scissors, Trash2, X } from 'lucide-react';
 import { fmt, plural, t } from '../../i18n';
 import { enqueueScreenshotGroups } from '../../services/import-queue';
 import { DEFAULT_GROUP_GAP_MS, groupScreenshots, mergeWithPrevious, moveImage, splitGroup } from '../../services/import-lib/grouping';
-import { Button, IconButton, Page, PageHeader, toast } from '../../ui';
+import { useAiCapability } from '../../services/ai';
+import { Button, IconButton, Page, PageHeader, Sheet, toast } from '../../ui';
+import { Toggle } from '../../ui/Field';
+import { CropTool } from './components/CropTool';
 import { JobList } from './components/JobList';
 
 interface Shot {
@@ -22,10 +25,27 @@ export default function ScreenshotBatchPage() {
   const [groups, setGroups] = useState<Shot[][]>([]);
   const [gapSec, setGapSec] = useState(DEFAULT_GROUP_GAP_MS / 1000);
   const [busy, setBusy] = useState(false);
+  /** Cut-out dish photos, remembered by the screenshot they come from (survives regrouping). */
+  const [photos, setPhotos] = useState<Record<string, Blob>>({});
+  const [cropFor, setCropFor] = useState<number>();
+  const canAi = useAiCapability('recipe-from-images');
+  const [useAi, setUseAi] = useState(true);
   const input = useRef<HTMLInputElement>(null);
   const urls = useRef<string[]>([]);
+  const photoUrls = useMemo(() => Object.fromEntries(Object.entries(photos).map(([id, b]) => [id, URL.createObjectURL(b)])), [photos]);
 
   useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+  useEffect(() => () => Object.values(photoUrls).forEach((u) => URL.revokeObjectURL(u)), [photoUrls]);
+
+  /** Photo for a group: the first cut-out whose source screenshot is in the group. */
+  const photoOf = (group: Shot[]) => group.map((s) => s.id).find((id) => photos[id]);
+  const setGroupPhoto = (group: Shot[], blob: Blob | undefined, sourceId?: string) =>
+    setPhotos((p) => {
+      const next = { ...p };
+      for (const s of group) delete next[s.id];
+      if (blob && sourceId) next[sourceId] = blob;
+      return next;
+    });
 
   function addFiles(list: FileList | null) {
     if (!list?.length) return;
@@ -57,10 +77,16 @@ export default function ScreenshotBatchPage() {
   async function start() {
     setBusy(true);
     try {
-      await enqueueScreenshotGroups(groups.map((g) => ({ blobs: g.map((s) => s.file) })));
+      await enqueueScreenshotGroups(
+        groups.map((g) => {
+          const photoId = photoOf(g);
+          return { blobs: g.map((s) => s.file), ...(photoId ? { photo: photos[photoId] } : {}), ...(canAi && useAi ? { useAi: true } : {}) };
+        }),
+      );
       toast(t.import.batch.started);
       setShots([]);
       setGroups([]);
+      setPhotos({});
     } finally {
       setBusy(false);
     }
@@ -155,17 +181,52 @@ export default function ScreenshotBatchPage() {
                   </li>
                 ))}
               </ul>
+              <div className="mt-2 flex items-center gap-2">
+                {photoOf(group) ? (
+                  <>
+                    <img src={photoUrls[photoOf(group)!]} alt={t.import.batch.photoAlt} className="h-12 w-16 rounded-control object-cover" />
+                    <Button variant="ghost" size="sm" icon={Crop} onClick={() => setCropFor(gi)}>
+                      {t.import.batch.photoChange}
+                    </Button>
+                    <IconButton icon={Trash2} label={t.import.batch.photoRemove} onClick={() => setGroupPhoto(group, undefined)} />
+                  </>
+                ) : (
+                  <Button variant="ghost" size="sm" icon={Crop} onClick={() => setCropFor(gi)}>
+                    {t.import.batch.photo}
+                  </Button>
+                )}
+              </div>
             </section>
           ))}
+
+          {canAi && <Toggle checked={useAi} onChange={setUseAi} label={t.ai.fromImages} description={t.import.batch.aiHint} />}
 
           <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
             {t.import.screenshot.addMore}
           </Button>
-          <p className="meta">{t.import.batch.ocrNote}</p>
+          <p className="meta">{canAi && useAi ? t.import.batch.aiNote : t.import.batch.ocrNote}</p>
           <Button size="lg" block disabled={busy || groups.length === 0} onClick={() => void start()}>
             {plural(t.import.batch.start, groups.length)}
           </Button>
         </div>
+      )}
+
+      {cropFor !== undefined && groups[cropFor] && (
+        <Sheet open onClose={() => setCropFor(undefined)} title={fmt(t.import.batch.photoTitle, { n: cropFor + 1 })}>
+          <div className="pb-4">
+            <CropTool
+              images={groups[cropFor]!.map((s) => ({ id: s.id, file: s.file, url: s.url }))}
+              value={(() => {
+                const id = photoOf(groups[cropFor]!);
+                return id ? photos[id] : undefined;
+              })()}
+              onChange={(blob, sourceId) => setGroupPhoto(groups[cropFor]!, blob, sourceId)}
+            />
+            <Button block className="mt-4" onClick={() => setCropFor(undefined)}>
+              {t.common.done}
+            </Button>
+          </div>
+        </Sheet>
       )}
 
       <section className="mt-8" aria-label={t.import.batch.queueTitle}>

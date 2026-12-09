@@ -40,6 +40,10 @@ export interface ImportJob {
   url?: string;
   /** Local image blobs for screenshot jobs. */
   images?: Blob[];
+  /** Dish photo cut out of one of the screenshots (screenshot jobs). */
+  photo?: Blob;
+  /** Recognise with the AI instead of on-device OCR (falls back to OCR). */
+  useAi?: boolean;
   status: ImportJobStatus;
   createdAt: string;
   updatedAt: string;

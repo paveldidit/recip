@@ -18,7 +18,16 @@ const MIN = 0.04;
  * Drag a rectangle on one of the screenshots to cut out the dish photo.
  * Pointer events work for touch and mouse; the frame is free or fixed 4:3.
  */
-export function CropTool({ images, value, onChange }: { images: PickedImage[]; value: Blob | undefined; onChange: (blob: Blob | undefined) => void }) {
+export function CropTool({
+  images,
+  value,
+  onChange,
+}: {
+  images: PickedImage[];
+  value: Blob | undefined;
+  /** `sourceId`: the screenshot the photo was cut from. */
+  onChange: (blob: Blob | undefined, sourceId?: string) => void;
+}) {
   const [sourceId, setSourceId] = useState(images[0]?.id);
   const [fixedRatio, setFixedRatio] = useState(false);
   const [rect, setRect] = useState<CropRect>();
@@ -83,7 +92,7 @@ export function CropTool({ images, value, onChange }: { images: PickedImage[]; v
     }
     setRect(r);
     try {
-      onChange(await cropImage(source.file, r));
+      onChange(await cropImage(source.file, r), source.id);
     } catch {
       onChange(undefined);
     }

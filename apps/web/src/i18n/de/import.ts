@@ -146,6 +146,7 @@ export const importTexts = {
   screenshot: {
     title: 'Screenshots importieren',
     intro: 'Wählt die Screenshots eines Rezepts. Der Text wird auf eurem Gerät erkannt – nichts wird hochgeladen.',
+    introAi: 'Wählt die Screenshots eines Rezepts. Ihr könnt den Text auf eurem Gerät erkennen lassen (nichts wird hochgeladen) oder mit der KI.',
     pick: 'Screenshots wählen',
     addMore: 'Weitere hinzufügen',
     moveUp: 'Nach oben',
@@ -210,5 +211,12 @@ export const importTexts = {
     started: 'Gestartet. Die Rezepte erscheinen nach und nach im Posteingang.',
     ocrNote: 'Die Texterkennung läuft Rezept für Rezept. Lasst die App dafür geöffnet; unterbrochene Aufträge machen beim nächsten Start weiter.',
     queueTitle: 'Fortschritt',
+    photo: 'Foto ausschneiden',
+    photoChange: 'Foto ändern',
+    photoRemove: 'Foto entfernen',
+    photoAlt: 'Ausgeschnittenes Foto',
+    photoTitle: 'Foto für Rezept {n}',
+    aiHint: 'Die Screenshots werden an die KI geschickt – meist genauer als die Erkennung auf dem Gerät. Klappt das nicht, erkennt reciP sie auf dem Gerät.',
+    aiNote: 'Die Rezepte werden nacheinander von der KI erkannt. Lasst die App dafür geöffnet; unterbrochene Aufträge machen beim nächsten Start weiter.',
   },
 };

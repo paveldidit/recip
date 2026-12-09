@@ -9,6 +9,7 @@ import { assembleRecipe, classifyLines } from './import-lib/classify-lines';
 import { mergeOcrPages } from './import-lib/ocr-merge';
 import { isKptnCookUrl } from './import-lib/links';
 import { useLive } from './live';
+import { AI_ISSUE, ai } from './ai';
 
 export type { ImportJob, ImportJobStatus } from '../data/db';
 
@@ -163,6 +164,20 @@ async function runUrl(job: ImportJob): Promise<void> {
   await finish(job.id, rec.issues?.length ? 'review' : 'imported', { attempts, recipeId: rec.id, title: rec.title }, ['error', 'errorCode']);
 }
 
+async function recognizeOnDevice(job: ImportJob, blobs: Blob[]): Promise<ImportedRecipe> {
+  const pages = await recognizeImages(blobs);
+  const lines = mergeOcrPages(pages);
+  const result = classifyLines(lines);
+  const asm = assembleRecipe(result.lines);
+  return {
+    title: job.title?.trim() || asm.title || lines[0] || t.import.untitledOcr,
+    ingredients: asm.ingredients.map((text) => ({ text })),
+    steps: asm.steps,
+    extractor: 'ocr',
+    ...(result.servings ? { servings: result.servings } : {}),
+  };
+}
+
 async function runScreenshots(job: ImportJob): Promise<void> {
   const attempts = job.attempts + 1;
   const blobs = job.images ?? [];
@@ -170,21 +185,21 @@ async function runScreenshots(job: ImportJob): Promise<void> {
     await finish(job.id, 'failed', { attempts, errorCode: 'no-images' });
     return;
   }
-  const pages = await recognizeImages(blobs);
-  const lines = mergeOcrPages(pages);
-  const result = classifyLines(lines);
-  const asm = assembleRecipe(result.lines);
-  const title = job.title?.trim() || asm.title || lines[0] || t.import.untitledOcr;
-  const imported: ImportedRecipe = {
-    title,
-    ingredients: asm.ingredients.map((text) => ({ text })),
-    steps: asm.steps,
-    extractor: 'ocr',
-    ...(result.servings ? { servings: result.servings } : {}),
-  };
-  const rec = await saveImportedRecipe(imported, { extraIssues: [OCR_ISSUE] });
+  let imported: ImportedRecipe | undefined;
+  let issue = OCR_ISSUE;
+  if (job.useAi) {
+    try {
+      imported = await ai.recipeFromImages(blobs);
+      if (job.title?.trim()) imported = { ...imported, title: job.title.trim() };
+      issue = AI_ISSUE;
+    } catch {
+      // AI unavailable, offline or no recipe found → on-device OCR as fallback
+    }
+  }
+  imported ??= await recognizeOnDevice(job, blobs);
+  const rec = await saveImportedRecipe(imported, { extraIssues: [issue], ...(job.photo ? { imageBlob: job.photo } : {}) });
   // blobs are only needed until the recipe exists
-  await finish(job.id, 'review', { attempts, recipeId: rec.id, title: rec.title }, ['images', 'error', 'errorCode']);
+  await finish(job.id, 'review', { attempts, recipeId: rec.id, title: rec.title }, ['images', 'photo', 'error', 'errorCode']);
 }
 
 async function run(job: ImportJob): Promise<void> {
@@ -242,6 +257,8 @@ export async function enqueueUrls(urls: string[]): Promise<{ batchId: string; qu
 export interface ScreenshotGroup {
   blobs: Blob[];
   title?: string;
+  photo?: Blob;
+  useAi?: boolean;
 }
 
 /** One job per recipe; the screenshots stay in the job until it is done. */
@@ -257,6 +274,8 @@ export async function enqueueScreenshotGroups(groups: ScreenshotGroup[]): Promis
       kind: 'screenshots',
       images: g.blobs,
       ...(g.title ? { title: g.title } : {}),
+      ...(g.photo ? { photo: g.photo } : {}),
+      ...(g.useAi ? { useAi: true } : {}),
       status: 'queued',
       createdAt: new Date(base + i).toISOString(),
       updatedAt: stamp,
