@@ -104,6 +104,9 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   ausgelegt.
 - **Entschieden:** Fotos müssen auch direkt aus der App aufgenommen werden können, nicht
   nur als vorhandene Datei gewählt. Das gilt für den Einzel- und den Stapel-Import.
+  Getestet auf dem Pixel 9 (Chrome, installierte App): Die Dateiauswahl bietet keine
+  Kamera an, es lassen sich nur vorhandene Fotos wählen. Die Kamera braucht also
+  eine eigene Schaltfläche.
 - **Offene Fragen:**
   - Reicht die Texterkennung für fotografierte Seiten? Kochbuchseiten haben oft mehrere
     Spalten, Zutaten neben der Zubereitung, Zierschrift, Schatten und gewölbtes Papier.
