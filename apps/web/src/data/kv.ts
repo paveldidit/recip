@@ -23,6 +23,8 @@ export interface LocalSettings {
   listView: 'list' | 'grid';
   sortId: string;
   offlineAllImages: boolean;
+  /** Show German catalog names for ingredients of non-German recipes (display + shopping list). */
+  germanIngredients: boolean;
 }
 
 export const localDefaults: Omit<LocalSettings, 'deviceId'> = {
@@ -33,6 +35,7 @@ export const localDefaults: Omit<LocalSettings, 'deviceId'> = {
   listView: 'list',
   sortId: 'recent',
   offlineAllImages: false,
+  germanIngredients: true,
 };
 
 export async function getLocal<K extends keyof LocalSettings>(key: K): Promise<LocalSettings[K] | undefined> {

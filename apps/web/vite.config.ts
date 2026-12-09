@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { brand, brandCss } from '@recip/shared/brand';
+import { brand, brandCss, themeBootScript } from '@recip/shared/brand';
 
 /**
  * Base path: GitHub Pages serves the app under https://<user>.github.io/<repo>/.
@@ -10,13 +10,16 @@ import { brand, brandCss } from '@recip/shared/brand';
  */
 const base = process.env.BASE_PATH ?? '/';
 
-/** Injects the design tokens from brand.ts into index.html (no flash, works offline). */
+/**
+ * Injects the design tokens from brand.ts into index.html, plus the script that applies
+ * the saved light/dark choice before the first paint (no flash, works offline).
+ */
 function brandTokens(): Plugin {
   return {
     name: 'recip-brand-tokens',
     transformIndexHtml(html) {
       return html
-        .replace('</head>', `<style id="brand-tokens">${brandCss()}</style></head>`)
+        .replace('</head>', `<style id="brand-tokens">${brandCss()}</style><script>${themeBootScript()}</script></head>`)
         .replaceAll('%APP_NAME%', brand.name)
         .replaceAll('%APP_DESCRIPTION%', brand.description)
         .replaceAll('%THEME_COLOR%', brand.themeColor);

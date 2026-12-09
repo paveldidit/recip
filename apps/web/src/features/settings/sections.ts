@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { Archive, BookOpen, Cloud, Globe, HardDrive, QrCode, UserRound, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { Archive, BookOpen, Cloud, Globe, HardDrive, Palette, QrCode, UserRound, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import type { PageComponent } from '../../app/feature';
 import { t } from '../../i18n';
 
@@ -17,6 +17,7 @@ const H = t.settings.sectionHints;
 
 /** Built-in settings sections (each is its own sub page /settings/<id>). */
 export const builtInSections: SettingsSectionDef[] = [
+  { id: 'display', title: S.display, hint: H.display, icon: Palette, order: 5, component: lazy(() => import('./sections/DisplaySection')) },
   { id: 'sync', title: S.sync, hint: H.sync, icon: Cloud, order: 10, component: lazy(() => import('./sections/SyncSection')) },
   { id: 'pair', title: S.pair, hint: H.pair, icon: QrCode, order: 20, component: lazy(() => import('./sections/PairSection')) },
   { id: 'profile', title: S.profile, hint: H.profile, icon: UserRound, order: 30, component: lazy(() => import('./sections/ProfileSection')) },

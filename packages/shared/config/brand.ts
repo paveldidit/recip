@@ -11,7 +11,7 @@ export const brand = {
   name: 'reciP',
   /** The part of the wordmark that may be highlighted (accent colour). */
   wordmark: { base: 'reci', highlight: 'P' },
-  description: 'Eure private Rezeptsammlung – offline, synchronisiert, zu zweit.',
+  description: 'Private Rezeptsammlung mit Einkaufsliste.',
   lang: 'de',
   font: {
     family: "'Plus Jakarta Sans'",
@@ -38,36 +38,44 @@ export const brand = {
     warning: '#7A5C16',
     warningSoft: '#F5EDD6',
   },
-  /** Dark mode tokens derived from the same hues (contrast ≥ 4.5:1 for text). */
+  /**
+   * Dark mode tokens derived from the same hues (contrast ≥ 4.5:1 for text).
+   * Deliberately a soft dark grey rather than near-black (feedback: "zu dunkel").
+   */
   dark: {
-    bg: '#161A18',
-    surface: '#212724',
-    border: '#343C37',
-    divider: '#2A312D',
-    text: '#E9ECE8',
-    textMuted: '#A3ADA6',
-    accent: '#86A893',
+    bg: '#1F2522',
+    surface: '#2A312D',
+    border: '#3E4742',
+    divider: '#343C37',
+    text: '#ECEFEB',
+    textMuted: '#B0BAB3',
+    accent: '#8DAF9A',
     onAccent: '#132019',
-    accentSoft: '#26322B',
-    accentStrong: '#B9D1C1',
-    nav: '#0E110F',
-    navInactive: '#7D867F',
-    highlight: '#342E24',
-    onHighlight: '#E8D9BC',
-    danger: '#E0897C',
-    dangerSoft: '#3A2522',
-    warning: '#E0C07A',
-    warningSoft: '#352E1E',
+    accentSoft: '#304037',
+    accentStrong: '#C1D8C9',
+    nav: '#171C19',
+    navInactive: '#87908A',
+    highlight: '#3F382C',
+    onHighlight: '#EBDDC2',
+    danger: '#E8968A',
+    dangerSoft: '#47302C',
+    warning: '#E6C784',
+    warningSoft: '#413829',
   },
   /** Backgrounds for recipes without an image (rotated / per cuisine). */
   placeholders: {
     light: ['#DDE3DA', '#E5E4D7', '#EDE5DA'],
-    dark: ['#2A322C', '#33322A', '#3A332C'],
+    dark: ['#323B35', '#3B3A31', '#423A33'],
   },
   /** Alternative accents for a later theme switch. */
   altAccents: { dove: '#5D7489', terracotta: '#A8674F', olive: '#7A7A4E' },
   radius: { card: '22px', image: '18px', control: '16px', chip: '12px', nav: '24px' },
-  /** Theme colour for the browser UI and PWA splash screen. */
+  /**
+   * Colour scheme the app starts with until the user picks one in the settings
+   * ("light" | "dark" | "system" = follow the phone).
+   */
+  defaultTheme: 'light',
+  /** Theme colour for the browser UI and PWA splash screen (light; dark uses `dark.bg`). */
   themeColor: '#FFFFFF',
   backgroundColor: '#FFFFFF',
 } as const;
@@ -76,7 +84,18 @@ export type BrandColors = { [K in keyof typeof brand.light]: string };
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 
-/** Renders the design tokens as CSS custom properties (light + dark). */
+export type ThemePreference = 'light' | 'dark' | 'system';
+
+/** localStorage key of the per-device theme choice (read synchronously before the first paint). */
+export const THEME_STORAGE_KEY = 'recip.theme';
+
+/** Browser/status bar colour for a resolved scheme. */
+export const themeBarColor = (scheme: 'light' | 'dark') => (scheme === 'dark' ? brand.dark.bg : brand.light.bg);
+
+/**
+ * Renders the design tokens as CSS custom properties. Light is the base; dark applies
+ * with `<html data-theme="dark">`, or with `data-theme="system"` when the phone is dark.
+ */
 export function brandCss(): string {
   const vars = (c: BrandColors, ph: readonly string[]) =>
     Object.entries(c)
@@ -87,10 +106,25 @@ export function brandCss(): string {
     .map(([k, v]) => `--recip-radius-${kebab(k)}:${v};`)
     .join('');
   const font = `--recip-font:${brand.font.family}, ${brand.font.fallback};`;
+  const dark = `${vars(brand.dark, brand.placeholders.dark)}color-scheme:dark;`;
   return (
-    `:root{${vars(brand.light, brand.placeholders.light)}${radii}${font}color-scheme:light dark;}` +
-    `@media (prefers-color-scheme: dark){:root{${vars(brand.dark, brand.placeholders.dark)}}}`
+    `:root{${vars(brand.light, brand.placeholders.light)}${radii}${font}color-scheme:light;}` +
+    `:root[data-theme="dark"]{${dark}}` +
+    `@media (prefers-color-scheme: dark){:root[data-theme="system"]{${dark}}}`
   );
+}
+
+/**
+ * Tiny inline script for index.html: applies the saved theme before the first paint
+ * (no flash) and sets the matching status bar colour.
+ */
+export function themeBootScript(): string {
+  return `(function(){try{var p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||${JSON.stringify(brand.defaultTheme)};` +
+    `if(p!=='light'&&p!=='dark'&&p!=='system')p=${JSON.stringify(brand.defaultTheme)};` +
+    `var d=p==='dark'||(p==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);` +
+    `document.documentElement.setAttribute('data-theme',p);` +
+    `var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?${JSON.stringify(brand.dark.bg)}:${JSON.stringify(brand.light.bg)});` +
+    `}catch(e){}})();`;
 }
 
 /**
