@@ -7,7 +7,7 @@ export function Badge({ children, tone = 'accent', className }: { children: Reac
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold',
+        'inline-flex min-h-6 items-center gap-1 rounded-full px-3 py-1 text-xs leading-none font-semibold',
         tone === 'accent' && 'bg-accent-soft text-accent-strong',
         tone === 'neutral' && 'bg-surface text-muted',
         tone === 'warning' && 'bg-warning-soft text-warning',

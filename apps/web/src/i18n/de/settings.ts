@@ -1,6 +1,7 @@
 export const settings = {
   title: 'Einstellungen',
   sections: {
+    display: 'Darstellung',
     sync: 'Sync einrichten',
     pair: 'Zweites Gerät verbinden',
     worker: 'Import-Dienst',
@@ -11,6 +12,7 @@ export const settings = {
     storage: 'Speicher',
   },
   sectionHints: {
+    display: 'Hell oder dunkel, Zutaten auf Deutsch',
     sync: 'Eure Daten in einem privaten GitHub-Repository',
     pair: 'QR-Code zeigen oder scannen',
     worker: 'Für Rezept-Import aus dem Internet',
@@ -165,6 +167,15 @@ export const settings = {
     imported: { one: 'Import fertig: {n} Datensatz übernommen.', many: 'Import fertig: {n} Datensätze übernommen.' },
     invalid: 'Diese Datei ist keine reciP-Sicherung.',
     newerSchema: 'Die Sicherung stammt aus einer neueren App-Version. Bitte App aktualisieren.',
+  },
+
+  display: {
+    theme: 'Farbschema',
+    themeHint: 'Gilt nur für dieses Handy.',
+    themes: { light: 'Hell', dark: 'Dunkel', system: 'Wie das Handy' },
+    germanIngredients: 'Zutaten auf Deutsch',
+    germanIngredientsHint:
+      'Zeigt bei englischen Rezepten die deutschen Namen bekannter Zutaten – in der Zutatenliste und auf der Einkaufsliste. Das Originalrezept bleibt unverändert.',
   },
 
   storage: {

@@ -18,6 +18,14 @@ describe('convertImperialInText', () => {
     ['Grease a 9 x 13 inch dish.', 'Grease a 23 x 33 cm dish.'],
     ['Roll to 1/2 inch thick.', 'Roll to 1,5 cm thick.'],
     ['Roll out to 12" diameter.', 'Roll out to 30 cm diameter.'],
+    ['Add 1/2 cup of the pasta water.', 'Add 120 ml of the pasta water.'],
+    ['Pour in 1 ½ cups broth.', 'Pour in 360 ml broth.'],
+    ['Stir in 2 cups water.', 'Stir in 480 ml water.'],
+    ['Use 8 oz pasta and 1 lb tomatoes.', 'Use 225 g pasta and 450 g tomatoes.'],
+    ['Add 4 fl oz cream.', 'Add 120 ml cream.'],
+    ['Simmer in 2 quarts water.', 'Simmer in 1,9 l water.'],
+    ['Add 1-2 cups stock.', 'Add 240–480 ml stock.'],
+    ['Cut 3 pounds potatoes.', 'Cut 1,4 kg potatoes.'],
   ])('%s', (input, expected) => {
     expect(convertImperialInText(input)).toBe(expected);
   });

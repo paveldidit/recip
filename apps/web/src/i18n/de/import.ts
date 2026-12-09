@@ -143,6 +143,12 @@ export const importTexts = {
     },
   },
 
+  clipboard: {
+    paste: 'Aus Zwischenablage einfügen',
+    empty: 'In der Zwischenablage ist kein Bild.',
+    denied: 'reciP darf die Zwischenablage nicht lesen. Erlaubt den Zugriff in den Browser-Einstellungen oder wählt den Screenshot als Datei.',
+  },
+
   screenshot: {
     title: 'Screenshots importieren',
     intro: 'Wählt die Screenshots eines Rezepts. Der Text wird auf eurem Gerät erkannt – nichts wird hochgeladen.',
@@ -174,8 +180,13 @@ export const importTexts = {
     stepsLabel: 'Zubereitung',
     stepsHint: 'Ein Schritt pro Zeile.',
     textsChanged: 'Eure Änderungen an den Textfeldern werden überschrieben, sobald ihr eine Zeile neu zuordnet.',
+    uncertain: 'Menge prüfen',
+    uncertainHint: {
+      one: 'In einer Zeile war ein Bruch nicht lesbar. reciP hat ½ eingesetzt, bitte mit dem Screenshot vergleichen.',
+      many: 'In {n} Zeilen war ein Bruch nicht lesbar. reciP hat ½ eingesetzt, bitte mit dem Screenshot vergleichen.',
+    },
     cropTitle: 'Rezeptfoto ausschneiden',
-    cropHint: 'Wählt einen Screenshot und zieht einen Rahmen um das Foto des Gerichts. Das ist optional.',
+    cropHint: 'Optional. Screenshot wählen und auf das Foto des Gerichts tippen. Den Rahmen könnt ihr verschieben und an den Ecken größer oder kleiner ziehen.',
     cropFree: 'Frei',
     cropRatio: '4:3',
     cropReset: 'Rahmen entfernen',

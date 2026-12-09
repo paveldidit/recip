@@ -2,3 +2,4 @@ export * from './cuisines';
 export * from './units';
 export * from './ingredient-categories';
 export * from './diets';
+export * from './tags';

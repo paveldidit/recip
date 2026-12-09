@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, ScanText, Sparkles, X } from 'lucide-react';
 import type { ImportedRecipe } from '@recip/shared';
-import { useNavigate } from 'react-router-dom';
-import { fmt, t } from '../../i18n';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { fmt, plural, t } from '../../i18n';
 import { AI_ISSUE, ai, aiErrorCode, useAiCapability } from '../../services/ai';
 import { assembleRecipe, recognizeScreenshots, saveScreenshotRecipe } from '../../services/import';
 import { reorder } from '../../services/import-lib/grouping';
 import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
 import type { OcrProgress } from '../../services/ocr';
-import { Button, Chip, IconButton, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
+import { Badge, Button, Chip, IconButton, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
 import { CropTool, type PickedImage } from './components/CropTool';
+import { PasteImagesButton } from './components/PasteImagesButton';
+import { usePastedImages } from '../../services/clipboard';
+import { takeSharedFiles } from '../../services/shared-files';
 
 type Step = 'pick' | 'ocr' | 'ai' | 'assign';
 
@@ -55,7 +58,21 @@ export default function ScreenshotImportPage() {
     [],
   );
 
-  function addFiles(list: FileList | null) {
+  usePastedImages((files) => addFiles(files), step === 'pick');
+
+  // Images shared from another app ("Teilen → reciP" on Android).
+  const [params, setParams] = useSearchParams();
+  const shared = params.has('shared');
+  const sharedTaken = useRef(false);
+  useEffect(() => {
+    if (!shared || sharedTaken.current) return;
+    sharedTaken.current = true;
+    setParams({}, { replace: true });
+    void takeSharedFiles().then((files) => addFiles(files));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per share
+  }, [shared]);
+
+  function addFiles(list: FileList | File[] | null) {
     if (!list?.length) return;
     const added = Array.from(list)
       .filter((f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|heic)$/i.test(f.name))
@@ -160,14 +177,17 @@ export default function ScreenshotImportPage() {
           <input ref={input} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => addFiles(e.target.files)} />
 
           {images.length === 0 ? (
-            <button
-              type="button"
-              onClick={() => input.current?.click()}
-              className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border bg-surface text-accent-strong"
-            >
-              <ImagePlus size={32} aria-hidden />
-              <span className="font-bold">{t.import.screenshot.pick}</span>
-            </button>
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => input.current?.click()}
+                className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border bg-surface text-accent-strong"
+              >
+                <ImagePlus size={32} aria-hidden />
+                <span className="font-bold">{t.import.screenshot.pick}</span>
+              </button>
+              <PasteImagesButton block onImages={addFiles} />
+            </div>
           ) : (
             <>
               <div>
@@ -185,9 +205,12 @@ export default function ScreenshotImportPage() {
                   </li>
                 ))}
               </ul>
-              <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
-                {t.import.screenshot.addMore}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
+                  {t.import.screenshot.addMore}
+                </Button>
+                <PasteImagesButton onImages={addFiles} />
+              </div>
               {canAi && (
                 <div className="space-y-2 rounded-card bg-accent-soft p-4">
                   <Button size="lg" block icon={Sparkles} onClick={() => void recognizeWithAi()}>
@@ -255,6 +278,11 @@ export default function ScreenshotImportPage() {
           <section>
             <h2 className="section-title">{t.import.screenshot.assignTitle}</h2>
             <p className="meta mb-2">{t.import.screenshot.assignHint}</p>
+            {lines.some((l) => l.uncertain) && (
+              <p role="note" className="mb-3 rounded-control bg-warning-soft p-3 text-sm text-warning">
+                {plural(t.import.screenshot.uncertainHint, lines.filter((l) => l.uncertain).length)}
+              </p>
+            )}
             <ul className="space-y-1.5">
               {lines.map((line, i) => (
                 <li key={i} className="rounded-control bg-surface">
@@ -266,6 +294,7 @@ export default function ScreenshotImportPage() {
                   >
                     <span className={cx('shrink-0 rounded-chip px-2 py-0.5 text-xs font-bold', kindStyle[line.kind])}>{t.import.screenshot.kind[line.kind]}</span>
                     <span className={cx('min-w-0 flex-1 text-[0.95rem] break-words', line.kind === 'ignore' && 'text-muted line-through')}>{line.text}</span>
+                    {line.uncertain && line.kind === 'ingredient' && <Badge tone="warning">{t.import.screenshot.uncertain}</Badge>}
                   </button>
                   {open === i && (
                     <div className="flex flex-wrap gap-2 px-3 pb-3" role="group" aria-label={t.import.screenshot.assignTitle}>

@@ -1,8 +1,10 @@
-import { IngredientCatalog, type Ingredient, type IngredientCustom } from '@recip/shared';
+import { useMemo } from 'react';
+import { IngredientCatalog, germanIngredientName, type Ingredient, type IngredientCustom, type Language, type RecipeIngredient } from '@recip/shared';
 import baseIngredients from '@recip/shared/data/ingredients.base.json';
 import { repos } from '../repositories';
 import { useLive } from './live';
 import { nowStamp } from '../data/device';
+import { useLocalSetting } from './settings';
 
 const base = baseIngredients as Ingredient[];
 let cached: { key: string; catalog: IngredientCatalog } | undefined;
@@ -56,4 +58,19 @@ export async function createIngredient(input: Pick<Ingredient, 'name' | 'categor
 export async function updateIngredient(id: string, changes: Partial<IngredientCustom>): Promise<void> {
   const prev = await repos.ingredientsCustom.get(id);
   await repos.ingredientsCustom.put({ ...(prev ?? {}), ...changes, id } as IngredientCustom);
+}
+
+export type IngredientNamer = (ing: RecipeIngredient) => string | undefined;
+
+/**
+ * German names for the ingredients of a non-German recipe (setting "Zutaten auf Deutsch",
+ * on by default). `undefined` = show the names as written.
+ */
+export function useIngredientNamer(language: Language | undefined): IngredientNamer | undefined {
+  const catalog = useCatalog();
+  const enabled = useLocalSetting('germanIngredients');
+  return useMemo(
+    () => (catalog && enabled !== false && language && language !== 'de' ? (ing: RecipeIngredient) => germanIngredientName(ing, catalog) : undefined),
+    [catalog, enabled, language],
+  );
 }

@@ -341,20 +341,30 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
         </Section>
 
         <Section title={t.recipes.sectionBasics}>
-          <div className="space-y-4">
+          <div className="space-y-5">
             <Field error={err('title')}>
-              <TextField id="field-title" label={t.recipes.fieldTitle} placeholder={t.recipes.fieldTitlePlaceholder} value={form.title} onChange={(e) => set('title', e.target.value)} aria-invalid={!!err('title')} />
+              <TextArea
+                id="field-title"
+                label={t.recipes.fieldTitle}
+                placeholder={t.recipes.fieldTitlePlaceholder}
+                rows={2}
+                className="min-h-12! resize-none [field-sizing:content]"
+                enterKeyHint="next"
+                value={form.title}
+                onChange={(e) => set('title', e.target.value.replace(/\s*\n\s*/g, ' '))}
+                aria-invalid={!!err('title')}
+              />
             </Field>
-            <TextArea label={t.recipes.fieldDescription} rows={2} value={form.description} onChange={(e) => set('description', e.target.value)} />
-            <div className="grid grid-cols-3 items-end gap-3">
+            <TextArea label={t.recipes.fieldDescription} rows={4} value={form.description} onChange={(e) => set('description', e.target.value)} />
+            <div className="grid grid-cols-3 items-start gap-3">
               <Field error={err('servings')}>
                 <TextField id="field-servings" label={t.recipes.fieldServings} inputMode="numeric" value={form.servings} onChange={(e) => set('servings', e.target.value)} aria-invalid={!!err('servings')} />
               </Field>
               <Field error={err('prepTime')}>
-                <TextField id="field-prepTime" label={t.recipes.fieldPrepTime} inputMode="numeric" value={form.prepTime} onChange={(e) => set('prepTime', e.target.value)} />
+                <TextField id="field-prepTime" label={t.recipes.fieldPrepTime} hint={t.recipes.fieldMinutesHint} inputMode="numeric" value={form.prepTime} onChange={(e) => set('prepTime', e.target.value)} />
               </Field>
               <Field error={err('totalTime')}>
-                <TextField id="field-totalTime" label={t.recipes.fieldTotalTime} inputMode="numeric" value={form.totalTime} onChange={(e) => set('totalTime', e.target.value)} />
+                <TextField id="field-totalTime" label={t.recipes.fieldTotalTime} hint={t.recipes.fieldMinutesHint} inputMode="numeric" value={form.totalTime} onChange={(e) => set('totalTime', e.target.value)} />
               </Field>
             </div>
           </div>

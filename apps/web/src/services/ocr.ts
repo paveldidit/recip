@@ -1,3 +1,5 @@
+import { keepOcrLine } from './import-lib/ocr-clean';
+
 /**
  * OCR in the browser with tesseract.js (German + English). The library and the language
  * data are loaded lazily on first use; the PWA runtime cache keeps the language data.
@@ -27,8 +29,14 @@ const tesseractEngine: OcrEngine = async (images, onProgress, signal) => {
   try {
     for (current = 0; current < images.length; current++) {
       if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
-      const { data } = await worker.recognize(images[current]!);
-      pages.push(data.text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
+      // Line confidences let us drop the letter salad Tesseract reads from food photos.
+      const { data } = await worker.recognize(images[current]!, {}, { text: true, blocks: true });
+      const lines = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines));
+      pages.push(
+        lines.length > 0
+          ? lines.filter((l) => keepOcrLine(l.text, l.confidence)).map((l) => l.text.trim())
+          : data.text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
+      );
       report('done', 1);
     }
   } finally {

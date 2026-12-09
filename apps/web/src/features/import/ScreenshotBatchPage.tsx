@@ -8,6 +8,8 @@ import { Button, IconButton, Page, PageHeader, Sheet, toast } from '../../ui';
 import { Toggle } from '../../ui/Field';
 import { CropTool } from './components/CropTool';
 import { JobList } from './components/JobList';
+import { PasteImagesButton } from './components/PasteImagesButton';
+import { usePastedImages } from '../../services/clipboard';
 
 interface Shot {
   id: string;
@@ -47,7 +49,9 @@ export default function ScreenshotBatchPage() {
       return next;
     });
 
-  function addFiles(list: FileList | null) {
+  usePastedImages((files) => addFiles(files));
+
+  function addFiles(list: FileList | File[] | null) {
     if (!list?.length) return;
     const added: Shot[] = Array.from(list)
       .filter((f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|heic)$/i.test(f.name))
@@ -99,14 +103,17 @@ export default function ScreenshotBatchPage() {
       <input ref={input} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => addFiles(e.target.files)} />
 
       {groups.length === 0 ? (
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border bg-surface text-accent-strong"
-        >
-          <ImagePlus size={32} aria-hidden />
-          <span className="font-bold">{t.import.batch.pick}</span>
-        </button>
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => input.current?.click()}
+            className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border bg-surface text-accent-strong"
+          >
+            <ImagePlus size={32} aria-hidden />
+            <span className="font-bold">{t.import.batch.pick}</span>
+          </button>
+          <PasteImagesButton block onImages={addFiles} />
+        </div>
       ) : (
         <div className="space-y-4">
           <p className="meta">{fmt(t.import.batch.suggestion, { images: total, groups: groups.length })}</p>
@@ -201,9 +208,12 @@ export default function ScreenshotBatchPage() {
 
           {canAi && <Toggle checked={useAi} onChange={setUseAi} label={t.ai.fromImages} description={t.import.batch.aiHint} />}
 
-          <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
-            {t.import.screenshot.addMore}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
+              {t.import.screenshot.addMore}
+            </Button>
+            <PasteImagesButton onImages={addFiles} />
+          </div>
           <p className="meta">{canAi && useAi ? t.import.batch.aiNote : t.import.batch.ocrNote}</p>
           <Button size="lg" block disabled={busy || groups.length === 0} onClick={() => void start()}>
             {plural(t.import.batch.start, groups.length)}

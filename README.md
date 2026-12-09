@@ -11,7 +11,8 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
   (z. B. aus KptnCook, mit Texterkennung direkt auf dem Handy), viele Links auf einmal
   (Massen-Import mit Warteschlange) oder von Hand. Neue Rezepte landen erst im
   **Import-Posteingang**, damit ihr sie in Ruhe prüfen könnt.
-- **Schön ansehen:** große Bilder, klare Schrift, ruhige Salbeitöne. Rezepte ohne Bild bekommen einen passenden Platzhalter.
+- **Ansehen:** große Bilder, klare Schrift, Salbeitöne. Hell, dunkel oder wie am Handy eingestellt
+  (**Mehr → Einstellungen → Darstellung**). Rezepte ohne Bild bekommen einen Platzhalter.
 - **Finden:** Suche (verzeiht Tippfehler), Filter (vegan/vegetarisch, Küche, warm/kalt,
   Favoriten, Zeit, Sammlung) und Sortierung (zuletzt hinzugefügt, alphabetisch, zuletzt gekocht,
   lange nicht gekocht, Bewertung).
@@ -24,7 +25,10 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
 - **Einkaufsliste:** gemeinsam, offline nutzbar, gleiche Zutaten werden zusammengerechnet
   (200 g + 100 g Mehl = 300 g Mehl).
 - **Teilen:** Rezept oder nur die Zutaten als Text verschicken.
-- **Englische Rezepte** bleiben englisch, Mengen werden aber automatisch in Gramm/Milliliter und °C umgerechnet.
+- **Englische Rezepte** bleiben englisch. Mengen werden in Gramm/Milliliter und °C umgerechnet, auch im
+  Zubereitungstext (cups, oz, lb). Zutaten zeigt reciP in Zutatenliste, Kochmodus und Einkaufsliste mit
+  deutschem Namen an (z. B. „jasmine rice“ → „Jasminreis“). Abschaltbar unter **Einstellungen → Darstellung**.
+- **Tags** werden vereinheitlicht: „nut free“, „nussfrei“ und „Ohne Nüsse“ werden zu „Ohne Nüsse“.
 - **Sicherung:** alle Daten als Datei exportieren und wieder importieren.
 - **Optional mit KI** (eigener Anthropic-Schlüssel, kostet pro Anfrage wenige Cent): Screenshots genauer
   erkennen, importierte Rezepte aufräumen, Rezeptideen für Reste, Ersatz für fehlende Zutaten.
@@ -36,6 +40,10 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
 - **Neues Rezept:** auf der Startseite oben rechts auf **+**, oder unter **Mehr → Rezept importieren**.
   Auf Android geht es auch direkt aus dem Browser: **Teilen → reciP**. Auf dem iPhone den Link
   kopieren und in reciP **Einfügen** tippen.
+- **Screenshots:** Auf Android in Google Fotos oder der Galerie die Bilder auswählen und **Teilen → reciP**
+  tippen, dann öffnet sich der Screenshot-Import. Auf dem iPhone geht das nicht (Apple erlaubt Web-Apps
+  keinen Eintrag im Teilen-Menü). Dort das Bild in Fotos kopieren und in reciP
+  **Aus Zwischenablage einfügen** tippen, oder die Screenshots über **Screenshots wählen** holen.
 - **Unbekannte Zutaten** (rot markiert) könnt ihr beim Prüfen einer vorhandenen Zutat zuordnen oder neu anlegen.
   reciP merkt sich das für das nächste Mal.
 - **Sync-Status** steht unter **Mehr** (und in der Einkaufsliste): „Synchronisiert“, „Offline – X Änderungen ausstehend“ oder ein Hinweis, was zu tun ist.

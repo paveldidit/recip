@@ -8,6 +8,7 @@ import { toMetric } from '../ingredients/units';
 import { convertImperialInText } from '../text/imperial';
 import { runClassifiers } from '../classify/run';
 import { defaultClassifiers } from '../classify/rules';
+import { normalizeTags } from '../tags/normalize';
 
 /** Parses + metric-converts + matches one ingredient line. */
 export function buildIngredient(
@@ -76,7 +77,7 @@ export function draftFromImported(imported: ImportedRecipe, ctx: PipelineContext
     .map((l) => buildIngredient(l.text, ctx.catalog, { language, ...(l.group ? { group: l.group } : {}) }));
   const groups = [...new Set(ingredients.map((i) => i.group).filter((g): g is string => !!g))];
   const steps = imported.steps.map((s) => (language === 'en' ? convertImperialInText(s) : s)).filter((s) => s.trim());
-  const tags = [...new Set((imported.keywords ?? []).map((k) => k.trim()).filter(Boolean))].slice(0, 12);
+  const tags = normalizeTags(imported.keywords ?? []).slice(0, 12);
   const classifierCtx: ClassifierContext = {
     ingredient: (id) => ctx.catalog.get(id),
     cuisineIds: ctx.cuisineIds,

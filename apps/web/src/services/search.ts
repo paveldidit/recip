@@ -1,5 +1,5 @@
 import MiniSearch from 'minisearch';
-import { foldText, type Recipe } from '@recip/shared';
+import { foldText, normalizeTags, type Recipe } from '@recip/shared';
 import { useMemo } from 'react';
 
 interface SearchDoc {
@@ -16,7 +16,8 @@ function toDoc(r: Recipe): SearchDoc {
     id: r.id,
     title: r.title,
     ingredients: r.ingredients.map((i) => `${i.name ?? ''} ${i.raw}`).join(' '),
-    tags: r.tags.join(' '),
+    // original and unified spelling, so "nut free" and "Ohne Nüsse" both find the recipe
+    tags: [...r.tags, ...normalizeTags(r.tags)].join(' '),
   };
 }
 

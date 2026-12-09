@@ -43,7 +43,8 @@ describe('recipe text parsing', () => {
   });
 
   it('parses tags and urls', () => {
-    expect(parseTags('schnell, Pfanne; schnell')).toEqual(['schnell', 'Pfanne']);
+    expect(parseTags('schnell, Pfanne; schnell')).toEqual(['Schnell', 'Pfanne']);
+    expect(parseTags('nut free, Ohne Nüsse')).toEqual(['Ohne Nüsse']);
     expect(isValidUrl('https://example.org/a')).toBe(true);
     expect(isValidUrl('example.org')).toBe(false);
   });

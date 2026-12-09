@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Recipe } from '@recip/shared';
 import { useNavigate } from 'react-router-dom';
 import { fmt, plural, t } from '../../../i18n';
-import { useCatalog } from '../../../services/catalog';
+import { useCatalog, useIngredientNamer } from '../../../services/catalog';
 import { addToShopping } from '../../../services/shopping';
 import { Button, CheckCircle, Sheet, Toggle, toast } from '../../../ui';
 import { displayIngredient, groupIngredients, scaleFactor } from '../lib/ingredient-display';
@@ -11,6 +11,7 @@ import { scaleIngredient } from '@recip/shared';
 /** Choose ingredients (in the chosen servings) and put them on the shopping list. */
 export function ShoppingSheet({ open, onClose, recipe, servings }: { open: boolean; onClose: () => void; recipe: Recipe; servings: number }) {
   const catalog = useCatalog();
+  const namer = useIngredientNamer(recipe.language);
   const navigate = useNavigate();
   const [skipStaples, setSkipStaples] = useState(true);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -46,7 +47,7 @@ export function ShoppingSheet({ open, onClose, recipe, servings }: { open: boole
       .sort((a, b) => a - b)
       .map((i) => {
         const scaled = scaleIngredient(recipe.ingredients[i]!, factor);
-        const d = displayIngredient(recipe.ingredients[i]!, factor);
+        const d = displayIngredient(recipe.ingredients[i]!, factor, namer);
         return {
           text: d.name,
           recipeId: recipe.id,
@@ -90,7 +91,7 @@ export function ShoppingSheet({ open, onClose, recipe, servings }: { open: boole
           {g.group && <h3 className="meta mt-3 mb-1 font-bold tracking-wide uppercase">{g.group}</h3>}
           <ul className="divide-y divide-divider">
             {g.items.map(({ item, index }) => {
-              const d = displayIngredient(item, factor);
+              const d = displayIngredient(item, factor, namer);
               const checked = selected.has(index);
               return (
                 <li key={index}>

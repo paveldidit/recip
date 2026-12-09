@@ -3,6 +3,7 @@ import { startImportQueue } from '../services/import-queue';
 import { startSync } from '../adapters/sync/controller';
 import { initImageLayer } from '../adapters/images';
 import { requestPersistentStorage } from '../services/storage';
+import { initTheme } from '../services/theme';
 
 /**
  * App start-up: device id + clock, then image layer, sync engine and the
@@ -11,6 +12,7 @@ import { requestPersistentStorage } from '../services/storage';
  * (visible + online), 2.5 s after local changes and when the device comes online.
  */
 export async function bootstrap(): Promise<void> {
+  initTheme();
   await initDevice();
   void requestPersistentStorage();
   // Image layer first: it registers its after-sync hook before the first sync runs.
