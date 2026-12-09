@@ -5,9 +5,9 @@ const WINDOW_MS = 60_000;
 const hits = new Map<string, number[]>();
 
 /** Small in-memory fallback (dev/tests, or when the binding is missing). */
-export function memoryLimit(key: string, now = Date.now()): boolean {
+export function memoryLimit(key: string, now = Date.now(), limit = LIMIT): boolean {
   const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= LIMIT) {
+  if (recent.length >= limit) {
     hits.set(key, recent);
     return false;
   }
@@ -31,16 +31,29 @@ async function keyHash(s: string): Promise<string> {
     .join('');
 }
 
-/** Returns true when the request may proceed. Keyed by key hash + client IP. */
-export async function allowRequest(req: Request, env: Env): Promise<boolean> {
+async function requestKey(req: Request): Promise<string> {
   const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
-  const key = `${await keyHash(req.headers.get('x-recip-key') ?? '')}:${ip}`;
-  if (env.RATE_LIMITER) {
+  return `${await keyHash(req.headers.get('x-recip-key') ?? '')}:${ip}`;
+}
+
+async function allow(limiter: Env['RATE_LIMITER'], key: string, memLimit: number): Promise<boolean> {
+  if (limiter) {
     try {
-      return (await env.RATE_LIMITER.limit({ key })).success;
+      return (await limiter.limit({ key })).success;
     } catch {
       /* fall through to the in-memory limiter */
     }
   }
-  return memoryLimit(key);
+  return memoryLimit(key, Date.now(), memLimit);
+}
+
+/** Returns true when the request may proceed. Keyed by key hash + client IP. */
+export async function allowRequest(req: Request, env: Env): Promise<boolean> {
+  return allow(env.RATE_LIMITER, await requestKey(req), LIMIT);
+}
+
+/** Stricter limit for /ai/* (each call costs money): 10 per minute. */
+export const AI_LIMIT = 10;
+export async function allowAiRequest(req: Request, env: Env): Promise<boolean> {
+  return allow(env.AI_RATE_LIMITER, `ai:${await requestKey(req)}`, AI_LIMIT);
 }

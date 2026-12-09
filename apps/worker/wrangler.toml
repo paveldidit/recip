@@ -1,4 +1,4 @@
-# Cloudflare Worker for reciP: recipe import + image proxy (+ later /ai).
+# Cloudflare Worker for reciP: recipe import, image proxy and optional AI (/ai/*).
 # Deployed by .github/workflows/deploy-worker.yml. Secrets are set via
 # `wrangler secret put` in that workflow – never commit them.
 name = "recip-import"
@@ -15,3 +15,9 @@ ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:4173"
 name = "RATE_LIMITER"
 namespace_id = "1001"
 simple = { limit = 30, period = 60 }
+
+# Stricter limit for /ai/* (each AI call costs money): 10 requests / 60 s per key.
+[[ratelimits]]
+name = "AI_RATE_LIMITER"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }

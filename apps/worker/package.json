@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@recip/shared": "workspace:*",
     "node-html-parser": "^9.0.16"
   },
