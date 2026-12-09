@@ -179,7 +179,7 @@ erst den Import-Dienst ein und verbinde danach das zweite Handy.
 
 Mit einem eigenen Schlüssel für Claude (die KI von Anthropic) bekommt reciP zusätzliche Knöpfe:
 
-- **Mit KI erkennen** beim Screenshot-Import (auch im Screenshot-Stapel) – liest Rezepte meist genauer als die Erkennung auf dem Handy,
+- **Mit KI erkennen** beim Import über Fotos und Screenshots (auch bei vielen auf einmal) – liest Rezepte meist genauer als die Erkennung auf dem Handy,
 - **Mit KI aufräumen** beim Prüfen eines importierten Rezepts,
 - **Rezeptideen von der KI** bei „Was muss weg?“,
 - **Ersatz finden** im Rezept (Menü „…“), wenn eine Zutat fehlt.
@@ -254,14 +254,20 @@ Die Datei bitte **nicht** ins Code-Repository legen.
 
 1. In KptnCook das Rezept öffnen und Screenshots machen: Bild + Zutaten + alle Schritte
    (es dürfen sich Bereiche überschneiden, doppelte Zeilen entfernt die App).
-2. In reciP: **Rezept importieren → Screenshots** (ein Rezept) oder **Screenshot-Stapel**
+2. In reciP: **Rezept importieren → Fotos und Screenshots** (ein Rezept) oder **Viele Fotos und Screenshots**
    (viele Rezepte auf einmal; die App sortiert die Bilder nach Aufnahmezeit in Rezepte, das kannst du korrigieren).
    Auf Android geht auch: Screenshots in Google Fotos auswählen → **Teilen → reciP**.
    Einzelne kopierte Bilder holt **Aus Zwischenablage einfügen**.
 3. Die Texterkennung läuft direkt auf dem Handy. Beim ersten Mal lädt sie einmalig Sprachdaten (ca. 10–20 MB, am besten im WLAN).
-4. Zutaten und Schritte prüfen. Fürs Rezeptbild den Screenshot mit dem Foto wählen und auf das Foto tippen;
-   den Rahmen kannst du verschieben und an den Ecken größer oder kleiner ziehen. Speichern.
-   Zeilen mit **Menge prüfen** haben einen unleserlichen Bruch, dort hat reciP ½ eingesetzt.
+4. Zutaten und Schritte prüfen. Fürs Rezeptbild das Bild mit dem Foto wählen und auf das Foto tippen;
+   den Rahmen kannst du verschieben und an den Ecken größer oder kleiner ziehen. Dann **Ausschnitt übernehmen**
+   tippen; darunter erscheint das übernommene Bild mit **Ändern** und **Entfernen**.
+   Zeilen mit **Menge prüfen** haben einen unleserlichen Bruch, dort hat reciP ½ eingesetzt. Im Rezept steht
+   bei diesen Mengen **Menge geraten**, bis du die Zeile im Editor korrigierst.
+
+Rezepte aus Kochbüchern gehen auf demselben Weg: **Foto aufnehmen** öffnet die Kamera direkt, oder du wählst
+vorhandene Fotos. Die Erkennung ist auf Screenshots aus Rezept-Apps ausgelegt; bei fotografierten Seiten
+(mehrere Spalten, Schatten, gewölbtes Papier) muss meist mehr von Hand zugeordnet werden.
 
 Alle importierten Rezepte landen zuerst im **Import-Posteingang** (**Mehr → Import-Posteingang**).
 Mit **Alle ohne Auffälligkeiten übernehmen** übernimmst du alle unproblematischen Rezepte mit einem Tipp; die übrigen öffnest du einzeln, prüfst sie und tippst auf **Übernehmen**.

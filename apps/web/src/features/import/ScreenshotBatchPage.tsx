@@ -8,6 +8,7 @@ import { Button, IconButton, Page, PageHeader, Sheet, toast } from '../../ui';
 import { Toggle } from '../../ui/Field';
 import { CropTool, type CropToolHandle } from './components/CropTool';
 import { JobList } from './components/JobList';
+import { CameraButton } from './components/CameraButton';
 import { PasteImagesButton } from './components/PasteImagesButton';
 import { usePastedImages } from '../../services/clipboard';
 
@@ -113,6 +114,7 @@ export default function ScreenshotBatchPage() {
             <ImagePlus size={32} aria-hidden />
             <span className="font-bold">{t.import.batch.pick}</span>
           </button>
+          <CameraButton block onImages={addFiles} />
           <PasteImagesButton block onImages={addFiles} />
         </div>
       ) : (
@@ -213,6 +215,7 @@ export default function ScreenshotBatchPage() {
             <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
               {t.import.screenshot.addMore}
             </Button>
+            <CameraButton onImages={addFiles} />
             <PasteImagesButton onImages={addFiles} />
           </div>
           <p className="meta">{canAi && useAi ? t.import.batch.aiNote : t.import.batch.ocrNote}</p>

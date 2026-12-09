@@ -15,7 +15,7 @@ export const ai = {
 
   // screenshot import
   fromImages: 'Mit KI erkennen',
-  fromImagesHint: 'Die Screenshots werden an die KI geschickt und dort gelesen – meist genauer als die Erkennung auf dem Gerät.',
+  fromImagesHint: 'Die Bilder werden an die KI geschickt und dort gelesen – meist genauer als die Erkennung auf dem Gerät.',
   fromImagesDone: 'Rezept erkannt – bitte prüfen.',
 
   // review / edit

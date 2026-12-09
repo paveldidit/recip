@@ -146,3 +146,17 @@ test('removing the applied photo creates the recipe without one', async ({ page 
   await page.waitForURL(/#\/recipes\/[0-9a-f-]+\/edit\?review=1/);
   await expect(page.getByRole('button', { name: 'Foto entfernen' })).toHaveCount(0);
 });
+
+test('single and batch import offer a camera button that opens the back camera', async ({ page }) => {
+  await skipOnboarding(page);
+  for (const path of ['./#/import/screenshot', './#/import/screenshots-batch']) {
+    await page.goto(path);
+    await expect(page.getByRole('button', { name: 'Foto aufnehmen' })).toBeVisible();
+    const cam = page.getByTestId('camera-input');
+    await expect(cam).toHaveAttribute('capture', 'environment');
+    await expect(cam).toHaveAttribute('accept', 'image/*');
+    // a taken photo is added like a picked image
+    await cam.setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: await screenshotPng(page) });
+    await expect(page.getByText(/Bild 1|1 Bild/).first()).toBeVisible();
+  }
+});

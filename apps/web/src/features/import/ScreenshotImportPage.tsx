@@ -12,6 +12,7 @@ import { Badge, Button, Chip, IconButton, Page, PageHeader, Stepper, TextArea, T
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
 import { CropTool, type CropToolHandle, type PickedImage } from './components/CropTool';
+import { CameraButton } from './components/CameraButton';
 import { PasteImagesButton } from './components/PasteImagesButton';
 import { usePastedImages } from '../../services/clipboard';
 import { takeSharedFiles } from '../../services/shared-files';
@@ -197,6 +198,7 @@ export default function ScreenshotImportPage() {
                 <ImagePlus size={32} aria-hidden />
                 <span className="font-bold">{t.import.screenshot.pick}</span>
               </button>
+              <CameraButton block onImages={addFiles} />
               <PasteImagesButton block onImages={addFiles} />
             </div>
           ) : (
@@ -220,6 +222,7 @@ export default function ScreenshotImportPage() {
                 <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
                   {t.import.screenshot.addMore}
                 </Button>
+                <CameraButton onImages={addFiles} />
                 <PasteImagesButton onImages={addFiles} />
               </div>
               {canAi && (

@@ -47,7 +47,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## 2. Bildauswahl: Zurückscrollen auf dem Bild nicht möglich
 
-- **Status:** offen
+- **Status:** erledigt
 - **Datum:** 2026-12-09
 - **Bereich:** Import über Screenshots, Schritt Bildzuschnitt (Auswahl 4:3 /
   Frei, darunter „Kein Foto ausgewählt“ und „Rezept anlegen“)
@@ -69,6 +69,11 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Material:** Screenshot der Bildauswahl liegt dem Chat bei, nicht im Repository.
 - **Gerät:** Google Pixel 9, App in Google Chrome geöffnet und auf dem Startbildschirm
   gespeichert (installierte PWA).
+- **Umsetzung:** Ursache war ein eigener Scrollbereich um das Bild mit
+  `overscroll-behavior: contain`: die Wischgeste blieb darin hängen. Das Bild steht jetzt
+  direkt in der Seite, Wischen auf dem Bild scrollt die Seite, nur Rahmen und Ecken nehmen
+  die Geste an (`DECISIONS.md` Nr. 85). Mit Playwright im Handy-Format (Pixel 7, iPhone 14
+  emuliert) geprüft, auf dem Pixel 9 noch nicht.
 
 ## 3. Menüleiste schiebt sich über die Tastatur
 
@@ -86,7 +91,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## 4. Rezeptbild hinzufügen: unklar, wann ein Bild übernommen ist
 
-- **Status:** offen
+- **Status:** erledigt
 - **Datum:** 2026-12-09
 - **Bereich:** Import über Screenshots, Bildzuschnitt (siehe Eintrag 2)
 - **Beobachtung:** Es ist nicht erkennbar, wann ein Bereich als Rezeptbild
@@ -98,10 +103,20 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   ändern oder zu entfernen.
 - **Noch zu klären:** Was beim ersten Versuch genau passiert ist (kein Bild im
   Rezept, oder falscher Ausschnitt).
+- **Umsetzung:** Neue Schaltfläche „Ausschnitt übernehmen“ direkt am Rahmen. Danach steht
+  eine Vorschau des Rezeptbilds mit „Ändern“ und „Entfernen“; „Kein Rezeptbild übernommen“
+  erscheint nur, wenn keins übernommen ist. Ein gesetzter, nicht übernommener Rahmen wird bei
+  „Rezept anlegen“ übernommen. Schlägt das Ausschneiden fehl, steht jetzt eine Meldung da
+  (`DECISIONS.md` Nr. 86). Ein Playwright-Test prüft den Ablauf bis „Rezept anlegen“ und
+  dass das Rezept das Bild hat.
+- **Ursache des ersten Versuchs:** nicht sicher geklärt. Vorher wurde der Ausschnitt still im
+  Hintergrund erzeugt; ging das schief, blieb der Rahmen stehen und das Bild fehlte ohne
+  Hinweis. Falls die neue Fehlermeldung auf dem Pixel 9 erscheint, bitte notieren, mit
+  welchem Bild.
 
 ## 5. Rezepte per Foto hinzufügen (z. B. aus Kochbüchern)
 
-- **Status:** offen
+- **Status:** erledigt (Kamera und Texte; Erkennung von Kochbuchseiten noch zu testen)
 - **Datum:** 2026-12-09
 - **Bereich:** Import, Benennung und gegebenenfalls Erweiterung
 - **Wunsch:** Rezepte sollen auch über Fotos erfasst werden können, zum Beispiel von
@@ -123,6 +138,11 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
     (siehe Eintrag 4)?
 - **Mögliche Umsetzung:** Zuerst nur die Benennung ändern, z. B. „Fotos und Screenshots“,
   und mit echten Kochbuchseiten ausprobieren, bevor die Erkennung erweitert wird.
+- **Umsetzung:** Schaltfläche „Foto aufnehmen“ im Einzel- und im Stapel-Import, sie öffnet
+  die Kamera direkt (`capture="environment"`). Menüpunkte, Titel und Hinweise heißen „Fotos und
+  Screenshots“ (`DECISIONS.md` Nr. 87). Die Texterkennung läuft weiter auf dem Gerät.
+- **Noch zu testen auf dem Pixel 9:** ob „Foto aufnehmen“ in der installierten App die Kamera
+  öffnet, und wie gut die Erkennung bei echten Kochbuchseiten ist (siehe Abschlussbericht).
 
 ## 6. Startseite: „+“ öffnet nur eine Auswahl, direkte Schaltflächen gewünscht
 
