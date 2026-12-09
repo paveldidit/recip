@@ -4,6 +4,9 @@ Fortlaufende Sammlung von Auffälligkeiten aus der Nutzung der App. Hier wird nu
 notiert, noch nichts behoben. Neue Einträge werden unten angehängt und fortlaufend
 nummeriert. Status: `offen`, `in Arbeit`, `erledigt`.
 
+Gerät für alle Einträge, sofern nicht anders vermerkt: Google Pixel 9, Chrome, als App
+auf dem Startbildschirm gespeichert.
+
 Hinweis: Screenshots werden nicht ins Repository gelegt (Datenschutz und Urheberrecht,
 siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
@@ -13,8 +16,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 - **Status:** offen
 - **Datum:** 2026-12-09
-- **Bereich:** Import / Rezeptquelle
-- **Bereich (genauer):** Import über „Screenshots importieren“, Schritt „Zeilen zuordnen“
+- **Bereich:** Import über „Screenshots importieren“, Schritt „Zeilen zuordnen“
 - **Beobachtung:** Der Titel steht im Originalscreenshot zweizeilig, in großer Schrift
   direkt auf dem Foto. Die App erkennt beide Zeilen als „Titel“. Die erste Zeile ist
   durch die Texterkennung verstümmelt (Buchstaben fehlen, einzelne Zeichen sind durch
@@ -38,13 +40,11 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 - **Status:** offen
 - **Datum:** 2026-12-09
-- **Bereich:** Rezept, Bildauswahl
-- **Beobachtung:** In der Bildauswahl für ein Rezept lässt sich auf dem Bild selbst
-  nicht wieder nach oben scrollen. Man muss die Bildauswahl ganz verlassen, um
-  zurückzukommen.
-- **Bereich (genauer):** Import über Screenshots, Schritt Bildzuschnitt (Auswahl 4:3 /
+- **Bereich:** Import über Screenshots, Schritt Bildzuschnitt (Auswahl 4:3 /
   Frei, darunter „Kein Foto ausgewählt“ und „Rezept anlegen“)
-- **Beobachtung (Screenshot):** Der Zuschnittbereich zeigt den Screenshot des
+- **Beobachtung:** In der Bildauswahl lässt sich auf dem Bild selbst nicht wieder nach
+  oben scrollen. Man muss die Bildauswahl ganz verlassen, um zurückzukommen. Der
+  Zuschnittbereich zeigt den Screenshot des
   Originalrezepts im Hochformat. Er füllt fast die ganze Bildschirmhöhe aus. Die Seite
   ist nach unten gescrollt, die Auswahl der Bilder liegt oben außerhalb des Bildes.
   Wischt man auf dem Bild nach unten, bewegt sich die Seite nicht. Zurück nach oben
@@ -58,4 +58,5 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   - „Kein Foto ausgewählt“ steht unter dem Bild, obwohl der Zuschnittrahmen sichtbar
     ist. Unklar, ob der Rahmen erst bestätigt werden muss.
 - **Material:** Screenshot der Bildauswahl liegt dem Chat bei, nicht im Repository.
-- **Noch zu klären:** Gerät und Browser (vermutlich Handy, Hochformat).
+- **Gerät:** Google Pixel 9, App in Google Chrome geöffnet und auf dem Startbildschirm
+  gespeichert (installierte PWA).
