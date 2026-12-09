@@ -60,3 +60,32 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Material:** Screenshot der Bildauswahl liegt dem Chat bei, nicht im Repository.
 - **Gerät:** Google Pixel 9, App in Google Chrome geöffnet und auf dem Startbildschirm
   gespeichert (installierte PWA).
+
+## 3. Menüleiste schiebt sich über die Tastatur
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** Import über Screenshots, Eingabe in „Zutaten“ (gilt vermutlich für alle
+  Eingabefelder)
+- **Beobachtung:** Beim Tippen in ein Textfeld öffnet sich die Bildschirmtastatur, und
+  die untere Menüleiste liegt oberhalb der Tastatur mitten im Bild. Sie verdeckt Teile
+  des Formulars, im Screenshot z. B. den Anfang des Feldes „Zubereitung“. Das
+  Eingabefeld selbst bleibt sichtbar.
+- **Unklar:** Ob das beabsichtigt ist. Während der Eingabe wird die Leiste nicht
+  gebraucht, sie könnte ausgeblendet werden, solange die Tastatur offen ist.
+- **Material:** Screenshot mit geöffneter Tastatur liegt dem Chat bei.
+
+## 4. Rezeptbild hinzufügen: unklar, wann ein Bild übernommen ist
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** Import über Screenshots, Bildzuschnitt (siehe Eintrag 2)
+- **Beobachtung:** Es ist nicht erkennbar, wann ein Bereich als Rezeptbild
+  ausgewählt und gespeichert ist und wann nicht. Der Hinweis „Kein Foto ausgewählt“
+  bleibt neben dem sichtbaren Zuschnittrahmen stehen. Beim ersten Versuch wurde das
+  Bild nicht übernommen.
+- **Wunsch:** Ein deutlicher Schritt „Bereich übernehmen“ und danach eine sichtbare
+  Bestätigung, z. B. eine Vorschau des gewählten Bildes mit der Möglichkeit, es zu
+  ändern oder zu entfernen.
+- **Noch zu klären:** Was beim ersten Versuch genau passiert ist (kein Bild im
+  Rezept, oder falscher Ausschnitt).
