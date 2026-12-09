@@ -89,3 +89,25 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   ändern oder zu entfernen.
 - **Noch zu klären:** Was beim ersten Versuch genau passiert ist (kein Bild im
   Rezept, oder falscher Ausschnitt).
+
+## 5. Rezepte per Foto hinzufügen (z. B. aus Kochbüchern)
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** Import, Benennung und gegebenenfalls Erweiterung
+- **Wunsch:** Rezepte sollen auch über Fotos erfasst werden können, zum Beispiel von
+  Seiten in Kochbüchern.
+- **Stand im Code (nur gelesen, nicht getestet):** Die Dateiauswahl im Screenshot-Import
+  nimmt alle Bilddateien an (`accept="image/*"`). Fotos lassen sich also vermutlich
+  schon auswählen. Die Texte sprechen aber überall nur von „Screenshots“ (Menüpunkt,
+  Seitentitel, Hinweise), und der Ablauf ist auf Screenshots aus Rezept-Apps
+  ausgelegt.
+- **Offene Fragen:**
+  - Reicht die Texterkennung für fotografierte Seiten? Kochbuchseiten haben oft mehrere
+    Spalten, Zutaten neben der Zubereitung, Zierschrift, Schatten und gewölbtes Papier.
+  - Soll man direkt in der App ein Foto aufnehmen können, nicht nur eine vorhandene
+    Datei wählen?
+  - Soll das Foto der Seite auch als Rezeptbild nutzbar sein, oder ein Ausschnitt davon
+    (siehe Eintrag 4)?
+- **Mögliche Umsetzung:** Zuerst nur die Benennung ändern, z. B. „Fotos und Screenshots“,
+  und mit echten Kochbuchseiten ausprobieren, bevor die Erkennung erweitert wird.
