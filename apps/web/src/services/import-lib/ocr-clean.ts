@@ -9,7 +9,7 @@
 const VOWEL = /[aeiouyäöü]/i;
 const CONSONANT = /[^aeiouyäöü]/i;
 
-/** "Zwiebel", "schälen", "Radicchio-Fenchel-Salat" – not "ZZ", "iT", "BEE". */
+/** "Zwiebel", "schälen", "Kartoffel-Gurken-Salat" – not "ZZ", "iT", "BEE". */
 function isRealWord(token: string): boolean {
   const parts = token.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '').split(/[-–]/);
   return parts.length > 0 && parts.every((p) => /^\p{L}\p{Ll}{2,}$/u.test(p) && VOWEL.test(p) && CONSONANT.test(p));
@@ -60,7 +60,7 @@ export function repairOcrFractions(line: string): RepairedLine {
   if (mixed) {
     return { text: `${mixed[1]} ½ ${t.slice(mixed[0].length)}`, uncertain: true };
   }
-  // plain broken fraction: "1/, Zitrone", "/, Fenchel", "1/; TL Chili"
+  // plain broken fraction: "1/, Zitrone", "/, Gurke", "1/; TL Chili"
   const plain = /^(?:[1l|]?\/)[,;.:]\s*(?=\S)/.exec(t);
   if (plain) return { text: `½ ${t.slice(plain[0].length)}`, uncertain: true };
   return { text: t };
