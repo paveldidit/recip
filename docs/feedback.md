@@ -77,7 +77,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## 3. Menüleiste schiebt sich über die Tastatur
 
-- **Status:** offen
+- **Status:** erledigt
 - **Datum:** 2026-12-09
 - **Bereich:** Import über Screenshots, Eingabe in „Zutaten“ (gilt vermutlich für alle
   Eingabefelder)
@@ -88,6 +88,10 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Unklar:** Ob das beabsichtigt ist. Während der Eingabe wird die Leiste nicht
   gebraucht, sie könnte ausgeblendet werden, solange die Tastatur offen ist.
 - **Material:** Screenshot mit geöffneter Tastatur liegt dem Chat bei.
+- **Umsetzung:** Die Leiste wird ausgeblendet, solange ein Textfeld Fokus hat und die
+  sichtbare Höhe deutlich kleiner geworden ist (Tastatur offen). Der Abstand in der Seite
+  bleibt, das Formular verschiebt sich nicht (`DECISIONS.md` Nr. 89). In Playwright mit
+  verkleinertem Fenster nachgestellt; auf dem Pixel 9 mit echter Tastatur noch zu prüfen.
 
 ## 4. Rezeptbild hinzufügen: unklar, wann ein Bild übernommen ist
 

@@ -1,16 +1,25 @@
 import { Link, useLocation } from 'react-router-dom';
 import { t } from '../i18n';
 import { cx } from '../ui';
+import { useKeyboardOpen } from './keyboard';
 import { isNavActive, navItems } from './nav';
 
-/** Floating dark navigation bar, icons only (with aria-labels). Generated from feature manifests. */
+/**
+ * Floating dark navigation bar, icons only (with aria-labels). Generated from feature manifests.
+ * Hidden while the on-screen keyboard is open, so it does not sit on top of the form (`visibility` only:
+ * the page keeps its bottom padding and nothing else moves).
+ */
 export function BottomNav() {
   const { pathname } = useLocation();
   const items = navItems('main');
+  const keyboard = useKeyboardOpen();
   return (
     <nav
       aria-label={t.nav.mainNavigation}
-      className="fixed inset-x-3 z-40 mx-auto max-w-md"
+      aria-hidden={keyboard || undefined}
+      inert={keyboard || undefined}
+      data-keyboard={keyboard ? 'open' : undefined}
+      className={cx('fixed inset-x-3 z-40 mx-auto max-w-md', keyboard && 'invisible')}
       style={{ bottom: 'max(env(safe-area-inset-bottom), 12px)' }}
     >
       <ul className="flex h-16 items-center justify-around rounded-nav bg-nav px-2 shadow-xl shadow-black/15">
