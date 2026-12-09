@@ -11,6 +11,10 @@ program – keep the German docs (`README.md`, `SETUP.md`) understandable for no
   repo and `docs/`), JSON keys, enum values/ids (`vegetarian`, `hot`, `italian`), branch names,
   commit messages.
 - **Only what people read is German:** UI texts and the *content* of the documentation.
+- **Tone of German texts (UI and docs):** plain, factual, like a note between two people.
+  No slogans, taglines or marketing phrases (e.g. "Eure Rezepte. Offline. Zu zweit."), no
+  three-word staccato sentences, no exclamation marks for emphasis, no filler like "ganz einfach"
+  or "in Sekunden". Say what something does, nothing more.
 - UI texts live in `apps/web/src/i18n/de/*.ts` (aggregated in `i18n/de.ts`, used via `t.<section>.<key>`).
   No German strings inside components.
 

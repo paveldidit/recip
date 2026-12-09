@@ -1,5 +1,4 @@
 export const common = {
-  appTagline: 'Eure Rezepte. Offline. Zu zweit.',
   save: 'Speichern',
   cancel: 'Abbrechen',
   delete: 'Löschen',

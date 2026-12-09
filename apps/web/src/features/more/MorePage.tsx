@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { navItems } from '../../app/nav';
 import { t } from '../../i18n';
-import { Page, PageHeader, Wordmark } from '../../ui';
+import { Page, PageHeader } from '../../ui';
 import { SyncBadge } from '../../app/SyncBadge';
 
 export default function MorePage() {
@@ -26,9 +26,6 @@ export default function MorePage() {
           );
         })}
       </ul>
-      <p className="meta mt-10 text-center">
-        <Wordmark className="text-base text-text" /> · {t.common.appTagline}
-      </p>
     </Page>
   );
 }
