@@ -29,7 +29,7 @@ test('a failed text recognition is shown where it can be seen (U14)', async ({ p
     canvas.getContext('2d')?.fillRect(0, 0, 30, 60);
     return canvas.toDataURL('image/png').split(',')[1]!;
   });
-  await page.locator('input[type=file]').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await page.locator('input[type=file]:not([capture])').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   await page.getByRole('button', { name: 'Text erkennen' }).click();
   const alert = page.getByRole('alert');
   await expect(alert).toBeVisible({ timeout: 20_000 });

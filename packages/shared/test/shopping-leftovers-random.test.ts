@@ -27,7 +27,7 @@ describe('aggregateShopping', () => {
     expect(rows[0]!.itemIds).toHaveLength(2);
   });
 
-  it('keeps ranges and sums lower and upper values separately (decision 93)', () => {
+  it('keeps ranges and sums lower and upper values separately (decision 109)', () => {
     const one = aggregateShopping([item({ text: 'Eier', ingredientId: 'egg', amount: 2, amountMax: 3, unit: 'Stk' })]);
     expect(one[0]).toMatchObject({ amount: 2, amountMax: 3 });
     const rows = aggregateShopping([

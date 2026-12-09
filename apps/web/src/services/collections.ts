@@ -113,7 +113,7 @@ export function useCollectionRecipeIds(): Map<string, string[]> | undefined {
 }
 
 /**
- * The symbol of a collection is exactly one emoji (decision 94). Returns it trimmed,
+ * The symbol of a collection is exactly one emoji (decision 110). Returns it trimmed,
  * '' for empty input and undefined for anything else ("Tanne", two emoji).
  */
 export function parseCollectionEmoji(text: string | undefined): string | undefined {

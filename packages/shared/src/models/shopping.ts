@@ -5,7 +5,7 @@ export interface ShoppingItem extends SyncRecord {
   text: string;
   ingredientId?: string;
   amount?: number;
-  /** Upper value of a range ("2–3 Eier"), decision 93. */
+  /** Upper value of a range ("2–3 Eier"), decision 109. */
   amountMax?: number;
   unit?: string;
   /** Recipes this item came from. */
