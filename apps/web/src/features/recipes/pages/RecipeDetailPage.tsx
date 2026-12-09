@@ -105,7 +105,7 @@ export default function RecipeDetailPage() {
             {time ? formatMinutes(time) : t.recipes.statNone}
           </StatTile>
           <StatTile label={t.recipes.statDiet} icon={Leaf}>
-            {t.diet[recipe.diet]}
+            {recipe.dietUnsure ? t.diet.unsureShort : t.diet[recipe.diet]}
           </StatTile>
           <StatTile label={t.recipes.statRating} icon={Star}>
             {view.avgRating !== undefined ? `Ø ${formatRating(view.avgRating)}` : t.recipes.statNone}

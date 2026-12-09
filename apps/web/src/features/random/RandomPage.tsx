@@ -110,7 +110,7 @@ export default function RandomPage() {
         <div className="space-y-2 p-4">
           <h2 className="page-title !text-[1.5rem]">{r.title}</h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <DietBadge diet={r.diet} />
+            <DietBadge diet={r.diet} unsure={r.dietUnsure} />
             {minutes !== undefined && (
               <span className="meta inline-flex items-center gap-1">
                 <Clock size={14} aria-hidden />

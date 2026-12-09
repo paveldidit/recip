@@ -36,13 +36,13 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Noch zu klären:** Ob es hilft, die Titelzeilen beim Import automatisch zu einem
   Titel zusammenzufassen und bei unsicherer Erkennung zu markieren.
 - **Umsetzung:** Titelzeilen werden zu einem Titel zusammengefasst, eine unsicher gelesene
-  Zeile zeigt „Text prüfen“, das Titelfeld einen Hinweis (`DECISIONS.md` Nr. 83). Geratene
-  Brüche bleiben im Rezept markiert (Nr. 82). Brüche in kleiner Schrift werden gelesen, wenn
+  Zeile zeigt „Text prüfen“, das Titelfeld einen Hinweis (`DECISIONS.md` Nr. 87). Geratene
+  Brüche bleiben im Rezept markiert (Nr. 86). Brüche in kleiner Schrift werden gelesen, wenn
   die Texterkennung sie als hoch-/tiefgestellte Ziffern liefert, weitere verstümmelte Formen
   („Y,“, „1%;“) werden als geratenes ½ markiert.
 - **Offen:** Heller Text auf Fotos wird weiterhin schlecht erkannt. Allgemeine
   Vorverarbeitung (Kontrast, Vergrößern) hat in einem Test nichts gebracht, eine
-  Weiß-Maske für den oberen Bildbereich wäre möglich (Nr. 84), braucht aber echte Screenshots
+  Weiß-Maske für den oberen Bildbereich wäre möglich (Nr. 88), braucht aber echte Screenshots
   zum Prüfen.
 
 ## 2. Bildauswahl: Zurückscrollen auf dem Bild nicht möglich
@@ -72,7 +72,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Umsetzung:** Ursache war ein eigener Scrollbereich um das Bild mit
   `overscroll-behavior: contain`: die Wischgeste blieb darin hängen. Das Bild steht jetzt
   direkt in der Seite, Wischen auf dem Bild scrollt die Seite, nur Rahmen und Ecken nehmen
-  die Geste an (`DECISIONS.md` Nr. 85). Mit Playwright im Handy-Format (Pixel 7, iPhone 14
+  die Geste an (`DECISIONS.md` Nr. 89). Mit Playwright im Handy-Format (Pixel 7, iPhone 14
   emuliert) geprüft, auf dem Pixel 9 noch nicht.
 
 ## 3. Menüleiste schiebt sich über die Tastatur
@@ -90,7 +90,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Material:** Screenshot mit geöffneter Tastatur liegt dem Chat bei.
 - **Umsetzung:** Die Leiste wird ausgeblendet, solange ein Textfeld Fokus hat und die
   sichtbare Höhe deutlich kleiner geworden ist (Tastatur offen). Der Abstand in der Seite
-  bleibt, das Formular verschiebt sich nicht (`DECISIONS.md` Nr. 89). In Playwright mit
+  bleibt, das Formular verschiebt sich nicht (`DECISIONS.md` Nr. 93). In Playwright mit
   verkleinertem Fenster nachgestellt; auf dem Pixel 9 mit echter Tastatur noch zu prüfen.
 
 ## 4. Rezeptbild hinzufügen: unklar, wann ein Bild übernommen ist
@@ -111,7 +111,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   eine Vorschau des Rezeptbilds mit „Ändern“ und „Entfernen“; „Kein Rezeptbild übernommen“
   erscheint nur, wenn keins übernommen ist. Ein gesetzter, nicht übernommener Rahmen wird bei
   „Rezept anlegen“ übernommen. Schlägt das Ausschneiden fehl, steht jetzt eine Meldung da
-  (`DECISIONS.md` Nr. 86). Ein Playwright-Test prüft den Ablauf bis „Rezept anlegen“ und
+  (`DECISIONS.md` Nr. 90). Ein Playwright-Test prüft den Ablauf bis „Rezept anlegen“ und
   dass das Rezept das Bild hat.
 - **Ursache des ersten Versuchs:** nicht sicher geklärt. Vorher wurde der Ausschnitt still im
   Hintergrund erzeugt; ging das schief, blieb der Rahmen stehen und das Bild fehlte ohne
@@ -144,7 +144,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   und mit echten Kochbuchseiten ausprobieren, bevor die Erkennung erweitert wird.
 - **Umsetzung:** Schaltfläche „Foto aufnehmen“ im Einzel- und im Stapel-Import, sie öffnet
   die Kamera direkt (`capture="environment"`). Menüpunkte, Titel und Hinweise heißen „Fotos und
-  Screenshots“ (`DECISIONS.md` Nr. 87). Die Texterkennung läuft weiter auf dem Gerät.
+  Screenshots“ (`DECISIONS.md` Nr. 91). Die Texterkennung läuft weiter auf dem Gerät.
 - **Noch zu testen auf dem Pixel 9:** ob „Foto aufnehmen“ in der installierten App die Kamera
   öffnet, und wie gut die Erkennung bei echten Kochbuchseiten ist (siehe Abschlussbericht).
 
@@ -166,7 +166,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Umsetzung:** Das Blatt ist entfernt. Oben rechts stehen Ansicht ändern, Neues Rezept und
   Rezept importieren als eigene Schaltflächen (je 44 px, mit `aria-label`). Auf 360 px Breite
   passt das neben „reciP“ und die Begrüßung. Das Blatt wurde nur an dieser Stelle genutzt, die
-  leere Startseite hatte schon direkte Links (`DECISIONS.md` Nr. 88).
+  leere Startseite hatte schon direkte Links (`DECISIONS.md` Nr. 92).
 
 ## 7. Weißer Balken am unteren Bildschirmrand
 
@@ -237,9 +237,9 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   Mengen) liegen dem Chat bei.
 - **Umsetzung:** Für den Kochmodus zählt bei Namen aus mehreren Wörtern nur noch das
   Hauptwort als eigener Suchbegriff, keine Form- oder Zubereitungswörter wie „Stücke“,
-  „zum Braten“ oder „gemahlen“ (`DECISIONS.md` Nr. 80). Cashewmus und ähnliche Produkte
-  (Kokosmus, Sardellenpaste, Balsamicocreme) sind eigene Zutaten (Nr. 81). Geratene Mengen
+  „zum Braten“ oder „gemahlen“ (`DECISIONS.md` Nr. 84). Cashewmus und ähnliche Produkte
+  (Kokosmus, Sardellenpaste, Balsamicocreme) sind eigene Zutaten (Nr. 85). Geratene Mengen
   bleiben in Zutatenliste, Kochmodus und Editor als „Menge geraten“ markiert, bis die Zeile
-  geändert wird (Nr. 82). Bereits importierte Rezepte haben die Markierung nicht; dort die
+  geändert wird (Nr. 86). Bereits importierte Rezepte haben die Markierung nicht; dort die
   Mengen einmal von Hand prüfen und das Rezept mit Cashewmus einmal im Editor speichern, damit
   sie neu zugeordnet wird.

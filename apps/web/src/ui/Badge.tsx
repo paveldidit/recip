@@ -20,6 +20,8 @@ export function Badge({ children, tone = 'accent', className }: { children: Reac
   );
 }
 
-export function DietBadge({ diet }: { diet: Diet }) {
+/** Diet of a recipe; `unsure` = unknown ingredients could change it ("Ernährung prüfen", decision 81). */
+export function DietBadge({ diet, unsure }: { diet: Diet; unsure?: boolean }) {
+  if (unsure) return <Badge tone="warning">{t.diet.unsure}</Badge>;
   return <Badge tone={diet === 'vegan' || diet === 'vegetarian' ? 'accent' : 'neutral'}>{t.diet[diet]}</Badge>;
 }
