@@ -133,17 +133,29 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## 7. Weißer Balken am unteren Bildschirmrand
 
-- **Status:** offen (wurde schon einmal als behoben angesehen)
+- **Status:** offen
 - **Datum:** 2026-12-09
 - **Bereich:** gesamte App, installierte Version auf dem Startbildschirm
 - **Beobachtung:** Unter der App ist ein weißer Balken sichtbar, in dem nur die
-  Navigationsgeste des Handys liegt. Er tritt in allen Ansichten auf (Startseite,
-  Import, Zuschnitt, Tastatur ist nicht betroffen). Die dunkle App endet oberhalb davon.
-- **Vermutete Ursache:** Der Bereich hinter der Systemleiste unten hat keine
-  Hintergrundfarbe der App. Möglich sind eine nicht bis an den Rand reichende
-  Fläche (`viewport-fit=cover` ist gesetzt, die Navigationsleiste verwendet aber
-  `safe-area-inset-bottom`) oder eine installierte alte Version der App mit anderen
-  Manifest-Werten (`background_color`, `theme_color`). Nicht geprüft.
-- **Zu klären:** Ob der Balken nach Neuinstallation der App vom Startbildschirm
-  verschwindet. Das unterscheidet Manifest-Cache von einem Fehler im Layout.
-- **Material:** Der Balken ist auf allen Screenshots dieser Sitzung sichtbar.
+  Navigationsgeste des Handys liegt. Er tritt in allen Ansichten auf. Die dunkle App
+  endet oberhalb davon.
+- **Verlauf:** Anfangs gab es auch oben einen hellen Balken (Statusleiste). Der ist
+  nach der Umstellung von `theme-color` weg. Der untere Balken ist geblieben, auch
+  nach Löschen und erneutem Hinzufügen der App vom Startbildschirm. Ein
+  Zwischenspeicher der alten Installation ist damit als Ursache ausgeschlossen.
+- **Frühere Einschätzung:** In `docs/DECISIONS.md` (Eintrag 61) steht, die
+  Navigationsleiste von Android lasse sich aus einer Web-App nicht zuverlässig
+  einfärben. Das war eine Annahme, keine Prüfung. Der Eintrag erwähnt nicht,
+  dass der Balken auf dem Pixel 9 trotzdem stört.
+- **Ideen zum Prüfen (nichts davon ausprobiert):**
+  - Ob die Farbe der Leiste von der Systemeinstellung des Handys (hell/dunkel) abhängt
+    und nicht von der Einstellung in der App. Der Balken ist möglicherweise nur weiß,
+    wenn das Handy hell eingestellt ist, die App aber dunkel.
+  - `theme-color` getrennt für hell und dunkel angeben (`media`-Attribut), damit es
+    zur Systemeinstellung passt.
+  - Die App bis unter die Systemleiste zeichnen (Vollbild-Layout mit
+    `viewport-fit=cover` ist gesetzt) und den App-Hintergrund dort durchscheinen
+    lassen.
+  - Als Ausweg: Hell als Standard lassen und den Balken akzeptieren, wenn nichts davon
+    wirkt.
+- **Material:** Der Balken ist auf den Screenshots dieser Sitzung sichtbar.
