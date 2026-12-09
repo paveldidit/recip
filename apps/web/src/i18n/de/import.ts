@@ -28,11 +28,12 @@ export const importTexts = {
     pasteFailed: 'Die Zwischenablage ist nicht lesbar. Bitte den Link ins Feld einfügen.',
     submit: 'Importieren',
     importing: 'Rezept wird geladen …',
-    invalid: 'Das sieht nicht nach einem Link aus. Er muss mit https:// beginnen.',
+    invalid: 'Darin ist kein Link zu finden. Ein Link beginnt mit https:// oder www.',
     alreadyTitle: 'Schon vorhanden',
     alreadyText: '„{title}“ ist schon in eurer Sammlung.',
     alreadyInbox: 'Das Rezept wartet noch im Posteingang.',
     open: 'Rezept öffnen',
+    savedAway: '„{title}“ ist importiert und liegt im Posteingang.',
     importAnyway: 'Trotzdem importieren',
     kptncookTitle: 'KptnCook-Rezepte per Screenshot',
     kptncookText:

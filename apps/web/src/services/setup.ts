@@ -1,5 +1,5 @@
 import type { SyncErrorKind } from '@recip/shared';
-import { SyncError } from '@recip/shared';
+import { SyncError, findUrl } from '@recip/shared';
 import { getLocal, setLocal } from '../data/kv';
 import { GitHubSyncAdapter } from '../adapters/sync/github';
 import { reconfigureSync } from '../adapters/sync/controller';
@@ -176,10 +176,16 @@ export function useWorkerSettings(): WorkerSettingsView | null | undefined {
   }, []);
 }
 
+/** Worker address as typed or pasted ("recip.example.workers.dev", text with a link) → https URL. */
+export function cleanWorkerUrl(url: string): string {
+  return findUrl(url) ?? url.trim();
+}
+
 export async function saveWorkerSettings(url: string, key: string): Promise<void> {
   const prev = await getLocal('worker');
   const k = key.trim() || prev?.key || '';
-  await setLocal('worker', url.trim() ? { url: url.trim(), key: k } : undefined);
+  const clean = cleanWorkerUrl(url);
+  await setLocal('worker', clean ? { url: clean, key: k } : undefined);
 }
 
 export async function removeWorkerSettings(): Promise<void> {
@@ -196,7 +202,8 @@ export type WorkerTest = 'ok' | 'unauthorized' | 'failed';
 export async function testWorker(url: string, key: string): Promise<WorkerTest> {
   const prev = await getLocal('worker');
   const k = key.trim() || prev?.key || '';
-  const base = url.trim().endsWith('/') ? url.trim() : `${url.trim()}/`;
+  const clean = cleanWorkerUrl(url);
+  const base = clean.endsWith('/') ? clean : `${clean}/`;
   try {
     const health = await fetch(new URL('health', base));
     if (!health.ok) return 'failed';

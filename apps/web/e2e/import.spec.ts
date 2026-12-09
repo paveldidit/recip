@@ -1,0 +1,77 @@
+import { expect, test } from '@playwright/test';
+import { skipOnboarding } from './helpers';
+
+const WORKER = 'https://worker.test/';
+
+test.beforeEach(async ({ page }) => {
+  await skipOnboarding(page);
+});
+
+test('link import accepts shared text with a link and www. addresses (U13)', async ({ page }) => {
+  await page.goto('./#/import/url');
+  const field = page.getByLabel('Link zum Rezept');
+  await field.fill('Schau mal 😍 www.example.org/rezept/123');
+  await field.blur();
+  await expect(page.getByText('Darin ist kein Link zu finden', { exact: false })).toHaveCount(0);
+  await field.fill('nur Text');
+  await field.blur();
+  await expect(page.getByText('Darin ist kein Link zu finden', { exact: false })).toBeVisible();
+});
+
+test('a failed text recognition is shown where it can be seen (U14)', async ({ page }) => {
+  // no OCR engine download → recognition fails
+  await page.route(/tesseract|jsdelivr|unpkg|traineddata/, (route) => route.abort());
+  await page.goto('./#/import/screenshot');
+  const png = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 30;
+    canvas.height = 60;
+    canvas.getContext('2d')?.fillRect(0, 0, 30, 60);
+    return canvas.toDataURL('image/png').split(',')[1]!;
+  });
+  await page.locator('input[type=file]').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await page.getByRole('button', { name: 'Text erkennen' }).click();
+  const alert = page.getByRole('alert');
+  await expect(alert).toBeVisible({ timeout: 20_000 });
+  await expect(alert).toBeInViewport({ ratio: 1 });
+  // not covered by the bottom navigation
+  const covered = await alert.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.bottom - 2);
+    return !hit || !el.contains(hit);
+  });
+  expect(covered).toBe(false);
+});
+
+test('leaving the link import while it loads does not pull you into the editor later (U16)', async ({ page }) => {
+  let release: () => void = () => undefined;
+  const slow = new Promise<void>((r) => (release = r));
+  await page.route(`${WORKER}**`, async (route) => {
+    const url = new URL(route.request().url());
+    const body = (data: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
+    if (url.pathname === '/health') return body({ ok: true });
+    if (url.pathname === '/ai/capabilities') return body({ ok: true, capabilities: [] });
+    if (url.pathname === '/import') {
+      await slow;
+      return body({ ok: true, recipe: { title: 'Langsame Suppe', ingredients: [{ text: '1 Zwiebel' }], steps: ['Kochen.'], sourceUrl: 'https://example.org/suppe', extractor: 'test' } });
+    }
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto('./#/settings/worker');
+  await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+  await page.getByLabel('Schlüssel').fill('test-key');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Import-Dienst gespeichert.')).toBeVisible();
+  await expect(page.getByLabel('Adresse des Import-Dienstes')).toHaveValue('https://worker.test');
+
+  await page.goto('./#/import/url');
+  await page.getByLabel('Link zum Rezept').fill('https://example.org/suppe');
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+  await expect(page.getByText('Rezept wird geladen …')).toBeVisible();
+  await page.getByRole('link', { name: 'Einkauf', exact: true }).click();
+  release();
+  await expect(page.getByText('„Langsame Suppe“ ist importiert und liegt im Posteingang.')).toBeVisible();
+  await expect(page).not.toHaveURL(/edit/);
+  await page.getByRole('button', { name: 'Rezept öffnen' }).click();
+  await expect(page).toHaveURL(/edit\?review=1/);
+});

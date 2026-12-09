@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { PlugZap, Sparkles, Trash2 } from 'lucide-react';
 import { t } from '../../../i18n';
 import { Button, Section, TextField, toast } from '../../../ui';
-import { removeWorkerSettings, saveWorkerSettings, testWorker, useWorkerSettings, type WorkerTest } from '../../../services/setup';
+import { cleanWorkerUrl, removeWorkerSettings, saveWorkerSettings, testWorker, useWorkerSettings, type WorkerTest } from '../../../services/setup';
 import { useAiCapability } from '../../../services/ai';
 import { Notice } from '../components/Notice';
 
@@ -28,17 +28,19 @@ export default function WorkerSection() {
   return (
     <Section>
       <form
+        noValidate
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           void saveWorkerSettings(url, key).then(() => {
+            setUrl(cleanWorkerUrl(url));
             setKey('');
             toast(T.saved);
           });
         }}
       >
         <p className="text-muted">{T.intro}</p>
-        <TextField label={T.url} type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} autoCapitalize="none" autoCorrect="off" placeholder="https://…" />
+        <TextField label={T.url} type="text" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} autoCapitalize="none" autoCorrect="off" placeholder="https://…" />
         <TextField
           label={T.key}
           type="password"
