@@ -5,6 +5,7 @@ import { fmt, formatMinutes, plural, t } from '../../../i18n';
 import { useCollections, useRecipeCollectionIds } from '../../../services/collections';
 import { deleteRecipe, setFavorite, useRecipeView } from '../../../services/recipes';
 import { images } from '../../../services/images';
+import { useIngredientNamer } from '../../../services/catalog';
 import { setLocal, useLocalSetting } from '../../../services/settings';
 import { formatRecipeShareText, shareText } from '../../../services/share';
 import { useCuisines } from '../../../services/settings';
@@ -17,7 +18,7 @@ import { CookedSection, NotesSection, RatingsSection } from '../components/Detai
 import { ShoppingSheet } from '../components/ShoppingSheet';
 import { SubstituteSheet } from '../components/SubstituteSheet';
 import { useAiCapability } from '../../../services/ai';
-import { displayIngredient, groupIngredients, scaleFactor } from '../lib/ingredient-display';
+import { displayIngredient, displayStep, groupIngredients, scaleFactor } from '../lib/ingredient-display';
 import { formatRating } from '../components/RecipeRow';
 
 export default function RecipeDetailPage() {
@@ -28,6 +29,7 @@ export default function RecipeDetailPage() {
   const keepAwake = useLocalSetting('keepAwake') ?? true;
   const collections = useCollections();
   const collectionIds = useRecipeCollectionIds(id) ?? [];
+  const namer = useIngredientNamer(view?.recipe.language);
   const [servingsOverride, setServings] = useState<number | undefined>();
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [moreOpen, setMoreOpen] = useState(false);
@@ -127,7 +129,7 @@ export default function RecipeDetailPage() {
               {g.group && <h3 className="meta mt-4 mb-1 font-bold tracking-wide uppercase">{g.group}</h3>}
               <ul className="divide-y divide-divider">
                 {g.items.map(({ item, index }) => {
-                  const d = displayIngredient(item, factor);
+                  const d = displayIngredient(item, factor, namer);
                   const done = checked.has(index);
                   return (
                     <li key={index}>
@@ -171,7 +173,7 @@ export default function RecipeDetailPage() {
                 </span>
                 <p className="min-w-0 flex-1 leading-relaxed">
                   <span className="sr-only">{fmt('{n}.', { n: i + 1 })} </span>
-                  {s}
+                  {displayStep(s, recipe.language)}
                 </p>
               </li>
             ))}

@@ -3,12 +3,12 @@ import { ArrowLeft, ArrowRight, Check, Pause, Play, Timer as TimerIcon, Utensils
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { detectTimers, ingredientsForStep, type Recipe, type TimerMatch } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
-import { useCatalog } from '../../../services/catalog';
+import { useCatalog, useIngredientNamer } from '../../../services/catalog';
 import { addNote, markCooked, rateRecipe, useRecipe } from '../../../services/recipes';
 import { useLocalSetting } from '../../../services/settings';
 import { useWakeLock } from '../../../services/wake-lock';
 import { Button, ConfirmDialog, EmptyState, IconButton, Stars, TextArea, cx, toast } from '../../../ui';
-import { displayIngredient, scaleFactor } from '../lib/ingredient-display';
+import { displayIngredient, displayStep, scaleFactor } from '../lib/ingredient-display';
 import {
   alertTimerDone,
   formatClock,
@@ -73,6 +73,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const catalog = useCatalog();
+  const namer = useIngredientNamer(recipe?.language);
   const keepAwake = useLocalSetting('keepAwake') ?? true;
   useWakeLock(keepAwake);
 
@@ -136,7 +137,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [go]);
 
-  const text = recipe.steps[step] ?? '';
+  const text = displayStep(recipe.steps[step] ?? '', recipe.language);
   const matches = detectTimers(text);
   const stepIngredients = catalog && !finished ? ingredientsForStep(text, recipe.ingredients, (i) => catalog.get(i)) : [];
 
@@ -244,7 +245,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
                 <h2 className="meta mb-2 font-bold tracking-wide uppercase">{t.cook.ingredientsForStep}</h2>
                 <ul className="space-y-1.5">
                   {stepIngredients.map((ing, i) => {
-                    const d = displayIngredient(ing, factor);
+                    const d = displayIngredient(ing, factor, namer);
                     return (
                       <li key={i} className="flex justify-between gap-3 text-lg">
                         <span>{d.name}</span>
