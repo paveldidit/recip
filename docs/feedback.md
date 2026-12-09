@@ -36,13 +36,13 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Noch zu klären:** Ob es hilft, die Titelzeilen beim Import automatisch zu einem
   Titel zusammenzufassen und bei unsicherer Erkennung zu markieren.
 - **Umsetzung:** Titelzeilen werden zu einem Titel zusammengefasst, eine unsicher gelesene
-  Zeile zeigt „Text prüfen“, das Titelfeld einen Hinweis (`DECISIONS.md` Nr. 72). Geratene
-  Brüche bleiben im Rezept markiert (Nr. 71). Brüche in kleiner Schrift werden gelesen, wenn
+  Zeile zeigt „Text prüfen“, das Titelfeld einen Hinweis (`DECISIONS.md` Nr. 83). Geratene
+  Brüche bleiben im Rezept markiert (Nr. 82). Brüche in kleiner Schrift werden gelesen, wenn
   die Texterkennung sie als hoch-/tiefgestellte Ziffern liefert, weitere verstümmelte Formen
   („Y,“, „1%;“) werden als geratenes ½ markiert.
 - **Offen:** Heller Text auf Fotos wird weiterhin schlecht erkannt. Allgemeine
   Vorverarbeitung (Kontrast, Vergrößern) hat in einem Test nichts gebracht, eine
-  Weiß-Maske für den oberen Bildbereich wäre möglich (Nr. 73), braucht aber echte Screenshots
+  Weiß-Maske für den oberen Bildbereich wäre möglich (Nr. 84), braucht aber echte Screenshots
   zum Prüfen.
 
 ## 2. Bildauswahl: Zurückscrollen auf dem Bild nicht möglich
@@ -209,9 +209,9 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   Mengen) liegen dem Chat bei.
 - **Umsetzung:** Für den Kochmodus zählt bei Namen aus mehreren Wörtern nur noch das
   Hauptwort als eigener Suchbegriff, keine Form- oder Zubereitungswörter wie „Stücke“,
-  „zum Braten“ oder „gemahlen“ (`DECISIONS.md` Nr. 69). Cashewmus und ähnliche Produkte
-  (Kokosmus, Sardellenpaste, Balsamicocreme) sind eigene Zutaten (Nr. 70). Geratene Mengen
+  „zum Braten“ oder „gemahlen“ (`DECISIONS.md` Nr. 80). Cashewmus und ähnliche Produkte
+  (Kokosmus, Sardellenpaste, Balsamicocreme) sind eigene Zutaten (Nr. 81). Geratene Mengen
   bleiben in Zutatenliste, Kochmodus und Editor als „Menge geraten“ markiert, bis die Zeile
-  geändert wird (Nr. 71). Bereits importierte Rezepte haben die Markierung nicht; dort die
+  geändert wird (Nr. 82). Bereits importierte Rezepte haben die Markierung nicht; dort die
   Mengen einmal von Hand prüfen und das Rezept mit Cashewmus einmal im Editor speichern, damit
   sie neu zugeordnet wird.
