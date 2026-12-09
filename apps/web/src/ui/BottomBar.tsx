@@ -17,7 +17,7 @@ export function BottomBar({ children, bare }: { children: ReactNode; bare?: bool
       />
       <div
         className="fixed inset-x-0 z-30 mx-auto flex max-w-2xl flex-wrap items-center gap-3 px-4 [&>.w-full]:w-auto! [&>.w-full]:grow"
-        style={{ bottom: bare ? 'max(env(safe-area-inset-bottom), 12px)' : 'calc(max(env(safe-area-inset-bottom), 12px) + 4.75rem)' }}
+        style={{ bottom: bare ? 'max(env(safe-area-inset-bottom), 12px)' : 'calc(max(env(safe-area-inset-bottom), 12px) + 80px)' }}
       >
         {children}
       </div>

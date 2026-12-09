@@ -37,8 +37,13 @@ for (const s of screens) {
     });
     const id = page.url().split('/recipes/')[1]!.split(/[/?]/)[0]!;
 
-    // all five icons of the bottom bar fit
-    for (const link of await page.locator('nav').last().getByRole('link').all()) await inViewport(page, link);
+    // all five items of the bottom bar fit, each with its word (U33)
+    const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    for (const word of ['Rezepte', 'Zufall', 'Reste', 'Einkauf', 'Mehr']) {
+      const link = nav.getByRole('link', { name: word });
+      await expect(link).toContainText(word);
+      await inViewport(page, link);
+    }
 
     await noSideways(page);
     await page.goto(`./#/recipes/${id}/edit`);
