@@ -146,7 +146,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## 6. Startseite: „+“ öffnet nur eine Auswahl, direkte Schaltflächen gewünscht
 
-- **Status:** offen
+- **Status:** erledigt
 - **Datum:** 2026-12-09
 - **Bereich:** Startseite, Kopfzeile oben rechts
 - **Beobachtung:** Oben rechts gibt es zwei Schaltflächen: Ansicht ändern und „+“. Das
@@ -159,6 +159,10 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   haben (Kopfzeile mit Name „reciP“ und Begrüßung). Ob das Blatt an anderer Stelle
   (z. B. leere Startseite) ebenfalls genutzt wird.
 - **Material:** Screenshot mit geöffnetem Blatt liegt dem Chat bei.
+- **Umsetzung:** Das Blatt ist entfernt. Oben rechts stehen Ansicht ändern, Neues Rezept und
+  Rezept importieren als eigene Schaltflächen (je 44 px, mit `aria-label`). Auf 360 px Breite
+  passt das neben „reciP“ und die Begrüßung. Das Blatt wurde nur an dieser Stelle genutzt, die
+  leere Startseite hatte schon direkte Links (`DECISIONS.md` Nr. 88).
 
 ## 7. Weißer Balken am unteren Bildschirmrand
 
