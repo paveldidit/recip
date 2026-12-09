@@ -11,9 +11,9 @@ export const TextField = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
     const fid = id ?? auto;
     return (
       <label htmlFor={fid} className="block">
-        {label && <span className="mb-1.5 block text-sm font-semibold">{label}</span>}
+        {label && <span className="mb-2 block text-sm leading-snug font-semibold">{label}</span>}
         <input ref={ref} id={fid} className={cx(fieldCls, 'min-h-12', className)} {...rest} />
-        {hint && <span className="meta mt-1 block">{hint}</span>}
+        {hint && <span className="meta mt-1.5 block leading-snug">{hint}</span>}
       </label>
     );
   },
@@ -25,9 +25,9 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
     const fid = id ?? auto;
     return (
       <label htmlFor={fid} className="block">
-        {label && <span className="mb-1.5 block text-sm font-semibold">{label}</span>}
+        {label && <span className="mb-2 block text-sm leading-snug font-semibold">{label}</span>}
         <textarea ref={ref} id={fid} className={cx(fieldCls, 'min-h-28 leading-relaxed', className)} {...rest} />
-        {hint && <span className="meta mt-1 block">{hint}</span>}
+        {hint && <span className="meta mt-1.5 block leading-snug">{hint}</span>}
       </label>
     );
   },

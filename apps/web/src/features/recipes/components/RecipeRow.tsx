@@ -6,8 +6,8 @@ import { fmt, formatMinutes, t } from '../../../i18n';
 import { setFavorite } from '../../../services/recipes';
 import { CheckCircle, DietBadge, RecipeImage, cx } from '../../../ui';
 
-export const LIST_ROW_HEIGHT = 88;
-export const LIST_ROW_GAP = 12;
+export const LIST_ROW_HEIGHT = 104;
+export const LIST_ROW_GAP = 16;
 /** Grid cell: square image + title/meta block. */
 export const gridRowHeight = (cellWidth: number) => Math.round(cellWidth + 64);
 
@@ -64,19 +64,19 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
 
   const body = (
     <>
-      <div className={cx('relative shrink-0', grid ? 'w-full' : 'h-[88px] w-[88px]')}>
-        <RecipeImage recipe={recipe} className={grid ? 'aspect-square w-full' : 'h-[88px] w-[88px]'} />
+      <div className={cx('relative shrink-0', grid ? 'w-full' : 'h-[104px] w-[104px]')}>
+        <RecipeImage recipe={recipe} className={grid ? 'aspect-square w-full' : 'h-[104px] w-[104px]'} />
         {selecting && (
           <span className="absolute top-1.5 left-1.5 rounded-full bg-bg/80 p-0.5">
             <CheckCircle checked={!!selected} size={24} />
           </span>
         )}
       </div>
-      <div className={cx('flex min-w-0 flex-1 flex-col', grid ? 'mt-2 h-14' : 'py-0.5 pr-11')}>
+      <div className={cx('flex min-w-0 flex-1 flex-col', grid ? 'mt-2 h-14' : 'gap-1 py-1 pr-11')}>
         <h3 className={cx('line-clamp-2 leading-snug font-bold', grid ? 'text-sm' : 'text-[0.95rem]')}>{recipe.title}</h3>
         <Meta view={view} cuisineLabel={cuisineLabel} />
         {!grid && (
-          <div className="mt-auto flex items-center gap-2">
+          <div className="mt-auto flex items-center gap-2 pt-1">
             <DietBadge diet={recipe.diet} />
             {view.avgRating !== undefined && (
               <span className="meta font-semibold" aria-label={fmt(t.recipes.ratingAvg, { v: formatRating(view.avgRating) })}>
@@ -89,7 +89,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
     </>
   );
 
-  const rowCls = cx('flex min-w-0 text-left', grid ? 'flex-col' : 'h-[88px] items-start gap-3');
+  const rowCls = cx('flex min-w-0 text-left', grid ? 'flex-col' : 'h-[104px] items-start gap-3.5');
   const pressProps = {
     onPointerDown: startPress,
     onPointerUp: cancelPress,
@@ -101,7 +101,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
   };
 
   return (
-    <div className={cx('relative', grid ? 'h-full' : 'h-[88px]', selecting && selected && 'rounded-image ring-2 ring-accent ring-offset-2 ring-offset-bg')}>
+    <div className={cx('relative', grid ? 'h-full' : 'h-[104px]', selecting && selected && 'rounded-image ring-2 ring-accent ring-offset-2 ring-offset-bg')}>
       {selecting ? (
         <button type="button" role="checkbox" aria-checked={!!selected} aria-label={fmt(t.recipes.selectRecipe, { title: recipe.title })} className={cx(rowCls, 'w-full')} onClick={onToggleSelect}>
           {body}
