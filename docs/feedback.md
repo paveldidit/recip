@@ -36,18 +36,18 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Noch zu klären:** Ob es hilft, die Titelzeilen beim Import automatisch zu einem
   Titel zusammenzufassen und bei unsicherer Erkennung zu markieren.
 - **Umsetzung:** Titelzeilen werden zu einem Titel zusammengefasst, eine unsicher gelesene
-  Zeile zeigt „Text prüfen“, das Titelfeld einen Hinweis (`DECISIONS.md` Nr. 72). Geratene
-  Brüche bleiben im Rezept markiert (Nr. 71). Brüche in kleiner Schrift werden gelesen, wenn
+  Zeile zeigt „Text prüfen“, das Titelfeld einen Hinweis (`DECISIONS.md` Nr. 87). Geratene
+  Brüche bleiben im Rezept markiert (Nr. 86). Brüche in kleiner Schrift werden gelesen, wenn
   die Texterkennung sie als hoch-/tiefgestellte Ziffern liefert, weitere verstümmelte Formen
   („Y,“, „1%;“) werden als geratenes ½ markiert.
 - **Offen:** Heller Text auf Fotos wird weiterhin schlecht erkannt. Allgemeine
   Vorverarbeitung (Kontrast, Vergrößern) hat in einem Test nichts gebracht, eine
-  Weiß-Maske für den oberen Bildbereich wäre möglich (Nr. 73), braucht aber echte Screenshots
+  Weiß-Maske für den oberen Bildbereich wäre möglich (Nr. 88), braucht aber echte Screenshots
   zum Prüfen.
 
 ## 2. Bildauswahl: Zurückscrollen auf dem Bild nicht möglich
 
-- **Status:** offen
+- **Status:** erledigt
 - **Datum:** 2026-12-09
 - **Bereich:** Import über Screenshots, Schritt Bildzuschnitt (Auswahl 4:3 /
   Frei, darunter „Kein Foto ausgewählt“ und „Rezept anlegen“)
@@ -69,10 +69,15 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Material:** Screenshot der Bildauswahl liegt dem Chat bei, nicht im Repository.
 - **Gerät:** Google Pixel 9, App in Google Chrome geöffnet und auf dem Startbildschirm
   gespeichert (installierte PWA).
+- **Umsetzung:** Ursache war ein eigener Scrollbereich um das Bild mit
+  `overscroll-behavior: contain`: die Wischgeste blieb darin hängen. Das Bild steht jetzt
+  direkt in der Seite, Wischen auf dem Bild scrollt die Seite, nur Rahmen und Ecken nehmen
+  die Geste an (`DECISIONS.md` Nr. 89). Mit Playwright im Handy-Format (Pixel 7, iPhone 14
+  emuliert) geprüft, auf dem Pixel 9 noch nicht.
 
 ## 3. Menüleiste schiebt sich über die Tastatur
 
-- **Status:** offen
+- **Status:** erledigt
 - **Datum:** 2026-12-09
 - **Bereich:** Import über Screenshots, Eingabe in „Zutaten“ (gilt vermutlich für alle
   Eingabefelder)
@@ -83,10 +88,14 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Unklar:** Ob das beabsichtigt ist. Während der Eingabe wird die Leiste nicht
   gebraucht, sie könnte ausgeblendet werden, solange die Tastatur offen ist.
 - **Material:** Screenshot mit geöffneter Tastatur liegt dem Chat bei.
+- **Umsetzung:** Die Leiste wird ausgeblendet, solange ein Textfeld Fokus hat und die
+  sichtbare Höhe deutlich kleiner geworden ist (Tastatur offen). Der Abstand in der Seite
+  bleibt, das Formular verschiebt sich nicht (`DECISIONS.md` Nr. 93). In Playwright mit
+  verkleinertem Fenster nachgestellt; auf dem Pixel 9 mit echter Tastatur noch zu prüfen.
 
 ## 4. Rezeptbild hinzufügen: unklar, wann ein Bild übernommen ist
 
-- **Status:** offen
+- **Status:** erledigt
 - **Datum:** 2026-12-09
 - **Bereich:** Import über Screenshots, Bildzuschnitt (siehe Eintrag 2)
 - **Beobachtung:** Es ist nicht erkennbar, wann ein Bereich als Rezeptbild
@@ -98,10 +107,20 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   ändern oder zu entfernen.
 - **Noch zu klären:** Was beim ersten Versuch genau passiert ist (kein Bild im
   Rezept, oder falscher Ausschnitt).
+- **Umsetzung:** Neue Schaltfläche „Ausschnitt übernehmen“ direkt am Rahmen. Danach steht
+  eine Vorschau des Rezeptbilds mit „Ändern“ und „Entfernen“; „Kein Rezeptbild übernommen“
+  erscheint nur, wenn keins übernommen ist. Ein gesetzter, nicht übernommener Rahmen wird bei
+  „Rezept anlegen“ übernommen. Schlägt das Ausschneiden fehl, steht jetzt eine Meldung da
+  (`DECISIONS.md` Nr. 90). Ein Playwright-Test prüft den Ablauf bis „Rezept anlegen“ und
+  dass das Rezept das Bild hat.
+- **Ursache des ersten Versuchs:** nicht sicher geklärt. Vorher wurde der Ausschnitt still im
+  Hintergrund erzeugt; ging das schief, blieb der Rahmen stehen und das Bild fehlte ohne
+  Hinweis. Falls die neue Fehlermeldung auf dem Pixel 9 erscheint, bitte notieren, mit
+  welchem Bild.
 
 ## 5. Rezepte per Foto hinzufügen (z. B. aus Kochbüchern)
 
-- **Status:** offen
+- **Status:** erledigt (Kamera und Texte; Erkennung von Kochbuchseiten noch zu testen)
 - **Datum:** 2026-12-09
 - **Bereich:** Import, Benennung und gegebenenfalls Erweiterung
 - **Wunsch:** Rezepte sollen auch über Fotos erfasst werden können, zum Beispiel von
@@ -123,10 +142,15 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
     (siehe Eintrag 4)?
 - **Mögliche Umsetzung:** Zuerst nur die Benennung ändern, z. B. „Fotos und Screenshots“,
   und mit echten Kochbuchseiten ausprobieren, bevor die Erkennung erweitert wird.
+- **Umsetzung:** Schaltfläche „Foto aufnehmen“ im Einzel- und im Stapel-Import, sie öffnet
+  die Kamera direkt (`capture="environment"`). Menüpunkte, Titel und Hinweise heißen „Fotos und
+  Screenshots“ (`DECISIONS.md` Nr. 91). Die Texterkennung läuft weiter auf dem Gerät.
+- **Noch zu testen auf dem Pixel 9:** ob „Foto aufnehmen“ in der installierten App die Kamera
+  öffnet, und wie gut die Erkennung bei echten Kochbuchseiten ist (siehe Abschlussbericht).
 
 ## 6. Startseite: „+“ öffnet nur eine Auswahl, direkte Schaltflächen gewünscht
 
-- **Status:** offen
+- **Status:** erledigt
 - **Datum:** 2026-12-09
 - **Bereich:** Startseite, Kopfzeile oben rechts
 - **Beobachtung:** Oben rechts gibt es zwei Schaltflächen: Ansicht ändern und „+“. Das
@@ -139,10 +163,14 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   haben (Kopfzeile mit Name „reciP“ und Begrüßung). Ob das Blatt an anderer Stelle
   (z. B. leere Startseite) ebenfalls genutzt wird.
 - **Material:** Screenshot mit geöffnetem Blatt liegt dem Chat bei.
+- **Umsetzung:** Das Blatt ist entfernt. Oben rechts stehen Ansicht ändern, Neues Rezept und
+  Rezept importieren als eigene Schaltflächen (je 44 px, mit `aria-label`). Auf 360 px Breite
+  passt das neben „reciP“ und die Begrüßung. Das Blatt wurde nur an dieser Stelle genutzt, die
+  leere Startseite hatte schon direkte Links (`DECISIONS.md` Nr. 92).
 
 ## 7. Weißer Balken am unteren Bildschirmrand
 
-- **Status:** offen
+- **Status:** erledigt (Prüfung auf dem Pixel 9 steht aus)
 - **Datum:** 2026-12-09
 - **Bereich:** gesamte App, installierte Version auf dem Startbildschirm
 - **Beobachtung:** Unter der App ist ein weißer Balken sichtbar, in dem nur die
@@ -169,6 +197,16 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   - Als Ausweg: Hell als Standard lassen und den Balken akzeptieren, wenn nichts davon
     wirkt.
 - **Material:** Der Balken ist auf den Screenshots dieser Sitzung sichtbar.
+- **Ursache (geprüft, soweit ohne Gerät möglich):** Chrome färbt die Navigationsleiste der
+  installierten App mit `theme_color` aus dem Manifest. Dort steht fest Weiß (`#FFFFFF`). Das
+  `theme-color` der Seite, das bei der Statusleiste geholfen hat, wirkt unten nicht. Die Seite
+  selbst ist bis zum Rand in der App-Farbe gezeichnet, Layout und Höhen sind nicht die Ursache
+  (`DECISIONS.md` Nr. 94, Nr. 61 korrigiert).
+- **Umsetzung:** Das Manifest nimmt jetzt den App-Hintergrund (Standard-Schema, hell) statt
+  Weiß. Im hellen Modus hebt sich die Leiste damit nicht mehr ab. Im Dunkelmodus oder mit einem
+  anderen Farbschema bleibt sie hell, weil das Manifest nur eine Farbe kennt (`DECISIONS.md`
+  Nr. 94). Auf dem Handy wirkt das erst, wenn Chrome die installierte App aktualisiert (bis zu
+  etwa einem Tag) oder nach Löschen und erneutem Hinzufügen zum Startbildschirm.
 
 ## 8. Kochmodus: Butter erscheint bei einem Schritt, in dem sie nicht vorkommt
 
@@ -209,9 +247,9 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   Mengen) liegen dem Chat bei.
 - **Umsetzung:** Für den Kochmodus zählt bei Namen aus mehreren Wörtern nur noch das
   Hauptwort als eigener Suchbegriff, keine Form- oder Zubereitungswörter wie „Stücke“,
-  „zum Braten“ oder „gemahlen“ (`DECISIONS.md` Nr. 69). Cashewmus und ähnliche Produkte
-  (Kokosmus, Sardellenpaste, Balsamicocreme) sind eigene Zutaten (Nr. 70). Geratene Mengen
+  „zum Braten“ oder „gemahlen“ (`DECISIONS.md` Nr. 84). Cashewmus und ähnliche Produkte
+  (Kokosmus, Sardellenpaste, Balsamicocreme) sind eigene Zutaten (Nr. 85). Geratene Mengen
   bleiben in Zutatenliste, Kochmodus und Editor als „Menge geraten“ markiert, bis die Zeile
-  geändert wird (Nr. 71). Bereits importierte Rezepte haben die Markierung nicht; dort die
+  geändert wird (Nr. 86). Bereits importierte Rezepte haben die Markierung nicht; dort die
   Mengen einmal von Hand prüfen und das Rezept mit Cashewmus einmal im Editor speichern, damit
   sie neu zugeordnet wird.

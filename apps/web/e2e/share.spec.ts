@@ -46,7 +46,7 @@ async function share(page: import('@playwright/test').Page, fields: { text?: str
 test('sharing images opens the screenshot import with the images', async ({ page }) => {
   await share(page, { images: 2 });
   await page.waitForURL(/#\/import\/screenshot/);
-  await expect(page.getByText('Screenshot 2')).toBeVisible();
+  await expect(page.getByText('Bild 2')).toBeVisible();
 });
 
 test('sharing a link still opens the URL import', async ({ page }) => {

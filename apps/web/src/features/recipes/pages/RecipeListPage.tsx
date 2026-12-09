@@ -1,12 +1,12 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { BookOpen, Dices, Download, LayoutGrid, List, ListChecks, Plus, PencilLine, Carrot, SearchX, X } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../../i18n';
 import { setFilter, resetFilters, setQuery, useFilterContext, useFilterState } from '../../../services/filter-state';
 import { useRecipeViews } from '../../../services/recipes';
 import { useSearchIndex } from '../../../services/search';
 import { setLocal, useCurrentProfile, useCuisines, useLocalSetting } from '../../../services/settings';
-import { Button, EmptyState, IconButton, Page, SearchField, Sheet, Wordmark } from '../../../ui';
+import { Button, EmptyState, IconButton, Page, SearchField, Wordmark } from '../../../ui';
 import { ActionTile } from '../../../ui/Tiles';
 import { BottomBar } from '../../../ui/BottomBar';
 import { VirtualList } from '../../../ui/VirtualList';
@@ -25,6 +25,7 @@ function greeting(name: string | undefined): string {
 
 export default function RecipeListPage() {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const seed = params.get('seed');
   useEffect(() => {
     // Demo data for screenshots – only in dev or in a build made with VITE_RECIP_DEMO=1 (dead code otherwise).
@@ -42,7 +43,6 @@ export default function RecipeListPage() {
   const recipes = useMemo(() => views?.map((v) => v.recipe), [views]);
   const index = useSearchIndex(recipes);
   const [selection, setSelection] = useState<Set<string> | null>(null);
-  const [addOpen, setAddOpen] = useState(false);
   const [pickOpen, setPickOpen] = useState(false);
 
   const listResult = useMemo(
@@ -64,7 +64,7 @@ export default function RecipeListPage() {
 
   return (
     <Page>
-      <header className="flex items-start gap-2 pt-5 pb-4">
+      <header className="flex items-start gap-1.5 pt-5 pb-4">
         <div className="min-w-0 flex-1">
           <p className="meta truncate">{greeting(profile?.name)}</p>
           <h1 className="page-title text-[2rem]">
@@ -77,7 +77,8 @@ export default function RecipeListPage() {
           variant="secondary"
           onClick={() => void setLocal('listView', grid ? 'list' : 'grid')}
         />
-        <IconButton icon={Plus} label={t.recipes.addMenu} variant="primary" onClick={() => setAddOpen(true)} />
+        <IconButton icon={Plus} label={t.recipes.newRecipe} variant="secondary" onClick={() => navigate('/recipes/new')} />
+        <IconButton icon={Download} label={t.recipes.importRecipeLabel} variant="primary" onClick={() => navigate('/import')} />
       </header>
 
       <SearchField value={query} onChange={setQuery} placeholder={t.recipes.searchPlaceholder} label={t.recipes.searchLabel} />
@@ -192,18 +193,6 @@ export default function RecipeListPage() {
 
       <AddToCollectionSheet open={pickOpen} onClose={() => setPickOpen(false)} recipeIds={[...(selection ?? [])]} onDone={() => setSelection(null)} />
 
-      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title={t.recipes.addMenu}>
-        <div className="flex flex-col gap-2 pb-4">
-          <Link to="/import" className="flex min-h-14 items-center gap-3 rounded-card bg-surface px-4 font-semibold">
-            <Download size={22} aria-hidden />
-            {t.recipes.importRecipe}
-          </Link>
-          <Link to="/recipes/new" className="flex min-h-14 items-center gap-3 rounded-card bg-surface px-4 font-semibold">
-            <PencilLine size={22} aria-hidden />
-            {t.recipes.newRecipe}
-          </Link>
-        </div>
-      </Sheet>
     </Page>
   );
 }
