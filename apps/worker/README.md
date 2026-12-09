@@ -10,7 +10,7 @@ Cloudflare Worker that fetches recipe pages and turns them into the `ImportedRec
 | `GET /health` | no | `{ ok: true }` |
 | `POST /import` `{ "url": "…" }` | `x-recip-key` | returns `ImportResponse` (`{ ok: true, recipe }` or `{ ok: false, error, message?, redirect? }`) |
 | `GET /image?url=…` | `x-recip-key` | image bytes (only `image/*` except SVG, max 10 MB) |
-| `/ai/*` | `x-recip-key` | `501 { ok: false, error: 'ai-not-configured' }` (see `src/routes/ai.ts`) |
+| `/ai/*` | `x-recip-key` | Claude helpers, only with secret `AI_API_KEY` (otherwise `capabilities: []` / `501 ai-not-configured`); see `docs/extending/enable-ai.md` |
 
 - Auth: header `x-recip-key` must equal the worker secret `RECIP_KEY` (constant-time compare). Secret missing → `503`.
 - CORS: origins from `ALLOWED_ORIGINS` (comma separated) plus `http://localhost:*` / `127.0.0.1`.

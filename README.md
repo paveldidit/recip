@@ -26,6 +26,9 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
 - **Teilen:** Rezept oder nur die Zutaten als Text verschicken.
 - **Englische Rezepte** bleiben englisch, Mengen werden aber automatisch in Gramm/Milliliter und °C umgerechnet.
 - **Sicherung:** alle Daten als Datei exportieren und wieder importieren.
+- **Optional mit KI** (eigener Anthropic-Schlüssel, kostet pro Anfrage wenige Cent): Screenshots genauer
+  erkennen, importierte Rezepte aufräumen, Rezeptideen für Reste, Ersatz für fehlende Zutaten.
+  Ohne Schlüssel sind diese Knöpfe unsichtbar. Einrichtung: `SETUP.md`, Schritt 6.5.
 
 ## So benutzt ihr reciP
 
@@ -42,6 +45,8 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
 - Dieses Code-Repository ist öffentlich und enthält **nur den App-Code** – keine Rezepte, keine Bilder, keine Namen.
 - Eure Rezepte, Bilder, Einkaufsliste und Bewertungen liegen **nur** auf euren Handys und in eurem **privaten** Daten-Repository.
 - Der Import-Dienst bei Cloudflare speichert nichts.
+- Nur wenn ihr KI-Funktionen eingeschaltet habt und einen KI-Knopf antippt, schickt der Import-Dienst
+  die dafür nötigen Daten (z. B. die Screenshots oder die Zutaten) an Anthropic.
 
 ## Für Entwickler bzw. KI-Sessions
 

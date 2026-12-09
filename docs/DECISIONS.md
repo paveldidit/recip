@@ -71,3 +71,16 @@ Kurzformat: **Entscheidung** – Grund – Alternativen.
 47. **Küchen-Erkennung gewichtet** (Titel 4, Tags/Kategorie 3, Beschreibung 1,5, Zutaten 1, Schritte 0,5, Quellangabe +6); spezifische Küche schlägt Oberbegriff.
 48. **„Salz und Pfeffer“** ohne Mengen wird in zwei Zutaten aufgeteilt, wenn beide Teile im Katalog stehen.
 49. **Basis-Katalog mit 479 Zutaten**; einige ähnliche Artikel sind zusammengefasst (z. B. Nudelsorten) und lassen sich per eigenem Synonym/Zutat verfeinern.
+
+## KI und Feinschliff
+
+50. **KI über Claude im Import-Dienst** (offizielles Anthropic-SDK, strukturierte JSON-Ausgabe). – Der Schlüssel bleibt Worker-Secret; die App kennt nur Worker-Adresse und reciP-Schlüssel. Ergebnisse sind `ImportedRecipe`, damit Parser, Katalog und Prüfen-Schritt gleich bleiben. – Direkter Aufruf aus der App (Schlüssel wäre auf den Handys), eigener Server (Kosten, Wartung).
+51. **Ohne `AI_API_KEY` sind alle KI-Knöpfe unsichtbar** (`/ai/capabilities` liefert eine leere Liste). – Die App funktioniert ohne KI vollständig; nichts verweist auf etwas, das nicht da ist.
+52. **Standardmodell Claude Opus 5.5, per Repository-Variable `AI_MODEL` änderbar**, Aufwand pro Route (`low`/`medium`), server-seitige Fallbacks bei fälschlichen Ablehnungen. – Gute Erkennung von Screenshots; der Auftraggeber kann ohne Code auf ein günstigeres Modell wechseln.
+53. **Eigenes KI-Rate-Limit (10/min pro Schlüssel+IP)** zusätzlich zum allgemeinen (30/min). – Jede KI-Anfrage kostet Geld; ein Ausgabenlimit im Anthropic-Konto empfiehlt `SETUP.md` zusätzlich.
+54. **Bilder werden vor dem Hochladen auf 1800 px verkleinert (JPEG)**, höchstens 6 pro Anfrage. – Kleine Uploads, Text bleibt lesbar.
+55. **KI-Rezepte landen im Eingang mit Hinweis „Von der KI – bitte prüfen“**; Rezeptideen werden erst gespeichert, wenn man sie übernimmt. – KI kann sich irren; nichts landet ungeprüft in der Sammlung.
+56. **Screenshot-Stapel mit KI fällt bei Fehlern auf die Texterkennung im Gerät zurück.** – Ein Stapel bricht nicht ab, nur weil das Netz kurz weg ist.
+57. **Rezeptfoto im Screenshot-Stapel pro Rezept ausschneidbar**, gemerkt am Quell-Screenshot. – Überlebt Umgruppieren; ohne Ausschnitt bleibt das Rezept ohne Foto (automatisches Zuschneiden würde oft Statusleiste/Text erwischen).
+58. **Ungespeicherte Änderungen im Rezept-Editor** werden über `useBlocker` (React Router) und `beforeunload` abgefangen. – Gilt für Zurück, Abbrechen und die Navigation; gespeicherte oder bewusst verworfene Änderungen gehen ohne Rückfrage durch.
+59. **Eine Filter-Bedienung (`ui/FilterControl.tsx`) für Startseite und Zufall/Reste.** Die Startseite zeigt weiterhin jeden Filter als eigenen Chip, Zufall und „Was muss weg?“ einen kompakten „Filter“-Knopf. – Gleiches Verhalten (Zeit-Regler, Auswahl-Chips) ohne doppelten Code.

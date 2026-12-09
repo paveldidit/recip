@@ -45,7 +45,7 @@ apps/web/               Vite + React + TS + Tailwind v4 PWA
   src/adapters/         sync (GitHub, mock, local-only), images, import (worker client), ai
   src/domain/           app-side registries: filters/, sorts/ (labels from i18n)
   src/i18n/             German texts
-apps/worker/            Cloudflare Worker: POST /import, GET /image, /ai/* (not configured yet)
+apps/worker/            Cloudflare Worker: POST /import, GET /image, /ai/* (Claude; active only with secret AI_API_KEY)
   src/extractors/       RecipeExtractor implementations + registry
 docs/                   ARCHITECTURE.md, DECISIONS.md, extending/*.md (German content)
 ```
@@ -67,7 +67,7 @@ UI never imports Dexie, `data/db`, `repositories/` or `adapters/`. Pure logic go
 | Recipe source (worker) | `apps/worker/src/extractors/index.ts` | `docs/extending/new-recipe-source.md` |
 | Import path (client) | `apps/web/src/features/import/providers.ts` | – |
 | Classifier | `packages/shared/src/domain/classify/rules.ts` | – |
-| AI | `apps/worker/src/routes/ai.ts` + `apps/web/src/services/ai.ts` | `docs/extending/enable-ai.md` |
+| AI feature | `apps/worker/src/routes/ai.ts` + `apps/web/src/services/ai.ts` | `docs/extending/enable-ai.md` |
 
 ## Data & sync rules
 
@@ -100,5 +100,6 @@ Deploy: push/merge to `main` → GitHub Actions (`deploy-pages.yml`, `deploy-wor
 - TypeScript strict, `noUncheckedIndexedAccess`. No `any`.
 - Colours/radii/fonts only via tokens (Tailwind classes `bg-surface`, `text-muted`, `bg-accent`, `rounded-card` …). No hex values in components.
 - Icons: lucide-react (stroke icons), no emojis as icons. Touch targets ≥ 44 px. Every icon-only button has `aria-label`.
+- AI buttons only behind `useAiCapability(...)`; tests never call a real model (fake model / mocked fetch).
 - Small commits, English messages. After each milestone: lint, typecheck, tests, build green.
 - Decisions go into `docs/DECISIONS.md` (decision, reason, alternatives).

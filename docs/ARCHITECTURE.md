@@ -22,7 +22,7 @@ Dieses Dokument beschreibt den Aufbau von reciP für künftige Entwickler- bzw. 
 ```
 
 - **App:** `apps/web` – Vite, React, TypeScript, Tailwind v4, Dexie, vite-plugin-pwa. Hash-Routing (`#/…`), damit die App im Unterpfad von GitHub Pages und offline funktioniert.
-- **Worker:** `apps/worker` – einziges serverseitiges Teil. Lädt fremde Rezeptseiten (CORS), extrahiert Rezepte und leitet Bilder durch. Speichert nichts.
+- **Worker:** `apps/worker` – einziges serverseitiges Teil. Lädt fremde Rezeptseiten (CORS), extrahiert Rezepte und leitet Bilder durch. Optional ruft er für `/ai/*` Claude auf (nur mit Secret `AI_API_KEY`). Speichert nichts.
 - **Gemeinsam:** `packages/shared` – Datenmodelle, Schnittstellen (Verträge), Registries, reine Logik und Konfiguration. Wird von App und Worker direkt als TypeScript importiert.
 
 ## Schichten (Abhängigkeiten nur von oben nach unten)
@@ -95,7 +95,7 @@ Bilder: `images/<rezeptId>-<hash>.webp` (max. 1200 px) und `images/<rezeptId>-<h
 
 ## Import-Pipeline
 
-Jeder Import-Weg (Link, Massen-Import, Screenshot/OCR, manuell, Datei, später KI) erzeugt ein
+Jeder Import-Weg (Link, Massen-Import, Screenshot/OCR, manuell, Datei, KI) erzeugt ein
 `ImportedRecipe` und läuft durch dieselbe Pipeline (`draftFromImported` in
 `packages/shared/src/domain/recipes/pipeline.ts`):
 

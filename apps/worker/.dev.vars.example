@@ -1,2 +1,4 @@
 # Copy to .dev.vars for `pnpm dev:worker` (never commit .dev.vars)
 RECIP_KEY=dev-key
+# Optional: Anthropic API key to try the /ai/* routes locally (costs money per request)
+# AI_API_KEY=

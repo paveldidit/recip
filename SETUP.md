@@ -7,7 +7,8 @@ durch, danach läuft alles von selbst. Plane insgesamt etwa 45 Minuten ein.
 
 - die App reciP auf beiden Handys (Android und iPhone), auch offline nutzbar,
 - ein **privates** Daten-Repository auf GitHub, über das sich beide Handys abgleichen,
-- optional einen kleinen kostenlosen Import-Dienst bei Cloudflare, mit dem ihr Rezepte per Link importieren könnt.
+- optional einen kleinen kostenlosen Import-Dienst bei Cloudflare, mit dem ihr Rezepte per Link importieren könnt,
+- optional KI-Funktionen (kostenpflichtig pro Anfrage, siehe 6.5).
 
 Alles ist kostenlos. Ohne Schritt 3–5 funktioniert die App trotzdem, aber nur auf einem Gerät;
 ohne Schritt 6 klappt der Import per Link nicht (manuell eingeben und Screenshots gehen immer).
@@ -163,6 +164,33 @@ einen winzigen Helfer („Worker“) bei Cloudflare. Er speichert nichts und ist
 **Schlüssel** den `RECIP_KEY` eintragen → **Verbindung testen** („Import-Dienst erreichbar.“) → speichern.
 Das zweite Handy bekommt beides automatisch per QR-Code (Schritt 7) – richte deshalb am besten
 erst den Import-Dienst ein und verbinde danach das zweite Handy.
+
+### 6.5 Optional: KI-Funktionen einschalten
+
+Mit einem eigenen Schlüssel für Claude (die KI von Anthropic) bekommt reciP zusätzliche Knöpfe:
+
+- **Mit KI erkennen** beim Screenshot-Import (auch im Screenshot-Stapel) – liest Rezepte meist genauer als die Erkennung auf dem Handy,
+- **Mit KI aufräumen** beim Prüfen eines importierten Rezepts,
+- **Rezeptideen von der KI** bei „Was muss weg?“,
+- **Ersatz finden** im Rezept (Menü „…“), wenn eine Zutat fehlt.
+
+Ohne Schlüssel bleiben diese Knöpfe einfach unsichtbar. **Kosten:** Anthropic rechnet pro Anfrage ab,
+meist wenige Cent (ein Screenshot-Rezept etwa 5–15 Cent, ein Ersatz-Vorschlag unter 1 Cent). Der Import-Dienst erlaubt höchstens
+10 KI-Anfragen pro Minute.
+
+1. Auf [platform.claude.com](https://platform.claude.com) ein Konto anlegen, unter **Billing** ein
+   kleines Guthaben aufladen (z. B. 5 €) und unter **Limits** ein monatliches Ausgabenlimit setzen.
+2. Unter **API Keys** einen neuen Schlüssel erstellen (Name z. B. „reciP“) und kopieren.
+3. Im Code-Repository **recip** → **Settings** → **Secrets and variables** → **Actions** →
+   **New repository secret**: Name `AI_API_KEY`, Wert = der Schlüssel.
+4. **Actions** → **Deploy import worker to Cloudflare** → **Run workflow**.
+5. In der App unter **Mehr → Einstellungen → Import-Dienst** steht danach „KI-Funktionen sind aktiv.“
+   (eventuell die App einmal schließen und neu öffnen).
+
+Der Schlüssel liegt danach nur im Import-Dienst bei Cloudflare – nicht in der App und nicht auf den Handys.
+Was ihr an die KI schickt (Screenshots, Rezepttexte, Zutaten), verarbeitet Anthropic, um zu antworten.
+Ausschalten: Secret `AI_API_KEY` in GitHub löschen und in Cloudflare unter
+**Workers & Pages → recip-import → Settings → Variables and Secrets** ebenfalls entfernen.
 
 ## 7. Zweites Handy per QR-Code verbinden
 
