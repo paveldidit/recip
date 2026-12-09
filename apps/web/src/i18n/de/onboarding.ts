@@ -1,7 +1,7 @@
 export const onboarding = {
   welcomeTitle: 'Willkommen bei',
-  welcomeText: 'Eure gemeinsame Rezeptsammlung – offline, ohne Werbung, nur für euch zwei.',
-  start: "Los geht's",
+  welcomeText: 'Eine gemeinsame Rezeptsammlung mit Einkaufsliste. Sie funktioniert auch ohne Internet.',
+  start: 'Weiter',
   connectTitle: 'Wie möchtest du starten?',
   options: {
     join: 'Mit anderem Gerät verbinden',
