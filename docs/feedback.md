@@ -170,7 +170,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## 7. Weißer Balken am unteren Bildschirmrand
 
-- **Status:** in Arbeit (Ursache gefunden, Änderung mit der Farbarbeit abzustimmen)
+- **Status:** erledigt (Prüfung auf dem Pixel 9 steht aus)
 - **Datum:** 2026-12-09
 - **Bereich:** gesamte App, installierte Version auf dem Startbildschirm
 - **Beobachtung:** Unter der App ist ein weißer Balken sichtbar, in dem nur die
@@ -202,8 +202,11 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   `theme-color` der Seite, das bei der Statusleiste geholfen hat, wirkt unten nicht. Die Seite
   selbst ist bis zum Rand in der App-Farbe gezeichnet, Layout und Höhen sind nicht die Ursache
   (`DECISIONS.md` Nr. 94, Nr. 61 korrigiert).
-- **Nicht behoben:** Die Abhilfe ist eine andere Farbe im Manifest (`brand.ts`). Das gehört zur
-  Farbarbeit und ist noch abzustimmen. Das Manifest kennt nur eine Farbe für hell und dunkel.
+- **Umsetzung:** Das Manifest nimmt jetzt den App-Hintergrund (Standard-Schema, hell) statt
+  Weiß. Im hellen Modus hebt sich die Leiste damit nicht mehr ab. Im Dunkelmodus oder mit einem
+  anderen Farbschema bleibt sie hell, weil das Manifest nur eine Farbe kennt (`DECISIONS.md`
+  Nr. 94). Auf dem Handy wirkt das erst, wenn Chrome die installierte App aktualisiert (bis zu
+  etwa einem Tag) oder nach Löschen und erneutem Hinzufügen zum Startbildschirm.
 
 ## 8. Kochmodus: Butter erscheint bei einem Schritt, in dem sie nicht vorkommt
 

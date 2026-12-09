@@ -379,9 +379,14 @@ export const brand = {
    * ("light" | "dark" | "system" = follow the phone).
    */
   defaultTheme: 'light',
-  /** Theme colour for the browser UI and PWA splash screen (light; dark uses `dark.bg`). */
-  themeColor: '#FFFFFF',
-  backgroundColor: '#FFFFFF',
+  /**
+   * Manifest `theme_color` / `background_color`. Chrome colours the Android navigation bar of the installed app
+   * with `theme_color` (the runtime `<meta name="theme-color">` only reaches the status bar), so it is the app
+   * background of the default scheme in the default (light) mode – the bar then does not stand out. The manifest
+   * has one colour only: in dark mode or another scheme the bar stays in this colour.
+   */
+  themeColor: defaultScheme.light.bg,
+  backgroundColor: defaultScheme.light.bg,
 } as const;
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());

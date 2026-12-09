@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandCss, colorSchemes, DEFAULT_COLOR_SCHEME, themeBarColor, themeBootScript, type BrandColors } from '../config/brand';
+import { brand, brandCss, colorSchemes, DEFAULT_COLOR_SCHEME, themeBarColor, themeBootScript, type BrandColors } from '../config/brand';
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -83,5 +83,13 @@ describe('colour schemes', () => {
       color: themeBarColor('dark', 'cobalt'),
     });
     expect(run({ 'recip.colorScheme': 'unknown' }).attrs['data-color-theme']).toBe(DEFAULT_COLOR_SCHEME);
+  });
+});
+
+describe('manifest colours', () => {
+  it('use the app background of the default scheme, so the Android navigation bar does not stand out', () => {
+    expect(brand.defaultTheme).toBe('light');
+    expect(brand.themeColor).toBe(themeBarColor('light', DEFAULT_COLOR_SCHEME));
+    expect(brand.backgroundColor).toBe(brand.themeColor);
   });
 });
