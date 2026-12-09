@@ -115,6 +115,8 @@ export const settings = {
     unauthorized: 'Der Schlüssel stimmt nicht.',
     saved: 'Import-Dienst gespeichert.',
     remove: 'Entfernen',
+    aiActive: 'KI-Funktionen sind aktiv.',
+    aiInactive: 'KI-Funktionen sind nicht eingerichtet (optional, siehe Einrichtungsanleitung).',
   },
 
   profile: {

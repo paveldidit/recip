@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { PlugZap, Trash2 } from 'lucide-react';
+import { PlugZap, Sparkles, Trash2 } from 'lucide-react';
 import { t } from '../../../i18n';
 import { Button, Section, TextField, toast } from '../../../ui';
 import { removeWorkerSettings, saveWorkerSettings, testWorker, useWorkerSettings, type WorkerTest } from '../../../services/setup';
+import { useAiCapability } from '../../../services/ai';
 import { Notice } from '../components/Notice';
 
 const T = t.settings.worker;
@@ -14,6 +15,7 @@ export default function WorkerSection() {
   const [loaded, setLoaded] = useState(false);
   const [result, setResult] = useState<WorkerTest>();
   const [busy, setBusy] = useState(false);
+  const aiActive = useAiCapability('recipe-from-images');
 
   useEffect(() => {
     if (stored === undefined || loaded) return;
@@ -78,6 +80,12 @@ export default function WorkerSection() {
             </Button>
           )}
         </div>
+        {stored && (
+          <p className="meta flex items-start gap-2">
+            <Sparkles size={16} className="mt-0.5 shrink-0" aria-hidden />
+            {aiActive ? T.aiActive : T.aiInactive}
+          </p>
+        )}
       </form>
     </Section>
   );

@@ -13,6 +13,7 @@ import { cook } from './de/cook';
 import { importTexts } from './de/import';
 import { settings } from './de/settings';
 import { onboarding } from './de/onboarding';
+import { ai } from './de/ai';
 
 export const de = {
   random,
@@ -31,6 +32,7 @@ export const de = {
   import: importTexts,
   settings,
   onboarding,
+  ai,
 };
 
 export type Texts = typeof de;

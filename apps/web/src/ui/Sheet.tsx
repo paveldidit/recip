@@ -45,6 +45,7 @@ export function ConfirmDialog({
   title,
   text,
   confirmLabel = t.common.confirm,
+  cancelLabel = t.common.cancel,
   danger,
   onConfirm,
   onClose,
@@ -53,6 +54,7 @@ export function ConfirmDialog({
   title: string;
   text?: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   danger?: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -65,7 +67,7 @@ export function ConfirmDialog({
       footer={
         <div className="flex gap-2">
           <Button variant="secondary" block onClick={onClose}>
-            {t.common.cancel}
+            {cancelLabel}
           </Button>
           <Button
             variant={danger ? 'danger' : 'primary'}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Clock, ExternalLink, FolderPlus, Leaf, MoreHorizontal, Pencil, Share2, ShoppingBasket, Star, Trash2, UtensilsCrossed, ChefHat } from 'lucide-react';
+import { ArrowLeft, Clock, ExternalLink, FolderPlus, Leaf, MoreHorizontal, Pencil, Share2, ShoppingBasket, Star, Trash2, UtensilsCrossed, ChefHat, Sparkles } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { fmt, formatMinutes, plural, t } from '../../../i18n';
 import { useCollections, useRecipeCollectionIds } from '../../../services/collections';
@@ -15,6 +15,8 @@ import { StatTile } from '../../../ui/Tiles';
 import { RecipeCollectionsSheet } from '../../collections/CollectionSheets';
 import { CookedSection, NotesSection, RatingsSection } from '../components/DetailSections';
 import { ShoppingSheet } from '../components/ShoppingSheet';
+import { SubstituteSheet } from '../components/SubstituteSheet';
+import { useAiCapability } from '../../../services/ai';
 import { displayIngredient, groupIngredients, scaleFactor } from '../lib/ingredient-display';
 import { formatRating } from '../components/RecipeRow';
 
@@ -33,6 +35,8 @@ export default function RecipeDetailPage() {
   const [shopOpen, setShopOpen] = useState(false);
   const [collOpen, setCollOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [subOpen, setSubOpen] = useState(false);
+  const canSubstitute = useAiCapability('substitutions');
   useWakeLock(keepAwake && !!view);
 
   if (view === null) {
@@ -236,6 +240,7 @@ export default function RecipeDetailPage() {
       </BottomBar>
 
       <ShoppingSheet open={shopOpen} onClose={() => setShopOpen(false)} recipe={recipe} servings={servings} />
+      {canSubstitute && <SubstituteSheet open={subOpen} onClose={() => setSubOpen(false)} recipe={recipe} />}
       <RecipeCollectionsSheet open={collOpen} onClose={() => setCollOpen(false)} recipeId={recipe.id} />
 
       <Sheet open={shareOpen} onClose={() => setShareOpen(false)} title={t.recipes.shareTitle}>
@@ -255,6 +260,12 @@ export default function RecipeDetailPage() {
             <FolderPlus size={22} aria-hidden />
             {t.recipes.collectionsAdd}
           </button>
+          {canSubstitute && recipe.ingredients.length > 0 && (
+            <button type="button" className="flex min-h-14 items-center gap-3 text-left font-semibold" onClick={() => { setMoreOpen(false); setSubOpen(true); }}>
+              <Sparkles size={22} aria-hidden />
+              {t.ai.substitute}
+            </button>
+          )}
           {wakeLockSupported() && (
             <Toggle checked={keepAwake} onChange={(v) => void setLocal('keepAwake', v)} label={t.recipes.keepAwake} description={t.recipes.keepAwakeHint} />
           )}

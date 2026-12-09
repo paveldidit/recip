@@ -139,6 +139,7 @@ export const importTexts = {
       'no-steps': 'Keine Zubereitung',
       'missing-title': 'Titel fehlt',
       'ocr-unchecked': 'Aus Screenshot – Text prüfen',
+      'ai-unchecked': 'Von der KI – bitte prüfen',
     },
   },
 

@@ -9,6 +9,7 @@ import { addMissingToShopping, useLeftoverMatches, type LeftoverMatch } from '..
 import { Button, Chip, DietBadge, EmptyState, Page, PageHeader, RecipeImage, Section, toast } from '../../ui';
 import { FilterChips } from '../../ui/FilterChips';
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
+import { AiIdeas } from './AiIdeas';
 
 export default function LeftoversPage() {
   const catalog = useCatalog();
@@ -105,6 +106,7 @@ export default function LeftoversPage() {
           </ul>
         )}
       </Section>
+      <AiIdeas ingredients={ids.map(nameOf)} />
     </Page>
   );
 }

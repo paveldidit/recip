@@ -227,13 +227,20 @@ export async function saveScreenshotRecipe(input: {
   ingredients: string[];
   steps: string[];
   image?: Blob;
+  /** AI transcription the texts were edited from (keeps times, language …). */
+  base?: ImportedRecipe;
+  extraIssues?: string[];
 }): Promise<Recipe> {
   const imported: ImportedRecipe = {
+    ...input.base,
     title: input.title.trim(),
     ingredients: input.ingredients.map((text) => ({ text })),
     steps: input.steps,
-    extractor: 'ocr',
+    extractor: input.base?.extractor ?? 'ocr',
     ...(input.servings ? { servings: input.servings } : {}),
   };
-  return saveImportedRecipe(imported, input.image ? { imageBlob: input.image } : {});
+  return saveImportedRecipe(imported, {
+    ...(input.image ? { imageBlob: input.image } : {}),
+    ...(input.extraIssues?.length ? { extraIssues: input.extraIssues } : {}),
+  });
 }

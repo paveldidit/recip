@@ -1,4 +1,4 @@
-import { buildIngredient, splitCombinedLine, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
+import { buildIngredient, splitCombinedLine, type ImportedRecipe, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
 
 /** "Für den Teig:" – a short line ending with a colon and no leading amount. */
 export function isGroupHeader(line: string): boolean {
@@ -65,3 +65,30 @@ export const isValidUrl = (s: string): boolean => {
     return false;
   }
 };
+
+/** Textarea contents for an ImportedRecipe (e.g. after "Mit KI aufräumen"). */
+export function importedToText(r: Pick<ImportedRecipe, 'ingredients' | 'steps'>): { ingredientsText: string; stepsText: string } {
+  const lines: string[] = [];
+  let group: string | undefined;
+  for (const ing of r.ingredients) {
+    if (ing.group !== group) {
+      group = ing.group;
+      if (group) lines.push(`${group.replace(/:\s*$/, '')}:`);
+    }
+    lines.push(ing.text);
+  }
+  return { ingredientsText: lines.join('\n'), stepsText: r.steps.join('\n\n') };
+}
+
+/** The ingredient textarea as ImportedRecipe lines (group headers become `group`). */
+export function textToImportedLines(text: string): ImportedRecipe['ingredients'] {
+  const out: ImportedRecipe['ingredients'] = [];
+  let group: string | undefined;
+  for (const line of text.split(/\r?\n/)) {
+    const l = line.trim();
+    if (!l) continue;
+    if (isGroupHeader(l)) group = l.slice(0, -1).trim();
+    else out.push({ text: l, ...(group ? { group } : {}) });
+  }
+  return out;
+}

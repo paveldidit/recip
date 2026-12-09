@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { IngredientCatalog, type Ingredient } from '@recip/shared';
-import { ingredientsToText, isGroupHeader, isValidUrl, parseIngredientText, parseSteps, parseTags } from './recipe-text';
+import { importedToText, ingredientsToText, isGroupHeader, textToImportedLines, isValidUrl, parseIngredientText, parseSteps, parseTags } from './recipe-text';
 
 const base: Ingredient[] = [
   { id: 'flour', name: 'Mehl', synonyms: [], category: 'baking', diet: 'vegan', isStaple: true },
@@ -46,5 +46,22 @@ describe('recipe text parsing', () => {
     expect(parseTags('schnell, Pfanne; schnell')).toEqual(['schnell', 'Pfanne']);
     expect(isValidUrl('https://example.org/a')).toBe(true);
     expect(isValidUrl('example.org')).toBe(false);
+  });
+});
+
+describe('imported recipe <-> textarea', () => {
+  it('round-trips groups', () => {
+    const lines = textToImportedLines('Für den Teig:\n250 g Mehl\n\n1 Prise Salz\nFüllung:\n2 Zucchini');
+    expect(lines).toEqual([
+      { text: '250 g Mehl', group: 'Für den Teig' },
+      { text: '1 Prise Salz', group: 'Für den Teig' },
+      { text: '2 Zucchini', group: 'Füllung' },
+    ]);
+    const { ingredientsText, stepsText } = importedToText({ ingredients: lines, steps: ['Kneten.', 'Backen.'] });
+    expect(ingredientsText).toBe('Für den Teig:\n250 g Mehl\n1 Prise Salz\nFüllung:\n2 Zucchini');
+    expect(stepsText).toBe('Kneten.\n\nBacken.');
+  });
+  it('does not double a trailing colon in group names', () => {
+    expect(importedToText({ ingredients: [{ text: 'Mehl', group: 'Teig:' }], steps: [] }).ingredientsText).toBe('Teig:\nMehl');
   });
 });

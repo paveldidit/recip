@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, ScanText, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ImagePlus, Loader2, ScanText, Sparkles, X } from 'lucide-react';
+import type { ImportedRecipe } from '@recip/shared';
 import { useNavigate } from 'react-router-dom';
 import { fmt, t } from '../../i18n';
+import { AI_ISSUE, ai, aiErrorCode, useAiCapability } from '../../services/ai';
 import { assembleRecipe, recognizeScreenshots, saveScreenshotRecipe } from '../../services/import';
 import { reorder } from '../../services/import-lib/grouping';
 import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
@@ -11,7 +13,7 @@ import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
 import { CropTool, type PickedImage } from './components/CropTool';
 
-type Step = 'pick' | 'ocr' | 'assign';
+type Step = 'pick' | 'ocr' | 'ai' | 'assign';
 
 const kinds: LineKind[] = ['title', 'ingredient', 'step', 'ignore'];
 const kindStyle: Record<LineKind, string> = {
@@ -39,6 +41,8 @@ export default function ScreenshotImportPage() {
   const [photo, setPhoto] = useState<Blob>();
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string>();
+  const [aiRecipe, setAiRecipe] = useState<ImportedRecipe>();
+  const canAi = useAiCapability('recipe-from-images');
   const input = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | undefined>(undefined);
   const urls = useRef<string[]>([]);
@@ -99,6 +103,25 @@ export default function ScreenshotImportPage() {
     }
   }
 
+  async function recognizeWithAi() {
+    setError(undefined);
+    setStep('ai');
+    try {
+      const r = await ai.recipeFromImages(images.map((i) => i.file));
+      setAiRecipe(r);
+      setLines([]);
+      setTitle(r.title);
+      setRecognizedServings(r.servings);
+      setServings(r.servings ?? 2);
+      setIngredientsText(r.ingredients.map((i) => i.text).join('\n'));
+      setStepsText(r.steps.join('\n'));
+      setStep('assign');
+    } catch (e) {
+      setError(t.ai.errors[aiErrorCode(e)] ?? t.ai.errors.failed);
+      setStep('pick');
+    }
+  }
+
   function setKind(index: number, kind: LineKind) {
     applyLines(lines.map((l, i) => (i === index ? { ...l, kind } : l)));
     setOpen(undefined);
@@ -112,7 +135,14 @@ export default function ScreenshotImportPage() {
     setFormError(undefined);
     setSaving(true);
     try {
-      const rec = await saveScreenshotRecipe({ title, servings, ingredients, steps, ...(photo ? { image: photo } : {}) });
+      const rec = await saveScreenshotRecipe({
+        title,
+        servings,
+        ingredients,
+        steps,
+        ...(photo ? { image: photo } : {}),
+        ...(aiRecipe ? { base: aiRecipe, extraIssues: [AI_ISSUE] } : {}),
+      });
       navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
     } catch {
       setFormError(t.import.screenshot.createFailed);
@@ -158,8 +188,16 @@ export default function ScreenshotImportPage() {
               <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
                 {t.import.screenshot.addMore}
               </Button>
+              {canAi && (
+                <div className="space-y-2 rounded-card bg-accent-soft p-4">
+                  <Button size="lg" block icon={Sparkles} onClick={() => void recognizeWithAi()}>
+                    {t.ai.fromImages}
+                  </Button>
+                  <p className="meta">{t.ai.fromImagesHint}</p>
+                </div>
+              )}
               <p className="meta">{t.import.screenshot.firstTimeHint}</p>
-              <Button size="lg" block icon={ScanText} onClick={() => void recognize()}>
+              <Button size="lg" block variant={canAi ? 'secondary' : 'primary'} icon={ScanText} onClick={() => void recognize()}>
                 {t.import.screenshot.recognize}
               </Button>
             </>
@@ -193,6 +231,16 @@ export default function ScreenshotImportPage() {
         </div>
       )}
 
+      {step === 'ai' && (
+        <div className="space-y-3 py-6" role="status">
+          <p className="flex items-center gap-2 font-bold">
+            <Loader2 size={20} className="animate-spin" aria-hidden />
+            {t.ai.working}
+          </p>
+          <p className="meta">{t.ai.hint}</p>
+        </div>
+      )}
+
       {step === 'assign' && (
         <div className="space-y-6">
           <TextField label={t.import.screenshot.titleLabel} value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -203,6 +251,7 @@ export default function ScreenshotImportPage() {
             {recognizedServings && <span className="meta">{fmt(t.import.screenshot.servingsRecognized, { n: recognizedServings })}</span>}
           </div>
 
+          {lines.length > 0 && (
           <section>
             <h2 className="section-title">{t.import.screenshot.assignTitle}</h2>
             <p className="meta mb-2">{t.import.screenshot.assignHint}</p>
@@ -231,6 +280,8 @@ export default function ScreenshotImportPage() {
               ))}
             </ul>
           </section>
+          )}
+          {aiRecipe && <p className="meta rounded-control bg-accent-soft p-3 text-accent-strong">{t.ai.hint}</p>}
 
           <section className="space-y-4">
             <TextArea label={t.import.screenshot.ingredientsLabel} hint={t.import.screenshot.ingredientsHint} rows={7} value={ingredientsText} onChange={(e) => setIngredientsText(e.target.value)} />
@@ -249,7 +300,14 @@ export default function ScreenshotImportPage() {
             <Button size="lg" block disabled={saving} onClick={() => void create()}>
               {saving ? t.import.screenshot.creating : t.import.screenshot.create}
             </Button>
-            <Button variant="ghost" block onClick={() => setStep('pick')}>
+            <Button
+              variant="ghost"
+              block
+              onClick={() => {
+                setAiRecipe(undefined);
+                setStep('pick');
+              }}
+            >
               {t.import.screenshot.back}
             </Button>
           </div>

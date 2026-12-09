@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
-import { Camera, ImagePlus, Trash2, TriangleAlert } from 'lucide-react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Camera, ImagePlus, Sparkles, Trash2, TriangleAlert } from 'lucide-react';
+import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   deriveDiet,
   diets,
@@ -9,9 +9,11 @@ import {
   type Diet,
   type IngredientCatalog,
   type Recipe,
+  type ImportedRecipe,
   type RecipeDraft,
 } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
+import { ai, aiErrorCode, useAiCapability } from '../../../services/ai';
 import { useCatalog } from '../../../services/catalog';
 import { images, type RecipeImageFields } from '../../../services/images';
 import { deleteRecipe, saveRecipe, useRecipe } from '../../../services/recipes';
@@ -20,7 +22,7 @@ import { BottomBar } from '../../../ui/BottomBar';
 import { Select } from '../../../ui/Select';
 import { Button, Chip, ConfirmDialog, EmptyState, Page, PageHeader, RecipeImage, Section, TextArea, TextField, toast } from '../../../ui';
 import { IngredientPreview } from '../components/IngredientEditor';
-import { ingredientsToText, isValidUrl, parseIngredientText, parseSteps, parseTags } from '../lib/recipe-text';
+import { importedToText, ingredientsToText, isValidUrl, parseIngredientText, parseSteps, parseTags, textToImportedLines } from '../lib/recipe-text';
 
 interface FormState {
   title: string;
@@ -98,6 +100,22 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [discardAsk, setDiscardAsk] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const canFix = useAiCapability('fix-import');
+  const [initial] = useState(() => initialForm(existing));
+  const [initialImage] = useState(() => img?.image);
+  /** Set right before an intended navigation (save, discard) so the guard lets it pass. */
+  const leaving = useRef(false);
+  const dirty =
+    (Object.keys(initial) as (keyof FormState)[]).some((k) => JSON.stringify(initial[k]) !== JSON.stringify(form[k])) ||
+    img?.image !== initialImage;
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname);
+  useEffect(() => {
+    if (!dirty) return;
+    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', onUnload);
+    return () => window.removeEventListener('beforeunload', onUnload);
+  }, [dirty]);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
@@ -121,6 +139,43 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
       toast(t.recipes.imageSaveFailed, { tone: 'error' });
     } finally {
       setBusy(false);
+    }
+  };
+
+  const fixWithAi = async () => {
+    const before = form;
+    const input: ImportedRecipe = {
+      title: form.title.trim() || '?',
+      language: form.language,
+      ingredients: textToImportedLines(form.ingredientsText),
+      steps: parseSteps(form.stepsText),
+      extractor: existing?.sourceUrl ? 'url' : 'ocr',
+      ...(form.description.trim() ? { description: form.description.trim() } : {}),
+      ...(Number(form.servings) > 0 ? { servings: Number(form.servings) } : {}),
+      ...(parseMinutes(form.prepTime) ? { prepTimeMin: parseMinutes(form.prepTime)! } : {}),
+      ...(parseMinutes(form.totalTime) ? { totalTimeMin: parseMinutes(form.totalTime)! } : {}),
+    };
+    setAiBusy(true);
+    try {
+      const fixed = await ai.fixImport(input);
+      const text = importedToText(fixed);
+      setForm((f) => ({
+        ...f,
+        title: fixed.title,
+        description: fixed.description ?? f.description,
+        servings: fixed.servings ? String(fixed.servings) : f.servings,
+        prepTime: fixed.prepTimeMin ? String(fixed.prepTimeMin) : f.prepTime,
+        totalTime: fixed.totalTimeMin ? String(fixed.totalTimeMin) : f.totalTime,
+        ingredientsText: text.ingredientsText,
+        stepsText: text.stepsText,
+        ...(fixed.language ? { language: fixed.language } : {}),
+      }));
+      setErrors({});
+      toast(t.ai.fixImportDone, { action: { label: t.ai.undo, onClick: () => setForm(before) }, durationMs: 8000 });
+    } catch (e) {
+      toast(t.ai.errors[aiErrorCode(e)] ?? t.ai.errors.failed!, { tone: 'error' });
+    } finally {
+      setAiBusy(false);
     }
   };
 
@@ -194,6 +249,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
       const saved = await saveRecipe(buildDraft(), inbox === undefined ? {} : { inbox });
       await discardUnused([saved.image, saved.imageThumb]);
       toast(review ? t.recipes.reviewAccepted : t.recipes.saved);
+      leaving.current = true;
       navigate(`/recipes/${saved.id}`, { replace: true });
     } catch {
       toast(t.recipes.saveFailed, { tone: 'error' });
@@ -201,15 +257,20 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     }
   };
 
-  const cancel = async () => {
-    await discardUnused(originalNames);
-    navigate(-1);
+  // Leaving (cancel, back, nav) asks first when something changed; see `blocker`.
+  const cancel = () => navigate(-1);
+
+  const confirmLeave = () => {
+    leaving.current = true;
+    void discardUnused(originalNames);
+    if (blocker.state === 'blocked') blocker.proceed();
   };
 
   const discardImported = async () => {
     if (existing) await deleteRecipe(existing.id);
     await discardUnused([]);
     toast(t.recipes.reviewDiscarded);
+    leaving.current = true;
     navigate('/', { replace: true });
   };
 
@@ -235,6 +296,15 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
               ))}
             </ul>
           )}
+        </div>
+      )}
+
+      {review && canFix && (
+        <div className="mb-3 rounded-card bg-accent-soft p-4">
+          <Button variant="secondary" icon={Sparkles} className="bg-bg" disabled={aiBusy || busy} onClick={() => void fixWithAi()}>
+            {aiBusy ? t.ai.working : t.ai.fixImport}
+          </Button>
+          <p className="meta mt-2">{t.ai.fixImportHint}</p>
         </div>
       )}
 
@@ -400,7 +470,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
           </>
         ) : (
           <>
-            <Button variant="secondary" size="lg" className="bg-bg shadow-lg shadow-black/10 ring-1 ring-border" disabled={busy} onClick={() => void cancel()}>
+            <Button variant="secondary" size="lg" className="bg-bg shadow-lg shadow-black/10 ring-1 ring-border" disabled={busy} onClick={cancel}>
               {t.common.cancel}
             </Button>
             <Button size="lg" block className="shadow-lg shadow-black/10" disabled={busy} onClick={() => void submit()}>
@@ -418,6 +488,17 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
         confirmLabel={t.recipes.reviewDiscard}
         onClose={() => setDiscardAsk(false)}
         onConfirm={() => void discardImported()}
+      />
+      <ConfirmDialog
+        open={blocker.state === 'blocked'}
+        danger
+        title={t.recipes.unsavedTitle}
+        text={t.recipes.unsavedText}
+        confirmLabel={t.recipes.unsavedDiscard}
+        cancelLabel={t.recipes.unsavedKeep}
+        // ConfirmDialog also calls onClose after onConfirm – don't cancel the navigation then.
+        onClose={() => !leaving.current && blocker.state === 'blocked' && blocker.reset()}
+        onConfirm={confirmLeave}
       />
     </Page>
   );
