@@ -40,6 +40,8 @@ export default function ScreenshotImportPage() {
   const [servings, setServings] = useState(2);
   const [recognizedServings, setRecognizedServings] = useState<number>();
   const [ingredientsText, setIngredientsText] = useState('');
+  /** Ingredient lines whose amount the OCR repair guessed; they keep "Menge geraten" while unchanged. */
+  const [guessedLines, setGuessedLines] = useState<string[]>([]);
   const [stepsText, setStepsText] = useState('');
   const [photo, setPhoto] = useState<Blob>();
   const [saving, setSaving] = useState(false);
@@ -94,6 +96,7 @@ export default function ScreenshotImportPage() {
     const asm = assembleRecipe(next);
     setTitle((prev) => asm.title || prev);
     setIngredientsText(asm.ingredients.join('\n'));
+    setGuessedLines(asm.uncertainIngredients);
     setStepsText(asm.steps.join('\n'));
   }
 
@@ -131,6 +134,7 @@ export default function ScreenshotImportPage() {
       setRecognizedServings(r.servings);
       setServings(r.servings ?? 2);
       setIngredientsText(r.ingredients.map((i) => i.text).join('\n'));
+      setGuessedLines([]);
       setStepsText(r.steps.join('\n'));
       setStep('assign');
     } catch (e) {
@@ -155,7 +159,7 @@ export default function ScreenshotImportPage() {
       const rec = await saveScreenshotRecipe({
         title,
         servings,
-        ingredients,
+        ingredients: ingredients.map((text) => (guessedLines.includes(text) ? { text, amountUncertain: true } : text)),
         steps,
         ...(photo ? { image: photo } : {}),
         ...(aiRecipe ? { base: aiRecipe, extraIssues: [AI_ISSUE] } : {}),

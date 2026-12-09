@@ -6,6 +6,8 @@ export interface IngredientDisplay {
   name: string;
   note?: string;
   optional: boolean;
+  /** The import guessed the amount (RecipeIngredient.amountUncertain) – show "Menge geraten". */
+  guessed: boolean;
 }
 
 /**
@@ -18,6 +20,7 @@ export function displayIngredient(ing: RecipeIngredient, factor = 1, rename?: (i
     quantity: formatQuantity(scaled),
     name: rename?.(ing) || scaled.name?.trim() || scaled.raw.trim(),
     optional: !!scaled.optional,
+    guessed: !!ing.amountUncertain && ing.amount !== undefined,
   };
   if (scaled.note) out.note = scaled.note;
   return out;

@@ -171,7 +171,7 @@ async function recognizeOnDevice(job: ImportJob, blobs: Blob[]): Promise<Importe
   const asm = assembleRecipe(result.lines);
   return {
     title: job.title?.trim() || asm.title || lines[0] || t.import.untitledOcr,
-    ingredients: asm.ingredients.map((text) => ({ text })),
+    ingredients: asm.ingredients.map((text) => ({ text, ...(asm.uncertainIngredients.includes(text) ? { amountUncertain: true } : {}) })),
     steps: asm.steps,
     extractor: 'ocr',
     ...(result.servings ? { servings: result.servings } : {}),

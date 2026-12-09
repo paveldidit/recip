@@ -182,8 +182,8 @@ export const importTexts = {
     textsChanged: 'Eure Änderungen an den Textfeldern werden überschrieben, sobald ihr eine Zeile neu zuordnet.',
     uncertain: 'Menge prüfen',
     uncertainHint: {
-      one: 'In einer Zeile war ein Bruch nicht lesbar. reciP hat ½ eingesetzt, bitte mit dem Screenshot vergleichen.',
-      many: 'In {n} Zeilen war ein Bruch nicht lesbar. reciP hat ½ eingesetzt, bitte mit dem Screenshot vergleichen.',
+      one: 'In einer Zeile war ein Bruch nicht lesbar. reciP hat ½ eingesetzt, bitte mit dem Bild vergleichen. Im Rezept bleibt die Menge als „Menge geraten“ markiert, bis ihr die Zeile ändert.',
+      many: 'In {n} Zeilen war ein Bruch nicht lesbar. reciP hat ½ eingesetzt, bitte mit dem Bild vergleichen. Im Rezept bleiben diese Mengen als „Menge geraten“ markiert, bis ihr die Zeilen ändert.',
     },
     cropTitle: 'Rezeptfoto ausschneiden',
     cropHint: 'Optional. Screenshot wählen und auf das Foto des Gerichts tippen. Den Rahmen könnt ihr verschieben und an den Ecken größer oder kleiner ziehen.',

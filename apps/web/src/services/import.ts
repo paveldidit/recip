@@ -3,6 +3,7 @@ import {
   findDuplicate,
   normalizeUrl,
   uuid,
+  type ImportedIngredientLine,
   type ImportedRecipe,
   type ImportErrorCode,
   type Recipe,
@@ -224,7 +225,8 @@ export { assembleRecipe };
 export async function saveScreenshotRecipe(input: {
   title: string;
   servings?: number;
-  ingredients: string[];
+  /** One line per ingredient; `amountUncertain` keeps the "Menge geraten" mark of OCR guesses. */
+  ingredients: (string | ImportedIngredientLine)[];
   steps: string[];
   image?: Blob;
   /** AI transcription the texts were edited from (keeps times, language …). */
@@ -234,7 +236,7 @@ export async function saveScreenshotRecipe(input: {
   const imported: ImportedRecipe = {
     ...input.base,
     title: input.title.trim(),
-    ingredients: input.ingredients.map((text) => ({ text })),
+    ingredients: input.ingredients.map((l) => (typeof l === 'string' ? { text: l } : l)),
     steps: input.steps,
     extractor: input.base?.extractor ?? 'ocr',
     ...(input.servings ? { servings: input.servings } : {}),

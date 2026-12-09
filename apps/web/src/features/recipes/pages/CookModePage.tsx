@@ -9,6 +9,7 @@ import { useLocalSetting } from '../../../services/settings';
 import { useWakeLock } from '../../../services/wake-lock';
 import { Button, ConfirmDialog, EmptyState, IconButton, Stars, TextArea, cx, toast } from '../../../ui';
 import { displayIngredient, displayStep, scaleFactor } from '../lib/ingredient-display';
+import { GuessedMark } from '../components/GuessedMark';
 import {
   alertTimerDone,
   formatClock,
@@ -249,7 +250,10 @@ function Cooking({ recipe }: { recipe: Recipe }) {
                     return (
                       <li key={i} className="flex justify-between gap-3 text-lg">
                         <span>{d.name}</span>
-                        <span className="font-bold tabular-nums">{d.quantity}</span>
+                        <span className="text-right font-bold tabular-nums">
+                          {d.quantity}
+                          {d.guessed && <GuessedMark />}
+                        </span>
                       </li>
                     );
                   })}

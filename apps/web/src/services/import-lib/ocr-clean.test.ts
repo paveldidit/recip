@@ -28,7 +28,18 @@ describe('repairOcrFractions', () => {
     expect(repairOcrFractions('11/; Zucchini')).toEqual({ text: '1 ½ Zucchini', uncertain: true });
   });
 
+  it('reads small fractions written with superscript/subscript digits or a fraction slash', () => {
+    expect(repairOcrFractions('¹/₄ Zitrone')).toEqual({ text: '¼ Zitrone' });
+    expect(repairOcrFractions('1¹/₃ Süßkartoffeln')).toEqual({ text: '1 ⅓ Süßkartoffeln' });
+    expect(repairOcrFractions('¹⁄₂ TL Salz')).toEqual({ text: '½ TL Salz' });
+    expect(repairOcrFractions('1⁄4 TL Chiliflocken')).toEqual({ text: '¼ TL Chiliflocken' });
+    expect(repairOcrFractions('1 1⁄3 Möhren')).toEqual({ text: '1 ⅓ Möhren' });
+    expect(repairOcrFractions('³/₈ l Milch')).toEqual({ text: '⅜ l Milch' });
+    expect(repairOcrFractions('¹/₇ Kuchen')).toEqual({ text: '1/7 Kuchen' });
+  });
+
   it('leaves regular amounts alone', () => {
+    expect(repairOcrFractions('1 1/3 Möhren')).toEqual({ text: '1 1/3 Möhren' });
     expect(repairOcrFractions('1/2 TL Salz')).toEqual({ text: '1/2 TL Salz' });
     expect(repairOcrFractions('1 1/2 cups flour')).toEqual({ text: '1 1/2 cups flour' });
     expect(repairOcrFractions('150 g Feta')).toEqual({ text: '150 g Feta' });

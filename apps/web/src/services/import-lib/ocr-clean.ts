@@ -47,13 +47,35 @@ export interface RepairedLine {
   uncertain?: boolean;
 }
 
+const SUPER = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const SUB = '₀₁₂₃₄₅₆₇₈₉';
+const VULGAR: Record<string, string> = {
+  '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '2/5': '⅖', '3/5': '⅗', '4/5': '⅘',
+  '1/6': '⅙', '5/6': '⅚', '1/8': '⅛', '3/8': '⅜', '5/8': '⅝', '7/8': '⅞',
+};
+const digit = (c: string) => String(SUPER.includes(c) ? SUPER.indexOf(c) : SUB.includes(c) ? SUB.indexOf(c) : c);
+
+/**
+ * Fractions in small type, when the OCR keeps them: "¹/₄", "1¹/₃", "¹⁄₂", "1⁄4", "1 1⁄3".
+ * Known fractions become one character ("¼", "1 ⅓"), others "1/7"; plain "1 1/3" stays as it is.
+ */
+export function normalizeFractionGlyphs(line: string): string {
+  return line.replace(/(\d+\s?)?([⁰¹²³⁴⁵⁶⁷⁸⁹]+|\d+)\s?[/⁄]\s?([₀₁₂₃₄₅₆₇₈₉]+|\d+)/g, (all: string, whole: string | undefined, num: string, den: string) => {
+    const small = /[⁰-⁹₀-₉¹²³]/.test(num + den) || all.includes('⁄');
+    if (!small) return all;
+    const frac = `${[...num].map(digit).join('')}/${[...den].map(digit).join('')}`;
+    const glyph = VULGAR[frac] ?? frac;
+    return whole ? `${whole.trim()} ${glyph}` : glyph;
+  });
+}
+
 /**
  * Apps like KptnCook print fractions as small "¹/₂". OCR reads them as "1/,", "1/;",
  * "/," and mixed numbers like "1¹/₃" as "17/2" or "11/;". The denominator is lost, so
  * "½" is used and the line is marked as uncertain.
  */
 export function repairOcrFractions(line: string): RepairedLine {
-  const t = line.trim();
+  const t = normalizeFractionGlyphs(line.trim());
   // whole number + broken fraction: "17/2 Süßkartoffeln", "11/; …", "1 1/, …"
   if (/^\d\s1\/\d\b/.test(t)) return { text: t }; // regular "1 1/2"
   const mixed = /^(\d)\s?[17l|]\/[,;.:2]?\s+(?=\S)/.exec(t);

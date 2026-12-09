@@ -199,6 +199,8 @@ export function classifyLines(rawLines: string[]): Classification {
 export interface AssembledRecipe {
   title: string;
   ingredients: string[];
+  /** Ingredient lines (as in `ingredients`) whose amount was guessed by the OCR repair. */
+  uncertainIngredients: string[];
   steps: string[];
 }
 
@@ -209,7 +211,9 @@ export interface AssembledRecipe {
  */
 export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
   const title = lines.filter((l) => l.kind === 'title').map((l) => l.text).join(' ').trim();
-  const ingredients = lines.filter((l) => l.kind === 'ingredient').map((l) => normalizeIngredientLine(l.text));
+  const ingredientLines = lines.filter((l) => l.kind === 'ingredient').map((l) => ({ text: normalizeIngredientLine(l.text), uncertain: !!l.uncertain }));
+  const ingredients = ingredientLines.map((l) => l.text);
+  const uncertainIngredients = ingredientLines.filter((l) => l.uncertain).map((l) => l.text);
   const steps: string[] = [];
   let open = false;
   for (const l of lines) {
@@ -225,5 +229,5 @@ export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
     }
     open = !/[.!?]["”)]?$/.test(text);
   }
-  return { title, ingredients, steps };
+  return { title, ingredients, uncertainIngredients, steps };
 }
