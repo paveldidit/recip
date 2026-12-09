@@ -14,6 +14,8 @@ export const recipes = {
   filterSortLabel: 'Sortierung',
   filterReset: 'Alle Filter zurücksetzen',
   resultCount: { one: '{n} Rezept', many: '{n} Rezepte' },
+  searchKeywords: 'Als Filter erkannt: {list}',
+  searchSimilar: 'Kein Rezept passt zu allen Suchwörtern. Ähnliche Rezepte:',
   noResults: 'Keine Treffer',
   noResultsText: 'Probier eine andere Schreibweise oder setze die Filter zurück.',
   emptyTitle: 'Noch keine Rezepte',

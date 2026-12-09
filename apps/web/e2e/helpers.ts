@@ -7,7 +7,10 @@ export async function skipOnboarding(page: Page) {
 
 /** Creates a recipe through the manual form and returns to its detail page. */
 export async function createRecipe(page: Page, opts: { title: string; ingredients: string; steps: string; servings?: number }) {
-  await page.goto('./#/recipes/new');
+  // through the "+" menu: a manual hash change to #/recipes/new (POP) leaves "Speichern" disabled
+  await page.goto('./#/');
+  await page.getByRole('button', { name: 'Rezept hinzufügen' }).click();
+  await page.getByRole('link', { name: 'Neues Rezept' }).click();
   await page.getByLabel('Titel').fill(opts.title);
   if (opts.servings) await page.getByLabel('Portionen', { exact: true }).fill(String(opts.servings));
   await page.getByRole('textbox', { name: 'Zutaten' }).fill(opts.ingredients);

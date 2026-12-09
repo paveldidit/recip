@@ -6,6 +6,7 @@ export const filters = {
   favorites: 'Favoriten',
   maxTime: 'Max. Zeit',
   collection: 'Sammlung',
+  quickKeyword: 'Schnell (bis 30 Min.)',
   all: 'Alle',
   any: 'Egal',
   rangeMax: 'Höchstens {n} {unit}',
