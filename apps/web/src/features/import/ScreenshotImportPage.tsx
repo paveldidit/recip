@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, ScanText, Sparkles, X } from 'lucide-react';
 import type { ImportedRecipe } from '@recip/shared';
 import { useNavigate } from 'react-router-dom';
-import { fmt, t } from '../../i18n';
+import { fmt, plural, t } from '../../i18n';
 import { AI_ISSUE, ai, aiErrorCode, useAiCapability } from '../../services/ai';
 import { assembleRecipe, recognizeScreenshots, saveScreenshotRecipe } from '../../services/import';
 import { reorder } from '../../services/import-lib/grouping';
 import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
 import type { OcrProgress } from '../../services/ocr';
-import { Button, Chip, IconButton, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
+import { Badge, Button, Chip, IconButton, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
 import { CropTool, type PickedImage } from './components/CropTool';
@@ -255,6 +255,11 @@ export default function ScreenshotImportPage() {
           <section>
             <h2 className="section-title">{t.import.screenshot.assignTitle}</h2>
             <p className="meta mb-2">{t.import.screenshot.assignHint}</p>
+            {lines.some((l) => l.uncertain) && (
+              <p role="note" className="mb-3 rounded-control bg-warning-soft p-3 text-sm text-warning">
+                {plural(t.import.screenshot.uncertainHint, lines.filter((l) => l.uncertain).length)}
+              </p>
+            )}
             <ul className="space-y-1.5">
               {lines.map((line, i) => (
                 <li key={i} className="rounded-control bg-surface">
@@ -266,6 +271,7 @@ export default function ScreenshotImportPage() {
                   >
                     <span className={cx('shrink-0 rounded-chip px-2 py-0.5 text-xs font-bold', kindStyle[line.kind])}>{t.import.screenshot.kind[line.kind]}</span>
                     <span className={cx('min-w-0 flex-1 text-[0.95rem] break-words', line.kind === 'ignore' && 'text-muted line-through')}>{line.text}</span>
+                    {line.uncertain && line.kind === 'ingredient' && <Badge tone="warning">{t.import.screenshot.uncertain}</Badge>}
                   </button>
                   {open === i && (
                     <div className="flex flex-wrap gap-2 px-3 pb-3" role="group" aria-label={t.import.screenshot.assignTitle}>

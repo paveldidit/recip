@@ -1,8 +1,13 @@
+import { foldText } from '@recip/shared';
+import { repairOcrFractions, repairOcrUmlauts } from './ocr-clean';
+
 export type LineKind = 'title' | 'ingredient' | 'step' | 'ignore';
 
 export interface ClassifiedLine {
   text: string;
   kind: LineKind;
+  /** OCR could not read the amount exactly (e.g. a small fraction) – please check. */
+  uncertain?: boolean;
 }
 
 export interface Classification {
@@ -22,16 +27,45 @@ const HEADING_STEPS = /^(zubereitung|anleitung|schritte?|so geht'?s|kochen)$/i;
 const SERVINGS = /(?:für\s+)?(\d{1,2})\s*(?:portion(?:en)?|personen|pers\.?)\b/i;
 const NOISE = [
   /^\d{1,2}[:.]\d{2}$/, // clock in the status bar
+  /^\d{1,2}:\d{2}(\s+\S{1,8}){0,3}$/, // clock + status icons ("05:01 A229]")
   /^\d{1,3}\s?%$/, // battery
   /^(lte|5g|4g|wifi|wlan)$/i,
   /^(teilen|speichern|favorit(en)?|merken|einkaufsliste|zur einkaufsliste|jetzt kochen|alle zutaten|portionen|personen|weiter|zurück|premium|werbung|neu)$/i,
   /^(schwierigkeit|einfach|mittel|schwer|leicht|zeit|dauer|arbeitszeit|gesamtzeit|kochzeit)\b/i,
   /^(nährwerte|kalorien|brennwert|kcal|protein|eiweiß|kohlenhydrate|fett|ballaststoffe|zucker)\b/i,
+  // recipe-app buttons and footers (KptnCook and others)
+  /(würden es wieder kochen|mal gekocht|schritte ansehen|als gekocht markieren)/i,
+  /^(gespeichert|fertig|guten appetit!?|alles parat\??|los geht'?s!?)$/i,
   /^[\d\s]*(min|std|h|minuten|stunden|kcal)\.?$/i, // "30 Min", "450 kcal"
   /^(ca\.?\s*)?\d+\s*(min|minuten|std)\.?(\s*(gesamt|aktiv|arbeitszeit))?$/i,
 ];
 
 const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
+const UNIT_WORD = new RegExp(`^(?:${UNITS})\\.?$`, 'i');
+const endsSentence = (s: string) => /[.!?]["”)]?$/.test(s);
+
+/** Folded words (≥ 3 letters) of a line, without units. */
+function nameWords(line: string): string[] {
+  return foldText(line)
+    .split(/[^a-z0-9ß]+/)
+    .filter((w) => w.length >= 3 && !/\d/.test(w) && !UNIT_WORD.test(w));
+}
+
+/**
+ * Recipe apps repeat the ingredients of each step in small labels next to the step text
+ * ("2 EL Olivenöl", "Petersilie", "Cashewker-" / "ne,"). Such a line consists only of
+ * amounts, units and (parts of) ingredient names that are already in the list.
+ */
+function isIngredientLabel(line: string, known: Set<string>): boolean {
+  if (known.size === 0 || /\p{L},\s+\p{L}/u.test(line)) return false; // "Salz, Pfeffer, Öl …" is a sentence
+  const words = nameWords(line);
+  if (words.length === 0) return /\d|[½¼¾⅓⅔]/.test(line) || line.replace(/[^\p{L}]/gu, '').length <= 2;
+  return words.every((w) => {
+    if (known.has(w)) return true;
+    for (const k of known) if (k.includes(w) || (w.length >= 5 && w.includes(k))) return true;
+    return false;
+  });
+}
 const letters = (s: string) => (s.match(/\p{L}/gu) ?? []).length;
 
 /** "1. Zwiebel schälen …", "2) …", "Schritt 3: …" */
@@ -76,14 +110,26 @@ export function classifyLines(rawLines: string[]): Classification {
   let section: 'none' | 'ingredients' | 'steps' = 'none';
   let haveTitle = false;
   let servings: number | undefined;
-  const state = { prev: 'ignore' as LineKind };
+  const state = { prev: 'ignore' as LineKind, last: 'ignore' as LineKind };
+  /** Words of the ingredients seen so far (to recognise repeated ingredient labels). */
+  const known = new Set<string>();
+  let seenStep = false;
+  /** The last step line ended a sentence – a new line would start a new step. */
+  let stepClosed = true;
 
   for (const raw of rawLines) {
-    const text = raw.trim().replace(/\s+/g, ' ');
+    const repaired = repairOcrFractions(repairOcrUmlauts(raw.replace(/\s+/g, ' ')));
+    const text = repaired.text;
     if (!text) continue;
     const push = (kind: LineKind) => {
-      out.push({ text, kind });
+      out.push({ text, kind, ...(repaired.uncertain && kind === 'ingredient' ? { uncertain: true } : {}) });
+      state.last = kind;
       if (kind !== 'ignore') state.prev = kind;
+      if (kind === 'ingredient') nameWords(text).forEach((w) => known.add(w));
+      if (kind === 'step') {
+        seenStep = true;
+        stepClosed = endsSentence(text);
+      }
     };
 
     const sv = SERVINGS.exec(text);
@@ -109,6 +155,11 @@ export function classifyLines(rawLines: string[]): Classification {
     }
 
     const ingredientLike = looksLikeIngredient(text);
+    // labels repeated next to a step, once the step text is complete
+    if (seenStep && stepClosed && !isNumberedStep(text) && !endsSentence(text) && (ingredientLike || wordCount(text) <= 4) && isIngredientLabel(text, known)) {
+      push('ignore');
+      continue;
+    }
     if (section === 'ingredients') {
       if (isNumberedStep(text) && wordCount(text) >= 5) {
         section = 'steps';
@@ -121,7 +172,9 @@ export function classifyLines(rawLines: string[]): Classification {
       continue;
     }
     if (section === 'steps') {
-      push(ingredientLike && !isNumberedStep(text) && wordCount(text) <= 4 && state.prev !== 'step' ? 'ingredient' : 'step');
+      if (ingredientLike && !isNumberedStep(text) && wordCount(text) <= 4 && state.prev !== 'step') push('ingredient');
+      else if (seenStep && stepClosed && wordCount(text) <= 2 && !endsSentence(text) && !isNumberedStep(text)) push('ignore');
+      else push('step');
       continue;
     }
 
@@ -129,10 +182,14 @@ export function classifyLines(rawLines: string[]): Classification {
     if (!haveTitle && !ingredientLike && !isNumberedStep(text) && letters(text) >= 3) {
       haveTitle = true;
       push('title');
+    } else if (state.last === 'title' && !ingredientLike && !endsSentence(text) && wordCount(text) <= 4 && letters(text) >= 3) {
+      push('title'); // title over two lines
     } else if (ingredientLike) push('ingredient');
-    else if (isNumberedStep(text) || wordCount(text) >= 6) {
+    else if (isNumberedStep(text) || wordCount(text) >= 6 || (endsSentence(text) && /\.$/.test(text) && wordCount(text) >= 3)) {
       push('step');
-    } else if (state.prev === 'step') push('step');
+    } else if (state.prev === 'step' && !stepClosed) push('step');
+    else if (state.prev === 'step' && wordCount(text) <= 2) push('ignore'); // stray word next to a finished step
+    else if (state.prev === 'step') push('step');
     else if (state.prev === 'ingredient' && wordCount(text) <= 3) push('ingredient');
     else push('ignore');
   }
