@@ -13,8 +13,6 @@ export const recipes = {
   filterMore: 'Filter',
   filterSortLabel: 'Sortierung',
   filterReset: 'Alle Filter zurücksetzen',
-  maxTimeValue: 'Höchstens {n} Min.',
-  maxTimeOff: 'Egal',
   resultCount: { one: '{n} Rezept', many: '{n} Rezepte' },
   noResults: 'Keine Treffer',
   noResultsText: 'Probier eine andere Schreibweise oder setze die Filter zurück.',

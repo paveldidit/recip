@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { resetFilters, setFilter, useFilterContext, useFilterState } from '../services/filter-state';
 import { Button } from './Button';
 import { Chip } from './Chip';
+import { FilterOptions } from './FilterControl';
 import { Toggle } from './Field';
 import { Sheet } from './Sheet';
 import { cx } from './cx';
@@ -83,53 +84,10 @@ function FilterControl({ def, value, ctx }: { def: AnyFilter; value: unknown; ct
   if (def.type === 'toggle') {
     return <Toggle label={def.label} checked={value === true} onChange={(v) => setFilter(def.id, v)} />;
   }
-  if (def.type === 'range' && def.range) {
-    const { min, max, step, unit } = def.range;
-    const current = typeof value === 'number' && value > 0 ? value : undefined;
-    return (
-      <div>
-        <div className="mb-1 flex items-center justify-between">
-          <span className="text-sm font-semibold">{def.label}</span>
-          <span className="meta">{current ? `≤ ${current} ${unit}` : t.filters.all}</span>
-        </div>
-        <input
-          type="range"
-          aria-label={def.label}
-          min={min}
-          max={max}
-          step={step}
-          value={current ?? max}
-          onChange={(e) => {
-            const n = Number(e.target.value);
-            setFilter(def.id, n >= max ? undefined : n);
-          }}
-          className="h-11 w-full accent-accent"
-        />
-      </div>
-    );
-  }
-  const options = def.options?.(ctx) ?? [];
-  const selected = def.type === 'multi' ? ((value as string[] | undefined) ?? []) : value === undefined ? [] : [value as string];
   return (
     <div>
       <span className="mb-2 block text-sm font-semibold">{def.label}</span>
-      <div className="flex flex-wrap gap-2">
-        {options.map((o) => {
-          const on = selected.includes(o.value);
-          return (
-            <Chip
-              key={o.value}
-              active={on}
-              onClick={() => {
-                if (def.type === 'multi') setFilter(def.id, on ? selected.filter((x) => x !== o.value) : [...selected, o.value]);
-                else setFilter(def.id, on ? undefined : o.value);
-              }}
-            >
-              {o.label}
-            </Chip>
-          );
-        })}
-      </div>
+      <FilterOptions def={def} ctx={ctx} value={value} onChange={(v) => setFilter(def.id, v)} />
     </div>
   );
 }
