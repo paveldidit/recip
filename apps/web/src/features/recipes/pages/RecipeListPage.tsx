@@ -11,6 +11,7 @@ import { ActionTile } from '../../../ui/Tiles';
 import { BottomBar } from '../../../ui/BottomBar';
 import { VirtualList } from '../../../ui/VirtualList';
 import { AddToCollectionSheet } from '../../collections/CollectionSheets';
+import { Notice } from '../../settings/components/Notice';
 import { FilterBar } from '../components/FilterBar';
 import { LIST_ROW_GAP, LIST_ROW_HEIGHT, RecipeRow, gridRowHeight } from '../components/RecipeRow';
 import { queryRecipes } from '../lib/list-model';
@@ -44,10 +45,11 @@ export default function RecipeListPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [pickOpen, setPickOpen] = useState(false);
 
-  const result = useMemo(
-    () => (views && ctx ? queryRecipes({ views, filters, ctx, query: deferredQuery, index, sortId }) : []),
+  const listResult = useMemo(
+    () => (views && ctx ? queryRecipes({ views, filters, ctx, query: deferredQuery, index, sortId }) : undefined),
     [views, ctx, filters, deferredQuery, index, sortId],
   );
+  const result = listResult?.views ?? [];
   const cuisineLabels = useMemo(() => new Map(cuisines?.map((c) => [c.id, c.label])), [cuisines]);
   const grid = layout === 'grid';
   const hasFilter = activeFilterCount(filters) > 0 || query.trim().length > 0;
@@ -79,6 +81,10 @@ export default function RecipeListPage() {
       </header>
 
       <SearchField value={query} onChange={setQuery} placeholder={t.recipes.searchPlaceholder} label={t.recipes.searchLabel} />
+
+      {listResult && listResult.keywords.length > 0 && (
+        <p className="meta mt-2 px-1">{fmt(t.recipes.searchKeywords, { list: listResult.keywords.map((k) => k.label).join(', ') })}</p>
+      )}
 
       <div className="mt-3">
         {ctx ? (
@@ -127,6 +133,12 @@ export default function RecipeListPage() {
               </Button>
             )}
           </div>
+
+          {listResult?.similar && (
+            <div className="mb-3">
+              <Notice>{t.recipes.searchSimilar}</Notice>
+            </div>
+          )}
 
           {views && result.length === 0 ? (
             <EmptyState

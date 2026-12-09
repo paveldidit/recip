@@ -29,6 +29,24 @@ describe('search service', () => {
     expect(searchRecipeIds(index, 'zwiebel')).toEqual(['b']);
     expect(searchRecipeIds(index, 'schnell')).toEqual(['b']);
   });
+  it('finds ingredients in both languages via the catalog', () => {
+    const garlic = { id: 'garlic', name: 'Knoblauch', synonyms: ['knoblauchzehe', 'garlic'], category: 'veg', diet: 'vegan' as const, isStaple: false };
+    const withCatalog = buildSearchIndex(
+      [{ ...base, id: 'g', title: 'Aioli', ingredients: [{ raw: '2 cloves garlic', name: 'garlic', ingredientId: 'garlic' }], tags: [] }],
+      (id) => (id === 'garlic' ? garlic : undefined),
+    );
+    expect(searchRecipeIds(withCatalog, 'knoblauch')).toEqual(['g']);
+    expect(searchRecipeIds(withCatalog, 'garlic')).toEqual(['g']);
+  });
+  it('finds word parts from 3 letters, prefixes as before', () => {
+    expect(searchRecipeIds(index, 'suppe')).toEqual(['b']);
+    expect(searchRecipeIds(index, 'pfanne')).toEqual(['c']);
+    expect(searchRecipeIds(index, 'su')).toEqual([]);
+  });
+  it('combines all words unless asked for any', () => {
+    expect(searchRecipeIds(index, 'linsen tomaten')).toEqual([]);
+    expect(searchRecipeIds(index, 'linsen tomaten', 'any')?.sort()).toEqual(['a', 'b']);
+  });
   it('returns nothing for unknown words', () => {
     expect(searchRecipeIds(index, 'qqqqxxxx')).toEqual([]);
   });

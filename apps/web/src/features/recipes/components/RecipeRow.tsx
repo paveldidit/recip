@@ -77,7 +77,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
         <Meta view={view} cuisineLabel={cuisineLabel} />
         {!grid && (
           <div className="mt-auto flex items-center gap-2 pt-1">
-            <DietBadge diet={recipe.diet} />
+            <DietBadge diet={recipe.diet} unsure={recipe.dietUnsure} />
             {view.avgRating !== undefined && (
               <span className="meta font-semibold" aria-label={fmt(t.recipes.ratingAvg, { v: formatRating(view.avgRating) })}>
                 Ø {formatRating(view.avgRating)}
