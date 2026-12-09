@@ -339,7 +339,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
               recipe={{ id: recipeId, title: form.title, cuisine: form.cuisine, ...(img ? { image: img.image, imageThumb: img.imageThumb, imagePlaceholder: img.imagePlaceholder } : {}) }}
               className="h-24 w-24 shrink-0"
             />
-            <div className="flex flex-col gap-2">
+            <div className="flex min-w-0 flex-col gap-2">
               <Button type="button" variant="secondary" size="sm" icon={Camera} disabled={busy} onClick={() => cameraRef.current?.click()}>
                 {t.recipes.imageCamera}
               </Button>

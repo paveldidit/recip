@@ -17,21 +17,21 @@ Der alte Branch `claude/focused-clarke-m5lqs9` ist über PR #8 und #9 gemergt un
 | U13–U16 | auf dem Branch, Commit „Import: links in text …“ |
 | U17–U19 | auf dem Branch, Commit „Ingredient parsing, shopping ranges …“ |
 | U20 | bewusst nicht geändert: Ein zweiter Tipp löscht die Bewertung (Nr. 77) |
-| U21 | offen (große Schrift auf 360 px / iPhone SE) |
+| U21 | auf dem Branch, Commit „Layout for large text, backup and storage feedback …“ (Nr. 116) |
 | U22, U23 | auf dem Branch, Commit „Editor fields, list scroll …“ |
 | U24 | auf dem Branch, Commit „Sync badge: error sheet …“ |
 | U25, U26 | auf dem Branch, Commit „Editor fields, list scroll …“ |
-| U27 | offen (Sicherung: alte Meldungen, „0 Datensätze übernommen“) |
-| U28 | offen (Speicher: „Dauerhaft speichern“ ohne Rückmeldung) |
-| U29 | offen (Zurück-Geste in der Einrichtung verlässt die App) |
+| U27 | auf dem Branch, Commit „Layout for large text, backup and storage feedback …“ (Nr. 117) |
+| U28 | auf dem Branch, gleicher Commit (Nr. 117). Auf echten Geräten noch nicht geprüft |
+| U29 | in `main` (PR #8, zusammen mit U1; Test in `e2e/onboarding.spec.ts`) |
 | U30, U31 | auf dem Branch, Commit „Editor fields, list scroll …“ |
-| U32 | offen (`?seed=demo` legt doppelt an, betrifft nur die Entwicklung) |
+| U32 | auf dem Branch, gleicher Commit |
 | U33–U47 | offen (Paket 5) |
 | Abschnitt 3 („Kleinere Verbesserungen“) | offen |
 
 ## Reihenfolge fürs Weitermachen
 
-1. Paket 4 abschließen: U27, U28, U29, U21, U32.
+1. Paket 4 ist abgeschlossen.
 2. Paket 5 (U33–U47), dazu Hilfe-Seite und Hinweis „Zum Home-Bildschirm“ in den Einstellungen (Nr. 79) und einheitliche Texte.
    Vorher bei den Nutzern klären: Anrede du oder ihr (Übergabe-Entscheidung 10), Text unter den Symbolen der unteren Leiste (Entscheidung 5) und die übrigen offenen Fragen aus `docs/handover-2026-12.md` (6, 11, 12, 13).
 3. Danach die kleineren Verbesserungen aus Abschnitt 3.
@@ -42,7 +42,7 @@ Der alte Branch `claude/focused-clarke-m5lqs9` ist über PR #8 und #9 gemergt un
 - Die e2e-Tests laufen auf dem fertigen Build. `npx playwright test` in `apps/web` baut neu. `?seed=many` gibt es nur mit `VITE_RECIP_DEMO=1`.
 - Im Screenshot-Import gibt es jetzt zwei Datei-Felder (Galerie und Kamera). Tests wählen das Feld ohne `capture`.
 - Die Scroll-Wiederherstellung (`app/scroll.ts`) wartet bis zu 5 Sekunden auf die Liste. Tests klicken Links mit `dispatchEvent('click')`, weil Playwright sonst selbst scrollt.
-- Neue Entscheidungen in `docs/DECISIONS.md` ab Nr. 116 vergeben, solange parallel andere Sitzungen schreiben.
+- Neue Entscheidungen in `docs/DECISIONS.md` ab Nr. 118 vergeben, solange parallel andere Sitzungen schreiben.
 
 ## Auf einem echten Handy prüfen
 
@@ -51,6 +51,8 @@ Der alte Branch `claude/focused-clarke-m5lqs9` ist über PR #8 und #9 gemergt un
 - Link-Import mit einem geteilten Text samt Link (U13) und Wechsel auf eine andere Seite während des Ladens (U16).
 - Screenshot aus Instagram oder TikTok: Werden Namen, Likes und Hashtags ignoriert (U15)?
 - Fehler der Texterkennung ohne Internet beim ersten Mal: Ist die Meldung oben sichtbar (U14)?
+- „Dauerhaft speichern“ in Chrome und Safari: Was antwortet der Browser (U28)?
+- Größte Systemschrift auf beiden Handys: Editor, Kochmodus mit zwei Timern, untere Leiste (U21).
 
 ## Bemerkt, aber nicht angefasst
 

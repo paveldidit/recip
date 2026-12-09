@@ -9,7 +9,7 @@ export function ActionTile({ to, icon: Icon, title, hint, tone }: { to: string; 
     <Link
       to={to}
       className={cx(
-        'flex min-h-[5.5rem] flex-col justify-between rounded-card p-4 transition active:brightness-95',
+        'flex min-h-[5.5rem] min-w-0 flex-col justify-between rounded-card p-4 break-words hyphens-auto transition active:brightness-95',
         tone === 'accent' ? 'bg-accent text-on-accent' : 'bg-highlight text-on-highlight',
       )}
     >

@@ -22,7 +22,7 @@ export function BottomNav() {
       className={cx('fixed inset-x-3 z-40 mx-auto max-w-md', keyboard && 'invisible')}
       style={{ bottom: 'max(env(safe-area-inset-bottom), 12px)' }}
     >
-      <ul className="flex h-16 items-center justify-around rounded-nav bg-nav px-2 shadow-xl shadow-black/15">
+      <ul className="flex h-[64px] items-center justify-around rounded-nav bg-nav px-2 shadow-xl shadow-black/15">
         {items.map((item) => {
           const active = isNavActive(item, pathname);
           const Icon = item.icon;
@@ -33,7 +33,7 @@ export function BottomNav() {
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'flex h-12 w-12 items-center justify-center rounded-control transition',
+                  'flex size-[48px] items-center justify-center rounded-control transition',
                   active ? 'bg-accent text-on-accent' : 'text-nav-inactive',
                 )}
               >
