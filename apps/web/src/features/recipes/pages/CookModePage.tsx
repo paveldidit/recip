@@ -7,35 +7,35 @@ import { useCatalog, useIngredientNamer } from '../../../services/catalog';
 import { addNote, markCooked, rateRecipe, useRecipe } from '../../../services/recipes';
 import { useLocalSetting } from '../../../services/settings';
 import { useWakeLock } from '../../../services/wake-lock';
-import { Button, ConfirmDialog, EmptyState, IconButton, Stars, TextArea, cx, toast } from '../../../ui';
+import { Button, EmptyState, IconButton, Stars, TextArea, cx, toast } from '../../../ui';
 import { displayIngredient, displayStep, scaleFactor } from '../lib/ingredient-display';
 import { GuessedMark } from '../components/GuessedMark';
 import {
-  alertTimerDone,
+  clearDoneTimers,
   formatClock,
   isIOS,
-  pauseTimer,
   primeAudio,
   remainingMs,
-  resumeTimer,
-  startTimer,
-  tickTimers,
-  type CookTimer,
-} from '../lib/cook-timers';
+  removeAppTimer,
+  startAppTimer,
+  toggleAppTimer,
+  useNow,
+  useTimers,
+} from '../../../services/timers';
 
+/** The current step survives a reload; the timers live app-wide (services/timers). */
 interface Saved {
   step: number;
-  timers: CookTimer[];
 }
 const storageKey = (id: string) => `recip-cook-${id}`;
 function load(id: string): Saved {
   try {
     const raw = sessionStorage.getItem(storageKey(id));
-    if (raw) return JSON.parse(raw) as Saved;
+    if (raw) return { step: Number((JSON.parse(raw) as Partial<Saved>).step) || 0 };
   } catch {
     /* ignore */
   }
-  return { step: 0, timers: [] };
+  return { step: 0 };
 }
 
 /** Step text with the detected durations highlighted. */
@@ -85,47 +85,21 @@ function Cooking({ recipe }: { recipe: Recipe }) {
 
   const [saved] = useState(() => load(recipe.id));
   const [step, setStep] = useState(Math.min(saved.step, total));
-  const [timers, setTimers] = useState<CookTimer[]>(saved.timers);
-  const [now, setNow] = useState(() => Date.now());
-  const [leaveAsk, setLeaveAsk] = useState(false);
+  const allTimers = useTimers();
+  const timers = allTimers.filter((x) => x.recipeId === recipe.id);
+  const now = useNow(timers.some((x) => x.state === 'running'));
   const touch = useRef<{ x: number; y: number } | undefined>(undefined);
   const finished = step >= total;
 
   // persist (survives a reload while cooking)
   useEffect(() => {
     try {
-      sessionStorage.setItem(storageKey(recipe.id), JSON.stringify({ step, timers } satisfies Saved));
+      sessionStorage.setItem(storageKey(recipe.id), JSON.stringify({ step } satisfies Saved));
     } catch {
       /* ignore */
     }
-  }, [recipe.id, step, timers]);
-
-  // ticking + alerting; also re-evaluates immediately when the app becomes visible again
-  const hasRunning = timers.some((x) => x.state === 'running');
-  const timersRef = useRef(timers);
-  useEffect(() => {
-    timersRef.current = timers;
-  }, [timers]);
-  const tick = useCallback(() => {
-    const n = Date.now();
-    setNow(n);
-    const r = tickTimers(timersRef.current, n);
-    if (r.timers === timersRef.current) return;
-    timersRef.current = r.timers;
-    setTimers(r.timers);
-    alertTimerDone();
-    r.finished.forEach((f) => toast(fmt(t.cook.timerDoneToast, { label: f.label }), { durationMs: 8000 }));
-  }, []);
-  useEffect(() => {
-    if (!hasRunning) return;
-    const iv = setInterval(tick, 500);
-    const onVis = () => document.visibilityState === 'visible' && tick();
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      clearInterval(iv);
-      document.removeEventListener('visibilitychange', onVis);
-    };
-  }, [hasRunning, tick]);
+  }, [recipe.id, step]);
+  // Ringing is done app-wide by app/TimerBar, so leaving the cooking mode loses nothing (U3).
 
   const go = useCallback((delta: number) => setStep((s) => Math.max(0, Math.min(total, s + delta))), [total]);
   useEffect(() => {
@@ -146,13 +120,16 @@ function Cooking({ recipe }: { recipe: Recipe }) {
     sessionStorage.removeItem(storageKey(recipe.id));
     navigate(`/recipes/${recipe.id}`, { replace: true });
   };
-  const close = () => (timers.some((x) => x.state !== 'done') ? setLeaveAsk(true) : leave());
+  // Timers keep running after leaving (decision 70), so no question is needed.
+  const close = leave;
+  const finishCooking = () => {
+    clearDoneTimers(recipe.id);
+    leave();
+  };
 
   const start = (m: TimerMatch) => {
     primeAudio();
-    const n = Date.now();
-    setNow(n);
-    setTimers((cur) => [...cur, startTimer(`${n}-${cur.length}`, m.text, step, m.seconds, n)]);
+    startAppTimer(recipe, m.text, step, m.seconds);
   };
   const timerFor = (m: TimerMatch) => timers.find((x) => x.step === step && x.durationMs === m.seconds * 1000 && x.state !== 'done');
 
@@ -167,7 +144,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col bg-bg" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <main className="safe-top mx-auto flex min-h-dvh max-w-2xl flex-col bg-bg">
       <header className="px-4 pt-3">
         <div className="flex items-center gap-3">
           <IconButton icon={X} label={t.cook.close} variant="secondary" onClick={close} />
@@ -208,10 +185,10 @@ function Cooking({ recipe }: { recipe: Recipe }) {
                     icon={tm.state === 'running' ? Pause : Play}
                     label={tm.state === 'running' ? t.cook.timerPause : t.cook.timerResume}
                     size={44}
-                    onClick={() => setTimers((cur) => cur.map((x) => (x.id === tm.id ? (x.state === 'running' ? pauseTimer(x, Date.now()) : resumeTimer(x, Date.now())) : x)))}
+                    onClick={() => toggleAppTimer(tm.id)}
                   />
                 )}
-                <IconButton icon={X} label={t.cook.timerCancel} size={44} onClick={() => setTimers((cur) => cur.filter((x) => x.id !== tm.id))} />
+                <IconButton icon={X} label={t.cook.timerCancel} size={44} onClick={() => removeAppTimer(tm.id)} />
               </div>
             );
           })}
@@ -223,7 +200,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
         {total === 0 ? (
           <EmptyState icon={UtensilsCrossed} title={t.cook.noSteps} />
         ) : finished ? (
-          <Finish recipe={recipe} servings={servings} onDone={leave} />
+          <Finish recipe={recipe} servings={servings} onDone={finishCooking} />
         ) : (
           <>
             <p className="text-[1.6rem] leading-snug font-semibold">
@@ -281,7 +258,6 @@ function Cooking({ recipe }: { recipe: Recipe }) {
         </footer>
       )}
 
-      <ConfirmDialog open={leaveAsk} title={t.cook.closeConfirmTitle} text={t.cook.closeConfirmText} confirmLabel={t.cook.close} danger onClose={() => setLeaveAsk(false)} onConfirm={leave} />
     </main>
   );
 }
@@ -310,7 +286,7 @@ function Finish({ recipe, servings, onDone }: { recipe: Recipe; servings: number
       </div>
       <TextArea label={t.cook.finishNote} placeholder={t.cook.finishNotePlaceholder} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
       <div className="flex flex-col gap-2">
-        <Button size="lg" icon={Check} disabled={busy} onClick={() => void save()}>
+        <Button size="lg" icon={Check} once disabled={busy} onClick={() => void save()}>
           {t.cook.finishMark}
         </Button>
         <Button variant="ghost" disabled={busy} onClick={onDone}>

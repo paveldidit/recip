@@ -92,9 +92,29 @@ export class DexieRepository<T extends SyncRecord> implements Repository<T> {
     await this.removeMany([id]);
   }
 
-  async removeMany(ids: string[]): Promise<void> {
+  /** Tombstone delete. `mark` adds fields to the tombstones (e.g. which recipe deletion they belong to). */
+  async removeMany(ids: string[], mark: Partial<T> = {}): Promise<void> {
     const prevs = (await this.table.bulkGet(ids)).filter((p): p is T => !!p && !p.deleted);
     if (prevs.length === 0) return;
-    await this.writeAll(prevs.map((p) => this.stamp({ ...p, deleted: true } as Input<T>, p)));
+    await this.writeAll(prevs.map((p) => this.stamp({ ...p, ...mark, deleted: true } as Input<T>, p)));
+  }
+
+  /** Tombstones (deleted records), still with their content until the sync purges them after 30 days. */
+  async deleted(): Promise<T[]> {
+    return this.table.filter((r) => !!r.deleted).toArray();
+  }
+
+  /** Undoes a delete: the tombstones become normal records again (newer stamp, so this wins in the sync). */
+  async restoreMany(ids: string[], changes: Partial<T> = {}): Promise<void> {
+    const prevs = (await this.table.bulkGet(ids)).filter((p): p is T => !!p && !!p.deleted);
+    if (prevs.length === 0) return;
+    await this.writeAll(prevs.map((p) => this.stamp({ ...p, ...changes, deleted: undefined } as Input<T>, p)));
+  }
+
+  /** Changes a tombstone without restoring it. */
+  async patchDeleted(id: string, changes: Partial<T>): Promise<void> {
+    const prev = await this.table.get(id);
+    if (!prev?.deleted) return;
+    await this.writeAll([this.stamp({ ...prev, ...changes, deleted: true } as Input<T>, prev)]);
   }
 }

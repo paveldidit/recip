@@ -1,7 +1,18 @@
 import { useState } from 'react';
 import { ChefHat, Trash2 } from 'lucide-react';
 import { fmt, plural, t } from '../../../i18n';
-import { addNote, deleteNote, markCooked, rateRecipe, useCookLog, useNotes, useRatings } from '../../../services/recipes';
+import {
+  addNote,
+  deleteCookLogEntry,
+  deleteNote,
+  markCooked,
+  rateRecipe,
+  restoreCookLogEntry,
+  restoreNote,
+  useCookLog,
+  useNotes,
+  useRatings,
+} from '../../../services/recipes';
 import { useCurrentProfile, useProfiles } from '../../../services/settings';
 import { Button, IconButton, Section, Stars, TextArea, toast } from '../../../ui';
 
@@ -62,7 +73,15 @@ export function NotesSection({ recipeId }: { recipeId: string }) {
               <p className="break-words whitespace-pre-wrap">{n.text}</p>
               <p className="meta mt-1">{fmt(t.recipes.noteBy, { name: nameOf(n.profileId) ?? '–', date: formatDate(n.createdAt) })}</p>
             </div>
-            <IconButton icon={Trash2} label={t.recipes.noteDelete} size={40} onClick={() => void deleteNote(n.id)} />
+            <IconButton
+              icon={Trash2}
+              label={t.recipes.noteDelete}
+              size={44}
+              onClick={() => {
+                void deleteNote(n.id);
+                toast(t.recipes.noteDeleted, { durationMs: 6000, action: { label: t.common.undo, onClick: () => void restoreNote(n.id) } });
+              }}
+            />
           </li>
         ))}
       </ul>
@@ -93,6 +112,7 @@ export function CookedSection({ recipeId, servings }: { recipeId: string; servin
       <Button
         variant="secondary"
         block
+        once
         icon={ChefHat}
         onClick={() => {
           void markCooked(recipeId, { servings });
@@ -105,7 +125,17 @@ export function CookedSection({ recipeId, servings }: { recipeId: string; servin
       {log && log.length > 0 && (
         <ul className="mt-1 text-[0.95rem] text-muted">
           {log.slice(0, 5).map((c) => (
-            <li key={c.id}>{formatDate(c.cookedAt)}</li>
+            <li key={c.id} className="flex items-center justify-between gap-2">
+              {formatDate(c.cookedAt)}
+              <IconButton
+                icon={Trash2}
+                label={fmt(t.recipes.cookedDelete, { date: formatDate(c.cookedAt) })}
+                onClick={() => {
+                  void deleteCookLogEntry(c.id);
+                  toast(t.recipes.cookedDeleted, { durationMs: 6000, action: { label: t.common.undo, onClick: () => void restoreCookLogEntry(c.id) } });
+                }}
+              />
+            </li>
           ))}
         </ul>
       )}

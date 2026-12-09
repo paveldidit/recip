@@ -67,6 +67,17 @@ test('cooking mode offers a timer for durations in a step', async ({ page }) => 
   await expect(timer).toBeVisible();
   await timer.click();
   await expect(page.getByText(/(09|10):\d\d/).first()).toBeVisible();
+
+  // leaving the cooking mode (back gesture) keeps the timer: it shows in the bar on every page (U3)
+  await page.goBack();
+  const bar = page.getByRole('complementary', { name: 'Laufende Timer' });
+  await expect(bar).toBeVisible();
+  await expect(bar.getByRole('timer')).toHaveText(/(09|10):\d\d/);
+  await page.goto('./#/shopping');
+  await expect(bar).toBeVisible();
+  await bar.getByRole('link', { name: 'Kochmodus „Timertest“ öffnen' }).click();
+  await expect(page).toHaveURL(/\/cook/);
+  await expect(page.getByRole('timer')).toHaveText(/(09|10):\d\d/);
 });
 
 test('works offline after the first visit (service worker)', async ({ page, context }) => {

@@ -27,7 +27,7 @@ describe('HybridClock', () => {
 describe('brand', () => {
   it('keeps the exact app name and renders tokens', () => {
     expect(brand.name).toBe('reciP');
-    expect(brandCss()).toContain('--recip-accent:#5E7D6A');
+    expect(brandCss()).toContain('--recip-accent:#3F6B4A');
     expect(brandCss()).toContain('prefers-color-scheme: dark');
   });
 });

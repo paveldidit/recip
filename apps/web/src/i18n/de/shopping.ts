@@ -10,6 +10,7 @@ export const shopping = {
   deleteItemTitle: '„{name}“ löschen?',
   deleteItemText: 'Der Eintrag wird von der Liste entfernt.',
   itemRemoved: '„{name}“ entfernt',
+  itemsRemoved: { one: '{n} Eintrag entfernt', many: '{n} Einträge entfernt' },
   menu: 'Mehr Optionen',
   removeChecked: 'Abgehakte entfernen',
   removeCheckedTitle: 'Abgehakte entfernen?',

@@ -1,7 +1,10 @@
 import {
   deriveDiet,
   draftIssues,
+  isExpiredTombstone,
+  TOMBSTONE_TTL_DAYS,
   uuid,
+  type CollectionEntry,
   type CookLogEntry,
   type Favorite,
   type Note,
@@ -14,6 +17,7 @@ import { repos } from '../repositories';
 import { nowStamp } from '../data/device';
 import { getLocal } from '../data/kv';
 import { getCatalog } from './catalog';
+import { images } from './images';
 import { useLive } from './live';
 
 /** Builds the per-recipe derived view data (favourite, ratings, cook log, collections). */
@@ -113,18 +117,96 @@ export async function saveRecipes(drafts: RecipeDraft[]): Promise<Recipe[]> {
   );
 }
 
+/**
+ * Deletes a recipe with its favourite, ratings, notes and collection entries.
+ * Everything stays restorable for 30 days ("Zuletzt gelöscht", decision 69): the
+ * related tombstones are marked with `deletedWith` so a restore brings them back too.
+ * Images are kept until the recipe is deleted for good.
+ */
 export async function deleteRecipe(id: string): Promise<void> {
   await repos.recipes.remove(id);
+  const mark = { deletedWith: id };
   const [fav, ratings, notes, entries] = await Promise.all([
     repos.favorites.get(id),
     repos.ratings.where('recipeId', id),
     repos.notes.where('recipeId', id),
     repos.collectionEntries.where('recipeId', id),
   ]);
-  if (fav) await repos.favorites.remove(id);
-  await repos.ratings.removeMany(ratings.map((r) => r.id));
-  await repos.notes.removeMany(notes.map((n) => n.id));
-  await repos.collectionEntries.removeMany(entries.map((e) => e.id));
+  if (fav) await repos.favorites.removeMany([id], mark as Partial<Favorite>);
+  await repos.ratings.removeMany(
+    ratings.map((r) => r.id),
+    mark as Partial<Rating>,
+  );
+  await repos.notes.removeMany(
+    notes.map((n) => n.id),
+    mark as Partial<Note>,
+  );
+  await repos.collectionEntries.removeMany(
+    entries.map((e) => e.id),
+    mark as Partial<CollectionEntry>,
+  );
+}
+
+type Related = { id: string; deletedWith?: string };
+const relatedIds = (records: Related[], recipeId: string) => records.filter((r) => r.deletedWith === recipeId).map((r) => r.id);
+
+/** Brings a deleted recipe back, together with what was deleted with it. */
+export async function restoreRecipe(id: string): Promise<void> {
+  const unmark = { deletedWith: undefined };
+  await repos.recipes.restoreMany([id], { purged: undefined } as Partial<Recipe>);
+  const [favs, ratings, notes, entries] = await Promise.all([
+    repos.favorites.deleted(),
+    repos.ratings.deleted(),
+    repos.notes.deleted(),
+    repos.collectionEntries.deleted(),
+  ]);
+  await repos.favorites.restoreMany(relatedIds(favs as Related[], id), unmark as Partial<Favorite>);
+  await repos.ratings.restoreMany(relatedIds(ratings as Related[], id), unmark as Partial<Rating>);
+  await repos.notes.restoreMany(relatedIds(notes as Related[], id), unmark as Partial<Note>);
+  await repos.collectionEntries.restoreMany(relatedIds(entries as Related[], id), unmark as Partial<CollectionEntry>);
+}
+
+/** A recipe in "Zuletzt gelöscht". */
+export interface DeletedRecipe {
+  recipe: Recipe;
+  /** When it will be gone for good (the sync drops tombstones after 30 days). */
+  expiresAt: Date;
+}
+
+/** Deleted recipes that can still be restored, newest first. */
+export async function getDeletedRecipes(now: Date = new Date()): Promise<DeletedRecipe[]> {
+  const tombstones = await repos.recipes.deleted();
+  return tombstones
+    .filter((r) => !(r as Recipe & { purged?: boolean }).purged && !isExpiredTombstone(r, now) && !!r.title)
+    .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
+    .map((recipe) => ({ recipe, expiresAt: new Date(Date.parse(recipe.updatedAt) + TOMBSTONE_TTL_DAYS * 86_400_000) }));
+}
+
+export function useDeletedRecipes(): DeletedRecipe[] | undefined {
+  return useLive(() => getDeletedRecipes(), []);
+}
+
+/**
+ * Removes a deleted recipe from "Zuletzt gelöscht" for good and discards its
+ * images. The tombstone itself stays until the sync purges it.
+ */
+export async function purgeRecipe(id: string): Promise<void> {
+  const r = await repos.recipes.getRaw(id);
+  if (!r?.deleted) return;
+  await repos.recipes.patchDeleted(id, { purged: true } as Partial<Recipe>);
+  await images().discardImages([r.image, r.imageThumb]);
+}
+
+/** Deleted recipes whose 30 days are (almost) over lose their images before the record vanishes. Run at start-up. */
+export async function expireDeletedRecipes(now: Date = new Date()): Promise<number> {
+  const soon = new Date(now.getTime() + 86_400_000);
+  let n = 0;
+  for (const r of await repos.recipes.deleted()) {
+    if ((r as Recipe & { purged?: boolean }).purged || !isExpiredTombstone(r, soon)) continue;
+    await purgeRecipe(r.id);
+    n++;
+  }
+  return n;
 }
 
 export async function setFavorite(recipeId: string, favorite: boolean): Promise<void> {
@@ -156,6 +238,11 @@ export async function deleteNote(id: string): Promise<void> {
   await repos.notes.remove(id);
 }
 
+/** Undo for a deleted note (U5). */
+export async function restoreNote(id: string): Promise<void> {
+  await repos.notes.restoreMany([id]);
+}
+
 export async function markCooked(recipeId: string, opts: { servings?: number; at?: string } = {}): Promise<void> {
   const profileId = await getLocal('profileId');
   await repos.cookLog.put({
@@ -165,6 +252,15 @@ export async function markCooked(recipeId: string, opts: { servings?: number; at
     ...(profileId ? { profileId } : {}),
     ...(opts.servings ? { servings: opts.servings } : {}),
   } as CookLogEntry);
+}
+
+/** Removes a "gekocht" entry (e.g. one created by a double tap, U6). */
+export async function deleteCookLogEntry(id: string): Promise<void> {
+  await repos.cookLog.remove(id);
+}
+
+export async function restoreCookLogEntry(id: string): Promise<void> {
+  await repos.cookLog.restoreMany([id]);
 }
 
 export function useCookLog(recipeId: string): CookLogEntry[] | undefined {
