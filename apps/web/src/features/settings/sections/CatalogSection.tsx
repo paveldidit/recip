@@ -4,6 +4,7 @@ import { diets, ingredientCategories, type Diet, type Ingredient } from '@recip/
 import { fmt, plural, t } from '../../../i18n';
 import { Badge, Button, SearchField, Section, Sheet, TextField, Toggle, toast } from '../../../ui';
 import { createIngredient, getCatalog, updateIngredient, useCatalog } from '../../../services/catalog';
+import { reclassifyDiets } from '../../../services/recipes';
 
 const T = t.settings.catalog;
 const categoryLabel = (id: string) => ingredientCategories.find((c) => c.id === id)?.label ?? id;
@@ -29,7 +30,10 @@ function IngredientEditor({ ingredient, onClose }: { ingredient: Ingredient; onC
     if (category !== ingredient.category) changes.category = category;
     if (diet !== ingredient.diet) changes.diet = diet;
     if (staple !== ingredient.isStaple) changes.isStaple = staple;
-    if (Object.keys(changes).length) await updateIngredient(ingredient.id, changes);
+    if (Object.keys(changes).length) {
+      await updateIngredient(ingredient.id, changes);
+      void reclassifyDiets(); // the diet of recipes with this ingredient may change (decision 81)
+    }
     toast(T.saved);
     onClose();
   }
@@ -83,6 +87,7 @@ export default function CatalogSection() {
 
   async function create() {
     const id = await createIngredient({ name: query.trim(), category: 'other', diet: 'vegan', isStaple: false });
+    void reclassifyDiets();
     const found = (await getCatalog()).get(id);
     if (found) setEditing(found);
   }

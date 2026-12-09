@@ -4,6 +4,7 @@ import {
   IngredientCatalog,
   buildIngredient,
   cuisines,
+  deriveDietInfo,
   defaultClassifiers,
   ingredientsForStep,
   runClassifiers,
@@ -137,6 +138,40 @@ describe('diet classifier', () => {
     expect(run(input({ title: 'x', ingredients: meat })).diet).toBe('meat');
     const opt = [buildIngredient('200 g Tofu', catalog), { ...buildIngredient('Speck', catalog), optional: true }];
     expect(run(input({ title: 'x', ingredients: opt })).diet).toBe('vegan');
+  });
+});
+
+describe('deriveDietInfo', () => {
+  const lookup = (id: string) => catalog.get(id);
+  const line = (raw: string, extra: Partial<RecipeIngredient> = {}): RecipeIngredient => ({ raw, name: raw, ...extra });
+
+  it('marks a vegan result as unsure when a required ingredient is unknown', () => {
+    const info = deriveDietInfo([buildIngredient('2 Tomaten', catalog), line('Zauberwurzel')], lookup);
+    expect(info).toEqual({ diet: 'vegan', unknown: ['Zauberwurzel'], unsure: true });
+  });
+
+  it('is not unsure when a known ingredient already makes it meat', () => {
+    const info = deriveDietInfo([buildIngredient('100 g Speck', catalog), line('Zauberwurzel')], lookup);
+    expect(info.diet).toBe('meat');
+    expect(info.unsure).toBe(false);
+  });
+
+  it('ignores optional ingredients, known or unknown', () => {
+    const info = deriveDietInfo(
+      [
+        buildIngredient('2 Tomaten', catalog),
+        { ...buildIngredient('Speck', catalog), optional: true },
+        line('Zauberwurzel', { optional: true }),
+      ],
+      lookup,
+    );
+    expect(info).toEqual({ diet: 'vegan', unknown: [], unsure: false });
+  });
+
+  it('uses match for lines without catalog id', () => {
+    const match = (name: string) => catalog.match(name)?.ingredient;
+    const info = deriveDietInfo([line('Lachs'), line('Tomaten')], lookup, match);
+    expect(info).toEqual({ diet: 'pescatarian', unknown: [], unsure: false });
   });
 });
 

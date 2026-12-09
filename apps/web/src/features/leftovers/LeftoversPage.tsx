@@ -121,7 +121,7 @@ function ResultCard({ match, catalog, total }: { match: LeftoverMatch; catalog: 
         <div className="min-w-0 flex-1">
           <h3 className="line-clamp-2 font-bold leading-snug">{r.title}</h3>
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <DietBadge diet={r.diet} />
+            <DietBadge diet={r.diet} unsure={r.dietUnsure} />
             <span className="meta">{fmt(t.leftovers.usesShare, { used: match.used.length, total })}</span>
           </div>
         </div>

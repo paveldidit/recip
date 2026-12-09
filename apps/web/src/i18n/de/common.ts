@@ -47,6 +47,8 @@ export const diet = {
   vegetarian: 'Vegetarisch',
   pescatarian: 'Pescetarisch',
   meat: 'Fleisch',
+  unsure: 'Ernährung prüfen',
+  unsureShort: 'Prüfen',
 };
 
 export const temperature = { hot: 'Warm', cold: 'Kalt' };

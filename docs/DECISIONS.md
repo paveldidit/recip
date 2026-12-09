@@ -113,3 +113,7 @@ Kurzformat: **Entscheidung** – Grund – Alternativen.
 77. **Ein zweiter Tipp auf denselben Stern löscht die Bewertung.** Das ist Absicht (Befund U20 bleibt bestehen).
 78. **Ändert sich die Regel für die Ernährungsform (z. B. optionale tierische Zutaten), werden alle Rezepte neu eingestuft**, nicht nur neue.
 79. **Hinweis „Zum Home-Bildschirm hinzufügen“ und eine Hilfe-Seite kommen in die Einstellungen**, nicht auf die Startseite.
+80. **Optionale Zutaten zählen für die Ernährungsform nicht mit** (wie bisher, siehe Nr. 43): „Schinken (optional)“ macht ein Rezept nicht unvegan. – Wunsch der Nutzer; wer den Schinken nimmt, weiß das.
+81. **Unbekannte Zutaten ergeben „Ernährung prüfen“ statt „vegan“.** Solche Rezepte erscheinen nicht im Vegan- oder Vegetarisch-Filter, bis die Ernährungsform im Editor festgelegt oder die Zutat im Katalog eingeordnet ist. Alle Rezepte werden nach der Änderung neu eingestuft (Nr. 78).
+82. **Suchwörter wie „vegan“, „vegetarisch“, „schnell“ oder eine Küche wirken wie der passende Filter.** Gibt es danach keinen Treffer mit allen übrigen Wörtern, zeigt die Suche „Ähnliche Rezepte“ mit einem deutlichen Hinweis, statt still auf „eines der Wörter“ umzuschalten.
+83. **Die Suche findet Zutaten in beiden Sprachen über den Katalog** („Knoblauch“ ↔ „garlic“) **und Wortteile ab 3 Buchstaben** („suppe“ → „Kürbissuppe“).
