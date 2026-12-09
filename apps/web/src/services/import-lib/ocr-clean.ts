@@ -47,21 +47,46 @@ export interface RepairedLine {
   uncertain?: boolean;
 }
 
+const SUPER = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const SUB = '₀₁₂₃₄₅₆₇₈₉';
+const VULGAR: Record<string, string> = {
+  '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '2/5': '⅖', '3/5': '⅗', '4/5': '⅘',
+  '1/6': '⅙', '5/6': '⅚', '1/8': '⅛', '3/8': '⅜', '5/8': '⅝', '7/8': '⅞',
+};
+const digit = (c: string) => String(SUPER.includes(c) ? SUPER.indexOf(c) : SUB.includes(c) ? SUB.indexOf(c) : c);
+
+/**
+ * Fractions in small type, when the OCR keeps them: "¹/₄", "1¹/₃", "¹⁄₂", "1⁄4", "1 1⁄3".
+ * Known fractions become one character ("¼", "1 ⅓"), others "1/7"; plain "1 1/3" stays as it is.
+ */
+export function normalizeFractionGlyphs(line: string): string {
+  return line.replace(/(\d+\s?)?([⁰¹²³⁴⁵⁶⁷⁸⁹]+|\d+)\s?[/⁄]\s?([₀₁₂₃₄₅₆₇₈₉]+|\d+)/g, (all: string, whole: string | undefined, num: string, den: string) => {
+    const small = /[⁰-⁹₀-₉¹²³]/.test(num + den) || all.includes('⁄');
+    if (!small) return all;
+    const frac = `${[...num].map(digit).join('')}/${[...den].map(digit).join('')}`;
+    const glyph = VULGAR[frac] ?? frac;
+    return whole ? `${whole.trim()} ${glyph}` : glyph;
+  });
+}
+
 /**
  * Apps like KptnCook print fractions as small "¹/₂". OCR reads them as "1/,", "1/;",
  * "/," and mixed numbers like "1¹/₃" as "17/2" or "11/;". The denominator is lost, so
  * "½" is used and the line is marked as uncertain.
  */
 export function repairOcrFractions(line: string): RepairedLine {
-  const t = line.trim();
+  const t = normalizeFractionGlyphs(line.trim());
   // whole number + broken fraction: "17/2 Süßkartoffeln", "11/; …", "1 1/, …"
   if (/^\d\s1\/\d\b/.test(t)) return { text: t }; // regular "1 1/2"
   const mixed = /^(\d)\s?[17l|]\/[,;.:2]?\s+(?=\S)/.exec(t);
   if (mixed) {
     return { text: `${mixed[1]} ½ ${t.slice(mixed[0].length)}`, uncertain: true };
   }
-  // plain broken fraction: "1/, Zitrone", "/, Gurke", "1/; TL Chili"
-  const plain = /^(?:[1l|]?\/)[,;.:]\s*(?=\S)/.exec(t);
+  // whole number + fraction read as a percent sign: "1%; Möhren", "2 % Gurken"
+  const percent = /^(\d)\s?%[,;.:]?\s+(?=\S)/.exec(t);
+  if (percent) return { text: `${percent[1]} ½ ${t.slice(percent[0].length)}`, uncertain: true };
+  // plain broken fraction: "1/, Zitrone", "/, Gurke", "1/; TL Chili", "Y, Zitrone", "v, TL Chili", "%, Gurke"
+  const plain = /^(?:(?:[1l|]?\/)[,;.:]|(?:[Yv¥][,;]|%[,;]?)(?=\s))\s*(?=\S)/.exec(t);
   if (plain) return { text: `½ ${t.slice(plain[0].length)}`, uncertain: true };
   return { text: t };
 }
@@ -72,4 +97,23 @@ export function repairOcrFractions(line: string): RepairedLine {
  */
 export function repairOcrUmlauts(line: string): string {
   return line.replace(/\p{L}*ii\p{L}*/gu, (w) => (/^(shii|hawaii|radii)/i.test(w) || /^\p{Lu}+$/u.test(w) ? w : w.replace(/(?<=\p{L})ii(?=\p{L})/gu, 'ü')));
+}
+
+/** Single letters that are real words in titles ("Pasta à la …", "Brot & Butter"). */
+const SINGLE_OK = new Set(['a', 'à', 'e', 'o', 'y', '&', '+']);
+
+/**
+ * Does an OCR line look misread? Used to mark title lines: many special characters, stray single
+ * letters ("Kar t ffel n") or digits inside words ("K4rtoffeln"). Normal titles with numbers
+ * ("3-Zutaten-Brot") are not flagged.
+ */
+export function looksGarbled(text: string): boolean {
+  const t = text.trim();
+  if (!t) return false;
+  const visible = t.replace(/\s+/g, '');
+  const special = visible.replace(/[\p{L}\d\-'’(),.!?:&+]/gu, '').length;
+  if (special / visible.length > 0.1) return true;
+  const tokens = t.split(/\s+/).map((w) => w.replace(/^[^\p{L}\d&+]+|[^\p{L}\d&+]+$/gu, '')).filter(Boolean);
+  if (tokens.some((w) => w.length === 1 && /\p{L}/u.test(w) && !SINGLE_OK.has(w.toLowerCase()))) return true;
+  return tokens.some((w) => w.split(/[-–]/).some((p) => /\p{L}/u.test(p) && /\d/.test(p) && !/^\d+(er|x|g|kg|ml|l)$/i.test(p)));
 }

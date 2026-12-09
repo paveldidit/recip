@@ -14,7 +14,7 @@ import { normalizeTags } from '../tags/normalize';
 export function buildIngredient(
   line: string,
   catalog: IngredientCatalog,
-  opts: { group?: string; language?: 'de' | 'en' } = {},
+  opts: { group?: string; language?: 'de' | 'en'; amountUncertain?: boolean } = {},
 ): RecipeIngredient {
   const p = parseIngredientLine(line, opts.language ? { language: opts.language } : {});
   const match = p.name ? catalog.match(p.name) : undefined;
@@ -31,8 +31,29 @@ export function buildIngredient(
   if (p.note) ing.note = p.note;
   if (opts.group) ing.group = opts.group;
   if (p.optional) ing.optional = true;
+  if (opts.amountUncertain && ing.amount !== undefined) ing.amountUncertain = true;
   return ing;
 }
+
+/**
+ * Re-parsed ingredients keep what the previous version of the same line had (unknown fields,
+ * `amountUncertain`): a line whose text is unchanged is matched by its raw text, in order. A changed
+ * line counts as corrected and starts fresh.
+ */
+export function carryOverIngredients(next: RecipeIngredient[], prev: readonly RecipeIngredient[]): RecipeIngredient[] {
+  if (prev.length === 0) return next;
+  const pool = new Map<string, RecipeIngredient[]>();
+  for (const p of prev) pool.set(p.raw, [...(pool.get(p.raw) ?? []), p]);
+  return next.map((n) => {
+    const same = pool.get(n.raw)?.shift();
+    if (!same) return n;
+    const kept = Object.fromEntries(Object.entries(same).filter(([k]) => !PARSED_KEYS.has(k)));
+    return { ...kept, ...n, ...(same.amountUncertain && n.amount !== undefined ? { amountUncertain: true } : {}) };
+  });
+}
+
+/** Fields that buildIngredient derives from the line (and the group header); they always come from the new parse. */
+const PARSED_KEYS = new Set<string>(['raw', 'ingredientId', 'name', 'amount', 'amountMax', 'unit', 'note', 'group', 'optional', 'amountUncertain']);
 
 /**
  * Splits amount-less lines like "Salz und Pfeffer" / "salt & pepper" into one
@@ -74,7 +95,9 @@ export function draftFromImported(imported: ImportedRecipe, ctx: PipelineContext
   const ingredients = imported.ingredients
     .filter((l) => l.text.trim())
     .flatMap((l) => splitCombinedLine(l.text, ctx.catalog).map((text) => ({ ...l, text })))
-    .map((l) => buildIngredient(l.text, ctx.catalog, { language, ...(l.group ? { group: l.group } : {}) }));
+    .map((l) =>
+      buildIngredient(l.text, ctx.catalog, { language, ...(l.group ? { group: l.group } : {}), ...(l.amountUncertain ? { amountUncertain: true } : {}) }),
+    );
   const groups = [...new Set(ingredients.map((i) => i.group).filter((g): g is string => !!g))];
   const steps = imported.steps.map((s) => (language === 'en' ? convertImperialInText(s) : s)).filter((s) => s.trim());
   const tags = normalizeTags(imported.keywords ?? []).slice(0, 12);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IngredientCatalog, draftFromImported, splitCombinedLine, cuisines, type Ingredient } from '../src';
+import { IngredientCatalog, buildIngredient, carryOverIngredients, draftFromImported, splitCombinedLine, cuisines, type Ingredient } from '../src';
 import base from '../data/ingredients.base.json';
 
 const catalog = new IngredientCatalog(base as Ingredient[]);
@@ -35,5 +35,32 @@ describe('draftFromImported', () => {
     expect(d.diet).toBe('vegan');
     expect(d.cuisine).toBe('indian');
     expect(d.temperature).toBe('hot');
+  });
+});
+
+describe('amountUncertain', () => {
+  const cat = catalog;
+  it('is set from the imported line and only when there is an amount', () => {
+    expect(buildIngredient('½ Gurke', cat, { amountUncertain: true }).amountUncertain).toBe(true);
+    expect(buildIngredient('Salz', cat, { amountUncertain: true }).amountUncertain).toBeUndefined();
+    expect(buildIngredient('½ Gurke', cat).amountUncertain).toBeUndefined();
+  });
+
+  it('survives re-parsing of an unchanged line and is dropped when the line changes', () => {
+    const prev = [{ ...buildIngredient('1 ½ Möhren', cat, { amountUncertain: true }), futureField: 'x' }, buildIngredient('½ TL Salz', cat, { amountUncertain: true })];
+    const next = carryOverIngredients([buildIngredient('1 ½ Möhren', cat), buildIngredient('¼ TL Salz', cat)], prev);
+    expect(next[0]!.amountUncertain).toBe(true);
+    expect((next[0] as unknown as Record<string, unknown>).futureField).toBe('x');
+    expect(next[1]!.amountUncertain).toBeUndefined();
+  });
+});
+
+describe('draftFromImported with guessed amounts', () => {
+  it('keeps the flag of imported lines', () => {
+    const d = draftFromImported(
+      { title: 'Test', ingredients: [{ text: '½ Zitrone', amountUncertain: true }, { text: '200 g Reis' }], steps: [], extractor: 'ocr' },
+      { catalog, cuisineIds: cuisines.map((c) => c.id) },
+    );
+    expect(d.ingredients.map((i) => i.amountUncertain)).toEqual([true, undefined]);
   });
 });

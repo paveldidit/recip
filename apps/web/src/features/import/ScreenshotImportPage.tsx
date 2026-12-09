@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, ScanText, Sparkles, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ImagePlus, Loader2, ScanText, Sparkles, TriangleAlert, X } from 'lucide-react';
 import type { ImportedRecipe } from '@recip/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../i18n';
@@ -37,9 +37,13 @@ export default function ScreenshotImportPage() {
   const [lines, setLines] = useState<ClassifiedLine[]>([]);
   const [open, setOpen] = useState<number>();
   const [title, setTitle] = useState('');
+  /** Title as assembled from the lines, while a title line looked misread (cleared once edited). */
+  const [unsureTitle, setUnsureTitle] = useState<string>();
   const [servings, setServings] = useState(2);
   const [recognizedServings, setRecognizedServings] = useState<number>();
   const [ingredientsText, setIngredientsText] = useState('');
+  /** Ingredient lines whose amount the OCR repair guessed; they keep "Menge geraten" while unchanged. */
+  const [guessedLines, setGuessedLines] = useState<string[]>([]);
   const [stepsText, setStepsText] = useState('');
   const [photo, setPhoto] = useState<Blob>();
   const [saving, setSaving] = useState(false);
@@ -93,7 +97,9 @@ export default function ScreenshotImportPage() {
     setLines(next);
     const asm = assembleRecipe(next);
     setTitle((prev) => asm.title || prev);
+    setUnsureTitle(asm.titleUncertain && asm.title ? asm.title : undefined);
     setIngredientsText(asm.ingredients.join('\n'));
+    setGuessedLines(asm.uncertainIngredients);
     setStepsText(asm.steps.join('\n'));
   }
 
@@ -128,9 +134,11 @@ export default function ScreenshotImportPage() {
       setAiRecipe(r);
       setLines([]);
       setTitle(r.title);
+      setUnsureTitle(undefined);
       setRecognizedServings(r.servings);
       setServings(r.servings ?? 2);
       setIngredientsText(r.ingredients.map((i) => i.text).join('\n'));
+      setGuessedLines([]);
       setStepsText(r.steps.join('\n'));
       setStep('assign');
     } catch (e) {
@@ -155,7 +163,7 @@ export default function ScreenshotImportPage() {
       const rec = await saveScreenshotRecipe({
         title,
         servings,
-        ingredients,
+        ingredients: ingredients.map((text) => (guessedLines.includes(text) ? { text, amountUncertain: true } : text)),
         steps,
         ...(photo ? { image: photo } : {}),
         ...(aiRecipe ? { base: aiRecipe, extraIssues: [AI_ISSUE] } : {}),
@@ -266,7 +274,21 @@ export default function ScreenshotImportPage() {
 
       {step === 'assign' && (
         <div className="space-y-6">
-          <TextField label={t.import.screenshot.titleLabel} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <TextField
+            label={t.import.screenshot.titleLabel}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            aria-invalid={unsureTitle === title ? true : undefined}
+            className={cx(unsureTitle === title && 'ring-2 ring-warning')}
+            hint={
+              unsureTitle === title ? (
+                <span role="note" className="mt-1 flex items-start gap-1.5 rounded-control bg-warning-soft p-2 text-warning">
+                  <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
+                  {t.import.screenshot.titleUncertain}
+                </span>
+              ) : undefined
+            }
+          />
 
           <div className="flex items-center gap-3">
             <span className="font-semibold">{t.import.screenshot.servingsLabel}</span>
@@ -295,6 +317,7 @@ export default function ScreenshotImportPage() {
                     <span className={cx('shrink-0 rounded-chip px-2 py-0.5 text-xs font-bold', kindStyle[line.kind])}>{t.import.screenshot.kind[line.kind]}</span>
                     <span className={cx('min-w-0 flex-1 text-[0.95rem] break-words', line.kind === 'ignore' && 'text-muted line-through')}>{line.text}</span>
                     {line.uncertain && line.kind === 'ingredient' && <Badge tone="warning">{t.import.screenshot.uncertain}</Badge>}
+                    {line.textUncertain && line.kind === 'title' && <Badge tone="warning">{t.import.screenshot.textUncertain}</Badge>}
                   </button>
                   {open === i && (
                     <div className="flex flex-wrap gap-2 px-3 pb-3" role="group" aria-label={t.import.screenshot.assignTitle}>

@@ -6,6 +6,8 @@
 export interface ImportedIngredientLine {
   text: string;
   group?: string;
+  /** The amount in `text` was guessed (OCR), see RecipeIngredient.amountUncertain. */
+  amountUncertain?: boolean;
 }
 
 export interface ImportedRecipe {

@@ -19,6 +19,7 @@ import { ShoppingSheet } from '../components/ShoppingSheet';
 import { SubstituteSheet } from '../components/SubstituteSheet';
 import { useAiCapability } from '../../../services/ai';
 import { displayIngredient, displayStep, groupIngredients, scaleFactor } from '../lib/ingredient-display';
+import { GuessedMark } from '../components/GuessedMark';
 import { formatRating } from '../components/RecipeRow';
 
 export default function RecipeDetailPage() {
@@ -124,6 +125,11 @@ export default function RecipeDetailPage() {
           }
         >
           {recipe.ingredients.length === 0 && <p className="text-muted">{t.recipes.ingredientsEmpty}</p>}
+          {recipe.ingredients.some((i) => i.amountUncertain && i.amount !== undefined) && (
+            <p role="note" className="mb-2 rounded-control bg-warning-soft p-3 text-sm text-warning">
+              {t.recipes.amountGuessedHint}
+            </p>
+          )}
           {groups.map((g, gi) => (
             <div key={gi}>
               {g.group && <h3 className="meta mt-4 mb-1 font-bold tracking-wide uppercase">{g.group}</h3>}
@@ -153,7 +159,10 @@ export default function RecipeDetailPage() {
                           {d.note && <span className="text-muted">, {d.note}</span>}
                           {d.optional && <Badge tone="neutral" className="ml-2 align-middle">{t.recipes.optionalMark}</Badge>}
                         </span>
-                        <span className={cx('shrink-0 text-right font-bold tabular-nums', done && 'text-muted')}>{d.quantity}</span>
+                        <span className={cx('shrink-0 text-right font-bold tabular-nums', done && 'text-muted')}>
+                          {d.quantity}
+                          {d.guessed && <GuessedMark />}
+                        </span>
                       </button>
                     </li>
                   );

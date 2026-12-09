@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, ImagePlus, Sparkles, Trash2, TriangleAlert } from 'lucide-react';
 import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
+  carryOverIngredients,
   deriveDietInfo,
   diets,
   mealTypes,
@@ -124,7 +125,11 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     setErrors((e) => (e[k] ? { ...e, [k]: '' } : e));
   };
 
-  const ingredients = useMemo(() => parseIngredientText(form.ingredientsText, catalog, form.language), [form.ingredientsText, form.language, catalog]);
+  // Unchanged lines keep fields of the stored version (e.g. "Menge geraten"); a changed line counts as corrected.
+  const ingredients = useMemo(
+    () => carryOverIngredients(parseIngredientText(form.ingredientsText, catalog, form.language), existing?.ingredients ?? []),
+    [form.ingredientsText, form.language, catalog, existing],
+  );
   const dietInfo = useMemo(
     () =>
       deriveDietInfo(

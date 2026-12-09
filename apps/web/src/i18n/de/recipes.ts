@@ -180,6 +180,8 @@ export const recipes = {
   sectionDetails: 'Einordnung',
   sectionSource: 'Quelle',
   preview: 'Vorschau',
+  amountGuessed: 'Menge geraten',
+  amountGuessedHint: 'Der Import konnte diese Menge nicht sicher lesen. Bitte mit dem Original vergleichen und in der Zutatenliste korrigieren.',
   previewEmpty: 'Hier erscheinen deine Zutaten, sobald du sie eintippst.',
   matchOk: 'Erkannt',
   matchMissing: 'Nicht erkannt',
