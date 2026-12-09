@@ -1,0 +1,217 @@
+# Gesammeltes Feedback
+
+Fortlaufende Sammlung von Auffälligkeiten aus der Nutzung der App. Hier wird nur
+notiert, noch nichts behoben. Neue Einträge werden unten angehängt und fortlaufend
+nummeriert. Status: `offen`, `in Arbeit`, `erledigt`.
+
+Gerät für alle Einträge, sofern nicht anders vermerkt: Google Pixel 9, Chrome, als App
+auf dem Startbildschirm gespeichert.
+
+Hinweis: Screenshots werden nicht ins Repository gelegt (Datenschutz und Urheberrecht,
+siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
+
+---
+
+## 1. Titel eines importierten Rezepts wird nicht richtig erkannt
+
+- **Status:** erledigt (bis auf die Erkennung von hellem Text auf Fotos)
+- **Datum:** 2026-12-09
+- **Bereich:** Import über „Screenshots importieren“, Schritt „Zeilen zuordnen“
+- **Beobachtung:** Der Titel steht im Originalscreenshot zweizeilig, in großer Schrift
+  direkt auf dem Foto. Die App erkennt beide Zeilen als „Titel“. Die erste Zeile ist
+  durch die Texterkennung verstümmelt (Buchstaben fehlen, einzelne Zeichen sind durch
+  falsche ersetzt), die zweite Zeile ist korrekt. Das Titelfeld enthält dadurch beide
+  Zeilen aneinandergehängt, mit dem Fehler am Anfang.
+- **Vermutete Ursache:** Heller Text auf einem unruhigen Foto wird schlecht erkannt.
+  Die Zeilen des Titels werden nicht zu einem Titel zusammengeführt.
+- **Weiteres aus demselben Screenshot:**
+  - Untertitel, Bewertungszeile („würden es wieder kochen“) und die Buttons der
+    Originalapp wurden richtig auf „Ignorieren“ gesetzt.
+  - Hinweis „In 5 Zeilen war ein Bruch nicht lesbar“: reciP setzt ½ ein. Im Original
+    stehen bei einigen Zutaten andere Brüche (z. B. ¼ bei Zitrone und Chiliflocken).
+    Die Mengen dieser Zeilen müssen von Hand korrigiert werden. Zu prüfen, ob die
+    kleine, hochgestellte Bruchschreibweise der Originalapp erkannt werden kann.
+- **Material:** Screenshots der Importansicht und des Originalrezepts (Titelbild,
+  Schrittansicht mit Zutaten pro Schritt) liegen dem Chat bei, nicht im Repository.
+- **Noch zu klären:** Ob es hilft, die Titelzeilen beim Import automatisch zu einem
+  Titel zusammenzufassen und bei unsicherer Erkennung zu markieren.
+- **Umsetzung:** Titelzeilen werden zu einem Titel zusammengefasst, eine unsicher gelesene
+  Zeile zeigt „Text prüfen“, das Titelfeld einen Hinweis (`DECISIONS.md` Nr. 72). Geratene
+  Brüche bleiben im Rezept markiert (Nr. 71). Brüche in kleiner Schrift werden gelesen, wenn
+  die Texterkennung sie als hoch-/tiefgestellte Ziffern liefert, weitere verstümmelte Formen
+  („Y,“, „1%;“) werden als geratenes ½ markiert.
+- **Offen:** Heller Text auf Fotos wird weiterhin schlecht erkannt. Allgemeine
+  Vorverarbeitung (Kontrast, Vergrößern) hat in einem Test nichts gebracht, eine
+  Weiß-Maske für den oberen Bildbereich wäre möglich (Nr. 73), braucht aber echte Screenshots
+  zum Prüfen.
+
+## 2. Bildauswahl: Zurückscrollen auf dem Bild nicht möglich
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** Import über Screenshots, Schritt Bildzuschnitt (Auswahl 4:3 /
+  Frei, darunter „Kein Foto ausgewählt“ und „Rezept anlegen“)
+- **Beobachtung:** In der Bildauswahl lässt sich auf dem Bild selbst nicht wieder nach
+  oben scrollen. Man muss die Bildauswahl ganz verlassen, um zurückzukommen. Der
+  Zuschnittbereich zeigt den Screenshot des
+  Originalrezepts im Hochformat. Er füllt fast die ganze Bildschirmhöhe aus. Die Seite
+  ist nach unten gescrollt, die Auswahl der Bilder liegt oben außerhalb des Bildes.
+  Wischt man auf dem Bild nach unten, bewegt sich die Seite nicht. Zurück nach oben
+  kommt man nur über den Rand neben dem Bild oder indem man die Ansicht verlässt.
+- **Vermutete Ursache:** Der Zuschnittbereich fängt die Wischgeste ab (Ziehen des
+  Ausschnitts), und lässt sie nicht an die Seite weiter.
+- **Weiteres aus demselben Screenshot:**
+  - Das Bild ist ein kompletter Screenshot mit Statusleiste und Bedienelementen der
+    Originalapp, nicht nur das Rezeptfoto. Der Ausschnitt muss selbst auf das Foto
+    gelegt werden.
+  - „Kein Foto ausgewählt“ steht unter dem Bild, obwohl der Zuschnittrahmen sichtbar
+    ist. Unklar, ob der Rahmen erst bestätigt werden muss.
+- **Material:** Screenshot der Bildauswahl liegt dem Chat bei, nicht im Repository.
+- **Gerät:** Google Pixel 9, App in Google Chrome geöffnet und auf dem Startbildschirm
+  gespeichert (installierte PWA).
+
+## 3. Menüleiste schiebt sich über die Tastatur
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** Import über Screenshots, Eingabe in „Zutaten“ (gilt vermutlich für alle
+  Eingabefelder)
+- **Beobachtung:** Beim Tippen in ein Textfeld öffnet sich die Bildschirmtastatur, und
+  die untere Menüleiste liegt oberhalb der Tastatur mitten im Bild. Sie verdeckt Teile
+  des Formulars, im Screenshot z. B. den Anfang des Feldes „Zubereitung“. Das
+  Eingabefeld selbst bleibt sichtbar.
+- **Unklar:** Ob das beabsichtigt ist. Während der Eingabe wird die Leiste nicht
+  gebraucht, sie könnte ausgeblendet werden, solange die Tastatur offen ist.
+- **Material:** Screenshot mit geöffneter Tastatur liegt dem Chat bei.
+
+## 4. Rezeptbild hinzufügen: unklar, wann ein Bild übernommen ist
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** Import über Screenshots, Bildzuschnitt (siehe Eintrag 2)
+- **Beobachtung:** Es ist nicht erkennbar, wann ein Bereich als Rezeptbild
+  ausgewählt und gespeichert ist und wann nicht. Der Hinweis „Kein Foto ausgewählt“
+  bleibt neben dem sichtbaren Zuschnittrahmen stehen. Beim ersten Versuch wurde das
+  Bild nicht übernommen.
+- **Wunsch:** Ein deutlicher Schritt „Bereich übernehmen“ und danach eine sichtbare
+  Bestätigung, z. B. eine Vorschau des gewählten Bildes mit der Möglichkeit, es zu
+  ändern oder zu entfernen.
+- **Noch zu klären:** Was beim ersten Versuch genau passiert ist (kein Bild im
+  Rezept, oder falscher Ausschnitt).
+
+## 5. Rezepte per Foto hinzufügen (z. B. aus Kochbüchern)
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** Import, Benennung und gegebenenfalls Erweiterung
+- **Wunsch:** Rezepte sollen auch über Fotos erfasst werden können, zum Beispiel von
+  Seiten in Kochbüchern.
+- **Stand im Code (nur gelesen, nicht getestet):** Die Dateiauswahl im Screenshot-Import
+  nimmt alle Bilddateien an (`accept="image/*"`). Fotos lassen sich also vermutlich
+  schon auswählen. Die Texte sprechen aber überall nur von „Screenshots“ (Menüpunkt,
+  Seitentitel, Hinweise), und der Ablauf ist auf Screenshots aus Rezept-Apps
+  ausgelegt.
+- **Entschieden:** Fotos müssen auch direkt aus der App aufgenommen werden können, nicht
+  nur als vorhandene Datei gewählt. Das gilt für den Einzel- und den Stapel-Import.
+  Getestet auf dem Pixel 9 (Chrome, installierte App): Die Dateiauswahl bietet keine
+  Kamera an, es lassen sich nur vorhandene Fotos wählen. Die Kamera braucht also
+  eine eigene Schaltfläche.
+- **Offene Fragen:**
+  - Reicht die Texterkennung für fotografierte Seiten? Kochbuchseiten haben oft mehrere
+    Spalten, Zutaten neben der Zubereitung, Zierschrift, Schatten und gewölbtes Papier.
+  - Soll das Foto der Seite auch als Rezeptbild nutzbar sein, oder ein Ausschnitt davon
+    (siehe Eintrag 4)?
+- **Mögliche Umsetzung:** Zuerst nur die Benennung ändern, z. B. „Fotos und Screenshots“,
+  und mit echten Kochbuchseiten ausprobieren, bevor die Erkennung erweitert wird.
+
+## 6. Startseite: „+“ öffnet nur eine Auswahl, direkte Schaltflächen gewünscht
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** Startseite, Kopfzeile oben rechts
+- **Beobachtung:** Oben rechts gibt es zwei Schaltflächen: Ansicht ändern und „+“. Das
+  „+“ öffnet ein Blatt „Rezept hinzufügen“ mit „Importieren“ und „Neues Rezept“. Es
+  braucht also zwei Schritte, bis man ein Rezept anlegt oder importiert.
+- **Wunsch:** Das Blatt entfällt. Oben rechts stehen stattdessen drei Schaltflächen
+  nebeneinander: Ansicht ändern, Neues Rezept, Rezept importieren. Jede mit
+  Symbol und `aria-label`, damit sie eindeutig und gut treffbar bleiben.
+- **Zu prüfen:** Ob drei Schaltflächen neben der Begrüßung auf dem Pixel 9 genug Platz
+  haben (Kopfzeile mit Name „reciP“ und Begrüßung). Ob das Blatt an anderer Stelle
+  (z. B. leere Startseite) ebenfalls genutzt wird.
+- **Material:** Screenshot mit geöffnetem Blatt liegt dem Chat bei.
+
+## 7. Weißer Balken am unteren Bildschirmrand
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** gesamte App, installierte Version auf dem Startbildschirm
+- **Beobachtung:** Unter der App ist ein weißer Balken sichtbar, in dem nur die
+  Navigationsgeste des Handys liegt. Er tritt in allen Ansichten auf. Die dunkle App
+  endet oberhalb davon.
+- **Verlauf:** Anfangs gab es auch oben einen hellen Balken (Statusleiste). Der ist
+  nach der Umstellung von `theme-color` weg. Der untere Balken ist geblieben, auch
+  nach Löschen und erneutem Hinzufügen der App vom Startbildschirm. Ein
+  Zwischenspeicher der alten Installation ist damit als Ursache ausgeschlossen.
+- **Frühere Einschätzung:** In `docs/DECISIONS.md` (Eintrag 61) steht, die
+  Navigationsleiste von Android lasse sich aus einer Web-App nicht zuverlässig
+  einfärben. Das war eine Annahme, keine Prüfung. Der Eintrag erwähnt nicht,
+  dass der Balken auf dem Pixel 9 trotzdem stört.
+- **Getestet:** Der Balken ist im Dunkelmodus (Handy und App) weiß und im Hellmodus
+  ebenfalls deutlich als eigener Streifen erkennbar, nur mit weniger Farbunterschied.
+  Die Ursache liegt also nicht an der Hell/Dunkel-Einstellung, sondern daran, dass
+  der Streifen unter der App nie die App-Farbe hat.
+- **Ideen zum Prüfen (nichts davon ausprobiert):**
+  - `theme-color` getrennt für hell und dunkel angeben (`media`-Attribut), damit es
+    zur Systemeinstellung passt.
+  - Die App bis unter die Systemleiste zeichnen (Vollbild-Layout mit
+    `viewport-fit=cover` ist gesetzt) und den App-Hintergrund dort durchscheinen
+    lassen.
+  - Als Ausweg: Hell als Standard lassen und den Balken akzeptieren, wenn nichts davon
+    wirkt.
+- **Material:** Der Balken ist auf den Screenshots dieser Sitzung sichtbar.
+
+## 8. Kochmodus: Butter erscheint bei einem Schritt, in dem sie nicht vorkommt
+
+- **Status:** erledigt
+- **Datum:** 2026-12-09
+- **Bereich:** Kochmodus, Kasten „Dafür brauchst du“ (Schritt 3 von 15)
+- **Beobachtung:** Der Schritt lautet „Süßkartoffel schälen und in Stücke schneiden.“
+  Der Kasten darunter zeigt „Süßkartoffeln 1 ½“ und „Butter 30 g“. Butter kommt in
+  diesem Schritt nicht vor. Sie wird im Original erst in Schritt 9 gebraucht.
+- **Zweite Auffälligkeit im selben Kasten:** Die Menge der Süßkartoffeln ist 1 ½. Im
+  Original steht 1 ⅓. Das ist eine der Mengen, bei denen der Import den Bruch nicht
+  lesen konnte und ½ eingesetzt hat (siehe Eintrag 1). Die Menge ist damit falsch,
+  und der Hinweis „Menge prüfen“ ist im Kochmodus nicht mehr sichtbar.
+- **Ursache (aus Code und Katalog abgeleitet, Nachvollzug der Regeln, nicht in der App nachgestellt):** Die Bearbeitung zeigt
+  den Schritttext und die Zutatenzeile „30g Butter“ richtig. Der Fehler liegt in der
+  Zuordnung im Kochmodus (`ingredientsForStep` in
+  `packages/shared/src/domain/recipes/step-ingredients.ts`). Der Katalog-Eintrag
+  „Butter“ (`ingredients.base.json`) hat das Synonym „butter in stücken“. Die Zuordnung
+  nimmt bei Namen mit mehreren Wörtern zusätzlich das letzte Wort allein als Suchbegriff.
+  Aus „butter in stücken“ wird so „stücken“. Der Schritt enthält „Stücke“, das passt
+  zu „stücken“, und Butter wird angezeigt. Dasselbe kann bei anderen Synonymen mit
+  Mengen- oder Formwörtern am Ende passieren.
+- **Weitere Auffälligkeiten aus den Screenshots der Bearbeitung:**
+  - Mengen mit falschem Bruch (Import hat ½ eingesetzt, Original in Klammern):
+    Zitrone ½ (¼), Süßkartoffeln 1 ½ (1 ⅓), Chiliflocken ½ TL (¼ TL). Das sind
+    drei der fünf gemeldeten Zeilen. In der Zutatenliste ist nicht gekennzeichnet,
+    welche Mengen geraten sind.
+  - „15g Cashewmus“ wird dem Katalogeintrag „Cashewkerne“ zugeordnet (Hinweis „→
+    Cashewkerne“). Cashewmus ist eine andere Zutat. Ursache: „cashewmus“ steht als
+    Synonym bei Cashewkerne. Das wirkt sich auf Einkaufsliste und Vorräte aus.
+  - Zutatenzeilen sind uneinheitlich geschrieben („30g“, „2EL“, „4 EL“). Die Vorschau
+    erkennt sie trotzdem richtig.
+- **Zu prüfen:**
+  - Ob es weitere Katalog-Synonyme gibt, die auf Wörter enden, die in Schritttexten
+    häufig vorkommen (Stücke, Scheiben, Würfel).
+  - Ob das Zusatzwort im Synonym überhaupt als eigener Suchbegriff gelten soll.
+- **Material:** Screenshot des Kochmodus und Screenshot des Originals (Zutatenliste mit
+  Mengen) liegen dem Chat bei.
+- **Umsetzung:** Für den Kochmodus zählt bei Namen aus mehreren Wörtern nur noch das
+  Hauptwort als eigener Suchbegriff, keine Form- oder Zubereitungswörter wie „Stücke“,
+  „zum Braten“ oder „gemahlen“ (`DECISIONS.md` Nr. 69). Cashewmus und ähnliche Produkte
+  (Kokosmus, Sardellenpaste, Balsamicocreme) sind eigene Zutaten (Nr. 70). Geratene Mengen
+  bleiben in Zutatenliste, Kochmodus und Editor als „Menge geraten“ markiert, bis die Zeile
+  geändert wird (Nr. 71). Bereits importierte Rezepte haben die Markierung nicht; dort die
+  Mengen einmal von Hand prüfen und das Rezept mit Cashewmus einmal im Editor speichern, damit
+  sie neu zugeordnet wird.

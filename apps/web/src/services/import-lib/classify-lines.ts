@@ -1,5 +1,5 @@
 import { foldText } from '@recip/shared';
-import { repairOcrFractions, repairOcrUmlauts } from './ocr-clean';
+import { looksGarbled, repairOcrFractions, repairOcrUmlauts } from './ocr-clean';
 
 export type LineKind = 'title' | 'ingredient' | 'step' | 'ignore';
 
@@ -8,6 +8,8 @@ export interface ClassifiedLine {
   kind: LineKind;
   /** OCR could not read the amount exactly (e.g. a small fraction) – please check. */
   uncertain?: boolean;
+  /** The text looks misread (special characters, single letters, digits in words) – shown for title lines. */
+  textUncertain?: boolean;
 }
 
 export interface Classification {
@@ -122,7 +124,12 @@ export function classifyLines(rawLines: string[]): Classification {
     const text = repaired.text;
     if (!text) continue;
     const push = (kind: LineKind) => {
-      out.push({ text, kind, ...(repaired.uncertain && kind === 'ingredient' ? { uncertain: true } : {}) });
+      out.push({
+        text,
+        kind,
+        ...(repaired.uncertain && kind === 'ingredient' ? { uncertain: true } : {}),
+        ...(kind === 'title' && looksGarbled(text) ? { textUncertain: true } : {}),
+      });
       state.last = kind;
       if (kind !== 'ignore') state.prev = kind;
       if (kind === 'ingredient') nameWords(text).forEach((w) => known.add(w));
@@ -196,9 +203,33 @@ export function classifyLines(rawLines: string[]): Classification {
   return { lines: out, ...(servings ? { servings } : {}) };
 }
 
+/**
+ * One title from all lines assigned to "Titel": consecutive lines form one part (a line ending in a
+ * hyphen is joined without space, "Linsen-Gemüse-" + "Eintopf"), separate parts are joined with a space.
+ */
+function joinTitleLines(lines: ClassifiedLine[]): string {
+  let title = '';
+  let prevTitle = false;
+  for (const l of lines) {
+    const isTitle = l.kind === 'title';
+    if (isTitle) {
+      const text = l.text.trim();
+      if (!title) title = text;
+      else if (prevTitle && /\p{L}-$/u.test(title)) title += text;
+      else title += ` ${text}`;
+    }
+    prevTitle = isTitle;
+  }
+  return title.replace(/\s+/g, ' ').trim();
+}
+
 export interface AssembledRecipe {
   title: string;
+  /** A title line looked misread (see ClassifiedLine.textUncertain). */
+  titleUncertain: boolean;
   ingredients: string[];
+  /** Ingredient lines (as in `ingredients`) whose amount was guessed by the OCR repair. */
+  uncertainIngredients: string[];
   steps: string[];
 }
 
@@ -208,8 +239,12 @@ export interface AssembledRecipe {
  * or after a line that ends a sentence.
  */
 export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
-  const title = lines.filter((l) => l.kind === 'title').map((l) => l.text).join(' ').trim();
-  const ingredients = lines.filter((l) => l.kind === 'ingredient').map((l) => normalizeIngredientLine(l.text));
+  const title = joinTitleLines(lines);
+  // lines re-assigned to "Titel" by hand are checked as well
+  const titleUncertain = lines.some((l) => l.kind === 'title' && (l.textUncertain || looksGarbled(l.text)));
+  const ingredientLines = lines.filter((l) => l.kind === 'ingredient').map((l) => ({ text: normalizeIngredientLine(l.text), uncertain: !!l.uncertain }));
+  const ingredients = ingredientLines.map((l) => l.text);
+  const uncertainIngredients = ingredientLines.filter((l) => l.uncertain).map((l) => l.text);
   const steps: string[] = [];
   let open = false;
   for (const l of lines) {
@@ -225,5 +260,5 @@ export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
     }
     open = !/[.!?]["”)]?$/.test(text);
   }
-  return { title, ingredients, steps };
+  return { title, titleUncertain, ingredients, uncertainIngredients, steps };
 }

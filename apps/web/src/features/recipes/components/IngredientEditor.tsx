@@ -6,6 +6,7 @@ import { createIngredient, learnSynonym } from '../../../services/catalog';
 import { Button, Sheet, TextField, Toggle, cx, toast } from '../../../ui';
 import { Select } from '../../../ui/Select';
 import { displayIngredient, groupIngredients } from '../lib/ingredient-display';
+import { GuessedMark } from './GuessedMark';
 
 /** Live preview of the parsed ingredients with match status; unmatched ones can be assigned. */
 export function IngredientPreview({ ingredients, catalog }: { ingredients: RecipeIngredient[]; catalog: IngredientCatalog }) {
@@ -38,6 +39,7 @@ export function IngredientPreview({ ingredients, catalog }: { ingredients: Recip
                   </span>
                   <span className="min-w-0 flex-1 text-[0.95rem]">
                     <span className="font-bold tabular-nums">{d.quantity}</span> {d.name}
+                    {d.guessed && <GuessedMark />}
                     {d.note && <span className="text-muted">, {d.note}</span>}
                     {catName && catName.toLowerCase() !== d.name.toLowerCase() && <span className="meta block">→ {catName}</span>}
                   </span>

@@ -16,6 +16,11 @@ export interface RecipeIngredient {
   note?: string;
   group?: string;
   optional?: boolean;
+  /**
+   * The amount was guessed by the import (e.g. OCR could not read a small fraction and used ½).
+   * Shown as "Menge geraten" until the line is changed in the editor.
+   */
+  amountUncertain?: boolean;
 }
 
 export interface Recipe extends SyncRecord {

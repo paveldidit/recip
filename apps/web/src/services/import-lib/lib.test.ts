@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mergeOcrPages } from './ocr-merge';
 import { assembleRecipe, classifyLines, looksLikeIngredient, normalizeIngredientLine } from './classify-lines';
+import { looksGarbled } from './ocr-clean';
 import { groupScreenshots, mergeWithPrevious, moveImage, reorder, splitGroup } from './grouping';
 
 describe('mergeOcrPages', () => {
@@ -96,6 +97,33 @@ describe('classifyLines', () => {
   it('works without headings', () => {
     const c = classifyLines(['Nudelsalat', '200 g Nudeln', '1 Gurke', 'Die Nudeln kochen und mit allen anderen Zutaten vermengen.']);
     expect(c.lines.map((l) => l.kind)).toEqual(['title', 'ingredient', 'ingredient', 'step']);
+  });
+
+  it('joins consecutive title lines into one title and marks unsure OCR text', () => {
+    const c = classifyLines(['Ofen-K4rtoffeln ;| m', 'mit Kräuterquark', 'Zutaten für 2 Portionen', '500 g Kartoffeln']);
+    expect(c.lines.slice(0, 2).map((l) => l.kind)).toEqual(['title', 'title']);
+    expect(c.lines[0]!.textUncertain).toBe(true);
+    expect(c.lines[1]!.textUncertain).toBeUndefined();
+    const r = assembleRecipe(c.lines);
+    expect(r.title).toBe('Ofen-K4rtoffeln ;| m mit Kräuterquark');
+    expect(r.titleUncertain).toBe(true);
+  });
+
+  it('joins a title broken at a hyphen', () => {
+    const lines = [
+      { text: 'Linsen-Gemüse-', kind: 'title' as const },
+      { text: 'Eintopf', kind: 'title' as const },
+      { text: 'Seite 2', kind: 'ignore' as const },
+      { text: 'mit Brot', kind: 'title' as const },
+    ];
+    const r = assembleRecipe(lines);
+    expect(r.title).toBe('Linsen-Gemüse-Eintopf mit Brot');
+    expect(r.titleUncertain).toBe(false);
+  });
+
+  it('flags garbled text but not normal titles', () => {
+    for (const ok of ['Cremige Pilzpfanne', 'Linsen-Dal mit Reis', 'Pasta à la Mamma', '3-Zutaten-Brot', 'Tomatensuppe (vegan)']) expect(looksGarbled(ok), ok).toBe(false);
+    for (const bad of ['0fen-K4rt0ffeln', 'Kar t ffel n', '~~Sa|at /// mit', 'Ge#müse%pf@nne']) expect(looksGarbled(bad), bad).toBe(true);
   });
 
   it('detects ingredient shapes', () => {
