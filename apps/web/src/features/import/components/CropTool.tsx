@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { Crop, Trash2 } from 'lucide-react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { Check, Crop, Pencil, Trash2 } from 'lucide-react';
 import { t } from '../../../i18n';
 import { cropImage, type CropRect } from '../../../services/ocr';
 import { fit, frameAround, RATIO, resizeFrom, type Corner } from '../../../services/import-lib/crop-frame';
-import { Chip, IconButton } from '../../../ui';
+import { Button, Chip } from '../../../ui';
 import { cx } from '../../../ui/cx';
 
 export interface PickedImage {
@@ -12,28 +12,47 @@ export interface PickedImage {
   url: string;
 }
 
+export interface CropToolHandle {
+  /**
+   * Takes over a frame that was placed but not yet applied (so "Rezept anlegen" / "Fertig" does not lose it).
+   * Resolves to the recipe photo that is now chosen, or undefined.
+   */
+  applyPending(): Promise<Blob | undefined>;
+}
+
 /**
- * Cut the dish photo out of one of the screenshots. The screenshot is shown in full width
- * and scrolls normally (long "scroll screenshots" too). A tap places a frame; the frame is
- * moved by dragging it and resized at its corners. Pointer events work for touch and mouse.
+ * Cut the dish photo out of one of the images. The image is shown in full width inside the page
+ * (no scroll area of its own, so swiping on it scrolls the page). A tap places a frame; the frame is
+ * moved by dragging it and resized at its corners – only the frame and its corners take the gesture.
+ * "Ausschnitt übernehmen" makes the cut-out the recipe photo; a preview with "Ändern" and "Entfernen"
+ * shows what is chosen.
  */
 type Drag = { mode: 'move' | Corner; startX: number; startY: number; rect: CropRect; w: number; h: number };
+
+const sameRect = (a: CropRect | undefined, b: CropRect | undefined) => !!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
 export function CropTool({
   images,
   value,
   onChange,
+  ref,
 }: {
   images: PickedImage[];
   value: Blob | undefined;
-  /** `sourceId`: the screenshot the photo was cut from. */
+  /** `sourceId`: the image the photo was cut from. */
   onChange: (blob: Blob | undefined, sourceId?: string) => void;
+  ref?: Ref<CropToolHandle>;
 }) {
   const [sourceId, setSourceId] = useState(images[0]?.id);
   const [fixedRatio, setFixedRatio] = useState(true);
   const [rect, setRect] = useState<CropRect>();
+  /** Frame (and image) of the photo that was applied last. */
+  const [applied, setApplied] = useState<{ rect: CropRect; sourceId: string }>();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string>();
   const imgBox = useRef<HTMLDivElement>(null);
+  const frameEl = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | undefined>(undefined);
   const tap = useRef<{ x: number; y: number } | undefined>(undefined);
   const source = images.find((i) => i.id === sourceId) ?? images[0];
@@ -48,21 +67,39 @@ export function CropTool({
     return () => URL.revokeObjectURL(u);
   }, [value]);
 
-  async function commit(r: CropRect) {
-    if (!source) return;
+  const pending = !!rect && !!source && !(value && applied && applied.sourceId === source.id && sameRect(applied.rect, rect));
+
+  async function apply(): Promise<Blob | undefined> {
+    if (!rect || !source) return value;
+    setBusy(true);
+    setFailed(false);
     try {
-      onChange(await cropImage(source.file, r), source.id);
+      const blob = await cropImage(source.file, rect);
+      setApplied({ rect, sourceId: source.id });
+      onChange(blob, source.id);
+      return blob;
     } catch {
-      onChange(undefined);
+      setFailed(true);
+      return value;
+    } finally {
+      setBusy(false);
     }
   }
 
-  function reset() {
+  useImperativeHandle(ref, () => ({ applyPending: () => (pending ? apply() : Promise.resolve(value)) }));
+
+  function remove() {
     setRect(undefined);
+    setApplied(undefined);
+    setFailed(false);
     onChange(undefined);
   }
 
-  // --- tap on the image (outside the frame) places a new frame; scrolling stays possible ---
+  function change() {
+    (frameEl.current ?? imgBox.current)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  // --- tap on the image (outside the frame) places a new frame; swiping scrolls the page ---
   function onImageDown(e: React.PointerEvent) {
     tap.current = { x: e.clientX, y: e.clientY };
   }
@@ -71,9 +108,8 @@ export function CropTool({
     tap.current = undefined;
     if (!start || !imgBox.current || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return;
     const box = imgBox.current.getBoundingClientRect();
-    const r = frameAround((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height, box.width, box.height, fixedRatio);
-    setRect(r);
-    void commit(r);
+    setRect(frameAround((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height, box.width, box.height, fixedRatio));
+    setFailed(false);
   }
 
   // --- moving / resizing the frame ---
@@ -92,9 +128,7 @@ export function CropTool({
     setRect(d.mode === 'move' ? fit({ ...d.rect, x: d.rect.x + dx, y: d.rect.y + dy }) : resizeFrom(d.mode, d.rect, dx, dy, d.w, d.h, fixedRatio));
   }
   function onFrameUp() {
-    if (!drag.current) return;
     drag.current = undefined;
-    if (rect) void commit(rect);
   }
 
   function switchRatio(fixed: boolean) {
@@ -103,13 +137,13 @@ export function CropTool({
     // keep centre and width, give the frame 4:3
     const box = imgBox.current.getBoundingClientRect();
     const h = (rect.w * box.width) / RATIO / box.height;
-    const next = fit({ x: rect.x, y: rect.y + rect.h / 2 - h / 2, w: rect.w, h });
-    setRect(next);
-    void commit(next);
+    setRect(fit({ x: rect.x, y: rect.y + rect.h / 2 - h / 2, w: rect.w, h }));
   }
 
   if (images.length === 0) return null;
   const frameHandlers = { onPointerMove: onFrameMove, onPointerUp: onFrameUp, onPointerCancel: onFrameUp };
+  // the apply button sits below the frame, or above it when the frame reaches the bottom of the image
+  const buttonBelow = !!rect && rect.y + rect.h < 0.88;
   return (
     <section className="space-y-3" aria-label={t.import.screenshot.cropTitle}>
       <div>
@@ -127,7 +161,7 @@ export function CropTool({
               aria-pressed={img.id === source?.id}
               onClick={() => {
                 setSourceId(img.id);
-                reset();
+                setRect(undefined);
               }}
               className={cx('h-16 w-12 shrink-0 overflow-hidden rounded-control border-2', img.id === source?.id ? 'border-accent' : 'border-transparent')}
             >
@@ -147,11 +181,12 @@ export function CropTool({
       </div>
 
       {source && (
-        <div className="max-h-[70vh] overflow-y-auto overscroll-contain rounded-image bg-surface p-3">
+        <div className="overflow-hidden rounded-image bg-surface p-3">
           <div
             ref={imgBox}
             role="img"
             aria-label={t.import.screenshot.cropArea}
+            data-testid="crop-area"
             className="relative select-none"
             onPointerDown={onImageDown}
             onPointerUp={onImageUp}
@@ -162,6 +197,7 @@ export function CropTool({
             <img src={source.url} alt="" draggable={false} className="pointer-events-none block h-auto w-full" />
             {rect && (
               <div
+                ref={frameEl}
                 data-testid="crop-frame"
                 className="absolute touch-none border-2 border-accent shadow-[0_0_0_9999px] shadow-black/45"
                 style={{ left: `${rect.x * 100}%`, top: `${rect.y * 100}%`, width: `${rect.w * 100}%`, height: `${rect.h * 100}%` }}
@@ -186,22 +222,52 @@ export function CropTool({
                 ))}
               </div>
             )}
+            {rect && pending && (
+              <div
+                className="absolute z-10 -translate-x-1/2"
+                style={{
+                  left: `${Math.min(0.75, Math.max(0.25, rect.x + rect.w / 2)) * 100}%`,
+                  ...(buttonBelow ? { top: `calc(${(rect.y + rect.h) * 100}% + 1.75rem)` } : { bottom: `calc(${(1 - rect.y) * 100}% + 1.75rem)` }),
+                }}
+                onPointerDown={(e) => e.stopPropagation()}
+                onPointerUp={(e) => e.stopPropagation()}
+              >
+                <Button icon={Check} disabled={busy} className="whitespace-nowrap shadow-lg" onClick={() => void apply()}>
+                  {t.import.screenshot.cropApply}
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      <div className="flex items-center gap-3">
-        {previewUrl ? (
-          <>
-            <img src={previewUrl} alt="" className="h-16 w-20 rounded-control object-cover" />
-            <span className="flex-1 text-sm font-semibold text-accent-strong">{t.import.screenshot.cropSelected}</span>
-            <IconButton icon={Trash2} label={t.import.screenshot.cropReset} onClick={reset} />
-          </>
+      <div className="space-y-2" aria-live="polite">
+        {value && previewUrl ? (
+          <div className="space-y-3 rounded-card bg-accent-soft p-3" data-testid="crop-applied">
+            <div className="flex items-center gap-3">
+              <img src={previewUrl} alt={t.import.screenshot.cropPreviewAlt} className="h-20 w-28 shrink-0 rounded-control object-cover" />
+              <span className="min-w-0 flex-1 text-sm font-semibold text-accent-strong">{t.import.screenshot.cropSelected}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" icon={Pencil} onClick={change}>
+                {t.import.screenshot.cropChange}
+              </Button>
+              <Button variant="ghost" icon={Trash2} onClick={remove}>
+                {t.import.screenshot.cropRemove}
+              </Button>
+            </div>
+          </div>
         ) : (
-          <span className="flex flex-1 items-center gap-2 text-sm text-muted">
+          <p className="flex items-center gap-2 text-sm text-muted">
             <Crop size={18} aria-hidden />
             {t.import.screenshot.cropNone}
-          </span>
+          </p>
+        )}
+        {pending && <p className="text-sm font-semibold text-warning">{value ? t.import.screenshot.cropPendingChanged : t.import.screenshot.cropPending}</p>}
+        {failed && (
+          <p role="alert" className="text-sm text-danger">
+            {t.import.screenshot.cropFailed}
+          </p>
         )}
       </div>
     </section>

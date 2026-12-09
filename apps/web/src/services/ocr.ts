@@ -83,3 +83,8 @@ export async function cropImage(source: Blob, rect: CropRect, maxSide = 1600): P
     bmp.close();
   }
 }
+
+// Test hook for demo/dev builds (e2e): `window.__recipFakeOcr(pages)` replaces the OCR result. Not in production builds.
+if (import.meta.env.DEV || import.meta.env.VITE_RECIP_DEMO) {
+  (globalThis as { __recipFakeOcr?: (pages: string[][]) => void }).__recipFakeOcr = (pages) => setOcrEngine(async () => pages);
+}

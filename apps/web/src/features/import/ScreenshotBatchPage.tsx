@@ -6,7 +6,7 @@ import { DEFAULT_GROUP_GAP_MS, groupScreenshots, mergeWithPrevious, moveImage, s
 import { useAiCapability } from '../../services/ai';
 import { Button, IconButton, Page, PageHeader, Sheet, toast } from '../../ui';
 import { Toggle } from '../../ui/Field';
-import { CropTool } from './components/CropTool';
+import { CropTool, type CropToolHandle } from './components/CropTool';
 import { JobList } from './components/JobList';
 import { PasteImagesButton } from './components/PasteImagesButton';
 import { usePastedImages } from '../../services/clipboard';
@@ -33,6 +33,7 @@ export default function ScreenshotBatchPage() {
   const canAi = useAiCapability('recipe-from-images');
   const [useAi, setUseAi] = useState(true);
   const input = useRef<HTMLInputElement>(null);
+  const crop = useRef<CropToolHandle>(null);
   const urls = useRef<string[]>([]);
   const photoUrls = useMemo(() => Object.fromEntries(Object.entries(photos).map(([id, b]) => [id, URL.createObjectURL(b)])), [photos]);
 
@@ -225,6 +226,7 @@ export default function ScreenshotBatchPage() {
         <Sheet open onClose={() => setCropFor(undefined)} title={fmt(t.import.batch.photoTitle, { n: cropFor + 1 })}>
           <div className="pb-4">
             <CropTool
+              ref={crop}
               images={groups[cropFor]!.map((s) => ({ id: s.id, file: s.file, url: s.url }))}
               value={(() => {
                 const id = photoOf(groups[cropFor]!);
@@ -232,7 +234,13 @@ export default function ScreenshotBatchPage() {
               })()}
               onChange={(blob, sourceId) => setGroupPhoto(groups[cropFor]!, blob, sourceId)}
             />
-            <Button block className="mt-4" onClick={() => setCropFor(undefined)}>
+            <Button
+              block
+              className="mt-4"
+              onClick={() => {
+                void crop.current?.applyPending().finally(() => setCropFor(undefined));
+              }}
+            >
               {t.common.done}
             </Button>
           </div>

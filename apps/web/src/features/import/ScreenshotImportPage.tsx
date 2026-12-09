@@ -11,7 +11,7 @@ import type { OcrProgress } from '../../services/ocr';
 import { Badge, Button, Chip, IconButton, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
-import { CropTool, type PickedImage } from './components/CropTool';
+import { CropTool, type CropToolHandle, type PickedImage } from './components/CropTool';
 import { PasteImagesButton } from './components/PasteImagesButton';
 import { usePastedImages } from '../../services/clipboard';
 import { takeSharedFiles } from '../../services/shared-files';
@@ -52,6 +52,7 @@ export default function ScreenshotImportPage() {
   const canAi = useAiCapability('recipe-from-images');
   const input = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | undefined>(undefined);
+  const crop = useRef<CropToolHandle>(null);
   const urls = useRef<string[]>([]);
 
   useEffect(
@@ -160,12 +161,14 @@ export default function ScreenshotImportPage() {
     setFormError(undefined);
     setSaving(true);
     try {
+      // a frame that was placed but not applied is taken over, not dropped
+      const image = (await crop.current?.applyPending()) ?? photo;
       const rec = await saveScreenshotRecipe({
         title,
         servings,
         ingredients: ingredients.map((text) => (guessedLines.includes(text) ? { text, amountUncertain: true } : text)),
         steps,
-        ...(photo ? { image: photo } : {}),
+        ...(image ? { image } : {}),
         ...(aiRecipe ? { base: aiRecipe, extraIssues: [AI_ISSUE] } : {}),
       });
       navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
@@ -341,7 +344,7 @@ export default function ScreenshotImportPage() {
             <p className="meta">{t.import.screenshot.textsChanged}</p>
           </section>
 
-          <CropTool images={images} value={photo} onChange={setPhoto} />
+          <CropTool ref={crop} images={images} value={photo} onChange={setPhoto} />
 
           {formError && (
             <p role="alert" className="rounded-control bg-danger-soft p-3 text-danger">
