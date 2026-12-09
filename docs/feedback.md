@@ -102,11 +102,11 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   schon auswählen. Die Texte sprechen aber überall nur von „Screenshots“ (Menüpunkt,
   Seitentitel, Hinweise), und der Ablauf ist auf Screenshots aus Rezept-Apps
   ausgelegt.
+- **Entschieden:** Fotos müssen auch direkt aus der App aufgenommen werden können, nicht
+  nur als vorhandene Datei gewählt. Das gilt für den Einzel- und den Stapel-Import.
 - **Offene Fragen:**
   - Reicht die Texterkennung für fotografierte Seiten? Kochbuchseiten haben oft mehrere
     Spalten, Zutaten neben der Zubereitung, Zierschrift, Schatten und gewölbtes Papier.
-  - Soll man direkt in der App ein Foto aufnehmen können, nicht nur eine vorhandene
-    Datei wählen?
   - Soll das Foto der Seite auch als Rezeptbild nutzbar sein, oder ein Ausschnitt davon
     (siehe Eintrag 4)?
 - **Mögliche Umsetzung:** Zuerst nur die Benennung ändern, z. B. „Fotos und Screenshots“,
