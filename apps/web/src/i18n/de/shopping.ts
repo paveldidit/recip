@@ -22,5 +22,5 @@ export const shopping = {
   emptyTitle: 'Die Liste ist leer',
   emptyText: 'Füge oben Artikel hinzu oder schicke fehlende Zutaten direkt aus einem Rezept hierher.',
   allDoneTitle: 'Alles erledigt',
-  allDoneText: 'Alle Artikel sind abgehakt. Entfernt sie, um die Liste aufzuräumen.',
+  allDoneText: 'Alle Artikel sind abgehakt. Entferne sie, um die Liste aufzuräumen.',
 };

@@ -12,7 +12,7 @@ test('leftovers take comma lists and typos, Hähnchen covers Hähnchenbrust (U11
   const chips = page.getByRole('button', { name: /^(?!Alle ).+ entfernen$/ });
   await expect(chips).toHaveText(['Reis', 'Hähnchen', 'Zwiebel']);
   await expect(page.getByText('3 von 3 Zutaten')).toBeVisible();
-  await expect(page.getByText('Nichts fehlt – ihr habt alles da.')).toBeVisible();
+  await expect(page.getByText('Nichts fehlt, du hast alles da.')).toBeVisible();
 
   // without filters there is no hint to change them
   await page.getByRole('button', { name: 'Alle entfernen' }).click();

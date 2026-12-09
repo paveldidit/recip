@@ -26,14 +26,16 @@ Der alte Branch `claude/focused-clarke-m5lqs9` ist über PR #8 und #9 gemergt un
 | U29 | in `main` (PR #8, zusammen mit U1; Test in `e2e/onboarding.spec.ts`) |
 | U30, U31 | auf dem Branch, Commit „Editor fields, list scroll …“ |
 | U32 | auf dem Branch, gleicher Commit |
-| U33–U47 | offen (Paket 5) |
+| U33 | auf dem Branch, Commit „Bottom navigation with a word under each icon …“ (Nr. 119) |
+| U34–U47 | offen (Paket 5) |
+| Anrede (Abschnitt 3) | auf dem Branch: alle UI-Texte in „du“ (Nr. 118). `README.md` und `SETUP.md` noch nicht geprüft |
 | Abschnitt 3 („Kleinere Verbesserungen“) | offen |
 
 ## Reihenfolge fürs Weitermachen
 
 1. Paket 4 ist abgeschlossen.
 2. Paket 5 (U33–U47), dazu Hilfe-Seite und Hinweis „Zum Home-Bildschirm“ in den Einstellungen (Nr. 79) und einheitliche Texte.
-   Vorher bei den Nutzern klären: Anrede du oder ihr (Übergabe-Entscheidung 10), Text unter den Symbolen der unteren Leiste (Entscheidung 5) und die übrigen offenen Fragen aus `docs/handover-2026-12.md` (6, 11, 12, 13).
+   Beantwortet: Anrede „du“ (Nr. 118), Wörter unter den Symbolen (Nr. 119). Noch offen aus `docs/handover-2026-12.md`: 11, 12, 13.
 3. Danach die kleineren Verbesserungen aus Abschnitt 3.
 4. Zum Schluss `docs/handover-2026-12.md` aufräumen (PR #6 ist gemergt, beantwortete Entscheidungen markieren) und einen PR nur auf Wunsch der Nutzer anlegen.
 
@@ -42,7 +44,7 @@ Der alte Branch `claude/focused-clarke-m5lqs9` ist über PR #8 und #9 gemergt un
 - Die e2e-Tests laufen auf dem fertigen Build. `npx playwright test` in `apps/web` baut neu. `?seed=many` gibt es nur mit `VITE_RECIP_DEMO=1`.
 - Im Screenshot-Import gibt es jetzt zwei Datei-Felder (Galerie und Kamera). Tests wählen das Feld ohne `capture`.
 - Die Scroll-Wiederherstellung (`app/scroll.ts`) wartet bis zu 5 Sekunden auf die Liste. Tests klicken Links mit `dispatchEvent('click')`, weil Playwright sonst selbst scrollt.
-- Neue Entscheidungen in `docs/DECISIONS.md` ab Nr. 118 vergeben, solange parallel andere Sitzungen schreiben.
+- Neue Entscheidungen in `docs/DECISIONS.md` ab Nr. 120 vergeben, solange parallel andere Sitzungen schreiben.
 
 ## Auf einem echten Handy prüfen
 

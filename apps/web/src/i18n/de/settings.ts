@@ -13,7 +13,7 @@ export const settings = {
   },
   sectionHints: {
     display: 'Hell oder dunkel, Zutaten auf Deutsch',
-    sync: 'Eure Daten in einem privaten GitHub-Repository',
+    sync: 'Daten in einem privaten GitHub-Repository',
     pair: 'QR-Code zeigen oder scannen',
     worker: 'Für Rezept-Import aus dem Internet',
     profile: 'Wer nutzt dieses Gerät?',
@@ -25,7 +25,7 @@ export const settings = {
 
   sync: {
     intro:
-      'reciP speichert eure Rezepte in einem privaten GitHub-Repository. Beide Handys nutzen denselben Zugangsschlüssel (Token). Ohne Sync bleiben alle Daten nur auf diesem Gerät.',
+      'reciP speichert die Rezepte in einem privaten GitHub-Repository. Beide Handys nutzen denselben Zugangsschlüssel (Token). Ohne Sync bleiben alle Daten nur auf diesem Gerät.',
     owner: 'GitHub-Benutzername',
     ownerHint: 'Der Name, dem das Daten-Repository gehört',
     repo: 'Name des Daten-Repositorys',
@@ -90,7 +90,7 @@ export const settings = {
     intro: 'Auf dem zweiten Handy reciP öffnen und „Mit anderem Gerät verbinden“ wählen. Dann diesen QR-Code scannen oder den Text einfügen.',
     showQr: 'QR-Code anzeigen',
     qrTitle: 'Einrichtung übertragen',
-    qrWarning: 'Der Code enthält euren Zugangsschlüssel. Nur dem eigenen zweiten Gerät zeigen, keine Screenshots teilen.',
+    qrWarning: 'Der Code enthält den Zugangsschlüssel. Nur dem eigenen zweiten Gerät zeigen, keine Screenshots teilen.',
     copy: 'Einrichtungs-Text kopieren',
     copied: 'Kopiert.',
     notConfigured: 'Richte zuerst den Sync ein – dann kannst du ihn hier auf das zweite Gerät übertragen.',
@@ -130,7 +130,7 @@ export const settings = {
     nameRequired: 'Bitte einen Namen eingeben.',
     nameDuplicate: 'Die beiden Namen sind gleich. Bitte zwei verschiedene Namen eingeben.',
     extraTitle: 'Weitere Profile',
-    extraIntro: 'Diese Profile sind zusätzlich vorhanden, zum Beispiel doppelt angelegt. Ihr könnt sie löschen.',
+    extraIntro: 'Diese Profile sind zusätzlich vorhanden, zum Beispiel doppelt angelegt. Du kannst sie löschen.',
     deleteProfile: 'Profil {name} löschen',
     deleteConfirmTitle: 'Profil „{name}“ löschen?',
     deleteConfirmText: 'Bewertungen dieses Profils werden nicht mehr angezeigt.',

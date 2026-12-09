@@ -10,9 +10,9 @@ export const random = {
   neverCooked: 'Noch nie gekocht',
   lastCooked: 'Zuletzt gekocht: {date}',
   emptyNoRecipesTitle: 'Noch keine Rezepte',
-  emptyNoRecipesText: 'Sobald ihr Rezepte gespeichert habt, kann hier gewürfelt werden.',
+  emptyNoRecipesText: 'Sobald Rezepte gespeichert sind, kannst du hier würfeln.',
   emptyNoMatchTitle: 'Kein Rezept passt',
-  emptyNoMatchText: 'Mit den aktuellen Filtern gibt es kein Rezept. Lockert die Filter ein wenig.',
+  emptyNoMatchText: 'Mit den aktuellen Filtern gibt es kein Rezept. Lockere die Filter ein wenig.',
   resetFilters: 'Filter zurücksetzen',
   poolCount: { one: 'Aus {n} passendem Rezept', many: 'Aus {n} passenden Rezepten' },
 };
