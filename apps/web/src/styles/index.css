@@ -64,8 +64,9 @@
 @utility safe-bottom {
   padding-bottom: max(env(safe-area-inset-bottom), 12px);
 }
+/* --recip-timer-bar: height of the timer bar while it is shown (app/TimerBar.tsx) */
 @utility safe-top {
-  padding-top: env(safe-area-inset-top);
+  padding-top: calc(env(safe-area-inset-top) + var(--recip-timer-bar, 0px));
 }
 @utility page-title {
   font-size: 1.75rem;

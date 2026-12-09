@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react';
-import { UserRound } from 'lucide-react';
+import { Trash2, UserRound } from 'lucide-react';
+import type { Profile } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
-import { Button, Chip, TextField, toast } from '../../../ui';
-import { saveProfile, setLocal, useCurrentProfile, useProfiles } from '../../../services/settings';
+import { Button, Chip, ConfirmDialog, IconButton, Section, TextField, toast } from '../../../ui';
+import { deleteProfile, sameProfileName, saveProfile, setLocal, splitProfiles, useCurrentProfile, useProfiles } from '../../../services/settings';
 
 const T = t.settings.profile;
 
 /** Edit the two shared profile names (creates them if missing). */
 export function ProfileNames({ onSaved, submitLabel = t.common.save }: { onSaved?: () => void; submitLabel?: string }) {
-  const profiles = useProfiles();
+  const all = useProfiles();
+  const current = useCurrentProfile();
+  const profiles = all && splitProfiles(all, current?.id).main;
   const [names, setNames] = useState<[string, string]>(['', '']);
   /** Profile ids captured when the form loaded (the live list re-sorts by name). */
   const [ids, setIds] = useState<(string | undefined)[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!profiles || loaded) return;
@@ -23,18 +27,28 @@ export function ProfileNames({ onSaved, submitLabel = t.common.save }: { onSaved
   }, [profiles, loaded]);
 
   async function save() {
+    if (busy) return; // a double tap must not create the profiles twice (U2)
     if (!names[0].trim() || !names[1].trim()) {
-      setError(true);
+      setError(T.nameRequired);
       return;
     }
-    const next = [...ids];
-    for (let i = 0; i < 2; i++) {
-      const existing = profiles?.find((p) => p.id === ids[i]);
-      if (!existing || existing.name !== names[i]!.trim()) next[i] = (await saveProfile(names[i]!, existing?.id)).id;
+    if (sameProfileName(names[0], names[1])) {
+      setError(T.nameDuplicate);
+      return;
     }
-    setIds(next);
-    toast(T.saved);
-    onSaved?.();
+    setBusy(true);
+    try {
+      const next = [...ids];
+      for (let i = 0; i < 2; i++) {
+        const existing = profiles?.find((p) => p.id === ids[i]);
+        if (!existing || existing.name !== names[i]!.trim()) next[i] = (await saveProfile(names[i]!, existing?.id)).id;
+      }
+      setIds(next);
+      toast(T.saved);
+      onSaved?.();
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -54,13 +68,15 @@ export function ProfileNames({ onSaved, submitLabel = t.common.save }: { onSaved
           autoComplete="off"
           onChange={(e) => {
             const v = e.target.value;
-            setError(false);
+            setError(undefined);
             setNames((s) => (i === 0 ? [v, s[1]] : [s[0], v]));
           }}
         />
       ))}
-      {error && <p className="text-sm font-semibold text-danger">{T.nameRequired}</p>}
-      <Button type="submit">{submitLabel}</Button>
+      {error && <p className="text-sm font-semibold text-danger">{error}</p>}
+      <Button type="submit" once disabled={busy}>
+        {submitLabel}
+      </Button>
     </form>
   );
 }
@@ -88,5 +104,41 @@ export function DeviceProfilePicker({ onPicked }: { onPicked?: (id: string) => v
         </Chip>
       ))}
     </div>
+  );
+}
+
+/**
+ * Profiles beyond the two people (duplicates from a failed first sync on a
+ * second device). They can be deleted; the profile of this device cannot.
+ */
+export function ExtraProfiles() {
+  const profiles = useProfiles();
+  const current = useCurrentProfile();
+  const [confirm, setConfirm] = useState<Profile>();
+  const extra = profiles ? splitProfiles(profiles, current?.id).extra : [];
+  if (extra.length === 0) return null;
+  return (
+    <Section title={T.extraTitle}>
+      <p className="mb-3 text-muted">{T.extraIntro}</p>
+      <ul className="space-y-2">
+        {extra.map((p) => (
+          <li key={p.id} className="flex items-center gap-3 rounded-card bg-surface py-2 pl-4 pr-2">
+            <span className="flex-1 font-semibold">{p.name}</span>
+            {current?.id !== p.id && <IconButton icon={Trash2} label={fmt(T.deleteProfile, { name: p.name })} variant="secondary" onClick={() => setConfirm(p)} />}
+          </li>
+        ))}
+      </ul>
+      <ConfirmDialog
+        open={!!confirm}
+        title={fmt(T.deleteConfirmTitle, { name: confirm?.name ?? '' })}
+        text={T.deleteConfirmText}
+        confirmLabel={t.common.delete}
+        danger
+        onConfirm={() => {
+          if (confirm) void deleteProfile(confirm.id);
+        }}
+        onClose={() => setConfirm(undefined)}
+      />
+    </Section>
   );
 }

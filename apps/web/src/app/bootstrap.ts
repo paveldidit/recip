@@ -2,6 +2,7 @@ import { initDevice } from '../data/device';
 import { startImportQueue } from '../services/import-queue';
 import { startSync } from '../adapters/sync/controller';
 import { initImageLayer } from '../adapters/images';
+import { expireDeletedRecipes } from '../services/recipes';
 import { requestPersistentStorage } from '../services/storage';
 import { initTheme } from '../services/theme';
 
@@ -19,4 +20,6 @@ export async function bootstrap(): Promise<void> {
   initImageLayer();
   void startSync();
   void startImportQueue();
+  // "Zuletzt gelöscht": images of recipes deleted ~30 days ago are removed.
+  void expireDeletedRecipes().catch(() => undefined);
 }

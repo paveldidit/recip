@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { aggregateShopping, parseShoppingEntry, uuid, type ShoppingItem, type ShoppingRow } from '@recip/shared';
+import { aggregateShopping, parseShoppingEntry, splitShoppingInput, uuid, type ShoppingItem, type ShoppingRow } from '@recip/shared';
 import { repos } from '../repositories';
 import { nowStamp } from '../data/device';
 import { getCatalog } from './catalog';
@@ -50,14 +50,24 @@ export async function removeShoppingItems(ids: string[]): Promise<void> {
   await repos.shopping.removeMany(ids);
 }
 
-export async function removeChecked(): Promise<void> {
+/** Removes all checked items; returns their ids for "Rückgängig". */
+export async function removeChecked(): Promise<string[]> {
   const all = await repos.shopping.all();
-  await repos.shopping.removeMany(all.filter((i) => i.checked).map((i) => i.id));
+  const ids = all.filter((i) => i.checked).map((i) => i.id);
+  await repos.shopping.removeMany(ids);
+  return ids;
 }
 
-export async function clearShopping(): Promise<void> {
-  const all = await repos.shopping.all();
-  await repos.shopping.removeMany(all.map((i) => i.id));
+/** Empties the list; returns the removed ids for "Rückgängig". */
+export async function clearShopping(): Promise<string[]> {
+  const ids = (await repos.shopping.all()).map((i) => i.id);
+  await repos.shopping.removeMany(ids);
+  return ids;
+}
+
+/** Undo for removed shopping items (U5). */
+export async function restoreShoppingItems(ids: string[]): Promise<void> {
+  await repos.shopping.restoreMany(ids);
 }
 
 /** Rows for display: combined per ingredient/unit, unchecked first. */
@@ -79,8 +89,11 @@ export function useRecipeTitles(): Map<string, string> {
  * user picked an autocomplete suggestion; otherwise the catalog tries to match.
  */
 export async function addShoppingFromText(text: string, opts: { ingredientId?: string } = {}): Promise<boolean> {
-  const entry = parseShoppingEntry(text, await getCatalog(), opts.ingredientId);
-  if (!entry) return false;
-  await addToShopping([entry]);
+  const catalog = await getCatalog();
+  // "milch, brot und eier" → three entries; a picked suggestion is always one entry
+  const parts = opts.ingredientId ? [text] : splitShoppingInput(text);
+  const entries = parts.map((p) => parseShoppingEntry(p, catalog, opts.ingredientId)).filter((e) => !!e);
+  if (entries.length === 0) return false;
+  await addToShopping(entries);
   return true;
 }

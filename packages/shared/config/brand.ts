@@ -6,6 +6,356 @@
  * IMPORTANT: the name is always written exactly "reciP" – never apply
  * text-transform to it.
  */
+
+/** Design tokens of one scheme in one mode (light or dark). */
+export interface BrandColors {
+  bg: string;
+  surface: string;
+  border: string;
+  divider: string;
+  text: string;
+  textMuted: string;
+  accent: string;
+  onAccent: string;
+  accentSoft: string;
+  accentStrong: string;
+  nav: string;
+  navInactive: string;
+  highlight: string;
+  onHighlight: string;
+  danger: string;
+  dangerSoft: string;
+  warning: string;
+  warningSoft: string;
+}
+
+export type ColorSchemeGroup = 'natural' | 'plain' | 'bold';
+
+export interface ColorScheme {
+  id: string;
+  group: ColorSchemeGroup;
+  light: BrandColors;
+  dark: BrandColors;
+  /** Backgrounds for recipes without an image (rotated / per cuisine). */
+  placeholders: { light: readonly [string, string, string]; dark: readonly [string, string, string] };
+}
+
+/**
+ * Colour schemes, chosen per device in the settings (decision 76). Each has a light and a
+ * dark variant; light/dark itself is a separate choice. Names are in i18n
+ * (`settings.display.schemes`). Contrast: text ≥ 4.5:1 on bg/surface/accentSoft,
+ * onAccent on accent ≥ 4.5:1 (checked in packages/shared/test/brand.test.ts).
+ * Danger and warning colours are the same in every scheme.
+ */
+export const colorSchemes = [
+  {
+    id: 'forest',
+    group: 'natural',
+    light: {
+      bg: '#FBFAF6',
+      surface: '#F0EEE6',
+      border: '#DDDACF',
+      divider: '#E9E6DD',
+      text: '#1F2A22',
+      textMuted: '#5A6559',
+      accent: '#3F6B4A',
+      onAccent: '#FFFFFF',
+      accentSoft: '#E1EADC',
+      accentStrong: '#2B4C33',
+      nav: '#223027',
+      navInactive: '#A8B8AC',
+      highlight: '#F2E2C2',
+      onHighlight: '#5B4320',
+      danger: '#A8463A',
+      dangerSoft: '#F6E4E0',
+      warning: '#7A5C16',
+      warningSoft: '#F5EDD6',
+    },
+    dark: {
+      bg: '#1B231E',
+      surface: '#253029',
+      border: '#3A473F',
+      divider: '#2F3B34',
+      text: '#ECF0EA',
+      textMuted: '#AEBBB1',
+      accent: '#86C095',
+      onAccent: '#0F1D14',
+      accentSoft: '#2D4233',
+      accentStrong: '#BFE3C7',
+      nav: '#121914',
+      navInactive: '#88968C',
+      highlight: '#463A24',
+      onHighlight: '#F1DDB4',
+      danger: '#E8968A',
+      dangerSoft: '#47302C',
+      warning: '#E6C784',
+      warningSoft: '#413829',
+    },
+    placeholders: {
+      light: ['#DCE5D6', '#E8E2CF', '#E9DDCB'],
+      dark: ['#2E3B32', '#3A3829', '#3F362B'],
+    },
+  },
+  {
+    id: 'earth',
+    group: 'natural',
+    light: {
+      bg: '#FFFBF6',
+      surface: '#F5ECE2',
+      border: '#E4D6C6',
+      divider: '#EFE5DA',
+      text: '#2B211A',
+      textMuted: '#6A5A4D',
+      accent: '#8A5A2B',
+      onAccent: '#FFFFFF',
+      accentSoft: '#F3E3D1',
+      accentStrong: '#66401C',
+      nav: '#2E241C',
+      navInactive: '#C2B2A2',
+      highlight: '#E3E8CB',
+      onHighlight: '#47511C',
+      danger: '#A8463A',
+      dangerSoft: '#F6E4E0',
+      warning: '#7A5C16',
+      warningSoft: '#F5EDD6',
+    },
+    dark: {
+      bg: '#241E19',
+      surface: '#302822',
+      border: '#4A3E35',
+      divider: '#3B322B',
+      text: '#F3ECE4',
+      textMuted: '#C2B3A5',
+      accent: '#E0A46A',
+      onAccent: '#2A1707',
+      accentSoft: '#45352A',
+      accentStrong: '#F4CDA5',
+      nav: '#18130F',
+      navInactive: '#9A8B7E',
+      highlight: '#353A22',
+      onHighlight: '#DDE3B5',
+      danger: '#E8968A',
+      dangerSoft: '#47302C',
+      warning: '#E6C784',
+      warningSoft: '#413829',
+    },
+    placeholders: {
+      light: ['#EEDCC6', '#E4E3C9', '#EDD3C2'],
+      dark: ['#43352A', '#393A28', '#46322B'],
+    },
+  },
+  {
+    id: 'graphite',
+    group: 'plain',
+    light: {
+      bg: '#FFFFFF',
+      surface: '#F3F4F5',
+      border: '#E0E2E5',
+      divider: '#ECEDEF',
+      text: '#1B1E22',
+      textMuted: '#5D636B',
+      accent: '#2F3640',
+      onAccent: '#FFFFFF',
+      accentSoft: '#E8EAED',
+      accentStrong: '#1B1E22',
+      nav: '#1B1E22',
+      navInactive: '#A3A9B1',
+      highlight: '#E6ECF3',
+      onHighlight: '#2E4157',
+      danger: '#A8463A',
+      dangerSoft: '#F6E4E0',
+      warning: '#7A5C16',
+      warningSoft: '#F5EDD6',
+    },
+    dark: {
+      bg: '#1C1E21',
+      surface: '#26292D',
+      border: '#3C4046',
+      divider: '#30343A',
+      text: '#EEF0F2',
+      textMuted: '#B0B5BC',
+      accent: '#D5DAE0',
+      onAccent: '#16181B',
+      accentSoft: '#33373C',
+      accentStrong: '#F4F5F7',
+      nav: '#131416',
+      navInactive: '#8A9098',
+      highlight: '#2C3541',
+      onHighlight: '#D3DEEA',
+      danger: '#E8968A',
+      dangerSoft: '#47302C',
+      warning: '#E6C784',
+      warningSoft: '#413829',
+    },
+    placeholders: {
+      light: ['#E4E6E9', '#DDE3EA', '#E9E7E3'],
+      dark: ['#30343A', '#2D3540', '#383633'],
+    },
+  },
+  {
+    id: 'dove',
+    group: 'plain',
+    light: {
+      bg: '#FFFFFF',
+      surface: '#F1F4F7',
+      border: '#DCE2E8',
+      divider: '#E9EDF1',
+      text: '#1E2731',
+      textMuted: '#5A6573',
+      accent: '#44617D',
+      onAccent: '#FFFFFF',
+      accentSoft: '#E2E9F0',
+      accentStrong: '#2E4760',
+      nav: '#1F2933',
+      navInactive: '#A6B2BF',
+      highlight: '#F2ECE1',
+      onHighlight: '#5A4B32',
+      danger: '#A8463A',
+      dangerSoft: '#F6E4E0',
+      warning: '#7A5C16',
+      warningSoft: '#F5EDD6',
+    },
+    dark: {
+      bg: '#1D2227',
+      surface: '#272D33',
+      border: '#3D4650',
+      divider: '#313840',
+      text: '#EDF1F5',
+      textMuted: '#AFBAC6',
+      accent: '#9DB8D3',
+      onAccent: '#11202E',
+      accentSoft: '#2F3B47',
+      accentStrong: '#CFE0F0',
+      nav: '#14181C',
+      navInactive: '#8794A1',
+      highlight: '#3A342A',
+      onHighlight: '#E6DCC6',
+      danger: '#E8968A',
+      dangerSoft: '#47302C',
+      warning: '#E6C784',
+      warningSoft: '#413829',
+    },
+    placeholders: {
+      light: ['#DFE6ED', '#E7E5DF', '#E3E1EA'],
+      dark: ['#2F3A45', '#39362F', '#35333F'],
+    },
+  },
+  {
+    id: 'raspberry',
+    group: 'bold',
+    light: {
+      bg: '#FFF8F9',
+      surface: '#FCEAF0',
+      border: '#F0D2DD',
+      divider: '#F7E2E9',
+      text: '#2A1420',
+      textMuted: '#6E4E5E',
+      accent: '#B4236A',
+      onAccent: '#FFFFFF',
+      accentSoft: '#FADDEA',
+      accentStrong: '#86174F',
+      nav: '#3A1430',
+      navInactive: '#D9A8C5',
+      highlight: '#C9F0EA',
+      onHighlight: '#0C5049',
+      danger: '#A8463A',
+      dangerSoft: '#F6E4E0',
+      warning: '#7A5C16',
+      warningSoft: '#F5EDD6',
+    },
+    dark: {
+      bg: '#22161D',
+      surface: '#2E1F28',
+      border: '#4D3341',
+      divider: '#3B2832',
+      text: '#F8ECF2',
+      textMuted: '#CDB0BF',
+      accent: '#F27AB0',
+      onAccent: '#2B0818',
+      accentSoft: '#48283A',
+      accentStrong: '#FFC4DE',
+      nav: '#170D13',
+      navInactive: '#A57F93',
+      highlight: '#163D39',
+      onHighlight: '#A8EDE3',
+      danger: '#E8968A',
+      dangerSoft: '#47302C',
+      warning: '#E6C784',
+      warningSoft: '#413829',
+    },
+    placeholders: {
+      light: ['#F8D6E3', '#CFEDE7', '#FBE2CF'],
+      dark: ['#4A2A3B', '#1E413C', '#4A3424'],
+    },
+  },
+  {
+    id: 'cobalt',
+    group: 'bold',
+    light: {
+      bg: '#F7F9FF',
+      surface: '#E9EFFD',
+      border: '#D2DCF6',
+      divider: '#E2E8FA',
+      text: '#131A33',
+      textMuted: '#4F5876',
+      accent: '#2449C9',
+      onAccent: '#FFFFFF',
+      accentSoft: '#DCE4FC',
+      accentStrong: '#19338F',
+      nav: '#142159',
+      navInactive: '#A6B4E8',
+      highlight: '#FFE98A',
+      onHighlight: '#574400',
+      danger: '#A8463A',
+      dangerSoft: '#F6E4E0',
+      warning: '#7A5C16',
+      warningSoft: '#F5EDD6',
+    },
+    dark: {
+      bg: '#121830',
+      surface: '#1C2442',
+      border: '#33406A',
+      divider: '#262F52',
+      text: '#EEF1FF',
+      textMuted: '#B2BCDD',
+      accent: '#8FA8FF',
+      onAccent: '#0B1438',
+      accentSoft: '#27325C',
+      accentStrong: '#C9D5FF',
+      nav: '#0B1024',
+      navInactive: '#7F8BB5',
+      highlight: '#4A3F0A',
+      onHighlight: '#FFE27A',
+      danger: '#E8968A',
+      dangerSoft: '#47302C',
+      warning: '#E6C784',
+      warningSoft: '#413829',
+    },
+    placeholders: {
+      light: ['#D6E0FB', '#FFF0B3', '#E2DBFA'],
+      dark: ['#263461', '#4A410F', '#352B5E'],
+    },
+  },
+] as const satisfies readonly ColorScheme[];
+
+export type ColorSchemeId = (typeof colorSchemes)[number]['id'];
+
+/** Scheme the app starts with until the user picks one. */
+export const DEFAULT_COLOR_SCHEME: ColorSchemeId = 'forest';
+
+/** localStorage key of the per-device scheme choice (read before the first paint, like the theme). */
+export const COLOR_SCHEME_STORAGE_KEY = 'recip.colorScheme';
+
+export function isColorSchemeId(v: unknown): v is ColorSchemeId {
+  return colorSchemes.some((c) => c.id === v);
+}
+
+export function getColorScheme(id: string | null | undefined): ColorScheme {
+  return colorSchemes.find((c) => c.id === id) ?? colorSchemes.find((c) => c.id === DEFAULT_COLOR_SCHEME)!;
+}
+
+const defaultScheme = getColorScheme(DEFAULT_COLOR_SCHEME);
+
 export const brand = {
   /** Display name. Exact spelling: lower-case "reci", upper-case "P". */
   name: 'reciP',
@@ -17,58 +367,12 @@ export const brand = {
     family: "'Plus Jakarta Sans'",
     fallback: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
   },
-  /** Light mode tokens – style "B2 · Frisch & gedeckt". */
-  light: {
-    bg: '#FFFFFF',
-    surface: '#F2F3EF',
-    border: '#DEE1DA',
-    divider: '#ECEEE9',
-    text: '#2E3530',
-    textMuted: '#66706A',
-    accent: '#5E7D6A',
-    onAccent: '#FFFFFF',
-    accentSoft: '#E7ECE6',
-    accentStrong: '#3F5A4A',
-    nav: '#2E3530',
-    navInactive: '#B7BDB8',
-    highlight: '#F1E9DA',
-    onHighlight: '#5C4D33',
-    danger: '#A8463A',
-    dangerSoft: '#F6E4E0',
-    warning: '#7A5C16',
-    warningSoft: '#F5EDD6',
-  },
-  /**
-   * Dark mode tokens derived from the same hues (contrast ≥ 4.5:1 for text).
-   * Deliberately a soft dark grey rather than near-black (feedback: "zu dunkel").
-   */
-  dark: {
-    bg: '#1F2522',
-    surface: '#2A312D',
-    border: '#3E4742',
-    divider: '#343C37',
-    text: '#ECEFEB',
-    textMuted: '#B0BAB3',
-    accent: '#8DAF9A',
-    onAccent: '#132019',
-    accentSoft: '#304037',
-    accentStrong: '#C1D8C9',
-    nav: '#171C19',
-    navInactive: '#87908A',
-    highlight: '#3F382C',
-    onHighlight: '#EBDDC2',
-    danger: '#E8968A',
-    dangerSoft: '#47302C',
-    warning: '#E6C784',
-    warningSoft: '#413829',
-  },
-  /** Backgrounds for recipes without an image (rotated / per cuisine). */
-  placeholders: {
-    light: ['#DDE3DA', '#E5E4D7', '#EDE5DA'],
-    dark: ['#323B35', '#3B3A31', '#423A33'],
-  },
-  /** Alternative accents for a later theme switch. */
-  altAccents: { dove: '#5D7489', terracotta: '#A8674F', olive: '#7A7A4E' },
+  /** Tokens of the default scheme (fallback before a scheme is chosen; tests). */
+  light: defaultScheme.light,
+  dark: defaultScheme.dark,
+  placeholders: defaultScheme.placeholders,
+  /** App icon colours (fixed, independent of the chosen scheme). */
+  icon: { background: '#5E7D6A', leaf: '#E7ECE6' },
   radius: { card: '22px', image: '18px', control: '16px', chip: '12px', nav: '24px' },
   /**
    * Colour scheme the app starts with until the user picks one in the settings
@@ -80,8 +384,6 @@ export const brand = {
   backgroundColor: '#FFFFFF',
 } as const;
 
-export type BrandColors = { [K in keyof typeof brand.light]: string };
-
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 
 export type ThemePreference = 'light' | 'dark' | 'system';
@@ -89,12 +391,14 @@ export type ThemePreference = 'light' | 'dark' | 'system';
 /** localStorage key of the per-device theme choice (read synchronously before the first paint). */
 export const THEME_STORAGE_KEY = 'recip.theme';
 
-/** Browser/status bar colour for a resolved scheme. */
-export const themeBarColor = (scheme: 'light' | 'dark') => (scheme === 'dark' ? brand.dark.bg : brand.light.bg);
+/** Browser/status bar colour for a resolved mode and colour scheme. */
+export const themeBarColor = (mode: 'light' | 'dark', scheme: string | null = DEFAULT_COLOR_SCHEME) => getColorScheme(scheme)[mode].bg;
 
 /**
- * Renders the design tokens as CSS custom properties. Light is the base; dark applies
- * with `<html data-theme="dark">`, or with `data-theme="system"` when the phone is dark.
+ * Renders the design tokens as CSS custom properties. The default scheme in light is the
+ * base. `<html data-color-theme="…">` picks a scheme, `data-theme="dark"` (or "system"
+ * while the phone is dark) its dark variant. Specificity: scheme+mode (0,3,0) beats
+ * scheme (0,2,0) beats base.
  */
 export function brandCss(): string {
   const vars = (c: BrandColors, ph: readonly string[]) =>
@@ -106,24 +410,34 @@ export function brandCss(): string {
     .map(([k, v]) => `--recip-radius-${kebab(k)}:${v};`)
     .join('');
   const font = `--recip-font:${brand.font.family}, ${brand.font.fallback};`;
-  const dark = `${vars(brand.dark, brand.placeholders.dark)}color-scheme:dark;`;
-  return (
-    `:root{${vars(brand.light, brand.placeholders.light)}${radii}${font}color-scheme:light;}` +
-    `:root[data-theme="dark"]{${dark}}` +
-    `@media (prefers-color-scheme: dark){:root[data-theme="system"]{${dark}}}`
-  );
+  const dark = (c: ColorScheme) => `${vars(c.dark, c.placeholders.dark)}color-scheme:dark;`;
+  const light = (c: ColorScheme) => `${vars(c.light, c.placeholders.light)}color-scheme:light;`;
+  let css =
+    `:root{${light(defaultScheme)}${radii}${font}}` +
+    `:root[data-theme="dark"]{${dark(defaultScheme)}}` +
+    `@media (prefers-color-scheme: dark){:root[data-theme="system"]{${dark(defaultScheme)}}}`;
+  for (const c of colorSchemes) {
+    const sel = `:root[data-color-theme="${c.id}"]`;
+    css +=
+      `${sel}{${light(c)}}` +
+      `${sel}[data-theme="dark"]{${dark(c)}}` +
+      `@media (prefers-color-scheme: dark){${sel}[data-theme="system"]{${dark(c)}}}`;
+  }
+  return css;
 }
 
 /**
- * Tiny inline script for index.html: applies the saved theme before the first paint
- * (no flash) and sets the matching status bar colour.
+ * Tiny inline script for index.html: applies the saved theme and colour scheme before the
+ * first paint (no flash) and sets the matching status bar colour.
  */
 export function themeBootScript(): string {
+  const bars = Object.fromEntries(colorSchemes.map((c) => [c.id, [c.light.bg, c.dark.bg]]));
   return `(function(){try{var p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||${JSON.stringify(brand.defaultTheme)};` +
     `if(p!=='light'&&p!=='dark'&&p!=='system')p=${JSON.stringify(brand.defaultTheme)};` +
+    `var b=${JSON.stringify(bars)};var c=localStorage.getItem(${JSON.stringify(COLOR_SCHEME_STORAGE_KEY)});if(!b[c])c=${JSON.stringify(DEFAULT_COLOR_SCHEME)};` +
     `var d=p==='dark'||(p==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);` +
-    `document.documentElement.setAttribute('data-theme',p);` +
-    `var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?${JSON.stringify(brand.dark.bg)}:${JSON.stringify(brand.light.bg)});` +
+    `document.documentElement.setAttribute('data-theme',p);document.documentElement.setAttribute('data-color-theme',c);` +
+    `var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',b[c][d?1:0]);` +
     `}catch(e){}})();`;
 }
 
@@ -134,7 +448,7 @@ export function themeBootScript(): string {
  */
 export function brandIconSvg(opts: { maskable?: boolean; size?: number } = {}): string {
   const s = opts.size ?? 512;
-  const bg = brand.light.accent;
+  const bg = brand.icon.background;
   const fg = '#FFFFFF';
   const r = opts.maskable ? 0 : s * 0.22;
   const k = opts.maskable ? 0.72 : 0.92; // scale glyph into safe zone
@@ -143,6 +457,6 @@ export function brandIconSvg(opts: { maskable?: boolean; size?: number } = {}): 
 <rect width="${s}" height="${s}" rx="${r}" fill="${bg}"/>
 <g transform="translate(${t} ${t}) scale(${(k * s) / 512})">
 <path d="M176 400V128h96c52 0 88 32 88 82s-36 82-88 82h-40" fill="none" stroke="${fg}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M330 370c0-42 30-70 74-74 2 44-28 74-74 74z" fill="${brand.light.accentSoft}"/>
+<path d="M330 370c0-42 30-70 74-74 2 44-28 74-74 74z" fill="${brand.icon.leaf}"/>
 </g></svg>`;
 }

@@ -7,6 +7,7 @@ export const common = {
   close: 'Schließen',
   confirm: 'Bestätigen',
   retry: 'Erneut versuchen',
+  undo: 'Rückgängig',
   add: 'Hinzufügen',
   done: 'Fertig',
   next: 'Weiter',
@@ -37,6 +38,7 @@ export const nav = {
   inbox: 'Import-Posteingang',
   import: 'Rezept importieren',
   settings: 'Einstellungen',
+  trash: 'Zuletzt gelöscht',
   mainNavigation: 'Hauptnavigation',
 };
 

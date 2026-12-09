@@ -35,14 +35,14 @@ export function ToastHost() {
           role={t.tone === 'error' ? 'alert' : 'status'}
           className={cx(
             'pointer-events-auto flex max-w-md items-center gap-3 rounded-control px-4 py-3 text-sm font-semibold shadow-lg',
-            t.tone === 'error' ? 'bg-danger text-white' : 'bg-nav text-white',
+            t.tone === 'error' ? 'bg-danger text-bg' : 'bg-nav text-white',
           )}
         >
           <span className="flex-1">{t.text}</span>
           {t.action && (
             <button
               type="button"
-              className="min-h-9 rounded-chip px-2 font-bold text-accent-soft underline"
+              className="min-h-11 rounded-chip px-2 font-bold text-white underline"
               onClick={() => {
                 t.action!.onClick();
                 dismissToast(t.id);

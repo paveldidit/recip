@@ -3,6 +3,7 @@ import {
   IngredientCatalog,
   aggregateShopping,
   parseShoppingEntry,
+  splitShoppingInput,
   pickRandom,
   rankLeftovers,
   type Ingredient,
@@ -84,10 +85,27 @@ const ings: Ingredient[] = [
 ];
 const catalog = new IngredientCatalog(ings);
 
+describe('splitShoppingInput', () => {
+  it('splits at commas, semicolons, line breaks and "und" (U7)', () => {
+    expect(splitShoppingInput('milch, brot und eier')).toEqual(['milch', 'brot', 'eier']);
+    expect(splitShoppingInput('Salz und Pfeffer; Spülmittel\nÄpfel')).toEqual(['Salz', 'Pfeffer', 'Spülmittel', 'Äpfel']);
+    expect(splitShoppingInput('Hundefutter')).toEqual(['Hundefutter']);
+  });
+  it('keeps a decimal comma and drops empty parts', () => {
+    expect(splitShoppingInput('1,5 kg Mehl, ')).toEqual(['1,5 kg Mehl']);
+    expect(splitShoppingInput(' , ')).toEqual([]);
+  });
+});
+
 describe('parseShoppingEntry', () => {
   it('parses amount, unit and matches the catalog', () => {
     expect(parseShoppingEntry('200 g Mehl', catalog)).toEqual({ text: 'Mehl', ingredientId: 'mehl', amount: 200, unit: 'g' });
-    expect(parseShoppingEntry('2 Zwiebeln', catalog)).toEqual({ text: 'Zwiebel', ingredientId: 'zwiebel', amount: 2 });
+    expect(parseShoppingEntry('2 Zwiebeln', catalog)).toEqual({ text: 'Zwiebeln', ingredientId: 'zwiebel', amount: 2 });
+  });
+  it('keeps the typed text and links only clear catalog matches (U7)', () => {
+    expect(parseShoppingEntry('nudeln n bisschen salz', catalog)).toEqual({ text: 'nudeln n bisschen salz' });
+    expect(parseShoppingEntry('sahne', catalog)).toEqual({ text: 'sahne', ingredientId: 'sahne' });
+    expect(parseShoppingEntry('Milch (bio)', catalog)?.text).toBe('Milch (bio)');
   });
   it('keeps free entries and converts imperial units', () => {
     expect(parseShoppingEntry('Spülmittel', catalog)).toEqual({ text: 'Spülmittel' });

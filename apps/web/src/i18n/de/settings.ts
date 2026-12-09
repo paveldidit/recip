@@ -128,6 +128,12 @@ export const settings = {
     whoUsesDevice: 'Wer nutzt dieses Gerät?',
     saved: 'Gespeichert.',
     nameRequired: 'Bitte einen Namen eingeben.',
+    nameDuplicate: 'Die beiden Namen sind gleich. Bitte zwei verschiedene Namen eingeben.',
+    extraTitle: 'Weitere Profile',
+    extraIntro: 'Diese Profile sind zusätzlich vorhanden, zum Beispiel doppelt angelegt. Ihr könnt sie löschen.',
+    deleteProfile: 'Profil {name} löschen',
+    deleteConfirmTitle: 'Profil „{name}“ löschen?',
+    deleteConfirmText: 'Bewertungen dieses Profils werden nicht mehr angezeigt.',
   },
 
   catalog: {
@@ -170,9 +176,13 @@ export const settings = {
   },
 
   display: {
-    theme: 'Farbschema',
+    theme: 'Hell oder dunkel',
     themeHint: 'Gilt nur für dieses Handy.',
     themes: { light: 'Hell', dark: 'Dunkel', system: 'Wie das Handy' },
+    colorScheme: 'Farbschema',
+    colorSchemeHint: 'Gilt nur für dieses Handy. Jedes Schema gibt es hell und dunkel.',
+    groups: { natural: 'Natürlich', plain: 'Schlicht', bold: 'Bunt' },
+    schemes: { forest: 'Wald', earth: 'Erde', graphite: 'Graphit', dove: 'Taube', raspberry: 'Himbeere', cobalt: 'Kobalt' },
     germanIngredients: 'Zutaten auf Deutsch',
     germanIngredientsHint:
       'Zeigt bei englischen Rezepten die deutschen Namen bekannter Zutaten – in der Zutatenliste und auf der Einkaufsliste. Das Originalrezept bleibt unverändert.',

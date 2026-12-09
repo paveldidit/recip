@@ -61,8 +61,17 @@ export function SyncForm({ onSaved, saveLabel = T.save }: { onSaved?: () => void
     }
     setBusy('save');
     try {
+      // Only a working connection is saved (decision 71): a wrong token would otherwise
+      // show up later as a permanent sync error.
+      const r = await testSyncConnection(input);
+      const msg = testMessage(r);
+      if (!r.ok || r.canPush === false) {
+        setResult(msg);
+        return;
+      }
       await saveSyncSettings(input);
       setInput((s) => ({ ...s, token: '' }));
+      setResult(msg.tone === 'warn' ? msg : undefined);
       toast(T.saved);
       onSaved?.();
     } finally {
@@ -111,7 +120,7 @@ export function SyncForm({ onSaved, saveLabel = T.save }: { onSaved?: () => void
           {busy === 'test' ? T.testing : T.test}
         </Button>
         <Button type="submit" disabled={!complete || !!busy}>
-          {saveLabel}
+          {busy === 'save' ? T.testing : saveLabel}
         </Button>
       </div>
     </form>

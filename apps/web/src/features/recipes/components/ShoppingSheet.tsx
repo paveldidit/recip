@@ -69,7 +69,7 @@ export function ShoppingSheet({ open, onClose, recipe, servings }: { open: boole
       onClose={onClose}
       title={t.recipes.shoppingTitle}
       footer={
-        <Button block size="lg" className="mb-1" disabled={selected.size === 0} onClick={() => void add()}>
+        <Button block size="lg" className="mb-1" once disabled={selected.size === 0} onClick={() => void add()}>
           {plural(t.recipes.shoppingAdd, selected.size)}
         </Button>
       }

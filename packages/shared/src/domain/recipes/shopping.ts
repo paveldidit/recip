@@ -1,3 +1,4 @@
+import type { Ingredient } from '../../models/ingredient';
 import type { ShoppingItem } from '../../models/shopping';
 import { foldText } from '../ingredients/normalize';
 import type { IngredientCatalog } from '../ingredients/catalog';
@@ -84,11 +85,16 @@ export interface ParsedShoppingEntry {
   unit?: string;
 }
 
+/** Below this catalog score a typed entry is not tied to the ingredient (no merging with recipe items). */
+const TYPED_MATCH_MIN_SCORE = 0.95;
+
 /**
  * Turns typed text into a shopping entry: "200 g Mehl", "2 Zwiebeln", "Spülmittel".
- * Known ingredients get their catalog name + id (so they aggregate with recipe items);
- * everything else stays a free text entry. Imperial units are converted to metric.
- * `forceIngredientId` is used when the user picked an autocomplete suggestion.
+ * The typed text is kept as it is (without amount and unit, decision 73). A clear catalog
+ * match adds the ingredient id, so the entry combines with the same ingredient from recipes.
+ * Imperial units are converted to metric.
+ * `forceIngredientId` is used when the user picked an autocomplete suggestion; then the
+ * catalog name is shown.
  */
 export function parseShoppingEntry(
   input: string,
@@ -98,17 +104,35 @@ export function parseShoppingEntry(
   const line = input.trim();
   if (!line) return undefined;
   const parsed = parseIngredientLine(line);
-  const name = parsed.name || line;
-  const ing = forceIngredientId ? catalog.get(forceIngredientId) : catalog.match(name)?.ingredient;
-  const out: ParsedShoppingEntry = { text: ing?.name ?? (parsed.name ? name : line) };
+  const hasAmount = parsed.amount !== undefined && !!parsed.name;
+  const typed = hasAmount ? [parsed.name, parsed.note].filter(Boolean).join(', ') : line;
+  let ing: Ingredient | undefined;
+  if (forceIngredientId) ing = catalog.get(forceIngredientId);
+  else {
+    const m = catalog.match(parsed.name || line);
+    if (m && m.score >= TYPED_MATCH_MIN_SCORE) ing = m.ingredient;
+  }
+  const out: ParsedShoppingEntry = { text: forceIngredientId && ing ? ing.name : typed };
   if (ing) out.ingredientId = ing.id;
-  if (parsed.amount !== undefined) {
+  if (hasAmount) {
     const metric = toMetric(
-      { amount: parsed.amount, ...(parsed.unit ? { unit: parsed.unit } : {}) },
+      { amount: parsed.amount!, ...(parsed.unit ? { unit: parsed.unit } : {}) },
       ing?.densityGPerMl !== undefined ? { densityGPerMl: ing.densityGPerMl } : {},
     );
     if (metric.amount !== undefined) out.amount = metric.amount;
     if (metric.unit) out.unit = metric.unit;
   }
   return out;
+}
+
+/**
+ * Splits a typed line into several entries at commas, semicolons, line breaks and the
+ * word "und" (decision 74): "milch, brot und eier" → ["milch", "brot", "eier"].
+ * A decimal comma ("1,5 kg Mehl") does not split.
+ */
+export function splitShoppingInput(input: string): string[] {
+  return input
+    .split(/(?<!\d),|,(?!\d)|;|\n|\s+und\s+|\s+&\s+/i)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
 }

@@ -1,4 +1,4 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { cx } from './cx';
 
@@ -9,8 +9,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: 'md' | 'lg' | 'sm';
   icon?: LucideIcon;
   block?: boolean;
+  /** Ignores the second tap of a double tap: the action must not run twice (U6). */
+  once?: boolean;
   children?: ReactNode;
 }
+
+/** Taps within this time after the previous one are ignored on `once` buttons (a double tap, not a deliberate retry). */
+const ONCE_MS = 600;
 
 const variants: Record<Variant, string> = {
   primary: 'bg-accent text-on-accent active:brightness-95',
@@ -21,9 +26,10 @@ const variants: Record<Variant, string> = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', icon: Icon, block, className, children, type = 'button', ...rest },
+  { variant = 'primary', size = 'md', icon: Icon, block, once, className, children, type = 'button', onClick, ...rest },
   ref,
 ) {
+  const last = useRef(0);
   return (
     <button
       ref={ref}
@@ -37,6 +43,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         variants[variant],
         className,
       )}
+      onClick={(e) => {
+        if (once) {
+          const now = Date.now();
+          if (e.detail > 1 || now - last.current < ONCE_MS) {
+            e.preventDefault(); // also stops a second form submit
+            return;
+          }
+          last.current = now;
+        }
+        onClick?.(e);
+      }}
       {...rest}
     >
       {Icon && <Icon size={size === 'sm' ? 16 : 20} strokeWidth={2} aria-hidden />}

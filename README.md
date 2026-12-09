@@ -18,7 +18,9 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
   lange nicht gekocht, Bewertung).
 - **Kochen:** Portionen umrechnen, Zutaten abhaken, **Kochmodus** Schritt für Schritt mit großer
   Schrift, passenden Zutaten pro Schritt und **Timern** (mehrere gleichzeitig). Der Bildschirm bleibt an.
+  Timer laufen weiter, wenn man den Kochmodus verlässt, und stehen dann oben auf jeder Seite.
 - **Merken:** Favoriten, Sterne-Bewertung pro Person, gemeinsame Notizen, „Heute gekocht“-Verlauf, eigene **Sammlungen**.
+- **Gelöscht ist nicht gleich weg:** Gelöschte Rezepte liegen 30 Tage unter Mehr → Zuletzt gelöscht. Notizen und Einkaufs-Einträge lassen sich direkt nach dem Löschen mit „Rückgängig“ zurückholen.
 - **Überrasch mich:** Zufallsrezept passend zu den gesetzten Filtern.
 - **Was muss weg?** Zutaten eingeben, die verbraucht werden sollen – reciP zeigt passende Rezepte
   und was noch fehlt (fehlende Zutaten mit einem Tipp auf die Einkaufsliste).

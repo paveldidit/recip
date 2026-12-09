@@ -4,8 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { normalizeTags } from '@recip/shared';
 import { fmt, formatMinutes, plural, t } from '../../../i18n';
 import { useCollections, useRecipeCollectionIds } from '../../../services/collections';
-import { deleteRecipe, setFavorite, useRecipeView } from '../../../services/recipes';
-import { images } from '../../../services/images';
+import { deleteRecipe, restoreRecipe, setFavorite, useRecipeView } from '../../../services/recipes';
 import { useIngredientNamer } from '../../../services/catalog';
 import { setLocal, useLocalSetting } from '../../../services/settings';
 import { formatRecipeShareText, shareText } from '../../../services/share';
@@ -288,9 +287,21 @@ export default function RecipeDetailPage() {
         onClose={() => setDeleting(false)}
         onConfirm={() => {
           void (async () => {
-            await deleteRecipe(recipe.id);
-            await images().discardImages([recipe.image, recipe.imageThumb]);
-            toast(t.recipes.deleted);
+            const id = recipe.id;
+            await deleteRecipe(id);
+            // Images stay until the recipe is deleted for good ("Zuletzt gelöscht", decision 69).
+            toast(t.recipes.deleted, {
+              durationMs: 8000,
+              action: {
+                label: t.common.undo,
+                onClick: () => {
+                  void restoreRecipe(id).then(() => {
+                    toast(t.recipes.restored);
+                    navigate(`/recipes/${id}`);
+                  });
+                },
+              },
+            });
             navigate('/', { replace: true });
           })();
         }}

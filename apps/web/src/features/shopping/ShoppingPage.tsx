@@ -9,6 +9,7 @@ import {
   clearShopping,
   removeChecked,
   removeShoppingItems,
+  restoreShoppingItems,
   setChecked,
   useRecipeTitles,
   useShoppingRows,
@@ -18,6 +19,12 @@ import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
 
 const REVEAL = 88;
 const LONG_PRESS_MS = 500;
+
+/** Removal message with "Rückgängig" (U5). */
+function undoToast(text: string, ids: string[]) {
+  if (ids.length === 0) return;
+  toast(text, { durationMs: 6000, action: { label: t.common.undo, onClick: () => void restoreShoppingItems(ids) } });
+}
 
 export default function ShoppingPage() {
   const rows = useShoppingRows();
@@ -47,7 +54,7 @@ export default function ShoppingPage() {
   const remove = (row: ShoppingRow) => {
     setOpenKey(null);
     void removeShoppingItems(row.itemIds);
-    toast(fmt(t.shopping.itemRemoved, { name: row.text }));
+    undoToast(fmt(t.shopping.itemRemoved, { name: row.text }), row.itemIds);
   };
 
   return (
@@ -143,7 +150,7 @@ export default function ShoppingPage() {
         text={plural(t.shopping.removeCheckedText, doneRecords)}
         confirmLabel={t.shopping.confirmRemove}
         danger
-        onConfirm={() => void removeChecked()}
+        onConfirm={() => void removeChecked().then((ids) => undoToast(plural(t.shopping.itemsRemoved, ids.length), ids))}
         onClose={() => setConfirm(null)}
       />
       <ConfirmDialog
@@ -152,7 +159,7 @@ export default function ShoppingPage() {
         text={t.shopping.clearAllText}
         confirmLabel={t.shopping.confirmRemove}
         danger
-        onConfirm={() => void clearShopping()}
+        onConfirm={() => void clearShopping().then((ids) => undoToast(plural(t.shopping.itemsRemoved, ids.length), ids))}
         onClose={() => setConfirm(null)}
       />
     </Page>

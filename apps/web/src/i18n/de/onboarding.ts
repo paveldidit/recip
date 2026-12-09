@@ -12,7 +12,7 @@ export const onboarding = {
     localHint: 'Sync kannst du später in den Einstellungen einrichten',
   },
   syncing: 'Lade eure Daten …',
-  syncFailed: 'Die Daten konnten noch nicht geladen werden. Du kannst trotzdem weitermachen.',
+  syncFailed: 'Die Daten konnten nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut.',
   profilesTitle: 'Wer seid ihr?',
   profilesText: 'Zwei Namen – zum Beispiel eure Vornamen. Kann später geändert werden.',
   namePlaceholder: 'Name',

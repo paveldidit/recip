@@ -2,6 +2,7 @@ import { Suspense, useEffect } from 'react';
 import { createHashRouter, Outlet, RouterProvider, useLocation, useNavigate, type RouteObject } from 'react-router-dom';
 import { features } from '../features';
 import { BottomNav } from './BottomNav';
+import { TimerBar } from './TimerBar';
 import { UpdatePrompt } from './UpdatePrompt';
 import { ToastHost } from '../ui';
 import { NotFound } from './NotFound';
@@ -25,6 +26,7 @@ function Shell({ fullscreen }: { fullscreen?: boolean }) {
   return (
     <>
       <OnboardingGuard />
+      <TimerBar />
       <Suspense fallback={<Loading />}>
         <Outlet />
       </Suspense>
