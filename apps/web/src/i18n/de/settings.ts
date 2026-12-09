@@ -128,6 +128,12 @@ export const settings = {
     whoUsesDevice: 'Wer nutzt dieses Gerät?',
     saved: 'Gespeichert.',
     nameRequired: 'Bitte einen Namen eingeben.',
+    nameDuplicate: 'Die beiden Namen sind gleich. Bitte zwei verschiedene Namen eingeben.',
+    extraTitle: 'Weitere Profile',
+    extraIntro: 'Diese Profile sind zusätzlich vorhanden, zum Beispiel doppelt angelegt. Ihr könnt sie löschen.',
+    deleteProfile: 'Profil {name} löschen',
+    deleteConfirmTitle: 'Profil „{name}“ löschen?',
+    deleteConfirmText: 'Bewertungen dieses Profils werden nicht mehr angezeigt.',
   },
 
   catalog: {

@@ -30,6 +30,29 @@ export async function saveProfile(name: string, id: string = uuid()): Promise<Pr
   return { id, name: name.trim() };
 }
 
+/** Removes a surplus profile (e.g. a duplicate created by an older version). Ratings stay stored. */
+export async function deleteProfile(id: string): Promise<void> {
+  await repos.settingsShared.remove(`profile:${id}`);
+}
+
+/** True when two names are the same apart from case and surrounding spaces. */
+export function sameProfileName(a: string, b: string): boolean {
+  return a.trim().toLocaleLowerCase('de') === b.trim().toLocaleLowerCase('de');
+}
+
+/**
+ * Splits the profile list into the two people (first profile per distinct
+ * name, preferring this device's profile) and surplus ones (duplicates, extras).
+ */
+export function splitProfiles(profiles: Profile[], currentId?: string): { main: Profile[]; extra: Profile[] } {
+  const main: Profile[] = [];
+  const ordered = [...profiles.filter((p) => p.id === currentId), ...profiles.filter((p) => p.id !== currentId)];
+  for (const p of ordered) {
+    if (main.length < 2 && !main.some((m) => sameProfileName(m.name, p.name))) main.push(p);
+  }
+  return { main: profiles.filter((p) => main.includes(p)), extra: profiles.filter((p) => !main.includes(p)) };
+}
+
 export function useCurrentProfile(): Profile | undefined {
   return useLive(async () => {
     await db.kv.get('profileId');

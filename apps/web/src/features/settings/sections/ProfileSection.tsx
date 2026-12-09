@@ -1,6 +1,6 @@
 import { t } from '../../../i18n';
 import { Section } from '../../../ui';
-import { DeviceProfilePicker, ProfileNames } from '../components/ProfileEditor';
+import { DeviceProfilePicker, ExtraProfiles, ProfileNames } from '../components/ProfileEditor';
 
 const T = t.settings.profile;
 
@@ -16,6 +16,7 @@ export default function ProfileSection() {
       <Section title={T.names}>
         <ProfileNames />
       </Section>
+      <ExtraProfiles />
     </>
   );
 }
