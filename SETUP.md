@@ -256,8 +256,12 @@ Die Datei bitte **nicht** ins Code-Repository legen.
    (es dürfen sich Bereiche überschneiden, doppelte Zeilen entfernt die App).
 2. In reciP: **Rezept importieren → Screenshots** (ein Rezept) oder **Screenshot-Stapel**
    (viele Rezepte auf einmal; die App sortiert die Bilder nach Aufnahmezeit in Rezepte, das kannst du korrigieren).
+   Auf Android geht auch: Screenshots in Google Fotos auswählen → **Teilen → reciP**.
+   Einzelne kopierte Bilder holt **Aus Zwischenablage einfügen**.
 3. Die Texterkennung läuft direkt auf dem Handy. Beim ersten Mal lädt sie einmalig Sprachdaten (ca. 10–20 MB, am besten im WLAN).
-4. Zutaten und Schritte prüfen, beim Screenshot mit dem Foto den Bildausschnitt fürs Rezeptbild wählen, speichern.
+4. Zutaten und Schritte prüfen. Fürs Rezeptbild den Screenshot mit dem Foto wählen und auf das Foto tippen;
+   den Rahmen kannst du verschieben und an den Ecken größer oder kleiner ziehen. Speichern.
+   Zeilen mit **Menge prüfen** haben einen unleserlichen Bruch, dort hat reciP ½ eingesetzt.
 
 Alle importierten Rezepte landen zuerst im **Import-Posteingang** (**Mehr → Import-Posteingang**).
 Mit **Alle ohne Auffälligkeiten übernehmen** übernimmst du alle unproblematischen Rezepte mit einem Tipp; die übrigen öffnest du einzeln, prüfst sie und tippst auf **Übernehmen**.
