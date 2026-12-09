@@ -5,6 +5,9 @@ name = "recip-import"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
+# Public address https://recip-import.<subdomain>.workers.dev; no extra preview URLs.
+workers_dev = true
+preview_urls = false
 
 [vars]
 # Comma-separated list of allowed origins for CORS (set in the deploy workflow).
