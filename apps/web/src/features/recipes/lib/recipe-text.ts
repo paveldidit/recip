@@ -1,4 +1,4 @@
-import { buildIngredient, splitCombinedLine, type ImportedRecipe, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
+import { buildIngredient, normalizeTags, splitCombinedLine, type ImportedRecipe, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
 
 /** "Für den Teig:" – a short line ending with a colon and no leading amount. */
 export function isGroupHeader(line: string): boolean {
@@ -54,7 +54,7 @@ export function parseSteps(text: string): string[] {
 }
 
 export function parseTags(text: string): string[] {
-  return [...new Set(text.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean))];
+  return normalizeTags(text.split(/[,;\n]/));
 }
 
 export const isValidUrl = (s: string): boolean => {

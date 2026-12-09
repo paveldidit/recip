@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Clock, ExternalLink, FolderPlus, Leaf, MoreHorizontal, Pencil, Share2, ShoppingBasket, Star, Trash2, UtensilsCrossed, ChefHat, Sparkles } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { normalizeTags } from '@recip/shared';
 import { fmt, formatMinutes, plural, t } from '../../../i18n';
 import { useCollections, useRecipeCollectionIds } from '../../../services/collections';
 import { deleteRecipe, setFavorite, useRecipeView } from '../../../services/recipes';
@@ -200,7 +201,7 @@ export default function RecipeDetailPage() {
         {recipe.tags.length > 0 && (
           <Section title={t.recipes.tags}>
             <ul className="flex flex-wrap gap-2">
-              {recipe.tags.map((tag) => (
+              {normalizeTags(recipe.tags).map((tag) => (
                 <li key={tag}>
                   <Badge tone="neutral" className="px-3 py-1.5 text-sm">{tag}</Badge>
                 </li>

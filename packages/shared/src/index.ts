@@ -9,6 +9,7 @@ export * from './domain/ingredients/units';
 export * from './domain/ingredients/parser';
 export * from './domain/ingredients/scale';
 export * from './domain/ingredients/translate';
+export * from './domain/tags/normalize';
 export * from './domain/text/timers';
 export * from './domain/text/imperial';
 export * from './domain/classify/diet';
