@@ -74,7 +74,7 @@ export function ProfileNames({ onSaved, submitLabel = t.common.save }: { onSaved
         />
       ))}
       {error && <p className="text-sm font-semibold text-danger">{error}</p>}
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" once disabled={busy}>
         {submitLabel}
       </Button>
     </form>

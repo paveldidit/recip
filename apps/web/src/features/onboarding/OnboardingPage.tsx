@@ -83,7 +83,7 @@ export default function OnboardingPage() {
             <p className="section-title text-muted">{T.welcomeTitle}</p>
             <Wordmark className="text-6xl" />
             <p className="mx-auto max-w-xs text-lg text-muted">{T.welcomeText}</p>
-            <Button size="lg" block onClick={() => setStep('connect')}>
+            <Button size="lg" block once onClick={() => setStep('connect')}>
               {T.start}
             </Button>
           </div>
@@ -155,7 +155,7 @@ export default function OnboardingPage() {
       return (
         <Screen title={T.whoTitle} onBack={() => navigate(-1)}>
           <DeviceProfilePicker />
-          <Button size="lg" block className="mt-8" disabled={!current} onClick={() => void finish()}>
+          <Button size="lg" block once className="mt-8" disabled={!current} onClick={() => void finish()}>
             {T.finish}
           </Button>
         </Screen>

@@ -35,6 +35,8 @@ test('failed connection test blocks "Weiter"; back gesture and local-only start 
   await expect(page.getByText(/Die beiden Namen sind gleich/)).toBeVisible();
 
   await page.getByLabel('Person 2').fill('Ben');
+  // a real retry comes well after the previous tap; the double tap below must count once
+  await page.waitForTimeout(700);
   await page.getByRole('button', { name: 'Weiter' }).dblclick();
   await expect(page.getByRole('heading', { name: 'Wer nutzt dieses Gerät?' })).toBeVisible();
   // a double tap created each profile only once

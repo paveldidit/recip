@@ -306,7 +306,7 @@ function Finish({ recipe, servings, onDone }: { recipe: Recipe; servings: number
       </div>
       <TextArea label={t.cook.finishNote} placeholder={t.cook.finishNotePlaceholder} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
       <div className="flex flex-col gap-2">
-        <Button size="lg" icon={Check} disabled={busy} onClick={() => void save()}>
+        <Button size="lg" icon={Check} once disabled={busy} onClick={() => void save()}>
           {t.cook.finishMark}
         </Button>
         <Button variant="ghost" disabled={busy} onClick={onDone}>
