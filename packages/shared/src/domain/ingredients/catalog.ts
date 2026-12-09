@@ -176,6 +176,31 @@ export class IngredientCatalog {
     return undefined;
   }
 
+  /**
+   * Typo-tolerant match for a single typed name ("zwibel", "Kartofeln"): the catalog name or
+   * synonym with the fewest edits, at most 1 edit up to 6 letters and 2 from 7 letters.
+   * Ties between two ingredients are left undecided.
+   */
+  closest(name: string): Ingredient | undefined {
+    const q = foldLoose(name);
+    if (q.length < 4 || q.includes(' ')) return undefined;
+    const max = q.length >= 7 ? 2 : 1;
+    let best: { id: string; d: number } | undefined;
+    let tie = false;
+    for (const [id, list] of this.candidates) {
+      for (const c of list) {
+        if (c.loose.includes(' ') || Math.abs(c.loose.length - q.length) > max) continue;
+        const d = editDistance(q, c.loose, max);
+        if (d > max) continue;
+        if (!best || d < best.d) {
+          best = { id, d };
+          tie = false;
+        } else if (d === best.d && id !== best.id) tie = true;
+      }
+    }
+    return best && !tie ? this.byId.get(best.id) : undefined;
+  }
+
   /** Autocomplete over names + synonyms (umlaut-tolerant, word-start aware, multi-word queries). */
   search(query: string, limit = 10): Ingredient[] {
     const q = foldText(query);
@@ -212,4 +237,24 @@ export class IngredientCatalog {
       .slice(0, limit)
       .map((x) => x.i);
   }
+}
+
+/** Edit distance with adjacent swaps (Damerau, optimal string alignment); stops early above `max`. */
+export function editDistance(a: string, b: string, max = Infinity): number {
+  if (a === b) return 0;
+  const rows: number[][] = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(rows[i - 1]![j]! + 1, row[j - 1]! + 1, rows[i - 1]![j - 1]! + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, rows[i - 2]![j - 2]! + 1);
+      row.push(v);
+      rowMin = Math.min(rowMin, v);
+    }
+    if (rowMin > max) return rowMin;
+    rows.push(row);
+  }
+  return rows[a.length]![b.length]!;
 }

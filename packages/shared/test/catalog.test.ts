@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import baseData from '../data/ingredients.base.json';
 import { ingredientCategories } from '../config/ingredient-categories';
-import { IngredientCatalog, foldText, type Ingredient } from '../src';
+import { IngredientCatalog, editDistance, foldText, ingredientFamilies, type Ingredient } from '../src';
 
 const base = baseData as Ingredient[];
 const catalog = new IngredientCatalog(base);
@@ -170,5 +170,31 @@ describe('IngredientCatalog.search', () => {
     expect(catalog.search('olive oil')[0]?.id).toBe('olive-oil');
     expect(catalog.search('')).toEqual([]);
     expect(catalog.search('zucchini', 3).length).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('IngredientCatalog.closest (typos)', () => {
+  it('finds the ingredient for small typos', () => {
+    expect(catalog.closest('zwibel')?.id).toBe('onion');
+    expect(catalog.closest('Kartofeln')?.id).toBe('potato');
+    expect(catalog.closest('Zuchini')?.id).toBe('zucchini');
+  });
+  it('gives up on short words, phrases and words far away', () => {
+    expect(catalog.closest('ei')).toBeUndefined();
+    expect(catalog.closest('rote zwibel')).toBeUndefined();
+    expect(catalog.closest('qwertzuiop')).toBeUndefined();
+  });
+  it('edit distance counts swaps as one edit', () => {
+    expect(editDistance('zwiebel', 'zwibel')).toBe(1);
+    expect(editDistance('ab', 'ba')).toBe(1);
+    expect(editDistance('kitten', 'sitting')).toBe(3);
+  });
+});
+
+describe('ingredient families', () => {
+  it('only name catalog ids, each id in one family', () => {
+    const ids = ingredientFamilies.flat();
+    expect(ids.filter((id) => !catalog.get(id))).toEqual([]);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

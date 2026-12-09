@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { rankLeftovers, type LeftoverResult, type RecipeView } from '@recip/shared';
+import { rankLeftovers, splitShoppingInput, type IngredientCatalog, type LeftoverResult, type RecipeView } from '@recip/shared';
 import { getCatalog } from './catalog';
 import { addToShopping, type NewShoppingEntry } from './shopping';
 import { useFilteredViews } from './random';
@@ -47,4 +47,28 @@ export async function addMissingToShopping(match: Pick<LeftoverResult, 'recipe' 
   }
   if (entries.length) await addToShopping(entries);
   return new Set(entries.map((e) => e.ingredientId)).size;
+}
+
+/**
+ * Typed leftovers, possibly a list ("reis, hähnchen und eier", U11). Each part: catalog match,
+ * then typo match ("zwibel"), then the best autocomplete hit. `firstSuggestion` is used
+ * for a single part (what the user sees highlighted).
+ */
+export function resolveLeftoverInput(
+  raw: string,
+  catalog: IngredientCatalog,
+  firstSuggestion?: string,
+): { found: string[]; unknown: string[] } {
+  const parts = splitShoppingInput(raw);
+  const found: string[] = [];
+  const unknown: string[] = [];
+  for (const part of parts) {
+    const id =
+      catalog.match(part)?.ingredient.id ??
+      catalog.closest(part)?.id ??
+      (parts.length === 1 ? firstSuggestion : catalog.search(part, 1)[0]?.id);
+    if (id && !found.includes(id)) found.push(id);
+    else if (!id) unknown.push(part);
+  }
+  return { found, unknown };
 }

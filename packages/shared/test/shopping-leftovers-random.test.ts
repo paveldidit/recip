@@ -157,6 +157,17 @@ describe('rankLeftovers', () => {
     expect(r!.unmatched).toBe(1);
   });
 
+  it('lets family members stand in for each other (Hähnchen ↔ Hähnchenbrust)', () => {
+    const [r] = rankLeftovers(
+      [recipe('h', 'Hähnchen-Curry', [ri('chicken-breast'), ri('chicken-thigh'), ri('red-onion')])],
+      { mustUse: ['chicken-whole', 'onion'] },
+      lookup,
+    );
+    expect(r!.used).toEqual(['chicken-breast', 'chicken-thigh', 'red-onion']);
+    expect(r!.missing).toEqual([]);
+    expect(r!.coverage).toBe(1);
+  });
+
   it('breaks ties alphabetically and returns nothing for empty input', () => {
     const res = rankLeftovers([recipe('1', 'Beta', [ri('feta')]), recipe('2', 'Alpha', [ri('feta')])], { mustUse: ['feta'] }, lookup);
     expect(res.map((r) => r.recipe.title)).toEqual(['Alpha', 'Beta']);

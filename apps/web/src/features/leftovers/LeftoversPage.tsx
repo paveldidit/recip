@@ -4,8 +4,9 @@ import { Carrot, Check, ChefHat, SearchX, ShoppingBasket } from 'lucide-react';
 import type { IngredientCatalog } from '@recip/shared';
 import { fmt, plural, t } from '../../i18n';
 import { useCatalog } from '../../services/catalog';
-import { resetFilters } from '../../services/filter-state';
-import { addMissingToShopping, useLeftoverMatches, type LeftoverMatch } from '../../services/leftovers';
+import { activeFilterCount } from '../../domain/filters';
+import { resetFilters, useFilterState } from '../../services/filter-state';
+import { addMissingToShopping, resolveLeftoverInput, useLeftoverMatches, type LeftoverMatch } from '../../services/leftovers';
 import { Button, Chip, DietBadge, EmptyState, Page, PageHeader, RecipeImage, Section, toast } from '../../ui';
 import { FilterChips } from '../../ui/FilterChips';
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
@@ -17,6 +18,7 @@ export default function LeftoversPage() {
   const [text, setText] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const data = useLeftoverMatches(ids);
+  const filtered = activeFilterCount(useFilterState().filters) > 0;
 
   const suggestions: Suggestion[] = useMemo(() => {
     if (!catalog || !text.trim()) return [];
@@ -37,11 +39,22 @@ export default function LeftoversPage() {
     setText('');
   };
 
+  /** Typed text, possibly a list ("reis, hähnchen und eier"): adds every part the catalog knows. */
   const submit = (raw: string) => {
-    const match = catalog?.match(raw);
-    const id = match?.ingredient.id ?? suggestions[0]?.id;
-    if (id) add(id);
-    else setMessage(fmt(t.leftovers.unknown, { text: raw }));
+    if (!catalog) return;
+    const { found, unknown } = resolveLeftoverInput(raw, catalog, suggestions[0]?.id);
+    const fresh = found.filter((id) => !ids.includes(id));
+    if (fresh.length) setIds((cur) => [...cur, ...fresh]);
+    if (unknown.length) {
+      setMessage(fmt(t.leftovers.unknown, { text: unknown.join(', ') }));
+      setText(unknown.join(', '));
+    } else if (found.length && !fresh.length) {
+      setMessage(fmt(t.leftovers.alreadyAdded, { name: found.map((id) => catalog.get(id)?.name ?? id).join(', ') }));
+      setText('');
+    } else {
+      setMessage(null);
+      setText('');
+    }
   };
 
   const nameOf = (id: string) => catalog?.get(id)?.name ?? id;
@@ -93,8 +106,8 @@ export default function LeftoversPage() {
           <EmptyState
             icon={SearchX}
             title={t.leftovers.emptyNoResultTitle}
-            text={t.leftovers.emptyNoResultText}
-            action={<Button variant="secondary" onClick={resetFilters}>{t.leftovers.resetFilters}</Button>}
+            text={filtered ? t.leftovers.emptyNoResultFiltered : t.leftovers.emptyNoResultText}
+            action={filtered && <Button variant="secondary" onClick={resetFilters}>{t.leftovers.resetFilters}</Button>}
           />
         ) : (
           <ul className="space-y-3">
@@ -122,7 +135,7 @@ function ResultCard({ match, catalog, total }: { match: LeftoverMatch; catalog: 
           <h3 className="line-clamp-2 font-bold leading-snug">{r.title}</h3>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <DietBadge diet={r.diet} unsure={r.dietUnsure} />
-            <span className="meta">{fmt(t.leftovers.usesShare, { used: match.used.length, total })}</span>
+            <span className="meta">{fmt(t.leftovers.usesShare, { used: Math.round(match.coverage * total), total })}</span>
           </div>
         </div>
       </Link>
