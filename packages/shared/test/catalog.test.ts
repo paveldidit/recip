@@ -121,6 +121,16 @@ const cases: [string, string | undefined][] = [
   ['rolled oats', 'oats'],
   ['potatoes', 'potato'],
   ['dairy-free butter', 'vegan-butter'],
+  // spreads, pastes and creams are their own ingredients, not the base ingredient
+  ['15 g Cashewmus', 'cashew-butter'],
+  ['Cashewkerne', 'cashews'],
+  ['Kokosmus', 'coconut-butter'],
+  ['Kokosöl', 'coconut-oil'],
+  ['Sardellenpaste', 'anchovy-paste'],
+  ['Balsamicocreme', 'balsamic-cream'],
+  ['Balsamico', 'balsamic-vinegar'],
+  ['Mandelmus', 'almond-butter'],
+  ['Erdnussmus', 'peanut-butter'],
   // must stay unmatched / not accidentally staples
   ['Zuckerschotenmischung xyz', undefined],
   ['irgendetwas Unbekanntes', undefined],
