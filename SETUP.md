@@ -16,6 +16,8 @@ ohne Schritt 6 klappt der Import per Link nicht (manuell eingeben und Screenshot
 > **Wichtig:** Der Token (Schritt 4) und der Import-Schlüssel (Schritt 6) sind wie Passwörter.
 > Schicke sie niemandem und trage sie nirgends öffentlich ein. Sie werden nur in der App auf
 > euren Handys gespeichert.
+> Eine Übersicht über alle Schlüssel, wo sie liegen und was im Notfall zu tun ist:
+> [docs/secrets-and-privacy.md](docs/secrets-and-privacy.md).
 
 ---
 
