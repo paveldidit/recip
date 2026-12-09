@@ -47,6 +47,8 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
 - Der Import-Dienst bei Cloudflare speichert nichts.
 - Nur wenn ihr KI-Funktionen eingeschaltet habt und einen KI-Knopf antippt, schickt der Import-Dienst
   die dafür nötigen Daten (z. B. die Screenshots oder die Zutaten) an Anthropic.
+- Alle Schlüssel und Tokens, wo sie liegen und was im Notfall zu tun ist:
+  [docs/secrets-and-privacy.md](docs/secrets-and-privacy.md).
 
 ## Für Entwickler bzw. KI-Sessions
 
