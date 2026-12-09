@@ -1,5 +1,5 @@
 import {
-  deriveDiet,
+  deriveDietInfo,
   draftIssues,
   isExpiredTombstone,
   TOMBSTONE_TTL_DAYS,
@@ -78,17 +78,51 @@ export function useInbox(): Recipe[] | undefined {
   return useLive(async () => (await repos.recipes.all()).filter((r) => r.inbox), []);
 }
 
+/** Catalog matches below this score do not count for the diet of a line without catalog id. */
+const DIET_MATCH_MIN_SCORE = 0.8;
+
+type Catalog = Awaited<ReturnType<typeof getCatalog>>;
+
+/** Diet + "Ernährung prüfen" flag for a recipe (manual diet wins). Fields are cleared with `undefined`. */
+export function dietFields(r: Pick<Recipe, 'ingredients' | 'diet' | 'dietManual'>, catalog: Catalog): Pick<Recipe, 'diet' | 'dietUnsure'> {
+  if (r.dietManual) return { diet: r.diet, dietUnsure: undefined };
+  const info = deriveDietInfo(
+    r.ingredients,
+    (i) => catalog.get(i),
+    (name) => {
+      const m = catalog.match(name);
+      return m && m.score >= DIET_MATCH_MIN_SCORE ? m.ingredient : undefined;
+    },
+  );
+  return { diet: info.diet, dietUnsure: info.unsure ? true : undefined };
+}
+
+/**
+ * Re-derives diet and "Ernährung prüfen" of all recipes (decision 78): at every start
+ * (rules or catalog may have changed, also on the other phone) and after catalog edits.
+ * Only changed recipes are written. Returns their number.
+ */
+export async function reclassifyDiets(): Promise<number> {
+  const catalog = await getCatalog();
+  const changed: Recipe[] = [];
+  for (const r of await repos.recipes.all()) {
+    const next = dietFields(r, catalog);
+    if (next.diet !== r.diet || !!next.dietUnsure !== !!r.dietUnsure) changed.push({ ...r, ...next });
+  }
+  if (changed.length) await repos.recipes.putMany(changed);
+  return changed.length;
+}
+
 /** Saves a draft (new or existing). Re-derives diet unless set manually. */
 export async function saveRecipe(draft: RecipeDraft & { id?: string }, opts: { inbox?: boolean } = {}): Promise<Recipe> {
   const catalog = await getCatalog();
   const existing = draft.id ? await repos.recipes.get(draft.id) : undefined;
-  const diet = draft.dietManual ? draft.diet : deriveDiet(draft.ingredients, (i) => catalog.get(i));
   const issues = draftIssues(draft);
   const rec = {
     ...existing,
     ...draft,
     id: draft.id ?? uuid(),
-    diet,
+    ...dietFields(draft, catalog),
     createdAt: existing?.createdAt ?? nowStamp(),
   } as Recipe;
   // NOTE: the repository merges with the stored record, so fields must be
@@ -109,7 +143,7 @@ export async function saveRecipes(drafts: RecipeDraft[]): Promise<Recipe[]> {
       return {
         ...draft,
         id: draft.id ?? uuid(),
-        diet: draft.dietManual ? draft.diet : deriveDiet(draft.ingredients, (i) => catalog.get(i)),
+        ...dietFields(draft, catalog),
         createdAt,
         issues: issues.length ? issues : undefined,
       } as Recipe;

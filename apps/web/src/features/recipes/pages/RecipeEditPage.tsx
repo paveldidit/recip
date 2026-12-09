@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, ImagePlus, Sparkles, Trash2, TriangleAlert } from 'lucide-react';
 import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  deriveDiet,
+  deriveDietInfo,
   diets,
   mealTypes,
   uuid,
@@ -125,7 +125,19 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   };
 
   const ingredients = useMemo(() => parseIngredientText(form.ingredientsText, catalog, form.language), [form.ingredientsText, form.language, catalog]);
-  const derivedDiet = useMemo(() => deriveDiet(ingredients, (i) => catalog.get(i)), [ingredients, catalog]);
+  const dietInfo = useMemo(
+    () =>
+      deriveDietInfo(
+        ingredients,
+        (i) => catalog.get(i),
+        (name) => {
+          const m = catalog.match(name);
+          return m && m.score >= 0.8 ? m.ingredient : undefined;
+        },
+      ),
+    [ingredients, catalog],
+  );
+  const derivedDiet = dietInfo.diet;
   const dietLabel = (d: Diet) => t.diet[d];
 
   const pickImage = async (file: File | undefined) => {
@@ -414,7 +426,10 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
                   </Chip>
                 ))}
               </div>
-              {!form.dietManual && <p className="meta mt-1.5">{fmt(t.recipes.fieldDietAutoHint, { diet: dietLabel(derivedDiet) })}</p>}
+              {!form.dietManual && !dietInfo.unsure && <p className="meta mt-1.5">{fmt(t.recipes.fieldDietAutoHint, { diet: dietLabel(derivedDiet) })}</p>}
+              {!form.dietManual && dietInfo.unsure && (
+                <p className="mt-1.5 text-sm font-semibold text-warning">{fmt(t.recipes.fieldDietUnsureHint, { names: dietInfo.unknown.join(', ') })}</p>
+              )}
             </fieldset>
 
             <Select label={t.recipes.fieldCuisine} value={form.cuisine} onChange={(e) => set('cuisine', e.target.value)}>

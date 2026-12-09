@@ -40,6 +40,8 @@ export interface Recipe extends SyncRecord {
   /** Derived automatically from ingredients unless `dietManual` is true. */
   diet: Diet;
   dietManual?: boolean;
+  /** Unknown ingredients could change `diet` → shown as "Ernährung prüfen", excluded from diet filters. */
+  dietUnsure?: boolean;
   /** Cuisine id, e.g. "italian" – label comes from config. */
   cuisine?: string;
   temperature: Temperature;

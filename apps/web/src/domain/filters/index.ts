@@ -19,8 +19,9 @@ register<'vegan' | 'vegetarian'>({
     { value: 'vegetarian', label: t.diet.vegetarian },
   ],
   isActive: (v) => v === 'vegan' || v === 'vegetarian',
+  // "Ernährung prüfen" recipes are left out until the diet is clear (decision 81)
   predicate: (v, value) =>
-    value === 'vegan' ? v.recipe.diet === 'vegan' : v.recipe.diet === 'vegan' || v.recipe.diet === 'vegetarian',
+    !v.recipe.dietUnsure && (value === 'vegan' ? v.recipe.diet === 'vegan' : v.recipe.diet === 'vegan' || v.recipe.diet === 'vegetarian'),
   chipLabel: (value) => (value === 'vegan' ? t.diet.vegan : t.diet.vegetarian),
 });
 
