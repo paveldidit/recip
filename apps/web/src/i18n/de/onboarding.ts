@@ -1,0 +1,22 @@
+export const onboarding = {
+  welcomeTitle: 'Willkommen bei',
+  welcomeText: 'Eure gemeinsame Rezeptsammlung – offline, ohne Werbung, nur für euch zwei.',
+  start: "Los geht's",
+  connectTitle: 'Wie möchtest du starten?',
+  options: {
+    join: 'Mit anderem Gerät verbinden',
+    joinHint: 'reciP läuft schon auf dem anderen Handy',
+    setup: 'Sync einrichten',
+    setupHint: 'Mit eurem privaten GitHub-Repository',
+    local: 'Erstmal nur auf diesem Gerät',
+    localHint: 'Sync kannst du später in den Einstellungen einrichten',
+  },
+  syncing: 'Lade eure Daten …',
+  syncFailed: 'Die Daten konnten noch nicht geladen werden. Du kannst trotzdem weitermachen.',
+  profilesTitle: 'Wer seid ihr?',
+  profilesText: 'Zwei Namen – zum Beispiel eure Vornamen. Kann später geändert werden.',
+  namePlaceholder: 'Name',
+  whoTitle: 'Wer nutzt dieses Gerät?',
+  finish: 'Fertig',
+  skip: 'Überspringen',
+};

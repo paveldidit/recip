@@ -1,0 +1,19 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+.wrangler/
+.dev.vars
+*.local
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+# Local private test data — never commit real recipes, exports or tokens
+local-data/
+private-fixtures/
+*.kptncook-export*
+.DS_Store
+.claude/settings.local.json
+.claude/worktrees/

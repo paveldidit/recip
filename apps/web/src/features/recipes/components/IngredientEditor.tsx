@@ -1,0 +1,125 @@
+import { useMemo, useState } from 'react';
+import { AlertTriangle, Check, Plus } from 'lucide-react';
+import { ingredientCategories, diets, type Diet, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
+import { fmt, t } from '../../../i18n';
+import { createIngredient, learnSynonym } from '../../../services/catalog';
+import { Button, Sheet, TextField, Toggle, cx, toast } from '../../../ui';
+import { Select } from '../../../ui/Select';
+import { displayIngredient, groupIngredients } from '../lib/ingredient-display';
+
+/** Live preview of the parsed ingredients with match status; unmatched ones can be assigned. */
+export function IngredientPreview({ ingredients, catalog }: { ingredients: RecipeIngredient[]; catalog: IngredientCatalog }) {
+  const [assign, setAssign] = useState<{ name: string } | null>(null);
+  const unmatched = ingredients.filter((i) => !i.ingredientId && !i.optional).length;
+  const groups = groupIngredients(ingredients);
+
+  return (
+    <div className="mt-3">
+      <h3 className="meta mb-2 font-bold tracking-wide uppercase">{t.recipes.preview}</h3>
+      {ingredients.length === 0 && <p className="meta">{t.recipes.previewEmpty}</p>}
+      {unmatched > 0 && (
+        <div className="mb-3 rounded-card bg-warning-soft p-3 text-warning" role="status">
+          <p className="font-bold">{unmatched === 1 ? t.recipes.unmatchedOne : fmt(t.recipes.unmatchedTitle, { n: unmatched })}</p>
+          <p className="mt-0.5 text-sm">{t.recipes.unmatchedHint}</p>
+        </div>
+      )}
+      {groups.map((g, gi) => (
+        <div key={gi}>
+          {g.group && <h4 className="meta mt-3 mb-1 font-bold">{g.group}</h4>}
+          <ul className="space-y-1.5">
+            {g.items.map(({ item, index }) => {
+              const d = displayIngredient(item);
+              const ok = !!item.ingredientId;
+              const catName = ok ? catalog.get(item.ingredientId!)?.name : undefined;
+              return (
+                <li key={index} className={cx('flex min-h-12 items-center gap-2 rounded-control px-3 py-1.5', ok ? 'bg-surface' : 'bg-warning-soft')}>
+                  <span className={cx('flex h-6 w-6 shrink-0 items-center justify-center rounded-full', ok ? 'bg-accent-soft text-accent-strong' : 'text-warning')}>
+                    {ok ? <Check size={15} strokeWidth={3} aria-label={t.recipes.matchOk} /> : <AlertTriangle size={18} aria-label={t.recipes.matchMissing} />}
+                  </span>
+                  <span className="min-w-0 flex-1 text-[0.95rem]">
+                    <span className="font-bold tabular-nums">{d.quantity}</span> {d.name}
+                    {d.note && <span className="text-muted">, {d.note}</span>}
+                    {catName && catName.toLowerCase() !== d.name.toLowerCase() && <span className="meta block">→ {catName}</span>}
+                  </span>
+                  {!ok && (
+                    <Button size="sm" variant="secondary" className="min-h-11" onClick={() => setAssign({ name: item.name ?? item.raw })}>
+                      {t.recipes.assign}
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+      {assign && <AssignSheet name={assign.name} catalog={catalog} onClose={() => setAssign(null)} />}
+    </div>
+  );
+}
+
+/** Assign free text to a catalog ingredient (learns a synonym) or create a new ingredient. */
+function AssignSheet({ name, catalog, onClose }: { name: string; catalog: IngredientCatalog; onClose: () => void }) {
+  const [q, setQ] = useState(name);
+  const [creating, setCreating] = useState(false);
+  const [category, setCategory] = useState('other');
+  const [diet, setDiet] = useState<Diet>('vegan');
+  const [staple, setStaple] = useState(false);
+  const results = useMemo(() => catalog.search(q, 8), [catalog, q]);
+
+  const assignTo = async (id: string, label: string) => {
+    await learnSynonym(id, name);
+    toast(fmt(t.recipes.assignLearned, { name, target: label }));
+    onClose();
+  };
+  const create = async () => {
+    await createIngredient({ name, category, diet, isStaple: staple, synonyms: [] });
+    toast(fmt(t.recipes.assignLearned, { name, target: name }));
+    onClose();
+  };
+
+  return (
+    <Sheet open onClose={onClose} title={t.recipes.assignTitle}>
+      <p className="mb-3 font-semibold">{fmt(t.recipes.assignFor, { name })}</p>
+      {!creating ? (
+        <>
+          <TextField label={t.recipes.assignSearch} value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+          <ul className="mt-2 divide-y divide-divider">
+            {results.map((i) => (
+              <li key={i.id}>
+                <button type="button" className="flex min-h-12 w-full items-center justify-between text-left font-semibold" onClick={() => void assignTo(i.id, i.name)}>
+                  {i.name}
+                  <span className="meta font-normal">{ingredientCategories.find((c) => c.id === i.category)?.label}</span>
+                </button>
+              </li>
+            ))}
+            {q.trim() && results.length === 0 && <li className="py-3 text-muted">{t.recipes.assignNone}</li>}
+          </ul>
+          <Button variant="secondary" block icon={Plus} className="mt-3 mb-2" onClick={() => setCreating(true)}>
+            {fmt(t.recipes.assignCreate, { name })}
+          </Button>
+        </>
+      ) : (
+        <div className="space-y-4 pb-2">
+          <Select label={t.recipes.assignCategory} value={category} onChange={(e) => setCategory(e.target.value)}>
+            {ingredientCategories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </Select>
+          <Select label={t.recipes.assignDiet} value={diet} onChange={(e) => setDiet(e.target.value as Diet)}>
+            {diets.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </Select>
+          <Toggle checked={staple} onChange={setStaple} label={t.recipes.assignStaple} />
+          <Button block size="lg" onClick={() => void create()}>
+            {t.common.save}
+          </Button>
+        </div>
+      )}
+    </Sheet>
+  );
+}

@@ -1,0 +1,197 @@
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { BookOpen, Dices, Download, LayoutGrid, List, ListChecks, Plus, PencilLine, Carrot, SearchX, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { fmt, plural, t } from '../../../i18n';
+import { setFilter, resetFilters, setQuery, useFilterContext, useFilterState } from '../../../services/filter-state';
+import { useRecipeViews } from '../../../services/recipes';
+import { useSearchIndex } from '../../../services/search';
+import { setLocal, useCurrentProfile, useCuisines, useLocalSetting } from '../../../services/settings';
+import { Button, EmptyState, IconButton, Page, SearchField, Sheet, Wordmark } from '../../../ui';
+import { ActionTile } from '../../../ui/Tiles';
+import { BottomBar } from '../../../ui/BottomBar';
+import { VirtualList } from '../../../ui/VirtualList';
+import { AddToCollectionSheet } from '../../collections/CollectionSheets';
+import { FilterBar } from '../components/FilterBar';
+import { LIST_ROW_GAP, LIST_ROW_HEIGHT, RecipeRow, gridRowHeight } from '../components/RecipeRow';
+import { queryRecipes } from '../lib/list-model';
+import { activeFilterCount } from '../../../domain/filters';
+
+function greeting(name: string | undefined): string {
+  const h = new Date().getHours();
+  const g = h < 11 ? t.recipes.greeting.morning : h < 18 ? t.recipes.greeting.day : t.recipes.greeting.evening;
+  return name ? fmt(t.recipes.greetingName, { greeting: g, name }) : g;
+}
+
+export default function RecipeListPage() {
+  const [params] = useSearchParams();
+  const seed = params.get('seed');
+  useEffect(() => {
+    // Demo data for screenshots – only in dev or in a build made with VITE_RECIP_DEMO=1 (dead code otherwise).
+    if (!(import.meta.env.DEV || import.meta.env.VITE_RECIP_DEMO) || !seed) return;
+    void import('../lib/demo-seed').then((m) => m.seedDemo({ extraRecipes: seed === 'many' ? 1000 : 0 }));
+  }, [seed]);
+  const views = useRecipeViews();
+  const ctx = useFilterContext();
+  const { filters, query } = useFilterState();
+  const deferredQuery = useDeferredValue(query);
+  const sortId = useLocalSetting('sortId') ?? 'recent';
+  const layout = useLocalSetting('listView') ?? 'list';
+  const profile = useCurrentProfile();
+  const cuisines = useCuisines(true);
+  const recipes = useMemo(() => views?.map((v) => v.recipe), [views]);
+  const index = useSearchIndex(recipes);
+  const [selection, setSelection] = useState<Set<string> | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [pickOpen, setPickOpen] = useState(false);
+
+  const result = useMemo(
+    () => (views && ctx ? queryRecipes({ views, filters, ctx, query: deferredQuery, index, sortId }) : []),
+    [views, ctx, filters, deferredQuery, index, sortId],
+  );
+  const cuisineLabels = useMemo(() => new Map(cuisines?.map((c) => [c.id, c.label])), [cuisines]);
+  const grid = layout === 'grid';
+  const hasFilter = activeFilterCount(filters) > 0 || query.trim().length > 0;
+
+  const toggle = (id: string) =>
+    setSelection((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  return (
+    <Page>
+      <header className="flex items-start gap-2 pt-5 pb-4">
+        <div className="min-w-0 flex-1">
+          <p className="meta truncate">{greeting(profile?.name)}</p>
+          <h1 className="page-title text-[2rem]">
+            <Wordmark />
+          </h1>
+        </div>
+        <IconButton
+          icon={grid ? List : LayoutGrid}
+          label={grid ? t.recipes.viewList : t.recipes.viewGrid}
+          variant="secondary"
+          onClick={() => void setLocal('listView', grid ? 'list' : 'grid')}
+        />
+        <IconButton icon={Plus} label={t.recipes.addMenu} variant="primary" onClick={() => setAddOpen(true)} />
+      </header>
+
+      <SearchField value={query} onChange={setQuery} placeholder={t.recipes.searchPlaceholder} label={t.recipes.searchLabel} />
+
+      <div className="mt-3">
+        {ctx ? (
+          <FilterBar ctx={ctx} state={filters} onChange={setFilter} sortId={sortId} onSort={(id) => void setLocal('sortId', id)} />
+        ) : (
+          <div className="h-[3.25rem]" />
+        )}
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <ActionTile to="/random" icon={Dices} title={t.recipes.tileRandom} hint={t.recipes.tileRandomHint} tone="accent" />
+        <ActionTile to="/leftovers" icon={Carrot} title={t.recipes.tileLeftovers} hint={t.recipes.tileLeftoversHint} tone="highlight" />
+      </div>
+
+      {views && views.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          title={t.recipes.emptyTitle}
+          text={t.recipes.emptyText}
+          action={
+            <div className="flex flex-col gap-2">
+              <Link to="/import" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent px-4 font-semibold text-on-accent">
+                <Download size={20} aria-hidden />
+                {t.recipes.emptyImport}
+              </Link>
+              <Link to="/recipes/new" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-surface px-4 font-semibold">
+                <PencilLine size={20} aria-hidden />
+                {t.recipes.emptyCreate}
+              </Link>
+            </div>
+          }
+        />
+      ) : (
+        <>
+          <div className="mt-5 mb-3 flex min-h-11 items-center justify-between" aria-live="polite">
+            <span className="meta font-semibold">
+              {selection ? plural(t.recipes.selectionCount, selection.size) : views ? plural(t.recipes.resultCount, result.length) : t.recipes.loadingList}
+            </span>
+            {selection ? (
+              <Button size="sm" variant="ghost" icon={X} onClick={() => setSelection(null)}>
+                {t.recipes.selectionCancel}
+              </Button>
+            ) : (
+              <Button size="sm" variant="ghost" icon={ListChecks} onClick={() => setSelection(new Set())} disabled={result.length === 0}>
+                {t.recipes.select}
+              </Button>
+            )}
+          </div>
+
+          {views && result.length === 0 ? (
+            <EmptyState
+              icon={SearchX}
+              title={t.recipes.noResults}
+              text={t.recipes.noResultsText}
+              action={
+                hasFilter && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      resetFilters();
+                      setQuery('');
+                    }}
+                  >
+                    {t.recipes.filterReset}
+                  </Button>
+                )
+              }
+            />
+          ) : (
+            <VirtualList
+              items={result}
+              columns={grid ? 2 : 1}
+              rowHeight={grid ? (w) => gridRowHeight((w - 12) / 2) : LIST_ROW_HEIGHT}
+              gap={grid ? 16 : LIST_ROW_GAP}
+              getKey={(v) => v.recipe.id}
+              renderItem={(v) => (
+                <RecipeRow
+                  view={v}
+                  layout={layout}
+                  cuisineLabel={v.recipe.cuisine ? cuisineLabels.get(v.recipe.cuisine) : undefined}
+                  selecting={!!selection}
+                  selected={selection?.has(v.recipe.id) ?? false}
+                  onToggleSelect={() => toggle(v.recipe.id)}
+                  onLongPress={() => setSelection(new Set([v.recipe.id]))}
+                />
+              )}
+            />
+          )}
+        </>
+      )}
+
+      {selection && (
+        <BottomBar>
+          <Button size="lg" block disabled={selection.size === 0} onClick={() => setPickOpen(true)}>
+            {t.recipes.selectionAdd}
+          </Button>
+        </BottomBar>
+      )}
+
+      <AddToCollectionSheet open={pickOpen} onClose={() => setPickOpen(false)} recipeIds={[...(selection ?? [])]} onDone={() => setSelection(null)} />
+
+      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title={t.recipes.addMenu}>
+        <div className="flex flex-col gap-2 pb-4">
+          <Link to="/import" className="flex min-h-14 items-center gap-3 rounded-card bg-surface px-4 font-semibold">
+            <Download size={22} aria-hidden />
+            {t.recipes.importRecipe}
+          </Link>
+          <Link to="/recipes/new" className="flex min-h-14 items-center gap-3 rounded-card bg-surface px-4 font-semibold">
+            <PencilLine size={22} aria-hidden />
+            {t.recipes.newRecipe}
+          </Link>
+        </div>
+      </Sheet>
+    </Page>
+  );
+}

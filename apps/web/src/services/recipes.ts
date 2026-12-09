@@ -1,0 +1,172 @@
+import {
+  deriveDiet,
+  draftIssues,
+  uuid,
+  type CookLogEntry,
+  type Favorite,
+  type Note,
+  type Rating,
+  type Recipe,
+  type RecipeDraft,
+  type RecipeView,
+} from '@recip/shared';
+import { repos } from '../repositories';
+import { nowStamp } from '../data/device';
+import { getLocal } from '../data/kv';
+import { getCatalog } from './catalog';
+import { useLive } from './live';
+
+/** Builds the per-recipe derived view data (favourite, ratings, cook log, collections). */
+export async function getRecipeViews(opts: { includeInbox?: boolean } = {}): Promise<RecipeView[]> {
+  const [recipes, favorites, ratings, cookLog, entries, profileId] = await Promise.all([
+    repos.recipes.all(),
+    repos.favorites.all(),
+    repos.ratings.all(),
+    repos.cookLog.all(),
+    repos.collectionEntries.all(),
+    getLocal('profileId'),
+  ]);
+  const fav = new Set(favorites.map((f) => f.recipeId));
+  const rate = new Map<string, Rating[]>();
+  for (const r of ratings) rate.set(r.recipeId, [...(rate.get(r.recipeId) ?? []), r]);
+  const cooked = new Map<string, CookLogEntry[]>();
+  for (const c of cookLog) cooked.set(c.recipeId, [...(cooked.get(c.recipeId) ?? []), c]);
+  const coll = new Map<string, string[]>();
+  for (const e of entries) coll.set(e.recipeId, [...(coll.get(e.recipeId) ?? []), e.collectionId]);
+
+  return recipes
+    .filter((r) => opts.includeInbox || !r.inbox)
+    .map((recipe) => {
+      const rs = rate.get(recipe.id) ?? [];
+      const cs = cooked.get(recipe.id) ?? [];
+      const view: RecipeView = {
+        recipe,
+        isFavorite: fav.has(recipe.id),
+        cookCount: cs.length,
+        collectionIds: coll.get(recipe.id) ?? [],
+      };
+      if (rs.length) view.avgRating = rs.reduce((a, r) => a + r.stars, 0) / rs.length;
+      const mine = rs.find((r) => r.profileId === profileId);
+      if (mine) view.myRating = mine.stars;
+      const last = cs.map((c) => c.cookedAt).sort().at(-1);
+      if (last) view.lastCookedAt = last;
+      return view;
+    });
+}
+
+export function useRecipeViews(opts: { includeInbox?: boolean } = {}): RecipeView[] | undefined {
+  return useLive(() => getRecipeViews(opts), [opts.includeInbox]);
+}
+
+export function useRecipe(id: string | undefined): Recipe | null | undefined {
+  return useLive(async () => (id ? ((await repos.recipes.get(id)) ?? null) : null), [id]);
+}
+
+export function useRecipeView(id: string | undefined): RecipeView | null | undefined {
+  return useLive(async () => {
+    if (!id) return null;
+    const views = await getRecipeViews({ includeInbox: true });
+    return views.find((v) => v.recipe.id === id) ?? null;
+  }, [id]);
+}
+
+export function useInbox(): Recipe[] | undefined {
+  return useLive(async () => (await repos.recipes.all()).filter((r) => r.inbox), []);
+}
+
+/** Saves a draft (new or existing). Re-derives diet unless set manually. */
+export async function saveRecipe(draft: RecipeDraft & { id?: string }, opts: { inbox?: boolean } = {}): Promise<Recipe> {
+  const catalog = await getCatalog();
+  const existing = draft.id ? await repos.recipes.get(draft.id) : undefined;
+  const diet = draft.dietManual ? draft.diet : deriveDiet(draft.ingredients, (i) => catalog.get(i));
+  const issues = draftIssues(draft);
+  const rec = {
+    ...existing,
+    ...draft,
+    id: draft.id ?? uuid(),
+    diet,
+    createdAt: existing?.createdAt ?? nowStamp(),
+  } as Recipe;
+  // NOTE: the repository merges with the stored record, so fields must be
+  // cleared with an explicit `undefined` (deleting the key would keep the old value).
+  if (opts.inbox !== undefined) rec.inbox = opts.inbox;
+  if (!rec.inbox) rec.inbox = undefined;
+  rec.issues = issues.length ? issues : undefined;
+  return repos.recipes.put(rec);
+}
+
+/** Saves many drafts in one transaction (bulk import, demo data). */
+export async function saveRecipes(drafts: RecipeDraft[]): Promise<Recipe[]> {
+  const catalog = await getCatalog();
+  const createdAt = nowStamp();
+  return repos.recipes.putMany(
+    drafts.map((draft) => {
+      const issues = draftIssues(draft);
+      return {
+        ...draft,
+        id: draft.id ?? uuid(),
+        diet: draft.dietManual ? draft.diet : deriveDiet(draft.ingredients, (i) => catalog.get(i)),
+        createdAt,
+        issues: issues.length ? issues : undefined,
+      } as Recipe;
+    }),
+  );
+}
+
+export async function deleteRecipe(id: string): Promise<void> {
+  await repos.recipes.remove(id);
+  const [fav, ratings, notes, entries] = await Promise.all([
+    repos.favorites.get(id),
+    repos.ratings.where('recipeId', id),
+    repos.notes.where('recipeId', id),
+    repos.collectionEntries.where('recipeId', id),
+  ]);
+  if (fav) await repos.favorites.remove(id);
+  await repos.ratings.removeMany(ratings.map((r) => r.id));
+  await repos.notes.removeMany(notes.map((n) => n.id));
+  await repos.collectionEntries.removeMany(entries.map((e) => e.id));
+}
+
+export async function setFavorite(recipeId: string, favorite: boolean): Promise<void> {
+  if (favorite) await repos.favorites.put({ id: recipeId, recipeId } as Favorite);
+  else await repos.favorites.remove(recipeId);
+}
+
+export async function rateRecipe(recipeId: string, stars: number): Promise<void> {
+  const profileId = (await getLocal('profileId')) ?? 'default';
+  const id = `${recipeId}:${profileId}`;
+  if (stars <= 0) await repos.ratings.remove(id);
+  else await repos.ratings.put({ id, recipeId, profileId, stars } as Rating);
+}
+
+export function useRatings(recipeId: string): Rating[] | undefined {
+  return useLive(() => repos.ratings.where('recipeId', recipeId), [recipeId]);
+}
+
+export async function addNote(recipeId: string, text: string): Promise<void> {
+  const profileId = await getLocal('profileId');
+  await repos.notes.put({ id: uuid(), recipeId, text: text.trim(), createdAt: nowStamp(), ...(profileId ? { profileId } : {}) } as Note);
+}
+
+export function useNotes(recipeId: string): Note[] | undefined {
+  return useLive(async () => (await repos.notes.where('recipeId', recipeId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [recipeId]);
+}
+
+export async function deleteNote(id: string): Promise<void> {
+  await repos.notes.remove(id);
+}
+
+export async function markCooked(recipeId: string, opts: { servings?: number; at?: string } = {}): Promise<void> {
+  const profileId = await getLocal('profileId');
+  await repos.cookLog.put({
+    id: uuid(),
+    recipeId,
+    cookedAt: opts.at ?? new Date().toISOString(),
+    ...(profileId ? { profileId } : {}),
+    ...(opts.servings ? { servings: opts.servings } : {}),
+  } as CookLogEntry);
+}
+
+export function useCookLog(recipeId: string): CookLogEntry[] | undefined {
+  return useLive(async () => (await repos.cookLog.where('recipeId', recipeId)).sort((a, b) => b.cookedAt.localeCompare(a.cookedAt)), [recipeId]);
+}

@@ -1,0 +1,118 @@
+# Architektur
+
+Dieses Dokument beschreibt den Aufbau von reciP für künftige Entwickler- bzw. KI-Sessions.
+(Inhalt auf Deutsch, Code und Bezeichner englisch.)
+
+## Überblick
+
+```
+┌──────────────── Handy (PWA, offline-first) ────────────────┐
+│  UI (features/*, ui/)                                       │
+│     │ nur über Hooks/Aktionen                               │
+│  Services (services/*)  ── Domain-Logik (@recip/shared)     │
+│     │                                                       │
+│  Repositories (repositories/*)  → Dexie/IndexedDB (data/*)  │
+│     │                                                       │
+│  Adapter: Sync (GitHub) · Bilder · Import-Client · KI       │
+└─────┼──────────────────────────┼────────────────────────────┘
+      │ GitHub REST API (Token)  │ HTTPS + x-recip-key
+      ▼                          ▼
+ privates Daten-Repo        Cloudflare Worker (apps/worker)
+ data/*.json, images/*      POST /import · GET /image · /ai/*
+```
+
+- **App:** `apps/web` – Vite, React, TypeScript, Tailwind v4, Dexie, vite-plugin-pwa. Hash-Routing (`#/…`), damit die App im Unterpfad von GitHub Pages und offline funktioniert.
+- **Worker:** `apps/worker` – einziges serverseitiges Teil. Lädt fremde Rezeptseiten (CORS), extrahiert Rezepte und leitet Bilder durch. Optional ruft er für `/ai/*` Claude auf (nur mit Secret `AI_API_KEY`). Speichert nichts.
+- **Gemeinsam:** `packages/shared` – Datenmodelle, Schnittstellen (Verträge), Registries, reine Logik und Konfiguration. Wird von App und Worker direkt als TypeScript importiert.
+
+## Schichten (Abhängigkeiten nur von oben nach unten)
+
+1. **UI** (`features/<name>/`, `ui/`): Seiten und Komponenten. Darf nur `services/`, `ui/`, `i18n/`, `domain/` und `@recip/shared` importieren – nie Dexie, `data/`, `repositories/` oder `adapters/` (ESLint-Regel).
+2. **Services** (`services/`): React-Hooks (`useRecipeViews`, `useShoppingItems` …) und Aktionen (`saveRecipe`, `addToShopping` …). Live-Abfragen über `useLive` (Dexie liveQuery).
+3. **Domain** (`packages/shared/src/domain`, `apps/web/src/domain`): reine Funktionen ohne Browser-Abhängigkeit – Zutaten-Parser, Einheiten, Katalog-Zuordnung, Portionen, Timer-Erkennung, Klassifizierer, Resteverwertung, Einkaufslisten-Zusammenfassung, Duplikaterkennung, Import-Pipeline, Sync-Merge; in der App die Filter- und Sortier-Registries.
+4. **Repositories** (`repositories/`): `DexieRepository<T>` pro Sammlung. Jede Schreiboperation setzt `updatedAt` (hybride Uhr) und `updatedBy` (Geräte-ID) und trägt die Änderung in die **Outbox** für den Sync ein.
+5. **Adapter** (`adapters/`): `SyncAdapter` (GitHub, Mock, nur lokal), Bildverarbeitung + `ImageStore`, Worker-Client, `AiService`.
+
+## Feature-Module
+
+Jedes Feature liegt in `apps/web/src/features/<name>/` und exportiert ein `FeatureManifest`
+(`app/feature.ts`): Routen, Navigationseinträge (`main` = untere Leiste, `more` = unter „Mehr“),
+optionale Einstellungs-Sektion, benötigte Sammlungen. `features/index.ts` listet alle Manifeste;
+Router (`app/App.tsx`) und Navigation (`app/nav.ts`, `app/BottomNav.tsx`) werden daraus erzeugt.
+
+## Registries (Plug-in-Punkte)
+
+Alle nutzen `Registry<T>` aus `packages/shared/src/registry/registry.ts` (`register`, `list` sortiert nach `order`).
+
+| Registry | Datei | Vertrag |
+|---|---|---|
+| Rezept-Extraktoren (Worker) | `apps/worker/src/extractors/index.ts` | `RecipeExtractor` |
+| Import-Wege (App) | `apps/web/src/features/import/providers.ts` | `ImportProvider` |
+| Filter | `apps/web/src/domain/filters/index.ts` | `FilterDefinition` |
+| Sortierungen | `apps/web/src/domain/sorts/index.ts` | `SortDefinition` |
+| Klassifizierer | `packages/shared/src/domain/classify/rules.ts` (`defaultClassifiers`) | `Classifier` |
+| Sync-Sammlungen | `apps/web/src/data/collections.ts` | `CollectionDescriptor` |
+| Features | `apps/web/src/features/index.ts` | `FeatureManifest` |
+
+Filterleiste, „Überrasch mich“ und „Was muss weg?“ lesen dieselben Filter und denselben Filterzustand (`services/filter-state.ts`).
+
+## Datenmodell
+
+Alle Typen: `packages/shared/src/models/`. Jeder synchronisierte Datensatz erweitert `SyncRecord`
+(`id`, `updatedAt`, `updatedBy`, `deleted`).
+
+| Sammlung | Datei im Daten-Repo | Inhalt / ID |
+|---|---|---|
+| `recipes` | `data/recipes.json` | `Recipe` (Zutaten als `RecipeIngredient[]` mit `raw`, `ingredientId`, Menge, Einheit …; `inbox: true` = im Import-Posteingang) |
+| `shopping` | `data/shopping.json` | `ShoppingItem`, ein Datensatz pro hinzugefügtem Eintrag |
+| `favorites` | `data/favorites.json` | `Favorite`, ID = Rezept-ID |
+| `ratings` | `data/ratings.json` | `Rating`, ID = `rezeptId:profilId` |
+| `notes` | `data/notes.json` | `Note`, ein Datensatz pro Notiz |
+| `cookLog` | `data/cookLog.json` | `CookLogEntry`, ein Datensatz pro Kochvorgang |
+| `collections` | `data/collections.json` | `RecipeCollection` |
+| `collectionEntries` | `data/collectionEntries.json` | `CollectionEntry`, ID = `sammlungId:rezeptId` |
+| `ingredientsCustom` | `data/ingredientsCustom.json` | eigene Zutaten/Synonyme/Vorrats-Markierungen, ID = Zutat-ID |
+| `settingsShared` | `data/settingsShared.json` | Profile (`profile:<id>`), Küchen-Anpassungen (`cuisine:<id>`) |
+| `mealPlan`, `pantry` | `data/mealPlan.json`, `data/pantry.json` | vorbereitet für Wochenplaner und Vorratsschrank |
+
+Bilder: `images/<rezeptId>-<hash>.webp` (max. 1200 px) und `images/<rezeptId>-<hash>-thumb.webp`
+(ca. 400 px). Bilddateien sind unveränderlich – ein neues Bild bekommt einen neuen Namen, das alte wird gelöscht.
+
+**Zutatenkatalog:** Basis-Katalog im Code (`packages/shared/data/ingredients.base.json`, de + en Synonyme, Dichten für Cup-Umrechnung) + eigene Ergänzungen (`ingredientsCustom`, gewinnen). `IngredientCatalog` vereint beides.
+
+**Nur lokal (nie synchronisiert):** `kv` (Geräte-ID, gewähltes Profil, Token, Worker-Schlüssel, UI-Einstellungen), `outbox`, `imageBlobs`, `imageQueue`, `importJobs`, `syncLog`.
+
+## Sync
+
+- **Ziel:** eventual consistency zwischen zwei Handys über das private Daten-Repo.
+- **Dateiformat:** `{ "schemaVersion": n, "records": [...] }`, Datensätze nach `id` sortiert (stabile Diffs).
+- **Merge pro Datensatz:** last-write-wins nach `updatedAt`; bei Gleichstand entscheidet `updatedBy` (Geräte-ID) – beide Geräte kommen zum selben Ergebnis. `updatedAt` stammt aus einer **hybriden Uhr**: nie kleiner als der größte bisher gesehene Zeitstempel (+1 ms), robust gegen nachgehende Handy-Uhren. Löschungen sind Tombstones (`deleted: true`) und werden nach 30 Tagen entfernt.
+- **Unbekannte Felder bleiben erhalten** (Datensätze werden immer per Spread kopiert). Ist die entfernte `schemaVersion` neuer als die App, schreibt die App nicht und zeigt „Bitte App aktualisieren“.
+- **Migrationen:** pro Sammlung `migrations[n]` (v n → n+1), laufen beim Laden automatisch.
+- **Ablauf:** Ref des Branches mit ETag abfragen (304 = nichts Neues, kostet kein Rate-Limit) → geänderte Dateien laden → mergen → lokal speichern → nur geänderte Dateien in **einem** Commit zurückschreiben; bewegt sich der Branch zwischendurch (Konflikt), wird neu geladen, gemergt und erneut geschrieben.
+- **Auslöser:** App-Start, Rückkehr in den Vordergrund, alle 60 s (wenn sichtbar und online), 2–3 s nach einer lokalen Änderung, Wiederkehr der Verbindung.
+- **Bilder** laufen in einer eigenen, nachrangigen Warteschlange. Thumbnails werden nach dem Sync vorab geladen, große Bilder beim ersten Öffnen (danach dauerhaft im Cache).
+
+## Import-Pipeline
+
+Jeder Import-Weg (Link, Massen-Import, Screenshot/OCR, manuell, Datei, KI) erzeugt ein
+`ImportedRecipe` und läuft durch dieselbe Pipeline (`draftFromImported` in
+`packages/shared/src/domain/recipes/pipeline.ts`):
+
+Parser → metrische Umrechnung → Katalog-Zuordnung → Klassifizierung (Ernährung, Küche, warm/kalt, Mahlzeit) → Bild → Speichern im Posteingang (`inbox: true`) → Prüfen (`/recipes/:id/edit?review=1`).
+
+Der Worker probiert die Extraktoren in Registry-Reihenfolge: spezifische (z. B. KptnCook) → JSON-LD → Microdata → Heuristik.
+
+## Design
+
+Alle Farben, Radien und die Schrift kommen aus `packages/shared/config/brand.ts`. Beim Build werden
+daraus CSS-Variablen (`--recip-*`, hell + dunkel) erzeugt und in `index.html` eingefügt;
+Tailwind bildet sie in `apps/web/src/styles/index.css` als Klassen ab (`bg-surface`, `text-muted`,
+`bg-accent` …). Manifest-Farben und App-Icon (`pnpm icons`) kommen ebenfalls aus `brand.ts`.
+
+## Später geplant (vorbereitet)
+
+- **KI** über `/ai/*` im Worker (Schlüssel nur als Worker-Secret) und `AiService` in der App – siehe `docs/extending/enable-ai.md`.
+- **Vorratsschrank** (`pantry`) fließt über `LeftoverInput.available` in die Resteverwertung ein.
+- **Wochenplaner** (`mealPlan`).
+- Weitere Filter, Einkaufsliste nach Supermarkt-Abteilung (Zutatenkategorie vorhanden), weitere Sync-Adapter.

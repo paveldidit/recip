@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-800.css';
+
+/*
+ * Design tokens. Values are generated from packages/shared/config/brand.ts and
+ * injected into index.html as --recip-* variables (light + dark).
+ * Here they are only mapped into Tailwind's theme – never hard-code colours.
+ */
+@theme inline {
+  --color-bg: var(--recip-bg);
+  --color-surface: var(--recip-surface);
+  --color-border: var(--recip-border);
+  --color-divider: var(--recip-divider);
+  --color-text: var(--recip-text);
+  --color-muted: var(--recip-text-muted);
+  --color-accent: var(--recip-accent);
+  --color-on-accent: var(--recip-on-accent);
+  --color-accent-soft: var(--recip-accent-soft);
+  --color-accent-strong: var(--recip-accent-strong);
+  --color-nav: var(--recip-nav);
+  --color-nav-inactive: var(--recip-nav-inactive);
+  --color-highlight: var(--recip-highlight);
+  --color-on-highlight: var(--recip-on-highlight);
+  --color-danger: var(--recip-danger);
+  --color-danger-soft: var(--recip-danger-soft);
+  --color-warning: var(--recip-warning);
+  --color-warning-soft: var(--recip-warning-soft);
+  --color-placeholder-1: var(--recip-placeholder-1);
+  --color-placeholder-2: var(--recip-placeholder-2);
+  --color-placeholder-3: var(--recip-placeholder-3);
+  --radius-card: var(--recip-radius-card);
+  --radius-image: var(--recip-radius-image);
+  --radius-control: var(--recip-radius-control);
+  --radius-chip: var(--recip-radius-chip);
+  --radius-nav: var(--recip-radius-nav);
+  --font-sans: var(--recip-font);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    font-size: 1rem;
+    overscroll-behavior-y: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--recip-accent);
+    outline-offset: 2px;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+
+@utility safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 12px);
+}
+@utility safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+@utility page-title {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+@utility section-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@utility meta {
+  font-size: 0.8125rem;
+  color: var(--recip-text-muted);
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -1,0 +1,53 @@
+import type { Diet, Language, SyncRecord, Temperature } from './base';
+
+export interface RecipeIngredient {
+  /** Original line, e.g. "1 kleine Zucchini, gewürfelt" – always kept. */
+  raw: string;
+  /** Reference to the ingredient catalog (normalised id). */
+  ingredientId?: string;
+  /** Display name of the ingredient as parsed (without amount/unit/note). */
+  name?: string;
+  amount?: number;
+  /** Upper bound for ranges like "2-3". */
+  amountMax?: number;
+  /** Normalised metric unit id, see config `units` (g, kg, ml, l, EL, TL, Stk, Prise, Bund, Dose, ...). */
+  unit?: string;
+  /** e.g. "gewürfelt" */
+  note?: string;
+  group?: string;
+  optional?: boolean;
+}
+
+export interface Recipe extends SyncRecord {
+  title: string;
+  description?: string;
+  sourceUrl?: string;
+  sourceName?: string;
+  language: Language;
+  /** File name in the data repo (images/<recipeId>-<hash>.webp). */
+  image?: string;
+  imageThumb?: string;
+  /** Tiny base64 data URL or average colour shown while the image loads. */
+  imagePlaceholder?: string;
+  /** Base servings. */
+  servings: number;
+  prepTimeMin?: number;
+  totalTimeMin?: number;
+  ingredients: RecipeIngredient[];
+  /** Group headings in display order, e.g. "Für den Teig". */
+  ingredientGroups?: string[];
+  steps: string[];
+  /** Derived automatically from ingredients unless `dietManual` is true. */
+  diet: Diet;
+  dietManual?: boolean;
+  /** Cuisine id, e.g. "italian" – label comes from config. */
+  cuisine?: string;
+  temperature: Temperature;
+  mealType?: string[];
+  tags: string[];
+  /** true while a freshly imported recipe waits in the import inbox. */
+  inbox?: boolean;
+  /** Review hints for the inbox, e.g. "unmatched-ingredients". */
+  issues?: string[];
+  createdAt: string;
+}
