@@ -1,12 +1,24 @@
 import { useSyncExternalStore } from 'react';
-import { brand, THEME_STORAGE_KEY, themeBarColor, type ThemePreference } from '@recip/shared/brand';
+import {
+  brand,
+  COLOR_SCHEME_STORAGE_KEY,
+  colorSchemes,
+  DEFAULT_COLOR_SCHEME,
+  isColorSchemeId,
+  THEME_STORAGE_KEY,
+  themeBarColor,
+  type ColorScheme,
+  type ColorSchemeId,
+  type ThemePreference,
+} from '@recip/shared/brand';
 
 /**
- * Light / dark / follow-the-phone, chosen per device. Kept in localStorage (not IndexedDB)
+ * Light / dark / follow-the-phone and the colour scheme, both chosen per device. Kept in localStorage (not IndexedDB)
  * because index.html must read it synchronously before the first paint – see
  * `themeBootScript()` in brand.ts.
  */
-export type { ThemePreference };
+export type { ColorScheme, ColorSchemeId, ThemePreference };
+export { colorSchemes };
 
 const listeners = new Set<() => void>();
 const darkQuery = () => (typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : undefined);
@@ -31,10 +43,21 @@ export function resolvedScheme(pref: ThemePreference = getThemePreference()): 'l
   return pref;
 }
 
-/** Sets `data-theme` on <html> and the status bar colour (theme-color meta). */
-export function applyTheme(pref: ThemePreference = getThemePreference()): void {
+export function getColorSchemeId(): ColorSchemeId {
+  try {
+    const v = localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
+    if (isColorSchemeId(v)) return v;
+  } catch {
+    // storage blocked – fall back to the default
+  }
+  return DEFAULT_COLOR_SCHEME;
+}
+
+/** Sets `data-theme` and `data-color-theme` on <html> and the status bar colour (theme-color meta). */
+export function applyTheme(pref: ThemePreference = getThemePreference(), scheme: ColorSchemeId = getColorSchemeId()): void {
   document.documentElement.setAttribute('data-theme', pref);
-  const color = themeBarColor(resolvedScheme(pref));
+  document.documentElement.setAttribute('data-color-theme', scheme);
+  const color = themeBarColor(resolvedScheme(pref), scheme);
   let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement('meta');
@@ -54,6 +77,16 @@ export function setThemePreference(pref: ThemePreference): void {
   listeners.forEach((l) => l());
 }
 
+export function setColorScheme(id: ColorSchemeId): void {
+  try {
+    localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, id);
+  } catch {
+    // not persisted, still applied for this session
+  }
+  applyTheme(getThemePreference(), id);
+  listeners.forEach((l) => l());
+}
+
 /** Applies the saved theme and follows changes of the phone setting (for "system"). */
 export function initTheme(): void {
   applyTheme();
@@ -70,5 +103,16 @@ export function useThemePreference(): ThemePreference {
     },
     getThemePreference,
     getThemePreference,
+  );
+}
+
+export function useColorSchemeId(): ColorSchemeId {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    getColorSchemeId,
+    getColorSchemeId,
   );
 }
