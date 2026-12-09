@@ -1,6 +1,6 @@
 import type { Ingredient } from '../../models/ingredient';
 import type { RecipeIngredient } from '../../models/recipe';
-import { foldText, normalizeIngredientName, singularCandidates } from '../ingredients/normalize';
+import { STOP_WORDS, foldText, normalizeIngredientName, singularCandidates } from '../ingredients/normalize';
 
 /** Parts that may follow an ingredient inside a German compound ("Zwiebelwürfel", "Tomatenmark" is not one). */
 const COMPOUND_SUFFIXES = [
@@ -8,9 +8,51 @@ const COMPOUND_SUFFIXES = [
   'saft', 'schale', 'abrieb', 'stifte', 'raspel', 'schnitze', 'stuecken', 'hack', 'mus', 'sauce', 'sosse', 'mix', 'creme',
 ];
 
+/**
+ * Words that start a trailing phrase in an ingredient name: "Butter in Stücken", "Olivenöl zum Braten",
+ * "clove of garlic". Everything from such a word on describes form or use, not the ingredient.
+ */
+const PHRASE_STARTS = new Set(['in', 'im', 'zum', 'zur', 'zu', 'mit', 'ohne', 'fuer', 'aus', 'vom', 'von', 'am', 'nach', 'fuers', 'for', 'with', 'without']);
+
+/** Nouns for form, cut and portion. They are never an ingredient on their own ("in Stücke schneiden"). */
+const FORM_WORDS = new Set([
+  'stueck', 'stuecke', 'stuecken', 'stueckchen', 'scheibe', 'scheiben', 'scheibchen', 'wuerfel', 'wuerfeln', 'wuerfelchen', 'streifen',
+  'ringe', 'ringen', 'spalte', 'spalten', 'viertel', 'vierteln', 'haelfte', 'haelften', 'stifte', 'stiften', 'stuecks', 'raspeln', 'flocken',
+  'knolle', 'knollen', 'bund', 'zehe', 'zehen', 'roeschen', 'blaetter', 'blatt', 'stange', 'stangen', 'stiele', 'stiel', 'schnitze', 'brocken',
+  'pieces', 'piece', 'slices', 'slice', 'cubes', 'cube', 'chunks', 'chunk', 'strips', 'strip', 'rings', 'wedges', 'wedge', 'halves', 'quarters',
+  'florets', 'floret', 'leaves', 'stalks', 'stalk', 'sticks', 'stick', 'cloves', 'clove', 'sprigs', 'sprig',
+]);
+/** Adjectives that follow the noun in product names: "Paprika edelsüß", "Honig flüssig", "Kakao ungesüßt". */
+const TRAILING_ADJECTIVES = new Set([
+  'dunkel', 'hell', 'scharf', 'mittelscharf', 'edelsuess', 'suess', 'einfach', 'doppelt', 'fertig', 'fluessig', 'cremig', 'kernig', 'wuerzig',
+  'mager', 'natur', 'naturell', 'naturtrueb', 'neutral', 'geruchsneutral', 'trocken', 'halbtrocken', 'vegan', 'weiss', 'braun', 'steif',
+  'instant', 'mittelalt', 'alt', 'light', 'classic', 'creamy', 'crunchy', 'entoelt', 'selbstgemacht', 'kaltgepresst', 'zerstossen', 'roh',
+]);
+const STOP_FOLDED = new Set([...STOP_WORDS].map(foldText));
+
+/** Participles used after the noun: "gekocht", "gerebelt", "ungesüßt", "mariniert", "passiert". */
+const isParticiple = (w: string) => w.length >= 6 && !w.endsWith('blatt') && (/^(un)?ge[a-z]+t$/.test(w) || /iert$/.test(w));
+
+const isDescriptor = (w: string) => FORM_WORDS.has(w) || TRAILING_ADJECTIVES.has(w) || STOP_FOLDED.has(w) || isParticiple(w);
+
+/**
+ * The word that names the ingredient in a multi-word name, or undefined: cut at the first word of a trailing
+ * phrase, drop form, preparation and participle words, take the last word left ("rote Zwiebel" → "zwiebel",
+ * "Butter in Stücken" → "butter", "Pfeffer gemahlen" → "pfeffer"). English "x of y" names the ingredient after "of".
+ */
+export function headWord(words: string[]): string | undefined {
+  if (words.length < 2) return undefined;
+  const of = words.indexOf('of');
+  let part = of >= 0 ? words.slice(of + 1) : words;
+  const cut = part.findIndex((w, i) => i > 0 && PHRASE_STARTS.has(w));
+  if (cut > 0) part = part.slice(0, cut);
+  const rest = part.filter((w) => !isDescriptor(w));
+  return rest[rest.length - 1];
+}
+
 interface NameVariant {
   words: string[];
-  /** 3 = full name, 2 = last word of a multi-word name */
+  /** 3 = full name, 2 = head word of a multi-word name */
   weight: number;
 }
 
@@ -18,15 +60,18 @@ function variantsOf(names: string[]): NameVariant[] {
   const out: NameVariant[] = [];
   const seen = new Set<string>();
   for (const n of names) {
-    for (const key of [foldText(n), normalizeIngredientName(n)]) {
+    const folded = foldText(n);
+    for (const key of [folded, normalizeIngredientName(n)]) {
       if (key.length < 3 || seen.has(key)) continue;
       seen.add(key);
       const words = key.split(' ');
       out.push({ words, weight: 3 });
-      const last = words[words.length - 1]!;
-      if (words.length > 1 && last.length >= 5 && !seen.has(`last:${last}`)) {
-        seen.add(`last:${last}`);
-        out.push({ words: [last], weight: 2 });
+      // only from the full text: normalising removes "zum"/"in" and would hide the start of a trailing phrase
+      if (key !== folded) continue;
+      const head = headWord(words);
+      if (head && head.length >= 5 && !seen.has(head) && !seen.has(`head:${head}`)) {
+        seen.add(`head:${head}`);
+        out.push({ words: [head], weight: 2 });
       }
     }
   }
@@ -48,7 +93,8 @@ function wordScore(stepWord: string, name: string): number {
 
 /**
  * Returns the recipe ingredients that a step text mentions: by parsed name, catalog name or synonyms,
- * plural/inflected forms ("Zwiebeln"), the last word of multi-word names ("Zwiebel" for "rote Zwiebel")
+ * plural/inflected forms ("Zwiebeln"), the head word of multi-word names ("Zwiebel" for "rote Zwiebel", never
+ * a form or use word like "Stücken" in "Butter in Stücken", see {@link headWord})
  * and German compounds where the ingredient is head or tail ("Zwiebelwürfel", "Cherrytomaten").
  * When a word fits several ingredients, the most specific (best score, then longest name) wins.
  */

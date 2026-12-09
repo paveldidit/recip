@@ -182,6 +182,25 @@ describe('ingredientsForStep', () => {
     expect(names('Den Reiskocher einschalten.')).not.toContain('onion');
   });
 
+  it('does not use form or preparation words of synonyms as search terms', () => {
+    const list = ['30 g Butter', '2 Süßkartoffeln', '1 EL Olivenöl', '100 ml Weißwein', 'Pfeffer'].map((l) => buildIngredient(l, catalog));
+    // "butter in stücken" must not turn into the search term "stücken"
+    expect(names('Süßkartoffel schälen und in Stücke schneiden.', list)).toEqual(['sweet-potato']);
+    // "olivenöl zum braten", "weißwein zum ablöschen", "pfeffer gemahlen"
+    expect(names('Die Pfanne zum Braten vorbereiten.', list)).toEqual([]);
+    expect(names('Mit etwas Wasser ablöschen.', list)).toEqual([]);
+    expect(names('Die Nüsse grob gemahlen dazugeben.', list)).toEqual([]);
+    // the ingredient itself is still found
+    expect(names('Die Butter in Stücken unterheben.', list)).toEqual(['butter']);
+  });
+
+  it('keeps the head noun of multi-word names', () => {
+    const list = [buildIngredient('1 Butter in Stücken', catalog), { raw: '2 junge Möhren in Scheiben', name: 'junge Möhren in Scheiben' }];
+    expect(names('Die Butter schmelzen.', list)).toEqual(['butter']);
+    expect(ingredientsForStep('Die Möhren schälen.', list.slice(1), () => undefined)).toHaveLength(1);
+    expect(ingredientsForStep('Die Scheiben anbraten.', list.slice(1), () => undefined)).toHaveLength(0);
+  });
+
   it('falls back to the parsed name without catalog entry', () => {
     const custom: RecipeIngredient[] = [{ raw: '1 Pfirsichschorle', name: 'Quarkcreme' }];
     expect(ingredientsForStep('Die Quarkcreme verteilen.', custom, () => undefined)).toHaveLength(1);
