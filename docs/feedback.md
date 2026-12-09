@@ -14,10 +14,25 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Status:** offen
 - **Datum:** 2026-12-09
 - **Bereich:** Import / Rezeptquelle
-- **Beobachtung:** Beim Import eines Rezepts wurde der Titel nicht richtig erkannt.
-- **Material:** Screenshots vom Originalrezept und von der App folgen.
-- **Noch zu klären:** Quelle (Website) des Rezepts, erkannter Titel im Vergleich zum
-  Titel im Original.
+- **Bereich (genauer):** Import über „Screenshots importieren“, Schritt „Zeilen zuordnen“
+- **Beobachtung:** Der Titel steht im Originalscreenshot zweizeilig, in großer Schrift
+  direkt auf dem Foto. Die App erkennt beide Zeilen als „Titel“. Die erste Zeile ist
+  durch die Texterkennung verstümmelt (Buchstaben fehlen, einzelne Zeichen sind durch
+  falsche ersetzt), die zweite Zeile ist korrekt. Das Titelfeld enthält dadurch beide
+  Zeilen aneinandergehängt, mit dem Fehler am Anfang.
+- **Vermutete Ursache:** Heller Text auf einem unruhigen Foto wird schlecht erkannt.
+  Die Zeilen des Titels werden nicht zu einem Titel zusammengeführt.
+- **Weiteres aus demselben Screenshot:**
+  - Untertitel, Bewertungszeile („würden es wieder kochen“) und die Buttons der
+    Originalapp wurden richtig auf „Ignorieren“ gesetzt.
+  - Hinweis „In 5 Zeilen war ein Bruch nicht lesbar“: reciP setzt ½ ein. Im Original
+    stehen bei einigen Zutaten andere Brüche (z. B. ¼ bei Zitrone und Chiliflocken).
+    Die Mengen dieser Zeilen müssen von Hand korrigiert werden. Zu prüfen, ob die
+    kleine, hochgestellte Bruchschreibweise der Originalapp erkannt werden kann.
+- **Material:** Screenshots der Importansicht und des Originalrezepts (Titelbild,
+  Schrittansicht mit Zutaten pro Schritt) liegen dem Chat bei, nicht im Repository.
+- **Noch zu klären:** Ob es hilft, die Titelzeilen beim Import automatisch zu einem
+  Titel zusammenzufassen und bei unsicherer Erkennung zu markieren.
 
 ## 2. Bildauswahl: Zurückscrollen auf dem Bild nicht möglich
 
@@ -27,6 +42,20 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Beobachtung:** In der Bildauswahl für ein Rezept lässt sich auf dem Bild selbst
   nicht wieder nach oben scrollen. Man muss die Bildauswahl ganz verlassen, um
   zurückzukommen.
-- **Material:** Screenshots folgen.
-- **Noch zu klären:** Gerät und Browser, ob das Bild beim Scrollen die Geste
-  aufnimmt (z. B. Zoomen oder Verschieben statt Seiten-Scroll).
+- **Bereich (genauer):** Import über Screenshots, Schritt Bildzuschnitt (Auswahl 4:3 /
+  Frei, darunter „Kein Foto ausgewählt“ und „Rezept anlegen“)
+- **Beobachtung (Screenshot):** Der Zuschnittbereich zeigt den Screenshot des
+  Originalrezepts im Hochformat. Er füllt fast die ganze Bildschirmhöhe aus. Die Seite
+  ist nach unten gescrollt, die Auswahl der Bilder liegt oben außerhalb des Bildes.
+  Wischt man auf dem Bild nach unten, bewegt sich die Seite nicht. Zurück nach oben
+  kommt man nur über den Rand neben dem Bild oder indem man die Ansicht verlässt.
+- **Vermutete Ursache:** Der Zuschnittbereich fängt die Wischgeste ab (Ziehen des
+  Ausschnitts), und lässt sie nicht an die Seite weiter.
+- **Weiteres aus demselben Screenshot:**
+  - Das Bild ist ein kompletter Screenshot mit Statusleiste und Bedienelementen der
+    Originalapp, nicht nur das Rezeptfoto. Der Ausschnitt muss selbst auf das Foto
+    gelegt werden.
+  - „Kein Foto ausgewählt“ steht unter dem Bild, obwohl der Zuschnittrahmen sichtbar
+    ist. Unklar, ob der Rahmen erst bestätigt werden muss.
+- **Material:** Screenshot der Bildauswahl liegt dem Chat bei, nicht im Repository.
+- **Noch zu klären:** Gerät und Browser (vermutlich Handy, Hochformat).
