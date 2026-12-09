@@ -143,6 +143,12 @@ export const importTexts = {
     },
   },
 
+  clipboard: {
+    paste: 'Aus Zwischenablage einfügen',
+    empty: 'In der Zwischenablage ist kein Bild.',
+    denied: 'reciP darf die Zwischenablage nicht lesen. Erlaubt den Zugriff in den Browser-Einstellungen oder wählt den Screenshot als Datei.',
+  },
+
   screenshot: {
     title: 'Screenshots importieren',
     intro: 'Wählt die Screenshots eines Rezepts. Der Text wird auf eurem Gerät erkannt – nichts wird hochgeladen.',

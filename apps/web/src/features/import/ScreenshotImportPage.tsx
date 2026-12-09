@@ -12,6 +12,8 @@ import { Badge, Button, Chip, IconButton, Page, PageHeader, Stepper, TextArea, T
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
 import { CropTool, type PickedImage } from './components/CropTool';
+import { PasteImagesButton } from './components/PasteImagesButton';
+import { usePastedImages } from '../../services/clipboard';
 
 type Step = 'pick' | 'ocr' | 'ai' | 'assign';
 
@@ -55,7 +57,9 @@ export default function ScreenshotImportPage() {
     [],
   );
 
-  function addFiles(list: FileList | null) {
+  usePastedImages((files) => addFiles(files), step === 'pick');
+
+  function addFiles(list: FileList | File[] | null) {
     if (!list?.length) return;
     const added = Array.from(list)
       .filter((f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|heic)$/i.test(f.name))
@@ -160,14 +164,17 @@ export default function ScreenshotImportPage() {
           <input ref={input} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => addFiles(e.target.files)} />
 
           {images.length === 0 ? (
-            <button
-              type="button"
-              onClick={() => input.current?.click()}
-              className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border bg-surface text-accent-strong"
-            >
-              <ImagePlus size={32} aria-hidden />
-              <span className="font-bold">{t.import.screenshot.pick}</span>
-            </button>
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => input.current?.click()}
+                className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border bg-surface text-accent-strong"
+              >
+                <ImagePlus size={32} aria-hidden />
+                <span className="font-bold">{t.import.screenshot.pick}</span>
+              </button>
+              <PasteImagesButton block onImages={addFiles} />
+            </div>
           ) : (
             <>
               <div>
@@ -185,9 +192,12 @@ export default function ScreenshotImportPage() {
                   </li>
                 ))}
               </ul>
-              <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
-                {t.import.screenshot.addMore}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" icon={ImagePlus} onClick={() => input.current?.click()}>
+                  {t.import.screenshot.addMore}
+                </Button>
+                <PasteImagesButton onImages={addFiles} />
+              </div>
               {canAi && (
                 <div className="space-y-2 rounded-card bg-accent-soft p-4">
                   <Button size="lg" block icon={Sparkles} onClick={() => void recognizeWithAi()}>
