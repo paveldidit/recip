@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { isGroupHeader, parseIngredientLine, parseNumber, type ParsedIngredient } from '../src';
+import { findUnit, isGroupHeader, parseIngredientLine, parseNumber, type ParsedIngredient } from '../src';
+
+const findUnitId = (t: string) => findUnit(t)?.id;
 
 type Expected = Omit<ParsedIngredient, 'raw'>;
 
@@ -151,6 +153,22 @@ describe('parseNumber', () => {
   it('rejects garbage', () => {
     expect(parseNumber('abc')).toBeUndefined();
     expect(parseNumber('1/0')).toBeUndefined();
+  });
+});
+
+describe('U17 parsing', () => {
+  it('knows the German Pfund (500 g)', () => {
+    expect(parse('1/2 Pfund Zucker', 'de')).toMatchObject({ name: 'Zucker' });
+    expect(findUnitId('Pfund')).toBe('Pfund');
+  });
+  it('moves the purpose of an ingredient into the note', () => {
+    expect(parse('etwas Puderzucker zum bestäuben', 'de')).toEqual({ name: 'Puderzucker', note: 'zum bestäuben' });
+    expect(parse('Butter für die Form', 'de')).toEqual({ name: 'Butter', note: 'für die Form' });
+  });
+  it('treats "Für den Belag" as a heading without colon', () => {
+    expect(isGroupHeader('Für den Belag')).toBe('Für den Belag');
+    expect(isGroupHeader('For the sauce')).toBe('For the sauce');
+    expect(isGroupHeader('Butter für die Form')).toBeUndefined();
   });
 });
 

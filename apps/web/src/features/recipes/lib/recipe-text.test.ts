@@ -13,6 +13,9 @@ describe('recipe text parsing', () => {
     expect(isGroupHeader('Für den Teig:')).toBe(true);
     expect(isGroupHeader('2 EL Öl:')).toBe(false);
     expect(isGroupHeader('Mehl')).toBe(false);
+    expect(isGroupHeader('Für den Belag')).toBe(true);
+    expect(isGroupHeader('Butter für die Form')).toBe(false);
+    expect(parseIngredientText('Für den Belag\n200 g Feta', catalog)[0]).toMatchObject({ group: 'Für den Belag', name: 'Feta', amount: 200 });
   });
 
   it('parses ingredient lines with groups and matches the catalog', () => {

@@ -53,6 +53,7 @@ export function ShoppingSheet({ open, onClose, recipe, servings }: { open: boole
           recipeId: recipe.id,
           ...(scaled.ingredientId ? { ingredientId: scaled.ingredientId } : {}),
           ...(scaled.amount !== undefined ? { amount: scaled.amount } : {}),
+          ...(scaled.amount !== undefined && scaled.amountMax !== undefined ? { amountMax: scaled.amountMax } : {}),
           ...(scaled.unit ? { unit: scaled.unit } : {}),
         };
       });

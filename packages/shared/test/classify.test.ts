@@ -240,4 +240,10 @@ describe('ingredientsForStep', () => {
     const custom: RecipeIngredient[] = [{ raw: '1 Pfirsichschorle', name: 'Quarkcreme' }];
     expect(ingredientsForStep('Die Quarkcreme verteilen.', custom, () => undefined)).toHaveLength(1);
   });
+
+  it('does not take a staple from the end of a compound (U19)', () => {
+    const list = ['100 g Zucker', '2 Eier'].map((l) => buildIngredient(l, catalog));
+    expect(ingredientsForStep('Mit Puderzucker bestäuben.', list, (id) => catalog.get(id))).toEqual([]);
+    expect(ingredientsForStep('Zucker und Eier verrühren.', list, (id) => catalog.get(id))).toHaveLength(2);
+  });
 });

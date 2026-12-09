@@ -57,5 +57,7 @@ export const units: UnitConfig[] = [
   { id: 'pint', kind: 'volume', factor: 473.176, label: { one: 'pint', many: 'pints' }, aliases: ['pint', 'pints', 'pt'], metric: false },
   { id: 'quart', kind: 'volume', factor: 946.353, label: { one: 'quart', many: 'quarts' }, aliases: ['quart', 'quarts', 'qt'], metric: false },
   { id: 'oz', kind: 'mass', factor: 28.3495, label: { one: 'oz', many: 'oz' }, aliases: ['oz', 'oz.', 'ounce', 'ounces'], metric: false },
+  // German pound = 500 g ("1/2 Pfund Zucker"), converted to g like other non-metric units
+  { id: 'Pfund', kind: 'mass', factor: 500, label: { one: 'Pfund', many: 'Pfund' }, aliases: ['pfund', 'pfd', 'pfd.'], metric: false },
   { id: 'lb', kind: 'mass', factor: 453.592, label: { one: 'lb', many: 'lb' }, aliases: ['lb', 'lb.', 'lbs', 'lbs.', 'pound', 'pounds'], metric: false },
 ];

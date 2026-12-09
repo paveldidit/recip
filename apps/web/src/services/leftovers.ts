@@ -42,6 +42,7 @@ export async function addMissingToShopping(match: Pick<LeftoverResult, 'recipe' 
       ingredientId: ing.ingredientId,
       recipeId: match.recipe.id,
       ...(ing.amount !== undefined ? { amount: ing.amount } : {}),
+      ...(ing.amount !== undefined && ing.amountMax !== undefined ? { amountMax: ing.amountMax } : {}),
       ...(ing.unit ? { unit: ing.unit } : {}),
     });
   }

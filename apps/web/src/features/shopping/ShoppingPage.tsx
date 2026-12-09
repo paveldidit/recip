@@ -194,7 +194,7 @@ function ListRow({
   const suppressClick = useRef(false);
 
   const offset = drag ?? (revealed ? -REVEAL : 0);
-  const quantity = formatQuantity({ ...(row.amount !== undefined ? { amount: row.amount } : {}), ...(row.unit ? { unit: row.unit } : {}) });
+  const quantity = formatQuantity({ ...(row.amount !== undefined ? { amount: row.amount } : {}), ...(row.amountMax !== undefined ? { amountMax: row.amountMax } : {}), ...(row.unit ? { unit: row.unit } : {}) });
 
   const cancelLongPress = () => {
     window.clearTimeout(longPress.current);

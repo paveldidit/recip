@@ -11,6 +11,7 @@ export interface ShoppingRow {
   text: string;
   ingredientId?: string;
   amount?: number;
+  amountMax?: number;
   unit?: string;
   itemIds: string[];
   recipeIds: string[];
@@ -44,6 +45,7 @@ export function aggregateShopping(items: ShoppingItem[]): ShoppingRow[] {
       };
       if (item.ingredientId) r.ingredientId = item.ingredientId;
       if (item.amount !== undefined) r.amount = item.amount;
+      if (item.amount !== undefined && item.amountMax !== undefined) r.amountMax = item.amountMax;
       if (item.unit) r.unit = item.unit;
       rows.push(r);
       continue;
@@ -51,23 +53,30 @@ export function aggregateShopping(items: ShoppingItem[]): ShoppingRow[] {
     row.itemIds.push(item.id);
     for (const rid of item.recipeIds ?? []) if (!row.recipeIds.includes(rid)) row.recipeIds.push(rid);
     if (row.amount !== undefined && item.amount !== undefined) {
+      // ranges: lower and upper values are summed separately ("2–3" + "1" = "3–4")
+      const ranged = row.amountMax !== undefined || item.amountMax !== undefined;
+      const rowMax = row.amountMax ?? row.amount;
+      const itemMax = item.amountMax ?? item.amount;
       const ru = getUnit(row.unit);
       const iu = getUnit(item.unit);
+      let min: number;
+      let max: number;
+      let unit = row.unit;
       if (row.unit === item.unit || !ru?.factor || !iu?.factor) {
-        row.amount = roundSum(row.amount + item.amount);
-        if (row.unit === 'g' || row.unit === 'ml') {
-          const n = normalizeMetric({ amount: row.amount, unit: row.unit });
-          row.amount = n.amount;
-          row.unit = n.unit;
-        }
+        min = row.amount + item.amount;
+        max = rowMax + itemMax;
       } else {
         // sum in base unit (g / ml), then normalise
-        const base = ru.kind === 'mass' ? 'g' : 'ml';
-        const sum = (convertAmount(row.amount, row.unit!, base) ?? 0) + (convertAmount(item.amount, item.unit!, base) ?? 0);
-        const n = normalizeMetric({ amount: sum, unit: base });
-        row.amount = n.amount === undefined ? undefined : roundSum(n.amount);
-        row.unit = n.unit;
+        unit = ru.kind === 'mass' ? 'g' : 'ml';
+        const toBase = (n: number, u: string | undefined) => convertAmount(n, u!, unit!) ?? 0;
+        min = toBase(row.amount, row.unit) + toBase(item.amount, item.unit);
+        max = toBase(rowMax, row.unit) + toBase(itemMax, item.unit);
       }
+      const n = unit === 'g' || unit === 'ml' ? normalizeMetric({ amount: min, ...(ranged ? { amountMax: max } : {}), unit }) : { amount: min, amountMax: max, unit };
+      row.amount = n.amount === undefined ? undefined : roundSum(n.amount);
+      if (ranged && n.amountMax !== undefined) row.amountMax = roundSum(n.amountMax);
+      else delete row.amountMax;
+      if (n.unit) row.unit = n.unit;
     }
   }
   return rows.sort((a, b) => Number(a.checked) - Number(b.checked));

@@ -1,10 +1,15 @@
-import { buildIngredient, normalizeTags, splitCombinedLine, type ImportedRecipe, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
+import { buildIngredient, isGroupHeader as sharedGroupHeader, normalizeTags, splitCombinedLine, type ImportedRecipe, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
 
-/** "Für den Teig:" – a short line ending with a colon and no leading amount. */
+/**
+ * "Für den Teig:" – a short line ending with a colon and no leading amount, or a
+ * heading without colon like "Für den Belag" (U17).
+ */
 export function isGroupHeader(line: string): boolean {
   const l = line.trim();
-  return l.length > 1 && l.length <= 60 && l.endsWith(':') && !/^\d/.test(l);
+  return (l.length > 1 && l.length <= 60 && l.endsWith(':') && !/^\d/.test(l)) || !!sharedGroupHeader(l);
 }
+
+const groupName = (l: string) => l.replace(/:\s*$/, '').trim();
 
 /**
  * Parses the ingredient textarea: one ingredient per line, group headers
@@ -17,7 +22,7 @@ export function parseIngredientText(text: string, catalog: IngredientCatalog, la
     const l = line.trim();
     if (!l) continue;
     if (isGroupHeader(l)) {
-      group = l.slice(0, -1).trim();
+      group = groupName(l);
       continue;
     }
     for (const part of splitCombinedLine(l, catalog)) {
@@ -87,7 +92,7 @@ export function textToImportedLines(text: string): ImportedRecipe['ingredients']
   for (const line of text.split(/\r?\n/)) {
     const l = line.trim();
     if (!l) continue;
-    if (isGroupHeader(l)) group = l.slice(0, -1).trim();
+    if (isGroupHeader(l)) group = groupName(l);
     else out.push({ text: l, ...(group ? { group } : {}) });
   }
   return out;
