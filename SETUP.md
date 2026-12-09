@@ -10,7 +10,7 @@ durch, danach läuft alles von selbst. Plane insgesamt etwa 45 Minuten ein.
 - optional einen kleinen kostenlosen Import-Dienst bei Cloudflare, mit dem ihr Rezepte per Link importieren könnt,
 - optional KI-Funktionen (kostenpflichtig pro Anfrage, siehe 6.5).
 
-Alles ist kostenlos. Ohne Schritt 3–5 funktioniert die App trotzdem, aber nur auf einem Gerät;
+Bis auf die optionale KI ist alles kostenlos. Ohne Schritt 3–5 funktioniert die App trotzdem, aber nur auf einem Gerät;
 ohne Schritt 6 klappt der Import per Link nicht (manuell eingeben und Screenshots gehen immer).
 
 > **Wichtig:** Der Token (Schritt 4) und der Import-Schlüssel (Schritt 6) sind wie Passwörter.
@@ -29,7 +29,7 @@ ohne Schritt 6 klappt der Import per Link nicht (manuell eingeben und Screenshot
 6. [Import-Dienst bei Cloudflare einrichten](#6-import-dienst-bei-cloudflare-einrichten)
 7. [Zweites Handy per QR-Code verbinden](#7-zweites-handy-per-qr-code-verbinden)
 8. [KptnCook-Favoriten übernehmen](#8-kptncook-favoriten-übernehmen)
-9. [Token erneuern](#token-erneuern)
+9. [Token erneuern](#9-token-erneuern)
 10. [Updates, Sicherung und Hilfe](#10-updates-sicherung-und-hilfe)
 
 ---
@@ -81,7 +81,7 @@ Token für beide Handys. Deine Freundin bzw. dein Freund braucht **kein** eigene
 3. **Generate new token** klicken.
 4. **Token name:** z. B. `reciP Handys`.
 5. **Expiration:** **Custom** und ein Datum in ca. einem Jahr wählen (länger geht meist nicht).
-   Trage dir das Datum in den Kalender ein – dann erneuerst du den Token (siehe [Token erneuern](#token-erneuern)).
+   Trage dir das Datum in den Kalender ein – dann erneuerst du den Token (siehe [Token erneuern](#9-token-erneuern)).
 6. **Repository access:** **Only select repositories** → `recip-data` auswählen.
 7. **Permissions** → **Repository permissions** → bei **Contents** auf **Read and write** stellen.
    (**Metadata: Read-only** wird automatisch mit ausgewählt – das ist richtig. Sonst nichts ändern.)
@@ -182,7 +182,8 @@ Mit einem eigenen Schlüssel für Claude (die KI von Anthropic) bekommt reciP zu
 - **Rezeptideen von der KI** bei „Was muss weg?“,
 - **Ersatz finden** im Rezept (Menü „…“), wenn eine Zutat fehlt.
 
-Ohne Schlüssel bleiben diese Knöpfe einfach unsichtbar. **Kosten:** Anthropic rechnet pro Anfrage ab,
+Ohne Schlüssel bleiben diese Knöpfe einfach unsichtbar – die Texterkennung aus Screenshots funktioniert
+auch ohne KI, direkt auf dem Handy. Am besten erst einmal ohne KI ausprobieren. **Kosten:** Anthropic rechnet pro Anfrage ab,
 meist wenige Cent (ein Screenshot-Rezept etwa 5–15 Cent, ein Ersatz-Vorschlag unter 1 Cent). Der Import-Dienst erlaubt höchstens
 10 KI-Anfragen pro Minute.
 
@@ -259,7 +260,7 @@ Die Datei bitte **nicht** ins Code-Repository legen.
 Alle importierten Rezepte landen zuerst im **Import-Posteingang** (**Mehr → Import-Posteingang**).
 Mit **Alle ohne Auffälligkeiten übernehmen** übernimmst du alle unproblematischen Rezepte mit einem Tipp; die übrigen öffnest du einzeln, prüfst sie und tippst auf **Übernehmen**.
 
-## Token erneuern
+## 9. Token erneuern
 
 Wenn reciP meldet „Der Zugangsschlüssel (Token) ist abgelaufen oder ungültig“:
 
@@ -279,4 +280,6 @@ sobald der neue Token eingetragen ist.
 - **„Bitte App aktualisieren“:** Das andere Handy hat schon eine neuere Version. Die App neu laden (ggf. schließen und wieder öffnen).
 - **Sicherung:** **Mehr → Einstellungen → Daten sichern → Exportieren** speichert alle Daten als Datei. Mit **Importieren** kannst du sie wiederherstellen. Zusätzlich ist das private Daten-Repository selbst eine Sicherung mit kompletter Versionsgeschichte.
 - **Speicher:** Unter **Einstellungen → Speicher** siehst du, wie viel Platz reciP belegt, und kannst alle Bilder offline verfügbar machen.
-- **Kosten:** GitHub (privates Repository, Pages, Actions) und Cloudflare Workers sind im kostenlosen Umfang mehr als ausreichend.
+- **Kosten:** GitHub (privates Repository, Pages, Actions) und Cloudflare Workers sind im kostenlosen Umfang mehr als ausreichend. Kosten entstehen nur, wenn ihr die KI (6.5) einschaltet.
+- **Termine im Kalender:** das Ablaufdatum des GitHub-Tokens (Schritt 4) und – falls du in 6.2 „1 year“ gewählt hast – des Cloudflare-Tokens. Läuft der Cloudflare-Token ab, funktioniert der Import-Dienst weiter; nur neue Versionen des Dienstes werden dann nicht mehr veröffentlicht (neuen Token erstellen und das Secret `CLOUDFLARE_API_TOKEN` ersetzen).
+- **Ab und zu sichern:** z. B. einmal im Monat **Exportieren** und die Datei an einem sicheren Ort ablegen (nicht im Code-Repository).
