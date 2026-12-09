@@ -114,3 +114,36 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
     (siehe Eintrag 4)?
 - **Mögliche Umsetzung:** Zuerst nur die Benennung ändern, z. B. „Fotos und Screenshots“,
   und mit echten Kochbuchseiten ausprobieren, bevor die Erkennung erweitert wird.
+
+## 6. Startseite: „+“ öffnet nur eine Auswahl, direkte Schaltflächen gewünscht
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** Startseite, Kopfzeile oben rechts
+- **Beobachtung:** Oben rechts gibt es zwei Schaltflächen: Ansicht ändern und „+“. Das
+  „+“ öffnet ein Blatt „Rezept hinzufügen“ mit „Importieren“ und „Neues Rezept“. Es
+  braucht also zwei Schritte, bis man ein Rezept anlegt oder importiert.
+- **Wunsch:** Das Blatt entfällt. Oben rechts stehen stattdessen drei Schaltflächen
+  nebeneinander: Ansicht ändern, Neues Rezept, Rezept importieren. Jede mit
+  Symbol und `aria-label`, damit sie eindeutig und gut treffbar bleiben.
+- **Zu prüfen:** Ob drei Schaltflächen neben der Begrüßung auf dem Pixel 9 genug Platz
+  haben (Kopfzeile mit Name „reciP“ und Begrüßung). Ob das Blatt an anderer Stelle
+  (z. B. leere Startseite) ebenfalls genutzt wird.
+- **Material:** Screenshot mit geöffnetem Blatt liegt dem Chat bei.
+
+## 7. Weißer Balken am unteren Bildschirmrand
+
+- **Status:** offen (wurde schon einmal als behoben angesehen)
+- **Datum:** 2026-12-09
+- **Bereich:** gesamte App, installierte Version auf dem Startbildschirm
+- **Beobachtung:** Unter der App ist ein weißer Balken sichtbar, in dem nur die
+  Navigationsgeste des Handys liegt. Er tritt in allen Ansichten auf (Startseite,
+  Import, Zuschnitt, Tastatur ist nicht betroffen). Die dunkle App endet oberhalb davon.
+- **Vermutete Ursache:** Der Bereich hinter der Systemleiste unten hat keine
+  Hintergrundfarbe der App. Möglich sind eine nicht bis an den Rand reichende
+  Fläche (`viewport-fit=cover` ist gesetzt, die Navigationsleiste verwendet aber
+  `safe-area-inset-bottom`) oder eine installierte alte Version der App mit anderen
+  Manifest-Werten (`background_color`, `theme_color`). Nicht geprüft.
+- **Zu klären:** Ob der Balken nach Neuinstallation der App vom Startbildschirm
+  verschwindet. Das unterscheidet Manifest-Cache von einem Fehler im Layout.
+- **Material:** Der Balken ist auf allen Screenshots dieser Sitzung sichtbar.
