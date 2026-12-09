@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, Pause, Play, Timer as TimerIcon, UtensilsCrossed, X } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { detectTimers, ingredientsForStep, type Recipe, type TimerMatch } from '@recip/shared';
-import { fmt, t } from '../../../i18n';
+import { fmt, plural, t } from '../../../i18n';
 import { useCatalog, useIngredientNamer } from '../../../services/catalog';
 import { addNote, markCooked, rateRecipe, useRecipe } from '../../../services/recipes';
 import { useLocalSetting } from '../../../services/settings';
@@ -144,14 +144,14 @@ function Cooking({ recipe }: { recipe: Recipe }) {
   };
 
   return (
-    <main className="safe-top mx-auto flex min-h-dvh max-w-2xl flex-col bg-bg">
+    <main className="safe-top mx-auto flex h-dvh max-w-2xl flex-col bg-bg">
       <header className="px-4 pt-3">
         <div className="flex items-center gap-3">
           <IconButton icon={X} label={t.cook.close} variant="secondary" onClick={close} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold">{recipe.title}</p>
             <p className="meta" aria-live="polite">
-              {finished ? t.common.done : fmt(t.cook.stepOf, { n: step + 1, total })} · {fmt(t.cook.servingsLine, { n: servings })}
+              {finished ? t.common.done : fmt(t.cook.stepOf, { n: step + 1, total })} · {plural(t.cook.servingsLine, servings)}
             </p>
           </div>
         </div>
@@ -168,13 +168,13 @@ function Cooking({ recipe }: { recipe: Recipe }) {
       </header>
 
       {timers.length > 0 && (
-        <section aria-label={t.cook.timers} className="mt-3 flex gap-2 overflow-x-auto px-4 no-scrollbar">
+        <section aria-label={t.cook.timers} className="mt-3 flex flex-wrap gap-2 px-4">
           {timers.map((tm) => {
             const left = remainingMs(tm, now);
             const done = tm.state === 'done';
             return (
-              <div key={tm.id} className={cx('flex shrink-0 items-center gap-1 rounded-control py-1 pr-1 pl-3', done ? 'bg-highlight text-on-highlight' : 'bg-accent-soft text-accent-strong')}>
-                <div className="leading-tight">
+              <div key={tm.id} className={cx('flex min-w-0 grow basis-56 items-center gap-1 rounded-control py-1 pr-1 pl-3', done ? 'bg-highlight text-on-highlight' : 'bg-accent-soft text-accent-strong')}>
+                <div className="min-w-0 flex-1 leading-tight">
                   <p className="text-lg font-extrabold tabular-nums" role="timer">
                     {done ? t.cook.timerDone : formatClock(left)}
                   </p>
@@ -196,7 +196,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
       )}
       {timers.some((x) => x.state === 'running') && isIOS() && <p className="meta mt-2 px-4">{t.cook.iosHint}</p>}
 
-      <div className="flex-1 overflow-y-auto px-5 pt-6 pb-4" onTouchStart={(e) => { const c = e.touches[0]; if (c) touch.current = { x: c.clientX, y: c.clientY }; }} onTouchEnd={onTouchEnd}>
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-4" onTouchStart={(e) => { const c = e.touches[0]; if (c) touch.current = { x: c.clientX, y: c.clientY }; }} onTouchEnd={onTouchEnd}>
         {total === 0 ? (
           <EmptyState icon={UtensilsCrossed} title={t.cook.noSteps} />
         ) : finished ? (

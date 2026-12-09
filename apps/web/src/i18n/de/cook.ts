@@ -27,5 +27,5 @@ export const cook = {
   finishMark: 'Als gekocht markieren',
   finishSkip: 'Ohne Eintrag schließen',
   finishSaved: 'Als gekocht eingetragen',
-  servingsLine: 'Für {n} Portionen',
+  servingsLine: { one: 'Für {n} Portion', many: 'Für {n} Portionen' },
 };

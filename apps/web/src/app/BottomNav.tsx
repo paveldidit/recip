@@ -5,7 +5,8 @@ import { useKeyboardOpen } from './keyboard';
 import { isNavActive, navItems } from './nav';
 
 /**
- * Floating dark navigation bar, icons only (with aria-labels). Generated from feature manifests.
+ * Floating dark navigation bar, icon with a short word below (U33). Generated from feature manifests.
+ * Sizes are in pixels, so all five items fit on 360 px even with large system text (U21).
  * Hidden while the on-screen keyboard is open, so it does not sit on top of the form (`visibility` only:
  * the page keeps its bottom padding and nothing else moves).
  */
@@ -22,22 +23,22 @@ export function BottomNav() {
       className={cx('fixed inset-x-3 z-40 mx-auto max-w-md', keyboard && 'invisible')}
       style={{ bottom: 'max(env(safe-area-inset-bottom), 12px)' }}
     >
-      <ul className="flex h-16 items-center justify-around rounded-nav bg-nav px-2 shadow-xl shadow-black/15">
+      <ul className="flex h-[68px] items-center justify-around gap-1 rounded-nav bg-nav px-2 shadow-xl shadow-black/15">
         {items.map((item) => {
           const active = isNavActive(item, pathname);
           const Icon = item.icon;
           return (
-            <li key={item.path}>
+            <li key={item.path} className="min-w-0 flex-1">
               <Link
                 to={item.path}
-                aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'flex h-12 w-12 items-center justify-center rounded-control transition',
+                  'flex h-[56px] w-full flex-col items-center justify-center gap-[2px] rounded-control transition',
                   active ? 'bg-accent text-on-accent' : 'text-nav-inactive',
                 )}
               >
-                <Icon size={24} strokeWidth={2} aria-hidden />
+                <Icon size={22} strokeWidth={2} aria-hidden />
+                <span className="max-w-full truncate text-[12px] leading-[14px] font-semibold">{item.label}</span>
               </Link>
             </li>
           );

@@ -27,7 +27,7 @@ const pairs: [keyof BrandColors | 'white', keyof BrandColors, number][] = [
   ['danger', 'dangerSoft', 4.5],
   ['warning', 'warningSoft', 4.5],
   ['white', 'nav', 4.5],
-  ['navInactive', 'nav', 3],
+  ['navInactive', 'nav', 4.5],
   ['bg', 'danger', 4.5],
 ];
 

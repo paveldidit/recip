@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, ImagePlus, Sparkles, Trash2, TriangleAlert } from 'lucide-react';
-import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   carryOverIngredients,
   deriveDietInfo,
@@ -23,7 +23,7 @@ import { BottomBar } from '../../../ui/BottomBar';
 import { Select } from '../../../ui/Select';
 import { Button, Chip, ConfirmDialog, EmptyState, Page, PageHeader, RecipeImage, Section, TextArea, TextField, toast } from '../../../ui';
 import { IngredientPreview } from '../components/IngredientEditor';
-import { importedToText, ingredientsToText, isValidUrl, parseIngredientText, parseSteps, parseTags, textToImportedLines } from '../lib/recipe-text';
+import { importedToText, ingredientsToText, isValidUrl, parseIngredientText, parseMinutesText, parseServingsText, parseSteps, parseTags, textToImportedLines } from '../lib/recipe-text';
 
 interface FormState {
   title: string;
@@ -65,11 +65,7 @@ function initialForm(r: Recipe | null): FormState {
   };
 }
 
-const parseMinutes = (s: string): number | null | undefined => {
-  if (!s.trim()) return undefined;
-  const n = Number(s.replace(',', '.'));
-  return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
-};
+const parseMinutes = parseMinutesText;
 
 export default function RecipeEditPage() {
   const { id } = useParams();
@@ -89,6 +85,7 @@ export default function RecipeEditPage() {
 
 function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: IngredientCatalog }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const review = params.get('review') === '1';
   const cuisines = useCuisines();
@@ -168,7 +165,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
       steps: parseSteps(form.stepsText),
       extractor: existing?.sourceUrl ? 'url' : 'ocr',
       ...(form.description.trim() ? { description: form.description.trim() } : {}),
-      ...(Number(form.servings) > 0 ? { servings: Number(form.servings) } : {}),
+      ...((parseServingsText(form.servings) ?? 0) > 0 ? { servings: parseServingsText(form.servings)! } : {}),
       ...(parseMinutes(form.prepTime) ? { prepTimeMin: parseMinutes(form.prepTime)! } : {}),
       ...(parseMinutes(form.totalTime) ? { totalTimeMin: parseMinutes(form.totalTime)! } : {}),
     };
@@ -199,8 +196,9 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   const validate = (): Record<string, string> => {
     const e: Record<string, string> = {};
     if (!form.title.trim()) e.title = t.recipes.errTitle;
-    const servings = Number(form.servings.replace(',', '.'));
-    if (!Number.isFinite(servings) || servings < 1) e.servings = t.recipes.errServings;
+    const servings = parseServingsText(form.servings);
+    if (servings == null) e.servings = t.recipes.errServings;
+    else if (servings < 1) e.servings = t.recipes.errServingsMin;
     if (parseMinutes(form.prepTime) === null) e.prepTime = t.recipes.errTime;
     if (parseMinutes(form.totalTime) === null) e.totalTime = t.recipes.errTime;
     if (ingredients.length === 0) e.ingredientsText = t.recipes.errIngredients;
@@ -216,7 +214,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
       id: recipeId,
       title: form.title.trim(),
       language: form.language,
-      servings: Math.round(Number(form.servings.replace(',', '.'))),
+      servings: Math.round(parseServingsText(form.servings) ?? 1),
       ingredients,
       steps: parseSteps(form.stepsText),
       diet: form.dietManual ? form.diet : derivedDiet,
@@ -267,7 +265,9 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
       await discardUnused([saved.image, saved.imageThumb]);
       toast(review ? t.recipes.reviewAccepted : t.recipes.saved);
       leaving.current = true;
-      navigate(`/recipes/${saved.id}`, { replace: true });
+      // opened from the recipe page: go back to it, so "Zurück" does not show it twice (U26)
+      if ((location.state as { fromDetail?: boolean } | null)?.fromDetail) navigate(-1);
+      else navigate(`/recipes/${saved.id}`, { replace: true });
     } catch {
       toast(t.recipes.saveFailed, { tone: 'error' });
       setBusy(false);
@@ -339,7 +339,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
               recipe={{ id: recipeId, title: form.title, cuisine: form.cuisine, ...(img ? { image: img.image, imageThumb: img.imageThumb, imagePlaceholder: img.imagePlaceholder } : {}) }}
               className="h-24 w-24 shrink-0"
             />
-            <div className="flex flex-col gap-2">
+            <div className="flex min-w-0 flex-col gap-2">
               <Button type="button" variant="secondary" size="sm" icon={Camera} disabled={busy} onClick={() => cameraRef.current?.click()}>
                 {t.recipes.imageCamera}
               </Button>

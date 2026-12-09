@@ -59,6 +59,8 @@ const NO_AMOUNT_PHRASES = new RegExp(
 );
 const OPTIONAL_RE = /(?:^|[\s,;(–-])(?:\(?\s*optional\s*\)?|evtl\.?|eventuell|if\s+desired|nach\s+wunsch|wenn\s+gewünscht|wenn\s+gewuenscht)(?=$|[\s,;.)])/i;
 const VAGUE_LEAD = /^(?:etwas|ein\s+wenig|ein\s+bisschen|ein\s+paar|einige|einen\s+schuss|a\s+little|a\s+few|a\s+bit\s+of|some|a\s+splash\s+of)\s+/i;
+/** What an ingredient is for, at the end of the line: "Puderzucker zum Bestäuben", "Butter für die Form". */
+const PURPOSE_TAIL = /\s+((?:zum|zur|für\s+(?:die|den|das))\s+\p{L}+(?:\s+\p{L}+)?)\s*$/iu;
 const APPROX_LEAD = /^(?:ca\.?|circa|etwa|ungefähr|about|approx\.?|approximately|around)\s+/i;
 
 interface Measure {
@@ -138,6 +140,13 @@ export function parseIngredientLine(line: string, opts: { language?: 'de' | 'en'
     const phrase = np[0].replace(/^[\s,;(]+/, '').replace(/\)$/, '').trim();
     notes.push(/^n\.\s?b\.$/i.test(phrase) ? 'nach belieben' : phrase.toLowerCase());
     rest = rest.replace(NO_AMOUNT_PHRASES, ' ').replace(/\s+/g, ' ').trim().replace(/^[,;\s]+|[,;\s]+$/g, '');
+  }
+
+  // only without a comma note ("2 EL Öl, plus extra zum Braten" keeps its note as written)
+  const purpose = rest.includes(',') ? null : PURPOSE_TAIL.exec(rest);
+  if (purpose) {
+    notes.push(purpose[1]!);
+    rest = rest.slice(0, purpose.index).trim();
   }
 
   rest = rest.replace(APPROX_LEAD, '');
@@ -282,7 +291,9 @@ export function isGroupHeader(line: string): string | undefined {
   if (md) t = md[1]!.trim();
   const colon = /:\s*$/.test(t);
   t = t.replace(/[:\s*_]+$/, '').replace(/^[-–•]\s*/, '').trim();
-  if (!t || !marked && !colon) return undefined;
+  // "Für den Belag", "For the sauce" are headings even without colon
+  const forThe = /^(?:für\s+(?:den|die|das)|for\s+the)\s+\p{L}[\p{L}-]*(?:\s+\p{L}[\p{L}-]*)?$/iu.test(t);
+  if (!t || (!marked && !colon && !forThe)) return undefined;
   if (/\d/.test(t) || /,/.test(t) || t.split(/\s+/).length > 6) return undefined;
   if (HEADER_WORDS_IGNORED.test(t)) return undefined;
   return t;

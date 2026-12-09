@@ -32,6 +32,20 @@ export function extractUrls(text: string): string[] {
   });
 }
 
+/**
+ * The first link in pasted text, as https URL: "Schau mal https://…", "www.example.org/x"
+ * inside a sentence, or a bare "example.org/rezept". Undefined when there is none.
+ */
+export function findUrl(text: string): string | undefined {
+  const t = text.trim();
+  const http = extractUrls(t)[0];
+  if (http) return http;
+  const www = t.match(/(?:^|[\s(<"'])(www\.[\w-]+(?:\.[\w-]+)+(?:\/[^\s<>"'()]*)?)/i)?.[1];
+  if (www) return `https://${www.replace(/[.,;:!?]+$/, '')}`;
+  if (/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(t)) return `https://${t}`;
+  return undefined;
+}
+
 function bigrams(s: string): Map<string, number> {
   const m = new Map<string, number>();
   const t = ` ${foldText(s)} `;

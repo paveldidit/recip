@@ -64,3 +64,16 @@ describe('collections service', () => {
     expect(await repos.collectionEntries.where('collectionId', c2.id)).toHaveLength(1);
   });
 });
+
+describe('collection emoji (U31)', () => {
+  it('accepts exactly one emoji', async () => {
+    const { parseCollectionEmoji, collectionEmoji } = await import('./collections');
+    expect(parseCollectionEmoji('🎄')).toBe('🎄');
+    expect(parseCollectionEmoji(' 👨‍👩‍👧 ')).toBe('👨‍👩‍👧');
+    expect(parseCollectionEmoji('🇮🇹')).toBe('🇮🇹');
+    expect(parseCollectionEmoji('')).toBe('');
+    expect(parseCollectionEmoji('Tanne')).toBeUndefined();
+    expect(parseCollectionEmoji('🎄🎁')).toBeUndefined();
+    expect(collectionEmoji('Tann')).toBe('');
+  });
+});

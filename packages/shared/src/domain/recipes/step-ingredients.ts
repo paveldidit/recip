@@ -78,7 +78,7 @@ function variantsOf(names: string[]): NameVariant[] {
   return out;
 }
 
-function wordScore(stepWord: string, name: string): number {
+function wordScore(stepWord: string, name: string, staple = false): number {
   if (stepWord === name) return 3;
   if (singularCandidates(stepWord).includes(name) || singularCandidates(name).includes(stepWord)) return 2.5;
   if (name.length >= 4 && stepWord.startsWith(name)) {
@@ -87,7 +87,8 @@ function wordScore(stepWord: string, name: string): number {
     if (rest.length <= 2 && /^(e|n|en|s|er|es|ne)$/.test(rest)) return 2.5;
     if (COMPOUND_SUFFIXES.some((s) => rest === s || rest === `n${s}` || rest === `s${s}` || rest === `en${s}`)) return 1.5;
   }
-  if (name.length >= 6 && stepWord.length - name.length >= 3 && stepWord.endsWith(name)) return 1.5;
+  // compound tail ("Cherrytomaten"); never for staples: "Puderzucker" is not "Zucker" (as in the catalog, decision 46)
+  if (!staple && name.length >= 6 && stepWord.length - name.length >= 3 && stepWord.endsWith(name)) return 1.5;
   return 0;
 }
 
@@ -112,13 +113,13 @@ export function ingredientsForStep(
     const names = [ing.name ?? ''];
     const cat = ing.ingredientId ? lookup(ing.ingredientId) : undefined;
     if (cat) names.push(cat.name, ...cat.synonyms);
-    return { ing, variants: variantsOf(names.filter(Boolean)) };
+    return { ing, staple: !!cat?.isStaple, variants: variantsOf(names.filter(Boolean)) };
   });
 
   // best (score, specificity) per step word index
   const best: { score: number; len: number; owners: Set<number> }[] = stepWords.map(() => ({ score: 0, len: 0, owners: new Set<number>() }));
   const hit = new Set<number>();
-  candidates.forEach(({ variants }, idx) => {
+  candidates.forEach(({ variants, staple }, idx) => {
     for (const v of variants) {
       if (v.words.length > 1) {
         const phrase = ` ${v.words.join(' ')}`;
@@ -127,7 +128,7 @@ export function ingredientsForStep(
       }
       const name = v.words[0]!;
       stepWords.forEach((w, wi) => {
-        const s = wordScore(w, name) * (v.weight === 2 ? 0.9 : 1);
+        const s = wordScore(w, name, staple) * (v.weight === 2 ? 0.9 : 1);
         if (s <= 0) return;
         const b = best[wi]!;
         if (s > b.score || (s === b.score && name.length > b.len)) {

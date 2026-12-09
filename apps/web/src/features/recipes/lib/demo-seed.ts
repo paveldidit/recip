@@ -87,8 +87,21 @@ const demos: Demo[] = [
   },
 ];
 
-/** Dev/demo only (`?seed=demo`): invented recipes, two profiles, one collection – nothing real. */
-export async function seedDemo(opts: { extraRecipes?: number } = {}): Promise<void> {
+let running: Promise<void> | undefined;
+
+/**
+ * Dev/demo only (`?seed=demo`): invented recipes, two profiles, one collection – nothing real.
+ * Runs once at a time: the list page can mount twice (StrictMode, quick re-render) before the
+ * first run has saved anything, which used to seed everything twice (U32).
+ */
+export function seedDemo(opts: { extraRecipes?: number } = {}): Promise<void> {
+  running ??= seedOnce(opts).finally(() => {
+    running = undefined;
+  });
+  return running;
+}
+
+async function seedOnce(opts: { extraRecipes?: number }): Promise<void> {
   if ((await getRecipeViews({ includeInbox: true })).length > 0) return;
   const catalog = await getCatalog();
   const anna = await saveProfile('Anna');

@@ -4,6 +4,8 @@ import type { RecipeCollection } from '@recip/shared';
 import { plural, t } from '../../i18n';
 import { Button, CheckCircle, Sheet, TextField, toast, cx } from '../../ui';
 import {
+  collectionEmoji,
+  parseCollectionEmoji,
   addToCollection,
   collectionBackground,
   createCollection,
@@ -21,7 +23,7 @@ export function CollectionDot({ collection, size = 40 }: { collection: Pick<Reci
       className="inline-flex shrink-0 items-center justify-center rounded-control text-lg text-accent-strong"
       style={{ width: size, height: size, background: collectionBackground(collection.color) }}
     >
-      {collection.emoji ?? ''}
+      {collectionEmoji(collection.emoji)}
     </span>
   );
 }
@@ -133,12 +135,18 @@ export function CollectionFormSheet({
   const [emoji, setEmoji] = useState(initial?.emoji ?? '');
   const [color, setColor] = useState(initial?.color ?? colors[0]?.id ?? 'sage');
   const [error, setError] = useState('');
+  const [emojiError, setEmojiError] = useState('');
   const submit = async () => {
     if (!name.trim()) {
       setError(t.collections.nameRequired);
       return;
     }
-    await onSubmit({ name, emoji, color });
+    const symbol = parseCollectionEmoji(emoji);
+    if (symbol === undefined) {
+      setEmojiError(t.collections.emojiInvalid);
+      return;
+    }
+    await onSubmit({ name, emoji: symbol, color });
     onClose();
   };
   return (
@@ -157,7 +165,16 @@ export function CollectionFormSheet({
           <TextField label={t.collections.name} placeholder={t.collections.namePlaceholder} value={name} maxLength={40} onChange={(e) => { setName(e.target.value); setError(''); }} />
           {error && <p className="mt-1 text-sm text-danger" role="alert">{error}</p>}
         </div>
-        <TextField label={t.collections.emoji} value={emoji} maxLength={4} onChange={(e) => setEmoji(e.target.value)} />
+        <TextField
+          label={t.collections.emoji}
+          value={emoji}
+          onChange={(e) => {
+            setEmoji(e.target.value);
+            setEmojiError('');
+          }}
+          aria-invalid={!!emojiError}
+          hint={emojiError ? <span className="text-danger" role="alert">{emojiError}</span> : t.collections.emojiHint}
+        />
         <fieldset>
           <legend className="mb-1.5 text-sm font-semibold">{t.collections.color}</legend>
           <div className="flex gap-3">

@@ -1,8 +1,9 @@
 import { Suspense, useEffect } from 'react';
-import { createHashRouter, Outlet, RouterProvider, useLocation, useNavigate, type RouteObject } from 'react-router-dom';
+import { createHashRouter, Outlet, RouterProvider, useNavigate, type RouteObject } from 'react-router-dom';
 import { features } from '../features';
 import { BottomNav } from './BottomNav';
 import { TimerBar } from './TimerBar';
+import { useScrollRestoration } from './scroll';
 import { UpdatePrompt } from './UpdatePrompt';
 import { ToastHost } from '../ui';
 import { NotFound } from './NotFound';
@@ -14,11 +15,8 @@ function Loading() {
 }
 
 function Shell({ fullscreen }: { fullscreen?: boolean }) {
-  const { pathname } = useLocation();
   const navigate = useNavigate();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+  useScrollRestoration();
   useEffect(() => {
     const target = consumeShareTarget();
     if (target) navigate(target, { replace: true });

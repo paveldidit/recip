@@ -1,0 +1,52 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import { createRecipe, skipOnboarding } from './helpers';
+
+test.beforeEach(async ({ page }) => {
+  await skipOnboarding(page);
+});
+
+test('backup import shows one result in place, and nothing new is not an error (U27)', async ({ page }) => {
+  await createRecipe(page, { title: 'Testsuppe', ingredients: '1 Zwiebel', steps: 'Kochen.' });
+  await page.goto('./#/settings/backup');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportieren' }).click();
+  const file = await (await download).path();
+  const input = page.locator('input[type=file]');
+
+  await input.setInputFiles({ name: 'kaputt.json', mimeType: 'application/json', buffer: Buffer.from('{"nope":1}') });
+  await expect(page.getByRole('alert')).toHaveText('Diese Datei ist keine reciP-Sicherung.');
+
+  await input.setInputFiles({ name: 'recip.json', mimeType: 'application/json', buffer: await readFile(file) });
+  await expect(page.getByRole('status').filter({ hasText: 'Import fertig' })).toContainText('schon vorhanden');
+  // The old error is gone.
+  await expect(page.getByText('Diese Datei ist keine reciP-Sicherung.')).toHaveCount(0);
+});
+
+for (const granted of [false, true]) {
+  test(`"Dauerhaft speichern" says what the browser answered (${granted ? 'yes' : 'no'}, U28)`, async ({ page }) => {
+    await page.addInitScript((answer) => {
+      // The app already asks once at start; the browser says no then, and `answer` to the button.
+      let persisted = false;
+      let calls = 0;
+      Object.defineProperty(navigator.storage, 'persisted', { value: async () => persisted });
+      Object.defineProperty(navigator.storage, 'persist', {
+        value: async () => {
+          calls += 1;
+          persisted = calls > 1 && answer;
+          return persisted;
+        },
+      });
+    }, granted);
+    await page.goto('./#/settings/storage');
+    await expect(page.getByText('Der Browser darf die Daten bei Platzmangel löschen.')).toBeVisible();
+    await page.getByRole('button', { name: 'Dauerhaft speichern' }).click();
+    if (granted) {
+      await expect(page.getByText('Der Browser löscht die Daten jetzt nicht mehr von selbst.', { exact: false })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Dauerhaft speichern' })).toHaveCount(0);
+    } else {
+      await expect(page.getByText('Der Browser hat das abgelehnt.', { exact: false })).toBeVisible();
+      await expect(page.getByText('Der Browser darf die Daten bei Platzmangel löschen.')).toHaveCount(0);
+    }
+  });
+}

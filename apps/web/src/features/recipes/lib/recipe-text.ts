@@ -1,10 +1,15 @@
-import { buildIngredient, normalizeTags, splitCombinedLine, type ImportedRecipe, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
+import { buildIngredient, isGroupHeader as sharedGroupHeader, normalizeTags, splitCombinedLine, type ImportedRecipe, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
 
-/** "Für den Teig:" – a short line ending with a colon and no leading amount. */
+/**
+ * "Für den Teig:" – a short line ending with a colon and no leading amount, or a
+ * heading without colon like "Für den Belag" (U17).
+ */
 export function isGroupHeader(line: string): boolean {
   const l = line.trim();
-  return l.length > 1 && l.length <= 60 && l.endsWith(':') && !/^\d/.test(l);
+  return (l.length > 1 && l.length <= 60 && l.endsWith(':') && !/^\d/.test(l)) || !!sharedGroupHeader(l);
 }
+
+const groupName = (l: string) => l.replace(/:\s*$/, '').trim();
 
 /**
  * Parses the ingredient textarea: one ingredient per line, group headers
@@ -17,7 +22,7 @@ export function parseIngredientText(text: string, catalog: IngredientCatalog, la
     const l = line.trim();
     if (!l) continue;
     if (isGroupHeader(l)) {
-      group = l.slice(0, -1).trim();
+      group = groupName(l);
       continue;
     }
     for (const part of splitCombinedLine(l, catalog)) {
@@ -87,8 +92,51 @@ export function textToImportedLines(text: string): ImportedRecipe['ingredients']
   for (const line of text.split(/\r?\n/)) {
     const l = line.trim();
     if (!l) continue;
-    if (isGroupHeader(l)) group = l.slice(0, -1).trim();
+    if (isGroupHeader(l)) group = groupName(l);
     else out.push({ text: l, ...(group ? { group } : {}) });
   }
   return out;
+}
+
+const HOUR = /^(h|std|stunde|stunden|hour|hours|hr|hrs)$/;
+const MINUTE = /^(m|min|mins|minute|minuten|minutes)$/;
+
+/**
+ * Time field: "45", "45 Min.", "1 Stunde", "1,5 h", "1 Std. 20 Min." → minutes (U23).
+ * Empty → undefined, not understood → null.
+ */
+export function parseMinutesText(s: string): number | null | undefined {
+  const text = s.trim().toLowerCase().replace(/(\d),(\d)/g, '$1.$2');
+  if (!text) return undefined;
+  const tokens = text
+    .replace(/(\d)([a-zäöü])/g, '$1 $2')
+    .replace(/([a-zäöü])(\d)/g, '$1 $2')
+    .split(/[\s.]+(?![0-9])|\s+/)
+    .map((x) => x.replace(/\.$/, ''))
+    .filter((x) => x && !/^(ca|etwa|circa|und|and)$/.test(x));
+  let total = 0;
+  let pending: number | undefined;
+  for (const tok of tokens) {
+    const n = tok === '½' ? 0.5 : tok === 'eine' || tok === 'ein' ? 1 : Number(tok);
+    if (Number.isFinite(n) && n >= 0) {
+      if (pending !== undefined) total += pending; // two numbers in a row: minutes
+      pending = n;
+    } else if (HOUR.test(tok) && pending !== undefined) {
+      total += pending * 60;
+      pending = undefined;
+    } else if (MINUTE.test(tok) && pending !== undefined) {
+      total += pending;
+      pending = undefined;
+    } else return null;
+  }
+  if (pending !== undefined) total += pending;
+  return Math.round(total);
+}
+
+/** Servings field: "4", "12 Stück", "4 Portionen", "4–6" → the (first) number; not a number → null. */
+export function parseServingsText(s: string): number | null | undefined {
+  const text = s.trim();
+  if (!text) return undefined;
+  const m = /^(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+)?\s*(?:stück|stk\.?|portionen|portion|personen|person|pers\.?|servings?|stücke)?$/i.exec(text);
+  return m ? Number(m[1]!.replace(',', '.')) : null;
 }

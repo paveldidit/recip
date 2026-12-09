@@ -8,6 +8,8 @@ export const collections = {
   name: 'Name',
   namePlaceholder: 'z. B. Für Gäste',
   emoji: 'Emoji (optional)',
+  emojiHint: 'Ein einzelnes Emoji, zum Beispiel 🎄.',
+  emojiInvalid: 'Hier passt nur ein einzelnes Emoji.',
   color: 'Farbe',
   colorLabel: { sage: 'Salbei', sand: 'Sand', stone: 'Stein', moss: 'Moos', cream: 'Creme' } as Record<string, string>,
   rename: 'Bearbeiten',

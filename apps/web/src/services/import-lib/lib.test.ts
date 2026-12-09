@@ -126,6 +126,41 @@ describe('classifyLines', () => {
     for (const bad of ['0fen-K4rt0ffeln', 'Kar t ffel n', '~~Sa|at /// mit', 'Ge#müse%pf@nne']) expect(looksGarbled(bad), bad).toBe(true);
   });
 
+  it('ignores social media lines and keeps numbered steps as steps (U15)', () => {
+    const c = classifyLines([
+      '@kochlisa · 2 Tage',
+      'Folgen',
+      'Schnelle Linsensuppe',
+      'Zutaten:',
+      '🧅 1 Zwiebel',
+      '• 200 g rote Linsen',
+      '1. Zwiebel würfeln',
+      '2. Linsen 15 Minuten kochen.',
+      '♥ 12,4K',
+      '💬 230',
+      '#vegan #suppe',
+      'Alle 230 Kommentare ansehen',
+      '… mehr',
+    ]);
+    const kinds = Object.fromEntries(c.lines.map((l) => [l.text, l.kind]));
+    expect(kinds).toEqual({
+      '@kochlisa · 2 Tage': 'ignore',
+      Folgen: 'ignore',
+      'Schnelle Linsensuppe': 'title',
+      'Zutaten:': 'ignore',
+      '1 Zwiebel': 'ingredient',
+      '200 g rote Linsen': 'ingredient',
+      '1. Zwiebel würfeln': 'step',
+      '2. Linsen 15 Minuten kochen.': 'step',
+      '12,4K': 'ignore',
+      '230': 'ignore',
+      '#vegan #suppe': 'ignore',
+      'Alle 230 Kommentare ansehen': 'ignore',
+      '… mehr': 'ignore',
+    });
+    expect(assembleRecipe(c.lines).title).toBe('Schnelle Linsensuppe');
+  });
+
   it('detects ingredient shapes', () => {
     expect(looksLikeIngredient('2 Zwiebeln')).toBe(true);
     expect(looksLikeIngredient('1,5 kg Kartoffeln')).toBe(true);

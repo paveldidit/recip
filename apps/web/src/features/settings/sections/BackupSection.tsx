@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { plural, t } from '../../../i18n';
 import { Button, Section, toast } from '../../../ui';
+import { Notice } from '../components/Notice';
 import { BackupError, exportBackup, importBackup, saveFile } from '../../../services/backup';
 
 const T = t.settings.backup;
@@ -9,9 +10,12 @@ const T = t.settings.backup;
 export default function BackupSection() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  /** Result of the last import; replaced by the next one, so old errors do not stay (U27). */
+  const [result, setResult] = useState<{ tone: 'ok' | 'error'; text: string }>();
 
   async function doExport() {
     setBusy(true);
+    setResult(undefined);
     try {
       const { blob, filename } = await exportBackup();
       saveFile(blob, filename);
@@ -23,11 +27,12 @@ export default function BackupSection() {
 
   async function doImport(file: File) {
     setBusy(true);
+    setResult(undefined);
     try {
       const n = await importBackup(await file.text());
-      toast(plural(T.imported, n));
+      setResult({ tone: 'ok', text: n > 0 ? plural(T.imported, n) : T.importedNothing });
     } catch (e) {
-      toast(e instanceof BackupError && e.kind === 'newer-schema' ? T.newerSchema : T.invalid, { tone: 'error' });
+      setResult({ tone: 'error', text: e instanceof BackupError && e.kind === 'newer-schema' ? T.newerSchema : T.invalid });
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -57,6 +62,11 @@ export default function BackupSection() {
           }}
         />
       </div>
+      {(busy || result) && (
+        <div className="mt-4">
+          <Notice tone={result?.tone ?? 'info'}>{result?.text ?? T.importing}</Notice>
+        </div>
+      )}
     </Section>
   );
 }

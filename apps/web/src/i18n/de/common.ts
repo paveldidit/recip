@@ -1,4 +1,7 @@
 export const common = {
+  stars: { one: '{n} Stern', many: '{n} Sterne' },
+  ratingOf: '{label}: {n} von 5',
+  rating: 'Bewertung',
   save: 'Speichern',
   cancel: 'Abbrechen',
   delete: 'Löschen',
@@ -60,6 +63,8 @@ export const sync = {
   pending: { one: '{n} Änderung ausstehend', many: '{n} Änderungen ausstehend' },
   disabled: 'Nur auf diesem Gerät',
   error: 'Sync-Fehler',
+  errorTitle: 'Synchronisieren hat nicht geklappt',
+  toSettings: 'Zu den Sync-Einstellungen',
   errors: {
     unauthorized: 'Der Zugangsschlüssel (Token) ist abgelaufen oder ungültig. Bitte in den Einstellungen erneuern.',
     'not-found': 'Das Daten-Repository wurde nicht gefunden. Stimmt der Name?',

@@ -27,6 +27,23 @@ describe('aggregateShopping', () => {
     expect(rows[0]!.itemIds).toHaveLength(2);
   });
 
+  it('keeps ranges and sums lower and upper values separately (decision 109)', () => {
+    const one = aggregateShopping([item({ text: 'Eier', ingredientId: 'egg', amount: 2, amountMax: 3, unit: 'Stk' })]);
+    expect(one[0]).toMatchObject({ amount: 2, amountMax: 3 });
+    const rows = aggregateShopping([
+      item({ text: 'Eier', ingredientId: 'egg', amount: 2, amountMax: 3, unit: 'Stk' }),
+      item({ text: 'Eier', ingredientId: 'egg', amount: 1, unit: 'Stk' }),
+    ]);
+    expect(rows[0]).toMatchObject({ amount: 3, amountMax: 4 });
+    const mass = aggregateShopping([
+      item({ text: 'Mehl', ingredientId: 'mehl', amount: 800, amountMax: 900, unit: 'g' }),
+      item({ text: 'Mehl', ingredientId: 'mehl', amount: 0.5, unit: 'kg' }),
+    ]);
+    expect(mass[0]).toMatchObject({ amount: 1.3, amountMax: 1.4, unit: 'kg' });
+    const plain = aggregateShopping([item({ text: 'Mehl', ingredientId: 'mehl', amount: 200, unit: 'g' }), item({ text: 'Mehl', ingredientId: 'mehl', amount: 100, unit: 'g' })]);
+    expect(plain[0]!.amountMax).toBeUndefined();
+  });
+
   it('normalises g/kg and ml/l', () => {
     const [kg] = aggregateShopping([
       item({ text: 'Mehl', ingredientId: 'mehl', amount: 0.5, unit: 'kg' }),
@@ -155,6 +172,17 @@ describe('rankLeftovers', () => {
     const [r] = rankLeftovers([recipe('x', 'X', [ri('zucchini'), ri('zwiebel'), ri('sahne'), ri(undefined)])], { mustUse: ['zucchini'] }, lookup);
     expect(r!.missing).toEqual(['zwiebel', 'sahne']);
     expect(r!.unmatched).toBe(1);
+  });
+
+  it('lets family members stand in for each other (Hähnchen ↔ Hähnchenbrust)', () => {
+    const [r] = rankLeftovers(
+      [recipe('h', 'Hähnchen-Curry', [ri('chicken-breast'), ri('chicken-thigh'), ri('red-onion')])],
+      { mustUse: ['chicken-whole', 'onion'] },
+      lookup,
+    );
+    expect(r!.used).toEqual(['chicken-breast', 'chicken-thigh', 'red-onion']);
+    expect(r!.missing).toEqual([]);
+    expect(r!.coverage).toBe(1);
   });
 
   it('breaks ties alphabetically and returns nothing for empty input', () => {

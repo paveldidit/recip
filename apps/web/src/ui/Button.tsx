@@ -36,7 +36,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       className={cx(
         'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition disabled:opacity-50 disabled:pointer-events-none select-none',
-        size === 'lg' && 'min-h-14 px-6 text-base',
+        // less padding on narrow screens, for large text (U21)
+        size === 'lg' && 'min-h-14 px-4 text-base min-[400px]:px-6',
         size === 'md' && 'min-h-11 px-4 text-[0.95rem]',
         size === 'sm' && 'min-h-9 px-3 text-sm',
         block && 'w-full',

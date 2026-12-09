@@ -12,6 +12,8 @@ export default function StorageSection() {
   const [info, refresh] = useStorageInfo();
   const offlineAll = useLocalSetting('offlineAllImages');
   const [downloading, setDownloading] = useState(false);
+  /** Answer of the browser to "Dauerhaft speichern" (U28); undefined until asked. */
+  const [persistAnswer, setPersistAnswer] = useState<boolean>();
 
   return (
     <>
@@ -29,12 +31,21 @@ export default function StorageSection() {
         </dl>
       </Section>
       <Section>
-        {info?.persisted ? (
-          <Notice tone="ok">{T.persisted}</Notice>
+        {info?.persisted || persistAnswer ? (
+          <Notice tone="ok">{persistAnswer ? T.persistGranted : T.persisted}</Notice>
         ) : (
           <div className="space-y-3">
-            <Notice tone="warn">{T.notPersisted}</Notice>
-            <Button variant="secondary" icon={ShieldCheck} onClick={() => void requestPersistentStorage().then(refresh)}>
+            <Notice tone="warn">{persistAnswer === false ? T.persistDenied : T.notPersisted}</Notice>
+            <Button
+              variant="secondary"
+              icon={ShieldCheck}
+              onClick={() =>
+                void requestPersistentStorage().then((granted) => {
+                  setPersistAnswer(granted);
+                  refresh();
+                })
+              }
+            >
               {T.requestPersist}
             </Button>
           </div>

@@ -55,6 +55,11 @@ export default function ScreenshotImportPage() {
   const abort = useRef<AbortController | undefined>(undefined);
   const crop = useRef<CropToolHandle>(null);
   const urls = useRef<string[]>([]);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: 'center' });
+  }, [error]);
 
   useEffect(
     () => () => {
@@ -186,6 +191,12 @@ export default function ScreenshotImportPage() {
       {step === 'pick' && (
         <div className="space-y-4">
           <p className="text-muted">{canAi ? t.import.screenshot.introAi : t.import.screenshot.intro}</p>
+          {/* at the top: below the buttons it was hidden by the bottom bar (U14) */}
+          {error && (
+            <p ref={errorRef} role="alert" tabIndex={-1} className="scroll-mt-24 rounded-control bg-danger-soft p-3 text-danger">
+              {error}
+            </p>
+          )}
           <input ref={input} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => addFiles(e.target.files)} />
 
           {images.length === 0 ? (
@@ -238,11 +249,6 @@ export default function ScreenshotImportPage() {
                 {t.import.screenshot.recognize}
               </Button>
             </>
-          )}
-          {error && (
-            <p role="alert" className="rounded-control bg-danger-soft p-3 text-danger">
-              {error}
-            </p>
           )}
         </div>
       )}
@@ -299,7 +305,7 @@ export default function ScreenshotImportPage() {
           <div className="flex items-center gap-3">
             <span className="font-semibold">{t.import.screenshot.servingsLabel}</span>
             <Stepper value={servings} onChange={setServings} label={t.import.screenshot.servingsLabel} />
-            {recognizedServings && <span className="meta">{fmt(t.import.screenshot.servingsRecognized, { n: recognizedServings })}</span>}
+            {recognizedServings && <span className="meta">{plural(t.import.screenshot.servingsRecognized, recognizedServings)}</span>}
           </div>
 
           {lines.length > 0 && (

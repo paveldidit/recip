@@ -62,3 +62,22 @@ test('second device does not create profiles when the first load fails (U2)', as
   await expect(page.getByRole('button', { name: 'Erneut versuchen' })).toBeVisible();
   await expect(page.getByLabel('Person 1')).toHaveCount(0);
 });
+
+test('a tap on "Sync-Fehler" explains the cause and offers a retry and the settings (U24)', async ({ page }) => {
+  await rejectGitHub(page);
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await page.getByRole('button', { name: /Mit anderem Gerät verbinden/ }).click();
+  await page.getByLabel('Oder Einrichtungs-Text einfügen').fill(setupString());
+  await page.getByRole('button', { name: 'Verbinden' }).click();
+  await expect(page.getByText(/Die Daten konnten nicht geladen werden/)).toBeVisible();
+
+  // sync settings are saved now; skip the rest of the setup
+  await page.evaluate(() => localStorage.setItem('recip:skipOnboarding', '1'));
+  await page.goto('./#/shopping');
+  await page.getByRole('button', { name: 'Sync-Fehler' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Synchronisieren hat nicht geklappt' });
+  await expect(sheet.getByText(/Token\) ist abgelaufen oder ungültig/)).toBeVisible();
+  await sheet.getByRole('button', { name: 'Zu den Sync-Einstellungen' }).click();
+  await expect(page).toHaveURL(/#\/settings\/sync/);
+});

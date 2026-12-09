@@ -263,7 +263,7 @@ export default function RecipeDetailPage() {
 
       <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title={t.recipes.more}>
         <div className="flex flex-col pb-4">
-          <Link to={`/recipes/${recipe.id}/edit`} className="flex min-h-14 items-center gap-3 font-semibold">
+          <Link to={`/recipes/${recipe.id}/edit`} state={{ fromDetail: true }} className="flex min-h-14 items-center gap-3 font-semibold">
             <Pencil size={22} aria-hidden />
             {t.recipes.edit}
           </Link>

@@ -59,3 +59,19 @@ test('a double tap adds the ingredients only once (U6)', async ({ page }) => {
   await expect(page.getByText(/1 offen/)).toBeVisible();
   await expect(page.getByRole('main').getByText('135 g', { exact: true })).toHaveCount(1);
 });
+
+test('removing checked items counts combined rows once (U25)', async ({ page }) => {
+  await page.goto('./#/shopping');
+  const input = page.getByPlaceholder(/Mehl/);
+  await input.fill('200 g Zucker');
+  await input.press('Enter');
+  await input.fill('100 g Zucker');
+  await input.press('Enter');
+  await expect(page.getByText(/1 offen/)).toBeVisible();
+  await page.getByRole('checkbox', { name: /Zucker/ }).click();
+  await page.getByRole('button', { name: 'Mehr Optionen' }).click();
+  await page.getByRole('button', { name: /Abgehakte entfernen/ }).click();
+  await expect(page.getByRole('dialog').getByText('1 erledigter Eintrag wird entfernt.')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Entfernen' }).click();
+  await expect(page.getByText('1 Eintrag entfernt')).toBeVisible();
+});

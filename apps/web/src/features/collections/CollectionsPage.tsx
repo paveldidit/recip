@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { FolderHeart, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fmt, plural, t } from '../../i18n';
-import { collectionBackground, collectionColors, createCollection, useCollectionRecipeIds, useCollections } from '../../services/collections';
+import { collectionBackground, collectionEmoji, collectionColors, createCollection, useCollectionRecipeIds, useCollections } from '../../services/collections';
 import { useRecipeViews } from '../../services/recipes';
 import { Button, EmptyState, IconButton, Page, PageHeader, RecipeImage } from '../../ui';
 import { CollectionFormSheet } from './CollectionSheets';
@@ -38,9 +38,9 @@ export default function CollectionsPage() {
                 <Link to={`/collections/${c.id}`} aria-label={fmt(t.collections.open, { name: c.name })} className="block">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-card" style={{ background: collectionBackground(c.color) }}>
                     {cover && <RecipeImage recipe={cover} rounded={false} className="absolute inset-0 h-full w-full" />}
-                    {c.emoji && (
+                    {collectionEmoji(c.emoji) && (
                       <span aria-hidden className="absolute bottom-2 left-2 flex h-9 w-9 items-center justify-center rounded-full bg-bg/85 text-lg">
-                        {c.emoji}
+                        {collectionEmoji(c.emoji)}
                       </span>
                     )}
                   </div>

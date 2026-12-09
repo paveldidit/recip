@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { IngredientCatalog, type Ingredient } from '@recip/shared';
-import { importedToText, ingredientsToText, isGroupHeader, textToImportedLines, isValidUrl, parseIngredientText, parseSteps, parseTags } from './recipe-text';
+import { importedToText, ingredientsToText, isGroupHeader, textToImportedLines, isValidUrl, parseIngredientText, parseMinutesText, parseServingsText, parseSteps, parseTags } from './recipe-text';
 
 const base: Ingredient[] = [
   { id: 'flour', name: 'Mehl', synonyms: [], category: 'baking', diet: 'vegan', isStaple: true },
@@ -13,6 +13,9 @@ describe('recipe text parsing', () => {
     expect(isGroupHeader('Für den Teig:')).toBe(true);
     expect(isGroupHeader('2 EL Öl:')).toBe(false);
     expect(isGroupHeader('Mehl')).toBe(false);
+    expect(isGroupHeader('Für den Belag')).toBe(true);
+    expect(isGroupHeader('Butter für die Form')).toBe(false);
+    expect(parseIngredientText('Für den Belag\n200 g Feta', catalog)[0]).toMatchObject({ group: 'Für den Belag', name: 'Feta', amount: 200 });
   });
 
   it('parses ingredient lines with groups and matches the catalog', () => {
@@ -64,5 +67,26 @@ describe('imported recipe <-> textarea', () => {
   });
   it('does not double a trailing colon in group names', () => {
     expect(importedToText({ ingredients: [{ text: 'Mehl', group: 'Teig:' }], steps: [] }).ingredientsText).toBe('Teig:\nMehl');
+  });
+});
+
+describe('time and servings fields (U23)', () => {
+  it('understands minutes and hours', () => {
+    expect(parseMinutesText('')).toBeUndefined();
+    expect(parseMinutesText('45')).toBe(45);
+    expect(parseMinutesText('45 Min.')).toBe(45);
+    expect(parseMinutesText('1 Stunde')).toBe(60);
+    expect(parseMinutesText('1,5 h')).toBe(90);
+    expect(parseMinutesText('1 Std. 20 Min.')).toBe(80);
+    expect(parseMinutesText('1h30')).toBe(90);
+    expect(parseMinutesText('ca. 30 min')).toBe(30);
+    expect(parseMinutesText('lange')).toBeNull();
+  });
+  it('takes the number from servings text', () => {
+    expect(parseServingsText('12 Stück')).toBe(12);
+    expect(parseServingsText('4 Portionen')).toBe(4);
+    expect(parseServingsText('4–6')).toBe(4);
+    expect(parseServingsText('0')).toBe(0);
+    expect(parseServingsText('viele')).toBeNull();
   });
 });

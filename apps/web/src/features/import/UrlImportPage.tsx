@@ -1,19 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ClipboardPaste, Loader2, ScanText, Settings } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { extractUrls } from '@recip/shared';
+import { findUrl } from '@recip/shared';
 import { fmt, t } from '../../i18n';
 import { importUrl, isHttpUrl, isKptnCookUrl, useWorkerConfigured, type UrlImportOutcome } from '../../services/import';
 import { Button, Page, PageHeader, TextField, toast } from '../../ui';
 
 /** Accepts pasted text / "www.…" and returns a clean https link when there is one. */
-function cleanInput(raw: string): string {
-  const text = raw.trim();
-  const found = extractUrls(text)[0];
-  if (found) return found;
-  if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(text)) return `https://${text}`;
-  return text;
-}
+const cleanInput = (raw: string): string => findUrl(raw) ?? raw.trim();
 
 type State = { phase: 'idle' } | { phase: 'loading' } | { phase: 'done'; outcome: Exclude<UrlImportOutcome, { kind: 'saved' }> };
 
@@ -31,10 +25,29 @@ export default function UrlImportPage() {
   const kptn = valid && isKptnCookUrl(url);
   const loading = state.phase === 'loading';
 
+  /** false once the user has left the page: then a finished import only shows a toast (U16). */
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
+
   const run = useCallback(
     async (target: string, force = false) => {
       setState({ phase: 'loading' });
       const outcome = await importUrl(target, { force });
+      if (!here.current) {
+        if (outcome.kind === 'saved') {
+          const review = `/recipes/${outcome.recipe.id}/edit?review=1`;
+          toast(fmt(t.import.url.savedAway, { title: outcome.recipe.title }), {
+            action: { label: t.import.url.open, onClick: () => navigate(review) },
+            durationMs: 8000,
+          });
+        } else if (outcome.kind === 'error') toast(t.import.url.errorTitle, { tone: 'error' });
+        return;
+      }
       if (outcome.kind === 'saved') {
         navigate(`/recipes/${outcome.recipe.id}/edit?review=1`, { replace: true });
         return;
@@ -71,6 +84,7 @@ export default function UrlImportPage() {
       <PageHeader title={t.import.url.title} back="/import" />
 
       <form
+        noValidate
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
@@ -80,7 +94,7 @@ export default function UrlImportPage() {
       >
         <TextField
           label={t.import.url.label}
-          type="url"
+          type="text"
           inputMode="url"
           autoCapitalize="none"
           autoCorrect="off"

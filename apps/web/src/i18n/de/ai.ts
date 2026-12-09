@@ -26,7 +26,7 @@ export const ai = {
 
   // leftovers
   leftoverIdeas: 'Rezeptideen von der KI',
-  leftoverIdeasHint: 'Die KI denkt sich drei Rezepte mit euren Zutaten aus.',
+  leftoverIdeasHint: 'Die KI denkt sich drei Rezepte mit deinen Zutaten aus.',
   leftoverIdeasTitle: 'Ideen der KI',
   leftoverIdeasEmpty: 'Die KI hatte diesmal keine Idee.',
   leftoverSave: 'In den Eingang',

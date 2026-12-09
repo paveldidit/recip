@@ -39,8 +39,20 @@ const NOISE = [
   /(würden es wieder kochen|mal gekocht|schritte ansehen|als gekocht markieren)/i,
   /^(gespeichert|fertig|guten appetit!?|alles parat\??|los geht'?s!?)$/i,
   /^[\d\s]*(min|std|h|minuten|stunden|kcal)\.?$/i, // "30 Min", "450 kcal"
-  /^(ca\.?\s*)?\d+\s*(min|minuten|std)\.?(\s*(gesamt|aktiv|arbeitszeit))?$/i,
+  /^(ca\.?\s*)?\d+\s*(min|minuten|std)\.?(\s*(gesamt|aktiv|arbeitszeit))?$/i,  // social media posts (Instagram, TikTok, Facebook …), U15
+  /^@[\w.]+/, // "@kochlisa · 2 Tage"
+  /^[\w.]+\s*[·•]\s*(\d+\s*\p{L}+\.?|folgen|follow)/iu, // "kochlisa · 2 Std."
+  /^(vor\s+)?\d+\s*(sek|sekunden|min|std|h|t|tag|tage|tagen|w|woche|wochen|j|jahr|jahre|jahren|d)\.?(\s+her)?$/i,
+  /^[^\p{L}\d]*\d+(?:[.,]\d+)?\s*(?:k|tsd\.?|mio\.?|m)?(?:[^\p{L}\d]+\d+(?:[.,]\d+)?\s*(?:k|tsd\.?|mio\.?|m)?)*[^\p{L}\d]*$/iu, // "12,4K", "♥ 1.234  💬 56"
+  /\b(likes?|gefällt\s+\d|kommentare?|comments?|follower|followers|abonnent(en)?|aufrufe|views|antworten|reply|replies)\b/i,
+  /^(folgen|follow|following|abonnieren|subscribe|mehr( anzeigen)?|more|übersetzung anzeigen|see translation|original(-|\s)?audio|gesponsert|sponsored|share|senden|send|link in bio)$/i,
+  /^(\.\.\.|…)\s*(mehr|more)$/i,
+  /^(#[\p{L}\d_]+[\s,]*)+$/u, // hashtags only
 ];
+
+/** Bullets and emoji in front of a line ("• 200 g Mehl", "🧅 1 Zwiebel"). */
+const LEADING_MARKS = /^(?:[\p{Extended_Pictographic}•·▪◦*✓✔➡→]|\u{FE0F}|\u{200D}|[-–](?=\s))+\s*/u;
+
 
 const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const UNIT_WORD = new RegExp(`^(?:${UNITS})\\.?$`, 'i');
@@ -120,7 +132,7 @@ export function classifyLines(rawLines: string[]): Classification {
   let stepClosed = true;
 
   for (const raw of rawLines) {
-    const repaired = repairOcrFractions(repairOcrUmlauts(raw.replace(/\s+/g, ' ')));
+    const repaired = repairOcrFractions(repairOcrUmlauts(raw.replace(/\s+/g, ' ').trim().replace(LEADING_MARKS, '')));
     const text = repaired.text;
     if (!text) continue;
     const push = (kind: LineKind) => {
@@ -168,7 +180,8 @@ export function classifyLines(rawLines: string[]): Classification {
       continue;
     }
     if (section === 'ingredients') {
-      if (isNumberedStep(text) && wordCount(text) >= 5) {
+      // "1. Ofen vorheizen" is a step, "1. 200 g Mehl" an ingredient in a numbered list
+      if (isNumberedStep(text) && (wordCount(text) >= 5 || !looksLikeIngredient(stripStepNumber(text)))) {
         section = 'steps';
         push('step');
       } else if (ingredientLike || (wordCount(text) <= 5 && !/[.!?]$/.test(text))) push('ingredient');

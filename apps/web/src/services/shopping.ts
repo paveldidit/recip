@@ -9,6 +9,7 @@ export interface NewShoppingEntry {
   text: string;
   ingredientId?: string;
   amount?: number;
+  amountMax?: number;
   unit?: string;
   recipeId?: string;
 }
@@ -29,6 +30,7 @@ export async function addToShopping(entries: NewShoppingEntry[]): Promise<void> 
           createdAt,
           ...(e.ingredientId ? { ingredientId: e.ingredientId } : {}),
           ...(e.amount !== undefined ? { amount: e.amount } : {}),
+          ...(e.amount !== undefined && e.amountMax !== undefined ? { amountMax: e.amountMax } : {}),
           ...(e.unit ? { unit: e.unit } : {}),
           ...(e.recipeId ? { recipeIds: [e.recipeId] } : {}),
         }) as ShoppingItem,
