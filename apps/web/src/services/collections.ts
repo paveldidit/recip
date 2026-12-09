@@ -111,3 +111,18 @@ export async function getCollectionRecipeIds(): Promise<Map<string, string[]>> {
 export function useCollectionRecipeIds(): Map<string, string[]> | undefined {
   return useLive(() => getCollectionRecipeIds(), []);
 }
+
+/**
+ * The symbol of a collection is exactly one emoji (decision 94). Returns it trimmed,
+ * '' for empty input and undefined for anything else ("Tanne", two emoji).
+ */
+export function parseCollectionEmoji(text: string | undefined): string | undefined {
+  const v = (text ?? '').trim();
+  if (!v) return '';
+  const graphemes = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(v)];
+  if (graphemes.length !== 1) return undefined;
+  return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(v) ? v : undefined;
+}
+
+/** For display: older collections may hold any text – show it only if it is one emoji. */
+export const collectionEmoji = (text: string | undefined): string => parseCollectionEmoji(text) ?? '';

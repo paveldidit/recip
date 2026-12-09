@@ -1,4 +1,7 @@
 export const common = {
+  stars: { one: '{n} Stern', many: '{n} Sterne' },
+  ratingOf: '{label}: {n} von 5',
+  rating: 'Bewertung',
   save: 'Speichern',
   cancel: 'Abbrechen',
   delete: 'Löschen',

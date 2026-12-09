@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Recipe } from '@recip/shared';
 import { useNavigate } from 'react-router-dom';
-import { fmt, plural, t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 import { useCatalog, useIngredientNamer } from '../../../services/catalog';
 import { addToShopping } from '../../../services/shopping';
 import { Button, CheckCircle, Sheet, Toggle, toast } from '../../../ui';
@@ -75,7 +75,7 @@ export function ShoppingSheet({ open, onClose, recipe, servings }: { open: boole
         </Button>
       }
     >
-      <p className="meta">{fmt(t.recipes.shoppingServings, { n: servings })}</p>
+      <p className="meta">{plural(t.recipes.shoppingServings, servings)}</p>
       <div className="flex items-center justify-between gap-2">
         <Toggle checked={skipStaples} onChange={toggleStaples} label={t.recipes.shoppingSkipStaples} />
       </div>

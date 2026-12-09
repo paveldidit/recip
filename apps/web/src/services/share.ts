@@ -1,5 +1,5 @@
 import { formatQuantity, scaleIngredient, type Recipe, type RecipeIngredient } from '@recip/shared';
-import { fmt, t } from '../i18n';
+import { fmt, plural, t } from '../i18n';
 
 export interface ShareTextOptions {
   /** Target servings (defaults to the recipe's base servings). */
@@ -25,7 +25,7 @@ export function formatRecipeShareText(recipe: Recipe, opts: ShareTextOptions = {
   const s = t.recipes.shareText;
   const lines: string[] = [];
   lines.push(recipe.title.trim());
-  lines.push(fmt(s.servings, { n: servings }));
+  lines.push(plural(s.servings, servings));
   if (opts.ingredientsOnly) {
     lines.push('', s.bring);
   }

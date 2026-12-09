@@ -175,7 +175,7 @@ export const importTexts = {
     kind: { title: 'Titel', ingredient: 'Zutat', step: 'Zubereitung', ignore: 'Ignorieren' },
     setKind: 'Zuordnung ändern: {kind}',
     servingsLabel: 'Portionen',
-    servingsRecognized: 'Erkannt: {n} Portionen',
+    servingsRecognized: { one: 'Erkannt: {n} Portion', many: 'Erkannt: {n} Portionen' },
     titleLabel: 'Titel',
     ingredientsLabel: 'Zutaten',
     ingredientsHint: 'Eine Zutat pro Zeile.',

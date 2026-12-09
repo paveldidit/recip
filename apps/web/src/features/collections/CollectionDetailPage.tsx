@@ -3,6 +3,7 @@ import { FolderOpen, Pencil, Trash2, X } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../i18n';
 import {
+  collectionEmoji,
   collectionColors,
   deleteCollection,
   removeFromCollection,
@@ -46,7 +47,7 @@ export default function CollectionDetailPage() {
   return (
     <Page>
       <PageHeader
-        title={`${collection.emoji ? `${collection.emoji} ` : ''}${collection.name}`}
+        title={`${collectionEmoji(collection.emoji) ? `${collectionEmoji(collection.emoji)} ` : ''}${collection.name}`}
         subtitle={plural(t.collections.recipeCount, members.length)}
         back="/collections"
         actions={

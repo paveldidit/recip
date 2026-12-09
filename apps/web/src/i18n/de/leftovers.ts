@@ -14,7 +14,7 @@ export const leftovers = {
   nothingMissing: 'Nichts fehlt – ihr habt alles da.',
   addMissing: 'Fehlendes auf die Einkaufsliste',
   addedToShopping: { one: '{n} Zutat auf der Einkaufsliste', many: '{n} Zutaten auf der Einkaufsliste' },
-  usesShare: '{used} von {total} Zutaten',
+  usesShare: { one: '{used} von {n} Zutat', many: '{used} von {n} Zutaten' },
   emptyStartTitle: 'Was liegt noch im Kühlschrank?',
   emptyStartText: 'Tippe oben ein paar Zutaten ein. Wir zeigen Rezepte, die möglichst viel davon verbrauchen und wenig Neues brauchen.',
   emptyNoResultTitle: 'Kein Rezept gefunden',

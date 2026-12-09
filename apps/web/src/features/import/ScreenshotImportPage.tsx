@@ -305,7 +305,7 @@ export default function ScreenshotImportPage() {
           <div className="flex items-center gap-3">
             <span className="font-semibold">{t.import.screenshot.servingsLabel}</span>
             <Stepper value={servings} onChange={setServings} label={t.import.screenshot.servingsLabel} />
-            {recognizedServings && <span className="meta">{fmt(t.import.screenshot.servingsRecognized, { n: recognizedServings })}</span>}
+            {recognizedServings && <span className="meta">{plural(t.import.screenshot.servingsRecognized, recognizedServings)}</span>}
           </div>
 
           {lines.length > 0 && (

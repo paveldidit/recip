@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, Pause, Play, Timer as TimerIcon, UtensilsCrossed, X } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { detectTimers, ingredientsForStep, type Recipe, type TimerMatch } from '@recip/shared';
-import { fmt, t } from '../../../i18n';
+import { fmt, plural, t } from '../../../i18n';
 import { useCatalog, useIngredientNamer } from '../../../services/catalog';
 import { addNote, markCooked, rateRecipe, useRecipe } from '../../../services/recipes';
 import { useLocalSetting } from '../../../services/settings';
@@ -151,7 +151,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold">{recipe.title}</p>
             <p className="meta" aria-live="polite">
-              {finished ? t.common.done : fmt(t.cook.stepOf, { n: step + 1, total })} · {fmt(t.cook.servingsLine, { n: servings })}
+              {finished ? t.common.done : fmt(t.cook.stepOf, { n: step + 1, total })} · {plural(t.cook.servingsLine, servings)}
             </p>
           </div>
         </div>

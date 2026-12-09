@@ -38,7 +38,7 @@ export default function ShoppingPage() {
   const open = rows?.filter((r) => !r.checked).length ?? 0;
   const done = rows?.filter((r) => r.checked).length ?? 0;
   const total = open + done;
-  const doneRecords = rows?.filter((r) => r.checked).reduce((n, r) => n + r.itemIds.length, 0) ?? 0;
+  // counted as shown: a combined row is one entry, however many records it holds (U25)
 
   const suggestions: Suggestion[] = useMemo(() => {
     const name = parseIngredientLine(text).name;
@@ -147,10 +147,10 @@ export default function ShoppingPage() {
       <ConfirmDialog
         open={confirm === 'checked'}
         title={t.shopping.removeCheckedTitle}
-        text={plural(t.shopping.removeCheckedText, doneRecords)}
+        text={plural(t.shopping.removeCheckedText, done)}
         confirmLabel={t.shopping.confirmRemove}
         danger
-        onConfirm={() => void removeChecked().then((ids) => undoToast(plural(t.shopping.itemsRemoved, ids.length), ids))}
+        onConfirm={() => void removeChecked().then((ids) => undoToast(plural(t.shopping.itemsRemoved, done), ids))}
         onClose={() => setConfirm(null)}
       />
       <ConfirmDialog
@@ -159,7 +159,7 @@ export default function ShoppingPage() {
         text={t.shopping.clearAllText}
         confirmLabel={t.shopping.confirmRemove}
         danger
-        onConfirm={() => void clearShopping().then((ids) => undoToast(plural(t.shopping.itemsRemoved, ids.length), ids))}
+        onConfirm={() => void clearShopping().then((ids) => undoToast(plural(t.shopping.itemsRemoved, total), ids))}
         onClose={() => setConfirm(null)}
       />
     </Page>
