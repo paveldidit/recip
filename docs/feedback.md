@@ -160,3 +160,29 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   - Als Ausweg: Hell als Standard lassen und den Balken akzeptieren, wenn nichts davon
     wirkt.
 - **Material:** Der Balken ist auf den Screenshots dieser Sitzung sichtbar.
+
+## 8. Kochmodus: Butter erscheint bei einem Schritt, in dem sie nicht vorkommt
+
+- **Status:** offen
+- **Datum:** 2026-12-09
+- **Bereich:** Kochmodus, Kasten „Dafür brauchst du“ (Schritt 3 von 15)
+- **Beobachtung:** Der Schritt lautet „Süßkartoffel schälen und in Stücke schneiden.“
+  Der Kasten darunter zeigt „Süßkartoffeln 1 ½“ und „Butter 30 g“. Butter kommt in
+  diesem Schritt nicht vor. Sie wird im Original erst in Schritt 9 gebraucht.
+- **Zweite Auffälligkeit im selben Kasten:** Die Menge der Süßkartoffeln ist 1 ½. Im
+  Original steht 1 ⅓. Das ist eine der Mengen, bei denen der Import den Bruch nicht
+  lesen konnte und ½ eingesetzt hat (siehe Eintrag 1). Die Menge ist damit falsch,
+  und der Hinweis „Menge prüfen“ ist im Kochmodus nicht mehr sichtbar.
+- **Stand im Code (nur gelesen):** Die Zuordnung (`ingredientsForStep` in
+  `packages/shared/src/domain/recipes/step-ingredients.ts`) vergleicht nur die
+  Wörter des Schritttextes mit Zutatennamen und Synonymen. Im Schritttext steht kein
+  Wort, das zu Butter passt, und der Katalog-Eintrag „Butter“ hat kein Synonym wie
+  „Stück“ oder „schneiden“. Aus dem Code allein lässt sich der Treffer deshalb nicht
+  erklären.
+- **Zu prüfen:**
+  - Rezept in der Bearbeitung öffnen: Steht der Schritttext dort ebenfalls nur als ein
+    Satz, oder ist mehr Text dabei (z. B. durch die Zusammenführung der Screenshots)?
+  - Wie die Zutatenzeile „Butter“ gespeichert ist (Name, Katalog-Zuordnung).
+  - Ob es noch weitere Schritte mit unpassenden Zutaten gibt.
+- **Material:** Screenshot des Kochmodus und Screenshot des Originals (Zutatenliste mit
+  Mengen) liegen dem Chat bei.
