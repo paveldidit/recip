@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assembleRecipe, classifyLines } from './classify-lines';
-import { keepOcrLine, repairOcrFractions, repairOcrUmlauts, wordRatio } from './ocr-clean';
+import { keepOcrLine, repairOcrCharacters, repairOcrFractions, repairOcrLine, repairOcrUmlauts, wordRatio } from './ocr-clean';
 import { mergeOcrPages } from './ocr-merge';
 
 describe('keepOcrLine', () => {
@@ -77,5 +77,111 @@ describe('screenshots of a step-by-step recipe app', () => {
       'Feta darüber bröseln, Gurke dazu servieren.',
     ]);
     expect(c.lines.filter((l) => l.uncertain).map((l) => l.text)).toEqual(['½ Gurke', '1 ½ Zucchini']);
+  });
+});
+
+/**
+ * Typical OCR errors on screenshots of a step-by-step recipe app (KptnCook and similar). The texts
+ * are invented; each line shows one error class as Tesseract produces it.
+ */
+describe('OCR error classes', () => {
+  it('edge marks, check boxes and letters read as digits', () => {
+    expect(repairOcrLine('| 200 g Mehl |').text).toBe('200 g Mehl');
+    expect(repairOcrLine('O 2 Eier').text).toBe('2 Eier');
+    expect(repairOcrLine('l00 g Linsen').text).toBe('100 g Linsen');
+    expect(repairOcrLine('I50g Quark').text).toBe('150g Quark');
+    expect(repairOcrLine('2O0 ml Milch').text).toBe('200 ml Milch');
+    expect(repairOcrLine('I Zwiebel').text).toBe('1 Zwiebel');
+    expect(repairOcrLine('l TL Salz').text).toBe('1 TL Salz');
+    // must stay
+    expect(repairOcrLine('Olivenöl').text).toBe('Olivenöl');
+    expect(repairOcrLine('1 l Milch').text).toBe('1 l Milch');
+    expect(repairOcrLine('2oz cheese').text).toBe('2oz cheese');
+    expect(repairOcrLine('Ingwer').text).toBe('Ingwer');
+  });
+
+  it('misread units and ranges', () => {
+    expect(repairOcrLine('2 EI Olivenöl').text).toBe('2 EL Olivenöl');
+    expect(repairOcrLine('1 Tl Honig').text).toBe('1 TL Honig');
+    expect(repairOcrLine('1 T1 Senf').text).toBe('1 TL Senf');
+    expect(repairOcrLine('200 q Reis').text).toBe('200 g Reis');
+    expect(repairOcrLine('100 rnl Sahne').text).toBe('100 ml Sahne');
+    expect(repairOcrLine('2—3 Tomaten').text).toBe('2–3 Tomaten');
+    expect(repairOcrLine('2509 Süßkartoffeln')).toEqual({ text: '250 g Süßkartoffeln', uncertain: true });
+    expect(repairOcrLine('2019 Ernte').text).toBe('2019 Ernte');
+  });
+
+  it('more broken fractions', () => {
+    expect(repairOcrLine('Y2 TL Kreuzkümmel')).toEqual({ text: '½ TL Kreuzkümmel', uncertain: true });
+    expect(repairOcrLine('V4 Zitrone')).toEqual({ text: '¼ Zitrone', uncertain: true });
+    expect(repairOcrLine('3/, Gurke')).toEqual({ text: '¾ Gurke', uncertain: true });
+    expect(repairOcrLine('2/; Bund Dill')).toEqual({ text: '⅔ Bund Dill', uncertain: true });
+    expect(repairOcrLine('V2-Motor').text).toBe('V2-Motor');
+  });
+
+  it('ß read as B and broken degree signs', () => {
+    expect(repairOcrCharacters('SüBkartoffeln in groBe Stücke')).toBe('Süßkartoffeln in große Stücke');
+    expect(repairOcrCharacters('Wasser heiB machen')).toBe('Wasser heiß machen');
+    expect(repairOcrCharacters('BBQ-Soße und Brot')).toBe('BBQ-Soße und Brot');
+    expect(repairOcrCharacters('Ofen auf 2000C vorheizen.')).toBe('Ofen auf 200 °C vorheizen.');
+    expect(repairOcrCharacters('bei 180 *C backen')).toBe('bei 180 °C backen');
+    expect(repairOcrCharacters("bei 180'C backen")).toBe('bei 180 °C backen');
+    expect(repairOcrCharacters('bei 220 C Umluft')).toBe('bei 220 °C Umluft');
+    expect(repairOcrCharacters('200 Cashewkerne')).toBe('200 Cashewkerne');
+  });
+});
+
+/** Invented OCR output of three screenshots, with the errors above and a two-column ingredient list. */
+const KPTN_STYLE_PAGES = [
+  ['09:41 5G', 'SüBkartoffel-Linsen-', 'Bowl', '25 Min', 'Zutaten für 2 Portionen', '- 2 +', '2509 Süßkartoffeln', 'l00 g rote Linsen', 'I Zwiebel |', '2 EI Olivenöl', 'Y2 TL Kreuzkümmel'],
+  ['Süßkartoffel-Linsen-Bowl', '3/, Salatgurke', '2 Frühlingszwie-', 'beln', '150 g Feta', '(oder Hirtenkäse)', 'Aus dem Vorrat', '1 EL', '2', 'Honig', 'Knoblauchzehen', 'Salz'],
+  ['Süßkartoffel-Linsen-Bowl', 'Utensilien', '1 Backblech', 'Schüssel', 'Schritt 1 von 3', 'Ofen auf 2000C vorheizen.', 'SüBkartoffeln würfeln und 25 Min.', 'backen.', 'Schritt 2 von 3', 'Zutaten in eine Schüssel geben', 'und mischen.', 'Mit Feta servieren.'],
+];
+
+describe('screenshots with typical OCR errors', () => {
+  it('repairs amounts, pairs split columns and ignores equipment and repeated headers', () => {
+    const c = classifyLines(mergeOcrPages(KPTN_STYLE_PAGES));
+    const r = assembleRecipe(c.lines);
+    expect(c.servings).toBe(2);
+    expect(r.title).toBe('Süßkartoffel-Linsen-Bowl');
+    expect(r.titleUncertain).toBe(false);
+    expect(r.ingredients).toEqual([
+      '250 g Süßkartoffeln',
+      '100 g rote Linsen',
+      '1 Zwiebel',
+      '2 EL Olivenöl',
+      '½ TL Kreuzkümmel',
+      '¾ Salatgurke',
+      '2 Frühlingszwiebeln',
+      '150 g Feta (oder Hirtenkäse)',
+      '1 EL Honig',
+      '2 Knoblauchzehen',
+      'Salz',
+    ]);
+    // two amounts for three names ("Salz" has none): the pairing is a guess and marked
+    expect(r.uncertainIngredients).toEqual(['250 g Süßkartoffeln', '½ TL Kreuzkümmel', '¾ Salatgurke', '1 EL Honig', '2 Knoblauchzehen']);
+    expect(r.steps).toEqual([
+      'Ofen auf 200 °C vorheizen.',
+      'Süßkartoffeln würfeln und 25 Min. backen.',
+      'Zutaten in eine Schüssel geben und mischen.',
+      'Mit Feta servieren.',
+    ]);
+  });
+
+  it('pairs a whole column of amounts with the column of names and marks a guess', () => {
+    const same = assembleRecipe(classifyLines(['Zutaten', '200 g', '1', '½ TL', 'Mehl', 'Ei', 'Salz']).lines);
+    expect(same.ingredients).toEqual(['200 g Mehl', '1 Ei', '½ TL Salz']);
+    expect(same.uncertainIngredients).toEqual([]);
+    const fewer = assembleRecipe(classifyLines(['Zutaten', '200 g', '1', 'Mehl', 'Ei', 'Pfeffer']).lines);
+    expect(fewer.ingredients).toEqual(['200 g Mehl', '1 Ei', 'Pfeffer']);
+    expect(fewer.uncertainIngredients).toEqual(['200 g Mehl', '1 Ei']);
+    // amount after the name, nothing to pair it with below
+    const nameFirst = assembleRecipe(classifyLines(['Zutaten', 'Salz', 'Mehl', '200 g', 'Zubereitung']).lines);
+    expect(nameFirst.ingredients).toEqual(['Salz', '200 g Mehl']);
+  });
+
+  it('drops amounts without a name (nutrition values)', () => {
+    const c = classifyLines(['Linsensuppe', 'Protein', '20 g', 'Fett', '12 g', 'Zutaten', '200 g rote Linsen']);
+    expect(assembleRecipe(c.lines).ingredients).toEqual(['200 g rote Linsen']);
   });
 });
