@@ -184,9 +184,16 @@ export default function RecipeListPage() {
           <Button size="lg" block disabled={selection.size === 0} onClick={() => setPickOpen(true)}>
             {t.recipes.selectionAdd}
           </Button>
-          <Button size="lg" variant="danger" icon={Trash2} disabled={selection.size === 0} onClick={() => setToDelete([...selection])}>
-            {t.recipes.selectionDelete}
-          </Button>
+          {/* icon only: with a text label both buttons do not fit side by side on a phone */}
+          <Button
+            size="lg"
+            variant="danger"
+            icon={Trash2}
+            aria-label={t.recipes.selectionDelete}
+            title={t.recipes.selectionDelete}
+            disabled={selection.size === 0}
+            onClick={() => setToDelete([...selection])}
+          />
         </BottomBar>
       )}
 
