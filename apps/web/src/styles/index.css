@@ -80,7 +80,8 @@
   letter-spacing: -0.01em;
 }
 @utility meta {
-  font-size: 0.8125rem;
+  /* 14 px: 13 px was hard to read in the usability test (U44) */
+  font-size: 0.875rem;
   color: var(--recip-text-muted);
 }
 @utility no-scrollbar {

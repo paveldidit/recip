@@ -39,7 +39,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         // less padding on narrow screens, for large text (U21)
         size === 'lg' && 'min-h-14 px-4 text-base min-[400px]:px-6',
         size === 'md' && 'min-h-11 px-4 text-[0.95rem]',
-        size === 'sm' && 'min-h-9 px-3 text-sm',
+        size === 'sm' && 'min-h-11 px-3 text-sm', // 44 px touch target also for small buttons (U44)
         block && 'w-full',
         variants[variant],
         className,
