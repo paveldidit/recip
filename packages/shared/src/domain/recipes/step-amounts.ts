@@ -65,6 +65,10 @@ const STOP_WORDS = new Set([
   'and', 'or', 'with', 'in', 'into', 'on', 'at', 'for', 'to', 'until', 'then', 'each', 'per',
 ]);
 const MAX_WORDS = 3;
+/** "2 EL von dem Öl", "2 tbsp of the oil": allowed between a unit and the ingredient, never after a bare number. */
+const LINK_WORDS = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'von', 'vom', 'of', 'the']);
+/** "Schritt 2", "Step 2": a number after such a word is never an amount. */
+const COUNTER_BEFORE = /(?:schritt|schritte|step|steps|stufe|nr\.?|no\.?|punkt)\s*$/i;
 
 const wordsAfter = (text: string): string[] => {
   const part = /^[^,;:!?()]*/.exec(text)?.[0] ?? '';
@@ -82,7 +86,11 @@ const isCapitalised = (w: string) => /^\p{Lu}/u.test(w);
  * come first ("2 EL neutrales Öl"), but the first capitalised word that is no ingredient ends the search
  * ("2 Minuten", "200 Grad"). Several ingredients for the same words → none (unclear).
  */
-function ingredientAfter(words: string[], ingredients: RecipeIngredient[], lookup: Lookup): number | undefined {
+function ingredientAfter(all: string[], ingredients: RecipeIngredient[], lookup: Lookup, linked = true): number | undefined {
+  let start = 0;
+  while (start < all.length && LINK_WORDS.has(all[start]!.toLowerCase())) start++;
+  if (start > 0 && !linked) return undefined;
+  const words = all.slice(start);
   for (let j = 0; j < Math.min(MAX_WORDS, words.length); j++) {
     const w = words[j]!;
     if (STOP_WORDS.has(w.toLowerCase())) return undefined;
@@ -128,8 +136,9 @@ function toSpan(m: RegExpExecArray, offset: number, ingredientIndex: number): St
 export function findStepAmountSpans(step: string, ingredients: RecipeIngredient[], lookup: Lookup): StepAmountSpan[] {
   const out: StepAmountSpan[] = [];
   for (const m of step.matchAll(MEASURE_RE)) {
-    // "2 Minuten" and "Schritt 2" fail here: the ingredient has to follow the amount
-    const idx = ingredientAfter(wordsAfter(step.slice(m.index + m[0].length)), ingredients, lookup);
+    // "2 Minuten" fails here: the ingredient has to follow the amount
+    if (COUNTER_BEFORE.test(step.slice(0, m.index))) continue;
+    const idx = ingredientAfter(wordsAfter(step.slice(m.index + m[0].length)), ingredients, lookup, !!m[4]);
     if (idx === undefined) continue;
     const span = toSpan(m, 0, idx);
     if (span) out.push(span);
@@ -276,9 +285,10 @@ function restOf(ing: RecipeIngredient, index: number, earlier: StepUses[]): Step
     used.push(part.quantity);
   }
   if (used.length === 0) return undefined;
-  const sum = sumQuantities([total, ...used.map((q) => ({ ...q }))].map((q, i) => (i === 0 ? q : q)));
-  const usedSum = sumQuantities(used.map((q) => convertQuantity(q, total.unit) ?? { amount: Number.NaN }));
-  if (!sum || !usedSum || Number.isNaN(usedSum.amount) || usedSum.amountMax !== undefined) return undefined;
+  const converted = used.map((q) => convertQuantity(q, total.unit));
+  if (converted.some((q) => !q)) return undefined;
+  const usedSum = sumQuantities(converted as StepQuantity[]);
+  if (!usedSum || usedSum.amountMax !== undefined) return undefined;
   const left = tidy(total.amount - usedSum.amount);
   if (left <= 0) return undefined;
   return { amount: left, ...(total.unit ? { unit: total.unit } : {}) };
