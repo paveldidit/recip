@@ -9,6 +9,7 @@ export const shopping = {
   sharedOk: 'Das andere Handy sieht dieselbe Liste.',
   sharedPending: { one: '{n} Eintrag ist noch nicht auf dem anderen Handy. Er wird beim nächsten Sync übertragen.', many: '{n} Einträge sind noch nicht auf dem anderen Handy. Sie werden beim nächsten Sync übertragen.' },
   notSynced: 'Noch nicht übertragen',
+  deleteHint: 'Zum Löschen einen Eintrag nach links wischen oder lange drücken.',
   fromRecipes: 'Aus: {titles}',
   deleteItem: 'Eintrag löschen',
   deleteItemTitle: '„{name}“ löschen?',

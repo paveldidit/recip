@@ -5,7 +5,9 @@ import { fmt, plural, t } from '../../i18n';
 import {
   collectionEmoji,
   collectionColors,
+  addToCollection,
   deleteCollection,
+  restoreCollection,
   removeFromCollection,
   updateCollection,
   useCollection,
@@ -75,8 +77,9 @@ export default function CollectionDetailPage() {
                   label={t.collections.removeRecipe}
                   className="absolute top-0 right-0 text-muted"
                   onClick={() => {
-                    void removeFromCollection(id, v.recipe.id);
-                    toast(t.collections.removed);
+                    const recipeId = v.recipe.id;
+                    void removeFromCollection(id, recipeId);
+                    toast(t.collections.removed, { action: { label: t.common.undo, onClick: () => void addToCollection(id, [recipeId]) } });
                   }}
                 />
               }
@@ -101,8 +104,11 @@ export default function CollectionDetailPage() {
         confirmLabel={t.common.delete}
         onClose={() => setDeleting(false)}
         onConfirm={() => {
-          void deleteCollection(id).then(() => {
-            toast(t.collections.deleted);
+          void deleteCollection(id).then((entryIds) => {
+            toast(t.collections.deleted, {
+              durationMs: 8000,
+              action: { label: t.common.undo, onClick: () => void restoreCollection(id, entryIds).then(() => navigate(`/collections/${id}`)) },
+            });
             navigate('/collections', { replace: true });
           });
         }}

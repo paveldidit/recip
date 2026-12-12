@@ -124,6 +124,7 @@ export default function ShoppingPage() {
                 </li>
               ))}
             </ul>
+            <p className="meta mt-3 px-1">{t.shopping.deleteHint}</p>
           </>
         )}
       </div>
