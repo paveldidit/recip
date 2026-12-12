@@ -7,6 +7,7 @@ import microdata from './fixtures/microdata.html?raw';
 import heuristic from './fixtures/heuristic-only.html?raw';
 import kptShare from './fixtures/kptncook-share.html?raw';
 import kptTeaser from './fixtures/kptncook-teaser.html?raw';
+import stepImages from './fixtures/step-images.html?raw';
 import { extractors, runExtractors } from '../src/extractors';
 import { ImportError } from '../src/lib/errors';
 import { cleanText, parseDuration, parseYield } from '../src/lib/text';
@@ -77,6 +78,27 @@ describe('JSON-LD @graph (Yoast style)', () => {
     expect(r.sourceName).toBe('Example Kitchen Blog');
     expect(r.language).toBe('en');
     expect(r.totalTimeMin).toBe(45);
+    expect(r.stepImages).toBeUndefined();
+  });
+});
+
+describe('JSON-LD step photos (HowToStep.image)', () => {
+  it('delivers one photo per step with the index of the flattened step list', async () => {
+    const r = await runExtractors(stepImages, u('https://rezepte.example.org/ofengemuese/'));
+    expect(r.steps).toEqual([
+      'Ofen auf 200 °C vorheizen.',
+      'Paprika und Zucchini in Stücke schneiden.',
+      'Mit Öl mischen und auf ein Blech geben.',
+      'Feta darüberbröseln und 25 Minuten backen.',
+      'Sofort servieren.',
+    ]);
+    expect(r.imageUrl).toBe('https://img.example.org/ofengemuese/cover.jpg');
+    // relative URLs resolved, ImageObject/array forms read, section photo and data: URLs ignored
+    expect(r.stepImages).toEqual([
+      { step: 0, url: 'https://rezepte.example.org/img/ofengemuese/step-1.jpg' },
+      { step: 1, url: 'https://img.example.org/ofengemuese/step-2.jpg' },
+      { step: 3, url: 'https://img.example.org/ofengemuese/step-4.jpg' },
+    ]);
   });
 });
 
