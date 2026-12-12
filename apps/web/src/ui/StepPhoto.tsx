@@ -42,16 +42,38 @@ export function StepPhoto({
     return () => io.disconnect();
   }, [visible]);
 
-  const main = useImageUrl(visible ? (variant === 'large' ? photo.image : photo.imageThumb) : undefined);
-  const cachedThumb = useImageUrl(visible && variant === 'large' && !main ? photo.imageThumb : undefined, { localOnly: true });
+  const main = useImageUrl(
+    visible ? (variant === 'large' ? photo.image : photo.imageThumb) : undefined,
+  );
+  const cachedThumb = useImageUrl(
+    visible && variant === 'large' && !main ? photo.imageThumb : undefined,
+    { localOnly: true },
+  );
   const src = main ?? cachedThumb;
   return (
-    <div ref={ref} className={cx('relative overflow-hidden bg-surface', natural && !src && 'min-h-48', className)} aria-busy={!main || undefined}>
+    <div
+      ref={ref}
+      className={cx(
+        'relative overflow-hidden bg-surface',
+        natural && !src && 'min-h-48',
+        className,
+      )}
+      aria-busy={!main || undefined}
+    >
       {src ? (
-        <img src={src} alt="" className={natural ? 'block h-auto w-full' : 'h-full w-full object-cover'} decoding="async" />
+        <img
+          src={src}
+          alt=""
+          className={natural ? 'block h-auto w-full' : 'h-full w-full object-cover'}
+          decoding="async"
+        />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center text-muted" aria-hidden>
-          <ImageIcon size={variant === 'large' ? 40 : 24} strokeWidth={1.5} className="animate-pulse" />
+          <ImageIcon
+            size={variant === 'large' ? 40 : 24}
+            strokeWidth={1.5}
+            className="animate-pulse"
+          />
         </div>
       )}
     </div>

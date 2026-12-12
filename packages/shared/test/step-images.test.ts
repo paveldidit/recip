@@ -11,8 +11,17 @@ import {
   type StepImage,
 } from '../src';
 
-const steps = ['Zwiebeln würfeln.', 'Zwiebeln in Öl glasig dünsten.', 'Linsen und Brühe zugeben.', '20 Minuten köcheln lassen.'];
-const img = (step: number, name = `r-${step}`): StepImage => ({ step, image: `${name}.webp`, imageThumb: `${name}-thumb.webp` });
+const steps = [
+  'Zwiebeln würfeln.',
+  'Zwiebeln in Öl glasig dünsten.',
+  'Linsen und Brühe zugeben.',
+  '20 Minuten köcheln lassen.',
+];
+const img = (step: number, name = `r-${step}`): StepImage => ({
+  step,
+  image: `${name}.webp`,
+  imageThumb: `${name}-thumb.webp`,
+});
 
 describe('stepKey', () => {
   it('ignores case and whitespace, differs for other texts', () => {
@@ -42,7 +51,13 @@ describe('realignSteps', () => {
     expect(realignSteps(steps, next)).toEqual([0, 1, 2, 3]);
   });
   it('follows the more similar half when a step is split', () => {
-    const next = [steps[0]!, 'Öl erhitzen.', 'Zwiebeln darin glasig dünsten.', steps[2]!, steps[3]!];
+    const next = [
+      steps[0]!,
+      'Öl erhitzen.',
+      'Zwiebeln darin glasig dünsten.',
+      steps[2]!,
+      steps[3]!,
+    ];
     expect(realignSteps(steps, next)).toEqual([0, 2, 3, 4]);
   });
   it('loses a step that was rewritten completely while others were inserted', () => {
@@ -67,29 +82,56 @@ describe('moveStepImages', () => {
   });
   it('keeps unknown fields of a photo', () => {
     const extra = { ...img(0), future: 'x' } as StepImage & { future: string };
-    expect(moveStepImages([extra], steps, ['Neu.', ...steps]).kept[0]).toMatchObject({ step: 1, future: 'x' });
+    expect(moveStepImages([extra], steps, ['Neu.', ...steps]).kept[0]).toMatchObject({
+      step: 1,
+      future: 'x',
+    });
   });
 });
 
 describe('resolveStepImages', () => {
   it('returns one slot per step', () => {
-    expect(resolveStepImages(steps, undefined)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(resolveStepImages(steps, undefined)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
     const r = resolveStepImages(steps, withStepKeys([img(1), img(3)], steps));
     expect(r.map((s) => s?.image)).toEqual([undefined, 'r-1.webp', undefined, 'r-3.webp']);
   });
   it('finds the step by key when an older app reordered the steps', () => {
     const stored = withStepKeys([img(0)], steps);
     const reordered = [steps[1]!, steps[2]!, steps[0]!, steps[3]!];
-    expect(resolveStepImages(reordered, stored).map((s) => s?.image)).toEqual([undefined, undefined, 'r-0.webp', undefined]);
+    expect(resolveStepImages(reordered, stored).map((s) => s?.image)).toEqual([
+      undefined,
+      undefined,
+      'r-0.webp',
+      undefined,
+    ]);
   });
   it('stays at its index when the text was edited elsewhere, drops photos past the end', () => {
     const stored = withStepKeys([img(1), img(3)], steps);
     const edited = [steps[0]!, 'Zwiebeln in Butter dünsten.', steps[2]!];
-    expect(resolveStepImages(edited, stored).map((s) => s?.image)).toEqual([undefined, 'r-1.webp', undefined]);
+    expect(resolveStepImages(edited, stored).map((s) => s?.image)).toEqual([
+      undefined,
+      'r-1.webp',
+      undefined,
+    ]);
   });
   it('ignores broken entries and a second photo for the same step', () => {
-    const list = [img(0, 'a'), img(0, 'b'), { step: -1, image: 'x', imageThumb: 'y' }, { step: 1, image: '', imageThumb: '' }];
-    expect(resolveStepImages(steps, list).map((s) => s?.image)).toEqual(['a.webp', undefined, undefined, undefined]);
+    const list = [
+      img(0, 'a'),
+      img(0, 'b'),
+      { step: -1, image: 'x', imageThumb: 'y' },
+      { step: 1, image: '', imageThumb: '' },
+    ];
+    expect(resolveStepImages(steps, list).map((s) => s?.image)).toEqual([
+      'a.webp',
+      undefined,
+      undefined,
+      undefined,
+    ]);
   });
 });
 
@@ -100,7 +142,13 @@ describe('withStepKeys / recipeImageNames', () => {
     expect(r[1]!.key).toBe(stepKey(steps[2]!));
   });
   it('lists cover and step photo files once', () => {
-    expect(recipeImageNames({ image: 'c.webp', imageThumb: 'c-thumb.webp', stepImages: [img(0), img(1)] })).toEqual([
+    expect(
+      recipeImageNames({
+        image: 'c.webp',
+        imageThumb: 'c-thumb.webp',
+        stepImages: [img(0), img(1)],
+      }),
+    ).toEqual([
       'c.webp',
       'c-thumb.webp',
       'r-0.webp',

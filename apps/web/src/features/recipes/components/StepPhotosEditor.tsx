@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronDown, ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
+import { ChevronDown, Image as ImageIcon, ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
 import type { StepImage } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
 import { IconButton, StepPhoto, cx } from '../../../ui';
@@ -52,7 +52,11 @@ export function StepPhotosEditor({
           {t.recipes.stepPhotos}
           {count > 0 && <span className="meta ml-1.5 font-normal">({count})</span>}
         </span>
-        <ChevronDown size={20} aria-hidden className={cx('shrink-0 text-muted transition', expanded && 'rotate-180')} />
+        <ChevronDown
+          size={20}
+          aria-hidden
+          className={cx('shrink-0 text-muted transition', expanded && 'rotate-180')}
+        />
       </button>
       {expanded && (
         <div className="px-4 pb-4">
@@ -66,8 +70,11 @@ export function StepPhotosEditor({
                   {photo ? (
                     <StepPhoto photo={photo} lazy className="h-12 w-16 shrink-0 rounded-chip" />
                   ) : (
-                    <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-chip bg-surface text-sm font-bold text-muted" aria-hidden>
-                      {i + 1}
+                    <span
+                      className="flex h-12 w-16 shrink-0 items-center justify-center rounded-chip bg-surface text-muted"
+                      aria-hidden
+                    >
+                      <ImageIcon size={20} strokeWidth={1.5} />
                     </span>
                   )}
                   <span className="line-clamp-2 min-w-0 flex-1 text-sm">
@@ -76,11 +83,26 @@ export function StepPhotosEditor({
                   </span>
                   {photo ? (
                     <>
-                      <IconButton icon={RefreshCw} label={fmt(t.recipes.stepPhotoReplace, { n: i + 1 })} disabled={busy} onClick={() => pick(i)} />
-                      <IconButton icon={Trash2} label={fmt(t.recipes.stepPhotoRemove, { n: i + 1 })} disabled={busy} onClick={() => onRemove(i)} />
+                      <IconButton
+                        icon={RefreshCw}
+                        label={fmt(t.recipes.stepPhotoReplace, { n: i + 1 })}
+                        disabled={busy}
+                        onClick={() => pick(i)}
+                      />
+                      <IconButton
+                        icon={Trash2}
+                        label={fmt(t.recipes.stepPhotoRemove, { n: i + 1 })}
+                        disabled={busy}
+                        onClick={() => onRemove(i)}
+                      />
                     </>
                   ) : (
-                    <IconButton icon={ImagePlus} label={fmt(t.recipes.stepPhotoAdd, { n: i + 1 })} disabled={busy} onClick={() => pick(i)} />
+                    <IconButton
+                      icon={ImagePlus}
+                      label={fmt(t.recipes.stepPhotoAdd, { n: i + 1 })}
+                      disabled={busy}
+                      onClick={() => pick(i)}
+                    />
                   )}
                 </li>
               );
@@ -99,7 +121,8 @@ export function StepPhotosEditor({
                         value=""
                         onChange={(e) => {
                           const step = Number(e.target.value);
-                          if (e.target.value !== '' && Number.isInteger(step)) onAssignOrphan(i, step);
+                          if (e.target.value !== '' && Number.isInteger(step))
+                            onAssignOrphan(i, step);
                         }}
                       >
                         <option value="">{t.recipes.stepPhotoAssign}</option>
@@ -112,7 +135,11 @@ export function StepPhotosEditor({
                         )}
                       </Select>
                     </div>
-                    <IconButton icon={Trash2} label={t.recipes.stepPhotoRemoveOrphan} onClick={() => onRemoveOrphan(i)} />
+                    <IconButton
+                      icon={Trash2}
+                      label={t.recipes.stepPhotoRemoveOrphan}
+                      onClick={() => onRemoveOrphan(i)}
+                    />
                   </li>
                 ))}
               </ul>

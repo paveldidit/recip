@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { assignPhotosToSteps, collectPhotos, findPhotoRegions, hashDistance, type Pixels } from './photo-regions';
+import {
+  assignPhotosToSteps,
+  collectPhotos,
+  findPhotoRegions,
+  hashDistance,
+  type Pixels,
+} from './photo-regions';
 
 /** Programmatically drawn "screenshots" – no real images in the repository. */
 class Canvas implements Pixels {
@@ -12,7 +18,13 @@ class Canvas implements Pixels {
     this.data = new Uint8ClampedArray(width * height * 4);
     this.rect(0, 0, width, height, () => bg);
   }
-  rect(x0: number, y0: number, w: number, h: number, colour: (x: number, y: number) => [number, number, number]) {
+  rect(
+    x0: number,
+    y0: number,
+    w: number,
+    h: number,
+    colour: (x: number, y: number) => [number, number, number],
+  ) {
     for (let y = Math.max(0, y0); y < Math.min(this.height, y0 + h); y++) {
       for (let x = Math.max(0, x0); x < Math.min(this.width, x0 + w); x++) {
         const [r, g, b] = colour(x - x0, y - y0);
@@ -28,7 +40,8 @@ class Canvas implements Pixels {
   text(y0: number, lines: number) {
     for (let l = 0; l < lines; l++) {
       const y = y0 + l * 18;
-      for (let x = 16; x < this.width - 40; x += 7) if ((x * 7 + l) % 11 !== 0) this.rect(x, y, 4, 11, () => [40, 40, 40]);
+      for (let x = 16; x < this.width - 40; x += 7)
+        if ((x * 7 + l) % 11 !== 0) this.rect(x, y, 4, 11, () => [40, 40, 40]);
     }
   }
   /** Colourful, textured "food photo" (gradient + deterministic noise). */
@@ -36,7 +49,8 @@ class Canvas implements Pixels {
     let s = seed;
     const rnd = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648) * 60;
     // a different coarse pattern per seed, so different photos get different hashes
-    const block = (x: number, y: number) => ((Math.floor(x / (18 + seed * 9)) + Math.floor(y / (14 + seed * 6))) % 2 ? 70 : 0);
+    const block = (x: number, y: number) =>
+      (Math.floor(x / (18 + seed * 9)) + Math.floor(y / (14 + seed * 6))) % 2 ? 70 : 0;
     this.rect(x0, y0, w, h, (x, y) => [
       Math.round(100 + (x / w) * 60 + block(x, y) + rnd()) % 256,
       Math.round(60 + (y / h) * 90 + block(x, y) + rnd()) % 256,
@@ -57,7 +71,9 @@ describe('findPhotoRegions', () => {
     expect(found).toHaveLength(1);
     const f = found[0]!;
     // pixel-exact edges
-    expect([f.x * 360, f.y * 780, f.w * 360, f.h * 780].map(Math.round)).toEqual([16, 120, 328, 200]);
+    expect([f.x * 360, f.y * 780, f.w * 360, f.h * 780].map(Math.round)).toEqual([
+      16, 120, 328, 200,
+    ]);
   });
 
   it('works on a dark background and finds several photos in order', () => {

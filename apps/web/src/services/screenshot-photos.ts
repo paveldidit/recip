@@ -1,4 +1,10 @@
-import { assignPhotosToSteps, collectPhotos, findPhotoRegions, type PhotoRegion, type Region } from './import-lib/photo-regions';
+import {
+  assignPhotosToSteps,
+  collectPhotos,
+  findPhotoRegions,
+  type PhotoRegion,
+  type Region,
+} from './import-lib/photo-regions';
 import { cropImage } from './ocr';
 
 /** Width of the copy the photo search works on (enough for edges, cheap to scan). */
@@ -50,7 +56,10 @@ export async function findScreenshotPhotos(blobs: Blob[]): Promise<ScreenshotPho
 }
 
 /** Step photos for an import without review screen: only when the photos clearly fit the steps. */
-export async function stepPhotosFromScreenshots(blobs: Blob[], steps: string[]): Promise<{ step: number; blob: Blob }[]> {
+export async function stepPhotosFromScreenshots(
+  blobs: Blob[],
+  steps: string[],
+): Promise<{ step: number; blob: Blob }[]> {
   const photos = await findScreenshotPhotos(blobs);
   const target = assignPhotosToSteps(photos.length, steps.length);
   return photos.flatMap((p, i) => {

@@ -412,22 +412,24 @@ export default function ScreenshotImportPage() {
                 {t.import.screenshot.photosTitle}
               </h2>
               <p className="meta mb-3">{foundAuto ? t.import.screenshot.photosAuto : t.import.screenshot.photosManual}</p>
-              <ul className="grid grid-cols-2 gap-3">
+              <ul className="space-y-3">
                 {found.map((p, i) => (
-                  <li key={p.id} className="space-y-1.5">
-                    <img src={p.url} alt="" className="aspect-[4/3] w-full rounded-control bg-surface object-cover" />
-                    <Select
-                      aria-label={fmt(t.import.screenshot.photoStep, { n: i + 1 })}
-                      value={p.step === undefined ? '' : String(p.step)}
-                      onChange={(e) => setPhotoStep(p.id, e.target.value === '' ? undefined : Number(e.target.value))}
-                    >
-                      <option value="">{t.import.screenshot.photoUnused}</option>
-                      {splitSteps(stepsText).map((text, j) => (
-                        <option key={j} value={j}>
-                          {fmt(t.import.screenshot.photoStepOption, { n: j + 1, text: text.length > 32 ? `${text.slice(0, 30).trimEnd()}…` : text })}
-                        </option>
-                      ))}
-                    </Select>
+                  <li key={p.id} className="flex items-center gap-3">
+                    <img src={p.url} alt="" className="aspect-[4/3] w-28 shrink-0 rounded-control bg-surface object-cover" />
+                    <div className="min-w-0 flex-1">
+                      <Select
+                        aria-label={fmt(t.import.screenshot.photoStep, { n: i + 1 })}
+                        value={p.step === undefined ? '' : String(p.step)}
+                        onChange={(e) => setPhotoStep(p.id, e.target.value === '' ? undefined : Number(e.target.value))}
+                      >
+                        <option value="">{t.import.screenshot.photoUnused}</option>
+                        {splitSteps(stepsText).map((text, j) => (
+                          <option key={j} value={j}>
+                            {fmt(t.import.screenshot.photoStepOption, { n: j + 1, text: text.length > 32 ? `${text.slice(0, 30).trimEnd()}…` : text })}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
                   </li>
                 ))}
               </ul>

@@ -80,7 +80,8 @@ function coveredCells(p: Pixels, bg: [number, number, number]) {
     for (let c = 0; c < cols; c++) {
       let bgCount = 0;
       for (let y = r * CELL; y < (r + 1) * CELL; y++) {
-        for (let x = c * CELL; x < (c + 1) * CELL; x++) if (isBg(p, (y * p.width + x) * 4, bg)) bgCount++;
+        for (let x = c * CELL; x < (c + 1) * CELL; x++)
+          if (isBg(p, (y * p.width + x) * 4, bg)) bgCount++;
       }
       row.push(bgCount / (CELL * CELL) < CELL_MAX_BG);
     }
@@ -158,20 +159,36 @@ export function hashDistance(a: string, b: string): number {
   return d;
 }
 
-function bgShareRow(p: Pixels, bg: [number, number, number], y: number, x0: number, x1: number): number {
+function bgShareRow(
+  p: Pixels,
+  bg: [number, number, number],
+  y: number,
+  x0: number,
+  x1: number,
+): number {
   let n = 0;
   for (let x = x0; x < x1; x++) if (isBg(p, (y * p.width + x) * 4, bg)) n++;
   return n / Math.max(1, x1 - x0);
 }
 
-function bgShareCol(p: Pixels, bg: [number, number, number], x: number, y0: number, y1: number): number {
+function bgShareCol(
+  p: Pixels,
+  bg: [number, number, number],
+  x: number,
+  y0: number,
+  y1: number,
+): number {
   let n = 0;
   for (let y = y0; y < y1; y++) if (isBg(p, (y * p.width + x) * 4, bg)) n++;
   return n / Math.max(1, y1 - y0);
 }
 
 /** Moves the cell-precise edges to the exact pixel where the photo starts or ends (up to one cell). */
-function refineEdges(p: Pixels, bg: [number, number, number], r: { x0: number; x1: number; y0: number; y1: number }) {
+function refineEdges(
+  p: Pixels,
+  bg: [number, number, number],
+  r: { x0: number; x1: number; y0: number; y1: number },
+) {
   const edge = 0.3;
   let { x0, x1, y0, y1 } = r;
   for (let k = 0; k < CELL && y0 > 0 && bgShareRow(p, bg, y0 - 1, x0, x1) < edge; k++) y0--;
@@ -228,7 +245,13 @@ export function findPhotoRegions(p: Pixels): PhotoRegion[] {
       y1: Math.min(p.height, (bottom + 1) * CELL),
     });
     if (distinctColours(p, x0, y0, x1, y1) < MIN_COLOURS) continue;
-    out.push({ x: x0 / p.width, y: y0 / p.height, w: (x1 - x0) / p.width, h: (y1 - y0) / p.height, hash: averageHash(p, x0, y0, x1, y1) });
+    out.push({
+      x: x0 / p.width,
+      y: y0 / p.height,
+      w: (x1 - x0) / p.width,
+      h: (y1 - y0) / p.height,
+      hash: averageHash(p, x0, y0, x1, y1),
+    });
   }
   return out;
 }

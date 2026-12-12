@@ -58,7 +58,11 @@ describe('step photos on import', () => {
       [0, stepKey('Ofen vorheizen.')],
       [2, stepKey('Backen.')],
     ]);
-    expect(rec.stepImages?.every((s) => s.image.startsWith(rec.id) && s.imageThumb.endsWith('-thumb.webp'))).toBe(true);
+    expect(
+      rec.stepImages?.every(
+        (s) => s.image.startsWith(rec.id) && s.imageThumb.endsWith('-thumb.webp'),
+      ),
+    ).toBe(true);
   });
 
   it('keeps old recipes without step photos unchanged', async () => {

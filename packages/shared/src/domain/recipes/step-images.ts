@@ -24,7 +24,11 @@ export function stepKey(text: string): string {
 }
 
 function words(text: string): Set<string> {
-  return new Set(normStep(text).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1));
+  return new Set(
+    normStep(text)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((w) => w.length > 1),
+  );
 }
 
 /** Word overlap of two step texts (Dice coefficient, 0..1). */
@@ -47,7 +51,10 @@ const MIN_SIMILARITY = 0.34;
  * 3. Between two anchors, changed steps are paired by position when the number of steps there
  *    is the same (text edited in place), otherwise by word overlap (a step was split or merged).
  */
-export function realignSteps(prev: readonly string[], next: readonly string[]): (number | undefined)[] {
+export function realignSteps(
+  prev: readonly string[],
+  next: readonly string[],
+): (number | undefined)[] {
   const a = prev.map(normStep);
   const b = next.map(normStep);
   const n = a.length;
@@ -59,12 +66,13 @@ export function realignSteps(prev: readonly string[], next: readonly string[]): 
   const lcs: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
-      lcs[i]![j] = a[i] === b[j] ? lcs[i + 1]![j + 1]! + 1 : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
+      lcs[i]![j] =
+        a[i] === b[j] ? lcs[i + 1]![j + 1]! + 1 : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
     }
   }
   const used = new Set<number>();
   const anchor: (number | undefined)[] = new Array<number | undefined>(n).fill(undefined);
-  for (let i = 0, j = 0; i < n && j < m; ) {
+  for (let i = 0, j = 0; i < n && j < m;) {
     if (a[i] === b[j]) {
       anchor[i] = j;
       map[i] = j;
@@ -111,7 +119,8 @@ export function realignSteps(prev: readonly string[], next: readonly string[]): 
       continue;
     }
     const pairs: { k: number; j: number; s: number }[] = [];
-    for (const k of olds) for (const j of news) pairs.push({ k, j, s: stepSimilarity(prev[k]!, next[j]!) });
+    for (const k of olds)
+      for (const j of news) pairs.push({ k, j, s: stepSimilarity(prev[k]!, next[j]!) });
     pairs.sort((p, q) => q.s - p.s || p.j - q.j);
     for (const p of pairs) {
       if (p.s < MIN_SIMILARITY) break;
@@ -152,14 +161,22 @@ export function moveStepImages<T extends StepImage>(
  * look for the step with that key; otherwise they stay at their index (text edited by an older
  * app version). Photos pointing past the last step are left out.
  */
-export function resolveStepImages(steps: readonly string[], list: readonly StepImage[] | undefined): (StepImage | undefined)[] {
-  const out: (StepImage | undefined)[] = new Array<StepImage | undefined>(steps.length).fill(undefined);
+export function resolveStepImages(
+  steps: readonly string[],
+  list: readonly StepImage[] | undefined,
+): (StepImage | undefined)[] {
+  const out: (StepImage | undefined)[] = new Array<StepImage | undefined>(steps.length).fill(
+    undefined,
+  );
   if (!list?.length) return out;
   const keys = steps.map(stepKey);
-  const valid = list.filter((s) => Number.isInteger(s.step) && s.step >= 0 && !!s.image && !!s.imageThumb);
+  const valid = list.filter(
+    (s) => Number.isInteger(s.step) && s.step >= 0 && !!s.image && !!s.imageThumb,
+  );
   const rest: StepImage[] = [];
   for (const s of valid) {
-    if (s.step < steps.length && (s.key === undefined || s.key === keys[s.step]) && !out[s.step]) out[s.step] = s;
+    if (s.step < steps.length && (s.key === undefined || s.key === keys[s.step]) && !out[s.step])
+      out[s.step] = s;
     else rest.push(s);
   }
   const late: StepImage[] = [];
@@ -183,7 +200,11 @@ export function withStepKeys(list: readonly StepImage[], steps: readonly string[
 
 /** All image files of a recipe (cover + step photos), e.g. to discard them. */
 export function recipeImageNames(r: Pick<Recipe, 'image' | 'imageThumb' | 'stepImages'>): string[] {
-  const names = [r.image, r.imageThumb, ...(r.stepImages ?? []).flatMap((s) => [s.image, s.imageThumb])];
+  const names = [
+    r.image,
+    r.imageThumb,
+    ...(r.stepImages ?? []).flatMap((s) => [s.image, s.imageThumb]),
+  ];
   return [...new Set(names.filter((n): n is string => !!n))];
 }
 
@@ -195,7 +216,9 @@ export const MAX_IMPORTED_STEP_IMAGES = 30;
  * (empty steps are dropped there). Leaves out photos of dropped steps, invalid or duplicate URLs,
  * repeats of the cover image and a second photo for the same step.
  */
-export function importedStepImages(imported: Pick<ImportedRecipe, 'steps' | 'stepImages' | 'imageUrl'>): ImportedStepImage[] {
+export function importedStepImages(
+  imported: Pick<ImportedRecipe, 'steps' | 'stepImages' | 'imageUrl'>,
+): ImportedStepImage[] {
   if (!imported.stepImages?.length) return [];
   const draftIndex = draftStepIndexes(imported.steps);
   const seenUrls = new Set<string>(imported.imageUrl ? [imported.imageUrl] : []);
