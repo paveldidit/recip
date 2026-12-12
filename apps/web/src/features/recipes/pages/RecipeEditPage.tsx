@@ -6,12 +6,17 @@ import {
   deriveDietInfo,
   diets,
   mealTypes,
+  moveStepImages,
+  recipeImageNames,
+  resolveStepImages,
   uuid,
+  withStepKeys,
   type Diet,
   type IngredientCatalog,
   type Recipe,
   type ImportedRecipe,
   type RecipeDraft,
+  type StepImage,
 } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
 import { ai, aiErrorCode, useAiCapability } from '../../../services/ai';
@@ -23,6 +28,7 @@ import { BottomBar } from '../../../ui/BottomBar';
 import { Select } from '../../../ui/Select';
 import { Button, Chip, ConfirmDialog, EmptyState, Page, PageHeader, RecipeImage, Section, TextArea, TextField, toast } from '../../../ui';
 import { IngredientPreview } from '../components/IngredientEditor';
+import { StepPhotosEditor } from '../components/StepPhotosEditor';
 import { importedToText, ingredientsToText, isValidUrl, parseIngredientText, parseMinutesText, parseServingsText, parseSteps, parseTags, textToImportedLines } from '../lib/recipe-text';
 
 interface FormState {
@@ -67,6 +73,24 @@ function initialForm(r: Recipe | null): FormState {
 
 const parseMinutes = parseMinutesText;
 
+/** Step photos while editing: `list` points into `steps` (the steps they were last aligned to). */
+interface StepPhotoState {
+  steps: string[];
+  list: StepImage[];
+  /** Photos whose step was deleted or rewritten; dropped on save unless assigned again. */
+  orphans: StepImage[];
+}
+
+function initialStepPhotos(r: Recipe | null): StepPhotoState {
+  if (!r) return { steps: [], list: [], orphans: [] };
+  const list = resolveStepImages(r.steps, r.stepImages).flatMap((p, i) => (p ? [{ ...p, step: i }] : []));
+  const used = new Set(list.map((p) => p.image));
+  const orphans = (r.stepImages ?? []).filter((p) => p.image && p.imageThumb && !used.has(p.image));
+  return { steps: r.steps, list, orphans };
+}
+
+const sameSteps = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+
 export default function RecipeEditPage() {
   const { id } = useParams();
   const recipe = useRecipe(id);
@@ -94,6 +118,8 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   const [img, setImg] = useState<RecipeImageFields | undefined>(
     existing?.image && existing.imageThumb ? { image: existing.image, imageThumb: existing.imageThumb, imagePlaceholder: existing.imagePlaceholder ?? '' } : undefined,
   );
+  const [stepPhotos, setStepPhotos] = useState(() => initialStepPhotos(existing));
+  const [initialStepPhotosJson] = useState(() => JSON.stringify([stepPhotos.list, stepPhotos.orphans]));
   const created = useRef<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -106,7 +132,8 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   const leaving = useRef(false);
   const dirty =
     (Object.keys(initial) as (keyof FormState)[]).some((k) => JSON.stringify(initial[k]) !== JSON.stringify(form[k])) ||
-    img?.image !== initialImage;
+    img?.image !== initialImage ||
+    JSON.stringify([stepPhotos.list, stepPhotos.orphans]) !== initialStepPhotosJson;
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname);
   useEffect(() => {
     if (!dirty) return;
@@ -141,6 +168,46 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   );
   const derivedDiet = dietInfo.diet;
   const dietLabel = (d: Diet) => t.diet[d];
+
+  /** Steps changed in the text field: photos move along with their steps (decision 140). */
+  const realignStepPhotos = (text: string) => {
+    const next = parseSteps(text);
+    setStepPhotos((cur) => {
+      if (sameSteps(cur.steps, next)) return cur;
+      const { kept, orphaned } = moveStepImages(cur.list, cur.steps, next);
+      return { steps: next, list: kept, orphans: [...cur.orphans, ...orphaned] };
+    });
+  };
+  const setStepsText = (text: string) => {
+    set('stepsText', text);
+    realignStepPhotos(text);
+  };
+
+  const pickStepPhoto = async (step: number, file: File) => {
+    setBusy(true);
+    try {
+      const fields = await images().saveRecipeImage(recipeId, file);
+      created.current.push(fields.image, fields.imageThumb);
+      const photo: StepImage = { step, image: fields.image, imageThumb: fields.imageThumb };
+      setStepPhotos((cur) => ({ ...cur, list: [...cur.list.filter((p) => p.step !== step), photo].sort((a, b) => a.step - b.step) }));
+    } catch {
+      toast(t.recipes.imageSaveFailed, { tone: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const removeStepPhoto = (step: number) => setStepPhotos((cur) => ({ ...cur, list: cur.list.filter((p) => p.step !== step) }));
+  const assignOrphan = (index: number, step: number) =>
+    setStepPhotos((cur) => {
+      const o = cur.orphans[index];
+      if (!o || cur.list.some((p) => p.step === step)) return cur;
+      return {
+        ...cur,
+        list: [...cur.list, { ...o, step }].sort((a, b) => a.step - b.step),
+        orphans: cur.orphans.filter((_, i) => i !== index),
+      };
+    });
+  const removeOrphan = (index: number) => setStepPhotos((cur) => ({ ...cur, orphans: cur.orphans.filter((_, i) => i !== index) }));
 
   const pickImage = async (file: File | undefined) => {
     if (!file) return;
@@ -184,8 +251,18 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
         stepsText: text.stepsText,
         ...(fixed.language ? { language: fixed.language } : {}),
       }));
+      realignStepPhotos(text.stepsText);
       setErrors({});
-      toast(t.ai.fixImportDone, { action: { label: t.ai.undo, onClick: () => setForm(before) }, durationMs: 8000 });
+      toast(t.ai.fixImportDone, {
+        action: {
+          label: t.ai.undo,
+          onClick: () => {
+            setForm(before);
+            realignStepPhotos(before.stepsText);
+          },
+        },
+        durationMs: 8000,
+      });
     } catch (e) {
       toast(t.ai.errors[aiErrorCode(e)] ?? t.ai.errors.failed!, { tone: 'error' });
     } finally {
@@ -240,10 +317,11 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     setOpt('image', img?.image);
     setOpt('imageThumb', img?.imageThumb);
     setOpt('imagePlaceholder', img?.imagePlaceholder);
+    setOpt('stepImages', withStepKeys(stepPhotos.list, draft.steps));
     return draft;
   };
 
-  const originalNames = [existing?.image, existing?.imageThumb];
+  const originalNames = existing ? recipeImageNames(existing) : [];
   const discardUnused = async (keep: (string | undefined)[]) => {
     const names = [...originalNames, ...created.current].filter((n): n is string => !!n && !keep.includes(n));
     if (names.length) await images().discardImages([...new Set(names)]);
@@ -262,7 +340,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     setBusy(true);
     try {
       const saved = await saveRecipe(buildDraft(), inbox === undefined ? {} : { inbox });
-      await discardUnused([saved.image, saved.imageThumb]);
+      await discardUnused(recipeImageNames(saved));
       toast(review ? t.recipes.reviewAccepted : t.recipes.saved);
       leaving.current = true;
       // opened from the recipe page: go back to it, so "Zurück" does not show it twice (U26)
@@ -412,9 +490,19 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
               placeholder={t.recipes.fieldStepsPlaceholder}
               hint={t.recipes.fieldStepsHint}
               value={form.stepsText}
-              onChange={(e) => set('stepsText', e.target.value)}
+              onChange={(e) => setStepsText(e.target.value)}
             />
           </Field>
+          <StepPhotosEditor
+            steps={stepPhotos.steps}
+            photos={stepPhotos.list}
+            orphans={stepPhotos.orphans}
+            busy={busy}
+            onPick={(step, file) => void pickStepPhoto(step, file)}
+            onRemove={removeStepPhoto}
+            onAssignOrphan={assignOrphan}
+            onRemoveOrphan={removeOrphan}
+          />
         </Section>
 
         <Section title={t.recipes.sectionDetails}>
