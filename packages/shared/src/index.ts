@@ -26,3 +26,4 @@ export * from './domain/recipes/pipeline';
 export * from './domain/sync/merge';
 export * from '../config';
 export { brand, brandCss } from '../config/brand';
+export * from './domain/page/structure';

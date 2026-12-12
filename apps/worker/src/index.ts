@@ -7,6 +7,7 @@ import { allowRequest } from './lib/rate-limit';
 import { handleAi } from './routes/ai';
 import { imageProxy } from './routes/image';
 import { importUrl } from './routes/import';
+import { inspectUrl } from './routes/inspect';
 
 const MAX_BODY_BYTES = 8 * 1024;
 
@@ -30,7 +31,7 @@ async function route(req: Request, env: Env): Promise<Response> {
   if (path === '/ai' || path.startsWith('/ai/')) return handleAi(req, env, url);
 
   try {
-    if (path === '/import' && req.method === 'POST') {
+    if ((path === '/import' || path === '/inspect') && req.method === 'POST') {
       let body: unknown;
       try {
         const text = await req.text();
@@ -39,7 +40,13 @@ async function route(req: Request, env: Env): Promise<Response> {
       } catch {
         return fail('invalid-url', 'invalid JSON body');
       }
-      const result = await importUrl((body as { url?: unknown } | null)?.url);
+      const target = (body as { url?: unknown } | null)?.url;
+      if (path === '/inspect') {
+        // developer tool: structure of one page, no values (routes/inspect.ts)
+        const result = await inspectUrl(target);
+        return Response.json(result, { status: result.ok ? 200 : (STATUS_FOR[result.error as ImportErrorCode] ?? 502) });
+      }
+      const result = await importUrl(target);
       return Response.json(result, { status: result.ok ? 200 : STATUS_FOR[result.error] });
     }
     if (path === '/image' && req.method === 'GET') {

@@ -195,3 +195,32 @@ describe('GET /image', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe('POST /inspect', () => {
+  const inspect = (body: unknown, headers: Record<string, string> = H) => call('/inspect', { method: 'POST', headers, body: JSON.stringify(body) });
+
+  it('needs the key', async () => {
+    expect((await inspect({ url: 'https://example.com' }, { 'content-type': 'application/json' })).status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('returns only the structure of the page, no values', async () => {
+    fetchMock.mockResolvedValueOnce(
+      html('<html><head><title>Invented Soup</title><script type="application/ld+json">{"@type":"Recipe","name":"Invented Soup","recipeIngredient":["1 l Wasser"]}</script></head><body><p>Secret text</p></body></html>'),
+    );
+    const r = await inspect({ url: 'https://example.com/r/1' });
+    expect(r.status).toBe(200);
+    const body = (await r.json()) as { ok: boolean; report: string };
+    expect(body.ok).toBe(true);
+    expect(body.report).toContain('types: Recipe');
+    expect(body.report).toContain('recipeIngredient: array(1) of text');
+    expect(body.report).toContain('host example.com');
+    expect(body.report).not.toMatch(/Invented|Wasser|Secret/);
+  });
+
+  it('keeps the SSRF guard', async () => {
+    const r = await inspect({ url: 'http://127.0.0.1/admin' });
+    expect(r.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

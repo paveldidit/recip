@@ -51,3 +51,28 @@ export async function fetchImageViaWorker(imageUrl: string, cfg?: WorkerConfig):
     return undefined;
   }
 }
+
+export type InspectResult = { ok: true; report: string } | { ok: false; error: string; message?: string };
+
+/** Structure report of one page via the worker's POST /inspect (developer tool, no page content). */
+export async function inspectViaWorker(url: string, cfg?: WorkerConfig): Promise<InspectResult> {
+  const c = cfg ?? (await getWorkerConfig());
+  if (!c) return { ok: false, error: 'worker-not-configured' };
+  let res: Response;
+  try {
+    res = await fetch(new URL('inspect', c.url.endsWith('/') ? c.url : c.url + '/'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-recip-key': c.key },
+      body: JSON.stringify({ url }),
+    });
+  } catch {
+    return { ok: false, error: 'network' };
+  }
+  if (res.status === 401) return { ok: false, error: 'unauthorized' };
+  if (res.status === 404) return { ok: false, error: 'worker-outdated' };
+  try {
+    return (await res.json()) as InspectResult;
+  } catch {
+    return { ok: false, error: 'fetch-failed', message: `HTTP ${res.status}` };
+  }
+}
