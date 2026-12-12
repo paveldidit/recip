@@ -109,19 +109,19 @@ Token für beide Handys. Deine Freundin bzw. dein Freund braucht **kein** eigene
 
 ### Erster Start
 
-1. Beim ersten Öffnen begrüßt dich reciP. Tippe auf **Los geht's**.
-2. Bei **Wie möchtest du starten?** wählst du **Sync einrichten** und trägst ein:
+1. Beim ersten Öffnen begrüßt dich reciP. Tippe auf **Weiter**.
+2. Bei **Wie möchtest du starten?** wählst du **Gemeinsame Daten neu einrichten** und trägst ein:
    - **GitHub-Benutzername:** dein GitHub-Name
    - **Name des Daten-Repositorys:** `recip-data`
-   - **Branch:** `main` (so lassen)
    - **Zugangsschlüssel (Token):** den Token aus Schritt 4 einfügen
+   - Unter **Weitere Einstellungen** steht der **Branch** `main`. So lassen.
 3. **Verbindung testen** → es erscheint „Verbindung klappt.“ → **Speichern und synchronisieren**.
    (Steht dort „Achtung: Dieses Repository ist öffentlich!“, stelle `recip-data` auf GitHub unter
    *Settings → General → Danger Zone → Change visibility* auf **Private**.)
-4. Bei **Wer seid ihr?** eure beiden Namen eintragen, dann bei **Wer nutzt dieses Gerät?** dich auswählen → **Fertig**.
+4. Bei **Wer nutzt reciP?** eure beiden Namen eintragen, dann bei **Wer nutzt dieses Gerät?** dich auswählen → **Fertig**.
 5. Unter **Mehr** steht jetzt „Synchronisiert“.
 
-Du kannst auch **Erstmal nur auf diesem Gerät** wählen und den Sync später einrichten:
+Du kannst auch **Erstmal nur auf diesem Handy** wählen und den Sync später einrichten:
 **Mehr → Einstellungen → Sync einrichten**.
 
 ## 6. Import-Dienst bei Cloudflare einrichten
@@ -207,10 +207,10 @@ Ausschalten: Secret `AI_API_KEY` in GitHub löschen und in Cloudflare unter
 
 1. Auf dem **zweiten** Handy die App installieren (siehe Schritt 5) und öffnen → **Los geht's**.
 2. Auf dem **ersten** Handy: **Mehr → Einstellungen → Zweites Gerät verbinden → QR-Code anzeigen**.
-3. Auf dem **zweiten** Handy **Mit anderem Gerät verbinden** wählen → **QR-Code scannen** und die Kamera
+3. Auf dem **zweiten** Handy **Mit dem anderen Handy verbinden** wählen → **QR-Code scannen** und die Kamera
    auf den Code halten (die App fragt nach Kamera-Erlaubnis).
-   Klappt die Kamera nicht: Auf dem ersten Handy **Einrichtungs-Text kopieren**, z. B. per Nachricht
-   an sich selbst schicken, und auf dem zweiten Handy bei **Oder Einrichtungs-Text einfügen** einfügen → **Verbinden**.
+   Klappt die Kamera nicht: Auf dem ersten Handy **Verbindungstext kopieren**, z. B. per Nachricht
+   an sich selbst schicken, und auf dem zweiten Handy bei **Oder Verbindungstext einfügen** einfügen → **Verbinden**.
 4. reciP lädt eure Daten. Danach auf dem zweiten Handy bei **Wer nutzt dieses Gerät?** die richtige Person auswählen → **Fertig**.
 5. Fertig – Rezepte, Einkaufsliste usw. sind jetzt auf beiden Handys.
 

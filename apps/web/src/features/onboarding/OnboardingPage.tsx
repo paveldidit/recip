@@ -92,9 +92,9 @@ export default function OnboardingPage() {
     case 'connect':
       return (
         <Screen title={T.connectTitle} onBack={() => navigate(-1)}>
+          <p className="mb-4 text-muted">{T.connectIntro}</p>
           <div className="space-y-3">
             <Option icon={QrCode} title={T.options.join} hint={T.options.joinHint} onClick={() => setStep('join')} />
-            <Option icon={Cloud} title={T.options.setup} hint={T.options.setupHint} onClick={() => setStep('setup')} />
             <Option
               icon={Smartphone}
               title={T.options.local}
@@ -107,6 +107,7 @@ export default function OnboardingPage() {
                 });
               }}
             />
+            <Option icon={Cloud} title={T.options.setup} hint={T.options.setupHint} onClick={() => setStep('setup')} />
           </div>
         </Screen>
       );

@@ -15,7 +15,7 @@ test('failed connection test blocks "Weiter"; back gesture and local-only start 
   await page.goto('./');
   await expect(page).toHaveURL(/#\/welcome/);
   await page.getByRole('button', { name: 'Weiter' }).click();
-  await page.getByRole('button', { name: /Sync einrichten/ }).click();
+  await page.getByRole('button', { name: /Gemeinsame Daten neu einrichten/ }).click();
 
   await page.getByLabel('GitHub-Benutzername').fill('example');
   await page.getByLabel('Zugangsschlüssel (Token)').fill('wrong-token');
@@ -28,7 +28,7 @@ test('failed connection test blocks "Weiter"; back gesture and local-only start 
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Wie möchtest du starten?' })).toBeVisible();
 
-  await page.getByRole('button', { name: /Erstmal nur auf diesem Gerät/ }).click();
+  await page.getByRole('button', { name: /Erstmal nur auf diesem Handy/ }).click();
   await page.getByLabel('Person 1').fill('Anna');
   await page.getByLabel('Person 2').fill(' anna ');
   await page.getByRole('button', { name: 'Weiter' }).click();
@@ -54,8 +54,8 @@ test('second device does not create profiles when the first load fails (U2)', as
   await rejectGitHub(page);
   await page.goto('./');
   await page.getByRole('button', { name: 'Weiter' }).click();
-  await page.getByRole('button', { name: /Mit anderem Gerät verbinden/ }).click();
-  await page.getByLabel('Oder Einrichtungs-Text einfügen').fill(setupString());
+  await page.getByRole('button', { name: /Mit dem anderen Handy verbinden/ }).click();
+  await page.getByLabel('Oder Verbindungstext einfügen').fill(setupString());
   await page.getByRole('button', { name: 'Verbinden' }).click();
 
   await expect(page.getByText(/Die Daten konnten nicht geladen werden/)).toBeVisible();
@@ -67,8 +67,8 @@ test('a tap on "Sync-Fehler" explains the cause and offers a retry and the setti
   await rejectGitHub(page);
   await page.goto('./');
   await page.getByRole('button', { name: 'Weiter' }).click();
-  await page.getByRole('button', { name: /Mit anderem Gerät verbinden/ }).click();
-  await page.getByLabel('Oder Einrichtungs-Text einfügen').fill(setupString());
+  await page.getByRole('button', { name: /Mit dem anderen Handy verbinden/ }).click();
+  await page.getByLabel('Oder Verbindungstext einfügen').fill(setupString());
   await page.getByRole('button', { name: 'Verbinden' }).click();
   await expect(page.getByText(/Die Daten konnten nicht geladen werden/)).toBeVisible();
 

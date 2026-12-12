@@ -89,7 +89,6 @@ export function SyncForm({ onSaved, saveLabel = T.save }: { onSaved?: () => void
     >
       <TextField label={T.owner} hint={T.ownerHint} value={input.owner} onChange={set('owner')} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" />
       <TextField label={T.repo} hint={T.repoHint} value={input.repo} onChange={set('repo')} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" />
-      <TextField label={T.branch} hint={T.branchHint} value={input.branch} onChange={set('branch')} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" />
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <TextField
@@ -113,6 +112,13 @@ export function SyncForm({ onSaved, saveLabel = T.save }: { onSaved?: () => void
           onClick={() => setShowToken((v) => !v)}
         />
       </div>
+      {/* The branch almost never changes; kept out of sight so the form has fewer technical words (U36). */}
+      <details className="rounded-control">
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-muted">{T.more}</summary>
+        <div className="pt-2">
+          <TextField label={T.branch} hint={T.branchHint} value={input.branch} onChange={set('branch')} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" />
+        </div>
+      </details>
       {result && <Notice tone={result.tone}>{result.text}</Notice>}
       {result?.tone === 'error' && result.text === T.unauthorizedHelp && <RenewTokenLink />}
       <div className="flex flex-wrap gap-2">
