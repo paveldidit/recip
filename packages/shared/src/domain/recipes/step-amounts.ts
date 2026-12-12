@@ -1,0 +1,301 @@
+import type { Ingredient } from '../../models/ingredient';
+import type { RecipeIngredient } from '../../models/recipe';
+import { NUMBER_PATTERN, RANGE_SEPARATOR_PATTERN, parseNumber } from '../ingredients/parser';
+import { roundAmount } from '../ingredients/scale';
+import { allUnitAliases, convertAmount, findUnit } from '../ingredients/units';
+import { ingredientsForStep } from './step-ingredients';
+
+/** An amount as written in a step ("2 EL", "1–2 TL", "3" for "3 Eier"). `unit` is a unit id or undefined. */
+export interface StepQuantity {
+  amount: number;
+  amountMax?: number;
+  unit?: string;
+}
+
+/** One amount in a step text that belongs to an ingredient: "2 EL" in "2 EL Öl erhitzen". */
+export interface StepAmountSpan extends StepQuantity {
+  /** Index in the recipe's ingredient list. */
+  ingredientIndex: number;
+  /** Position of the number(s) in the step text ("2" or "1–2"), without unit. */
+  start: number;
+  end: number;
+}
+
+/**
+ * Where the amount shown for an ingredient in one step comes from:
+ * - `list`: the whole amount of the ingredient list (the step names no amount, or it is unclear)
+ * - `step`: the step names an amount next to the ingredient ("2 EL Öl")
+ * - `half`: "die Hälfte der Butter" / "half of the butter"
+ * - `rest`: "das restliche Öl": the list amount minus what earlier steps named
+ */
+export type StepAmountSource = 'list' | 'step' | 'half' | 'rest';
+
+export interface StepIngredientAmount {
+  ingredient: RecipeIngredient;
+  ingredientIndex: number;
+  source: StepAmountSource;
+  /** What this step needs, in base servings. Undefined for `list` (use the ingredient itself). */
+  quantity?: StepQuantity;
+}
+
+export interface StepAmounts {
+  items: StepIngredientAmount[];
+  /** Amounts in the step text that belong to an ingredient (for scaling the text with the servings). */
+  spans: StepAmountSpan[];
+}
+
+type Lookup = (id: string) => Ingredient | undefined;
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const UNIT_ALT = allUnitAliases().map(escapeRe).join('|');
+const APPROX = String.raw`(?:(?:ca\.?|circa|etwa|ungefähr|about|approx\.?)\s+)?`;
+/** "2", "1–2", "ca. 200 g", "1 ½ EL", "2EL". Groups: 1 = numbers, 2 = first, 3 = second, 4 = unit. */
+const MEASURE = String.raw`${APPROX}((${NUMBER_PATTERN})(?:${RANGE_SEPARATOR_PATTERN}(${NUMBER_PATTERN}))?)(?:\s*(${UNIT_ALT})(?=[\s,;:!?)(/]|\.(?:\s|$)|$))?`;
+/** A measure that is not part of a longer number, word, date or fraction. */
+const MEASURE_RE = new RegExp(String.raw`(?<![\p{L}\d/.,])${MEASURE}`, 'giu');
+/** "Öl (2 EL)": a measure alone in brackets. */
+const BRACKET_RE = new RegExp(String.raw`\(\s*${MEASURE}\s*\)`, 'giu');
+const HALF_RE = /(?<![\p{L}])(?:(?:die|the)\s+)?(?:(?:andere|zweite|erste|other|first|second)\s+)?(?:hälfte|haelfte)\s+(?:der|des|vom|von\s+der|von\s+dem|von\s+den|von)\s+|(?<![\p{L}])half\s+(?:of\s+)?(?:the\s+)?/giu;
+const REST_RE =
+  /(?<![\p{L}])(?:(?:restlich|übrig|uebrig)(?:e[nsmr]?)?|remaining)\s+|(?<![\p{L}])rest\s+(?:des|der|vom|von\s+der|von\s+dem|von\s+den|von|of\s+the|of)\s+/giu;
+
+/** Words that end the search for the ingredient after an amount ("2 Minuten in Öl" never gives "2 Öl"). */
+const STOP_WORDS = new Set([
+  'und', 'oder', 'mit', 'in', 'im', 'ins', 'auf', 'an', 'bei', 'bis', 'für', 'zu', 'zum', 'zur', 'dann', 'danach', 'sowie', 'je', 'pro',
+  'and', 'or', 'with', 'in', 'into', 'on', 'at', 'for', 'to', 'until', 'then', 'each', 'per',
+]);
+const MAX_WORDS = 3;
+
+const wordsAfter = (text: string): string[] => {
+  const part = /^[^,;:!?()]*/.exec(text)?.[0] ?? '';
+  // a sentence end ("Öl. Dann"), not a dot in "Pck."
+  return part.split(/\.(?:\s|$)/)[0]!.split(/\s+/).filter(Boolean);
+};
+const wordsBefore = (text: string): string[] => {
+  const parts = text.split(/[,;:!?()]|\.(?:\s|$)/);
+  return (parts[parts.length - 1] ?? '').split(/\s+/).filter(Boolean);
+};
+const isCapitalised = (w: string) => /^\p{Lu}/u.test(w);
+
+/**
+ * The one ingredient named by the first words after an amount: lower-case words (adjectives, "of", "der") may
+ * come first ("2 EL neutrales Öl"), but the first capitalised word that is no ingredient ends the search
+ * ("2 Minuten", "200 Grad"). Several ingredients for the same words → none (unclear).
+ */
+function ingredientAfter(words: string[], ingredients: RecipeIngredient[], lookup: Lookup): number | undefined {
+  for (let j = 0; j < Math.min(MAX_WORDS, words.length); j++) {
+    const w = words[j]!;
+    if (STOP_WORDS.has(w.toLowerCase())) return undefined;
+    const found = ingredientsForStep(words.slice(0, j + 1).join(' '), ingredients, lookup);
+    if (found.length === 1) return ingredients.indexOf(found[0]!);
+    if (found.length > 1 || isCapitalised(w)) return undefined;
+  }
+  return undefined;
+}
+
+/** The ingredient named by the last words before "(2 EL)". */
+function ingredientBefore(words: string[], ingredients: RecipeIngredient[], lookup: Lookup): number | undefined {
+  for (let k = 1; k <= Math.min(MAX_WORDS, words.length); k++) {
+    const part = words.slice(words.length - k);
+    if (STOP_WORDS.has(part[0]!.toLowerCase())) return undefined;
+    const found = ingredientsForStep(part.join(' '), ingredients, lookup);
+    if (found.length === 1) return ingredients.indexOf(found[0]!);
+    if (found.length > 1) return undefined;
+  }
+  return undefined;
+}
+
+function toSpan(m: RegExpExecArray, offset: number, ingredientIndex: number): StepAmountSpan | undefined {
+  const amount = parseNumber(m[2]!);
+  if (amount === undefined || amount <= 0) return undefined;
+  const span: StepAmountSpan = { amount, ingredientIndex, start: 0, end: 0 };
+  if (m[3]) {
+    const max = parseNumber(m[3]);
+    if (max === undefined || max <= amount) return undefined;
+    span.amountMax = max;
+  }
+  if (m[4]) {
+    const unit = findUnit(m[4]) ?? findUnit(m[4].replace(/\.$/, ''));
+    if (!unit) return undefined;
+    span.unit = unit.id;
+  }
+  span.start = m.index + offset + m[0].indexOf(m[1]!);
+  span.end = span.start + m[1]!.length;
+  return span;
+}
+
+/** Amounts written next to an ingredient in one step text: "2 EL Öl", "2 große Zwiebeln", "Öl (2 EL)". */
+export function findStepAmountSpans(step: string, ingredients: RecipeIngredient[], lookup: Lookup): StepAmountSpan[] {
+  const out: StepAmountSpan[] = [];
+  for (const m of step.matchAll(MEASURE_RE)) {
+    // "2 Minuten" and "Schritt 2" fail here: the ingredient has to follow the amount
+    const idx = ingredientAfter(wordsAfter(step.slice(m.index + m[0].length)), ingredients, lookup);
+    if (idx === undefined) continue;
+    const span = toSpan(m, 0, idx);
+    if (span) out.push(span);
+  }
+  for (const m of step.matchAll(BRACKET_RE)) {
+    const idx = ingredientBefore(wordsBefore(step.slice(0, m.index)), ingredients, lookup);
+    if (idx === undefined) continue;
+    const inner = new RegExp(MEASURE, 'iu').exec(m[0].slice(1));
+    if (!inner) continue;
+    const span = toSpan(inner, m.index + 1, idx);
+    if (span && !out.some((s) => s.start === span.start)) out.push(span);
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+
+/** Ingredient indexes named right after a phrase like "die Hälfte der" or "das restliche". */
+function ingredientsAfterPhrase(step: string, re: RegExp, ingredients: RecipeIngredient[], lookup: Lookup): number[] {
+  const out: number[] = [];
+  for (const m of step.matchAll(re)) {
+    const idx = ingredientAfter(wordsAfter(step.slice(m.index + m[0].length)), ingredients, lookup);
+    if (idx !== undefined) out.push(idx);
+  }
+  return out;
+}
+
+/** Sum of amounts in the unit of the first one; undefined when the units do not fit together. */
+function sumQuantities(qs: StepQuantity[]): StepQuantity | undefined {
+  const first = qs[0];
+  if (!first) return undefined;
+  let amount = 0;
+  let max = 0;
+  let range = false;
+  for (const q of qs) {
+    const a = convertQuantity(q, first.unit);
+    if (!a) return undefined;
+    amount += a.amount;
+    max += a.amountMax ?? a.amount;
+    if (a.amountMax !== undefined) range = true;
+  }
+  const out: StepQuantity = { amount: tidy(amount) };
+  if (range) out.amountMax = tidy(max);
+  if (first.unit) out.unit = first.unit;
+  return out;
+}
+
+const tidy = (n: number) => Number(n.toFixed(4));
+
+function convertQuantity(q: StepQuantity, unit: string | undefined): StepQuantity | undefined {
+  if (q.unit === unit) return q;
+  if (!q.unit || !unit) return undefined;
+  const amount = convertAmount(q.amount, q.unit, unit);
+  if (amount === undefined) return undefined;
+  const out: StepQuantity = { amount, unit };
+  if (q.amountMax !== undefined) {
+    const max = convertAmount(q.amountMax, q.unit, unit);
+    if (max === undefined) return undefined;
+    out.amountMax = max;
+  }
+  return out;
+}
+
+const listQuantity = (ing: RecipeIngredient): StepQuantity | undefined =>
+  ing.amount === undefined
+    ? undefined
+    : { amount: ing.amount, ...(ing.amountMax !== undefined ? { amountMax: ing.amountMax } : {}), ...(ing.unit ? { unit: ing.unit } : {}) };
+
+const sameQuantity = (a: StepQuantity, b: StepQuantity | undefined) =>
+  !!b && a.unit === b.unit && tidy(a.amount) === tidy(b.amount) && a.amountMax === b.amountMax;
+
+interface StepUses {
+  spans: StepAmountSpan[];
+  half: number[];
+  rest: number[];
+}
+
+function usesOf(step: string, ingredients: RecipeIngredient[], lookup: Lookup): StepUses {
+  return {
+    spans: findStepAmountSpans(step, ingredients, lookup),
+    half: ingredientsAfterPhrase(step, HALF_RE, ingredients, lookup),
+    rest: ingredientsAfterPhrase(step, REST_RE, ingredients, lookup),
+  };
+}
+
+/** The part of one ingredient a step uses, without looking at other steps (`rest` stays unresolved). */
+function partOf(ing: RecipeIngredient, index: number, uses: StepUses): { source: StepAmountSource; quantity?: StepQuantity } {
+  const own = uses.spans.filter((s) => s.ingredientIndex === index);
+  const halves = uses.half.filter((i) => i === index).length;
+  const rest = uses.rest.includes(index);
+  const kinds = (own.length > 0 ? 1 : 0) + (halves > 0 ? 1 : 0) + (rest ? 1 : 0);
+  // mixed hints in one step ("2 EL Öl … das restliche Öl"): the step uses everything
+  if (kinds !== 1) return { source: 'list' };
+  if (rest) return { source: 'rest' };
+  const total = listQuantity(ing);
+  if (halves > 0) {
+    if (!total || halves > 1 || total.amountMax !== undefined) return { source: 'list' };
+    return { source: 'half', quantity: { ...total, amount: tidy(total.amount / 2) } };
+  }
+  const quantity = sumQuantities(own.map(({ amount, amountMax, unit }) => ({ amount, ...(amountMax !== undefined ? { amountMax } : {}), ...(unit ? { unit } : {}) })));
+  if (!quantity || sameQuantity(quantity, total)) return { source: 'list' };
+  return { source: 'step', quantity };
+}
+
+/**
+ * What each ingredient of one step needs (decision 166): the amount the step text names next to it
+ * ("2 EL Öl in einer Pfanne erhitzen" → 2 EL of 5 EL), half of it ("die Hälfte der Butter"), the rest
+ * ("das restliche Öl" → list amount minus what earlier steps named) or, without such a hint, the whole list
+ * amount as before. Amounts are in base servings; scale them like the list. `steps` should be the texts
+ * as displayed (after the imperial conversion), so that `spans` point into the shown text.
+ */
+export function stepIngredientAmounts(steps: string[], stepIndex: number, ingredients: RecipeIngredient[], lookup: Lookup): StepAmounts {
+  const step = steps[stepIndex] ?? '';
+  const uses = usesOf(step, ingredients, lookup);
+  const named = new Set(ingredientsForStep(step, ingredients, lookup).map((ing) => ingredients.indexOf(ing)));
+  for (const s of uses.spans) named.add(s.ingredientIndex);
+  let earlier: StepUses[] | undefined;
+  const items: StepIngredientAmount[] = [];
+  ingredients.forEach((ingredient, ingredientIndex) => {
+    if (!named.has(ingredientIndex)) return;
+    const part = partOf(ingredient, ingredientIndex, uses);
+    if (part.source === 'rest') {
+      earlier ??= steps.slice(0, stepIndex).map((s) => usesOf(s, ingredients, lookup));
+      const quantity = restOf(ingredient, ingredientIndex, earlier);
+      items.push(quantity ? { ingredient, ingredientIndex, source: 'rest', quantity } : { ingredient, ingredientIndex, source: 'list' });
+      return;
+    }
+    items.push({ ingredient, ingredientIndex, ...part });
+  });
+  return { items, spans: uses.spans };
+}
+
+/** List amount minus what earlier steps named; undefined when that is unclear or nothing is left. */
+function restOf(ing: RecipeIngredient, index: number, earlier: StepUses[]): StepQuantity | undefined {
+  const total = listQuantity(ing);
+  if (!total || total.amountMax !== undefined) return undefined;
+  const used: StepQuantity[] = [];
+  for (const uses of earlier) {
+    const part = partOf(ing, index, uses);
+    if (part.source === 'list') {
+      // an earlier step that named the ingredient without an amount: unknown how much it took
+      if (uses.spans.some((s) => s.ingredientIndex === index) || uses.half.includes(index) || uses.rest.includes(index)) return undefined;
+      continue;
+    }
+    if (part.source === 'rest' || !part.quantity) return undefined;
+    used.push(part.quantity);
+  }
+  if (used.length === 0) return undefined;
+  const sum = sumQuantities([total, ...used.map((q) => ({ ...q }))].map((q, i) => (i === 0 ? q : q)));
+  const usedSum = sumQuantities(used.map((q) => convertQuantity(q, total.unit) ?? { amount: Number.NaN }));
+  if (!sum || !usedSum || Number.isNaN(usedSum.amount) || usedSum.amountMax !== undefined) return undefined;
+  const left = tidy(total.amount - usedSum.amount);
+  if (left <= 0) return undefined;
+  return { amount: left, ...(total.unit ? { unit: total.unit } : {}) };
+}
+
+/**
+ * The step text with the ingredient amounts from {@link findStepAmountSpans} scaled by `factor`
+ * ("2 EL Öl" → "4 EL Öl" for twice the servings). Only the numbers change; units and all other numbers
+ * (times, temperatures) stay as written.
+ */
+export function scaleStepText(text: string, spans: StepAmountSpan[], factor: number, format: (value: number, unit?: string) => string): string {
+  if (factor === 1 || spans.length === 0) return text;
+  let out = text;
+  for (const s of [...spans].sort((a, b) => b.start - a.start)) {
+    const a = format(roundAmount(s.amount * factor, s.unit), s.unit);
+    const num = s.amountMax !== undefined ? `${a}–${format(roundAmount(s.amountMax * factor, s.unit), s.unit)}` : a;
+    out = out.slice(0, s.start) + num + out.slice(s.end);
+  }
+  return out;
+}

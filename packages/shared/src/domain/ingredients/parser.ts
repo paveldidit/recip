@@ -31,8 +31,10 @@ export function parseNumber(token: string): number | undefined {
   return undefined;
 }
 
-const NUM = String.raw`(?:\d+\s+\d+/\d+|\d+/\d+|\d*\s*[${FRAC_CHARS}]|\d+(?:[.,]\d+)?)`;
-const RANGE_SEP = String.raw`(?:\s*[-–—]\s*|\s+(?:bis|to|or|oder)\s+)`;
+/** Regex source for one amount: "2", "1,5", "½", "1 ½", "1/2", "1 1/2". */
+export const NUMBER_PATTERN = String.raw`(?:\d+\s+\d+/\d+|\d+/\d+|\d*\s*[${FRAC_CHARS}]|\d+(?:[.,]\d+)?)`;
+/** Regex source for the separator of a range: "1–2", "1 bis 2", "1 or 2". */
+export const RANGE_SEPARATOR_PATTERN = String.raw`(?:\s*[-–—]\s*|\s+(?:bis|to|or|oder)\s+)`;
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const WORD_NUMBERS: Record<string, number> = {
@@ -79,7 +81,7 @@ function parseMeasure(text: string): Measure | undefined {
     approx = true;
     t = t.slice(a[0].length);
   }
-  const m = new RegExp(`^(${NUM})(?:${RANGE_SEP}(${NUM}))?\\s*-?\\s*(.+)$`, 'i').exec(t);
+  const m = new RegExp(`^(${NUMBER_PATTERN})(?:${RANGE_SEPARATOR_PATTERN}(${NUMBER_PATTERN}))?\\s*-?\\s*(.+)$`, 'i').exec(t);
   if (!m) return undefined;
   const unitText = m[3]!.replace(/\s*(?:each|je|pro\s+stück)$/i, '').trim().replace(/\.$/, '');
   const unit = findUnit(unitText) ?? findUnit(`${unitText}.`);
@@ -175,8 +177,8 @@ export function parseIngredientLine(line: string, opts: { language?: 'de' | 'en'
   if (!leadWordAmount) {
     const times = /^(\d+)\s*x\s+(?=\S)/i.exec(rest);
     if (times) rest = rest.slice(times[0].length).replace(/^/, `${times[1]} `);
-    const range = new RegExp(`^(${NUM})${RANGE_SEP}(${NUM})(?=\\s|[a-zA-ZäöüÄÖÜß(]|$)\\s*`, 'i').exec(rest);
-    const single = new RegExp(`^(${NUM})\\s*`).exec(rest);
+    const range = new RegExp(`^(${NUMBER_PATTERN})${RANGE_SEPARATOR_PATTERN}(${NUMBER_PATTERN})(?=\\s|[a-zA-ZäöüÄÖÜß(]|$)\\s*`, 'i').exec(rest);
+    const single = new RegExp(`^(${NUMBER_PATTERN})\\s*`).exec(rest);
     if (range && parseNumber(range[1]!) !== undefined && parseNumber(range[2]!) !== undefined) {
       out.amount = parseNumber(range[1]!);
       out.amountMax = parseNumber(range[2]!);
