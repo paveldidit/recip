@@ -160,3 +160,7 @@ Die Antworten der Nutzer zu Paket 4 stehen in Nr. 108–110.
 
 118. **Anrede überall „du“.** Jede Person hat ihr eigenes Handy und Profil. Texte, die beide betreffen, sprechen trotzdem die eine Person am Handy an („Dein Partner sieht …“). – Wunsch der Nutzer. – „ihr“ (passt schlecht zu Einstellungen, die nur ein Handy betreffen).
 119. **Untere Menüleiste mit Wort unter dem Symbol** („Rezepte“, „Zufall“, „Reste“, „Einkauf“, „Mehr“), 12 px, in Pixeln wie die Symbole, damit auch bei großer Systemschrift alle fünf passen (Nr. 116). Die Schriftfarbe der nicht gewählten Punkte hat in allen Schemata mindestens 4,5 : 1 Kontrast. – Wunsch der Nutzer (U33): Würfel und Karotte errät niemand. – Nur Symbole, Erklärung auf der Hilfe-Seite.
+
+## Feedback-Runde 2 (Sammel-Chat, Dezember 2026)
+
+120. **Startseite ohne die Kacheln „Überrasch mich“ und „Was muss weg?“.** Beide Seiten sind in der unteren Leiste („Zufall“, „Reste“), die Liste beginnt dadurch weiter oben. In der Kopfzeile sehen **Rezept erstellen** (Stift) und **Rezept importieren** (Plus) gleich aus (beide hervorgehoben), die Ansicht-Umschaltung bleibt grau. Die leere Startseite nennt die beiden Knöpfe genauso und zeigt dieselben Symbole. Ersetzt den Teil von Nr. 92, nach dem nur der Import hervorgehoben war. – Wunsch der Nutzer: „Neues Rezept“ mit Plus und daneben ein hervorgehobener Download-Pfeil war verwirrend. – Kacheln behalten (doppelt zur Navigation).

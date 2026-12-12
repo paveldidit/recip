@@ -39,7 +39,8 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
 ## So benutzt ihr reciP
 
 - Unten ist die Navigation: **Rezepte**, **Zufall**, **Reste**, **Einkauf**, **Mehr**.
-- **Neues Rezept:** auf der Startseite oben rechts auf **+**, oder unter **Mehr → Rezept importieren**.
+- **Neues Rezept:** Auf der Startseite oben rechts importiert **+** ein Rezept (Link, Fotos, Screenshots),
+  der Stift öffnet ein leeres Rezept zum Selbsteintippen. Den Import gibt es auch unter **Mehr → Rezept importieren**.
   Auf Android geht es auch direkt aus dem Browser: **Teilen → reciP**. Auf dem iPhone den Link
   kopieren und in reciP **Einfügen** tippen.
 - **Screenshots:** Auf Android in Google Fotos oder der Galerie die Bilder auswählen und **Teilen → reciP**
