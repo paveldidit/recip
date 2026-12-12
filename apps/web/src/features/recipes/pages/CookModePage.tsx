@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Pause, Play, Timer as TimerIcon, UtensilsCrossed, X } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { detectTimers, ingredientsForStep, resolveStepImages, type Recipe, type TimerMatch } from '@recip/shared';
+import { detectTimers, resolveStepImages, type Recipe, type TimerMatch } from '@recip/shared';
 import { fmt, plural, t } from '../../../i18n';
 import { useCatalog, useIngredientNamer } from '../../../services/catalog';
 import { addNote, markCooked, rateRecipe, useRecipe } from '../../../services/recipes';
@@ -9,7 +9,7 @@ import { useLocalSetting } from '../../../services/settings';
 import { useWakeLock } from '../../../services/wake-lock';
 import { prefetchImages } from '../../../services/images';
 import { Button, EmptyState, IconButton, Stars, StepPhoto, TextArea, cx, toast } from '../../../ui';
-import { displayIngredient, displayStep, scaleFactor } from '../lib/ingredient-display';
+import { displayScaledStep, displayStepIngredients, scaleFactor } from '../lib/ingredient-display';
 import { GuessedMark } from '../components/GuessedMark';
 import {
   clearDoneTimers,
@@ -121,9 +121,10 @@ function Cooking({ recipe }: { recipe: Recipe }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [go]);
 
-  const text = displayStep(recipe.steps[step] ?? '', recipe.language);
+  const lookup = (i: string) => catalog?.get(i);
+  const text = displayScaledStep(recipe.steps[step] ?? '', recipe.language, recipe.ingredients, factor, lookup);
   const matches = detectTimers(text);
-  const stepIngredients = catalog && !finished ? ingredientsForStep(text, recipe.ingredients, (i) => catalog.get(i)) : [];
+  const stepIngredients = catalog && !finished ? displayStepIngredients(recipe.steps, step, recipe.language, recipe.ingredients, factor, lookup, namer) : [];
 
   const leave = () => {
     sessionStorage.removeItem(storageKey(recipe.id));
@@ -248,18 +249,16 @@ function Cooking({ recipe }: { recipe: Recipe }) {
               <section className="mt-6 rounded-card bg-surface p-4" aria-label={t.cook.ingredientsForStep}>
                 <h2 className="meta mb-2 font-bold tracking-wide uppercase">{t.cook.ingredientsForStep}</h2>
                 <ul className="space-y-1.5">
-                  {stepIngredients.map((ing, i) => {
-                    const d = displayIngredient(ing, factor, namer);
-                    return (
-                      <li key={i} className="flex justify-between gap-3 text-lg">
-                        <span>{d.name}</span>
-                        <span className="text-right font-bold tabular-nums">
-                          {d.quantity}
-                          {d.guessed && <GuessedMark />}
-                        </span>
-                      </li>
-                    );
-                  })}
+                  {stepIngredients.map((d, i) => (
+                    <li key={i} className="flex justify-between gap-3 text-lg">
+                      <span>{d.name}</span>
+                      <span className="text-right tabular-nums">
+                        <span className="font-bold">{d.quantity}</span>
+                        {d.guessed && <GuessedMark />}
+                        {d.total && <span className="meta block">{fmt(t.cook.partOf, { total: d.total })}</span>}
+                      </span>
+                    </li>
+                  ))}
                 </ul>
               </section>
             )}

@@ -1,4 +1,16 @@
-import { convertImperialInText, formatQuantity, scaleIngredient, type Language, type RecipeIngredient } from '@recip/shared';
+import {
+  convertImperialInText,
+  findStepAmountSpans,
+  formatAmount,
+  formatQuantity,
+  scaleIngredient,
+  scaleStepText,
+  stepIngredientAmounts,
+  type Ingredient,
+  type Language,
+  type RecipeIngredient,
+  type StepAmountSource,
+} from '@recip/shared';
 
 export interface IngredientDisplay {
   /** "200 g" – empty when the ingredient has no amount. */
@@ -49,4 +61,45 @@ export function groupIngredients<T extends { group?: string | undefined }>(items
  */
 export function displayStep(text: string, language: Language | undefined): string {
   return language === 'en' ? convertImperialInText(text) : text;
+}
+
+type Lookup = (id: string) => Ingredient | undefined;
+
+/**
+ * Step text as shown for the chosen servings: imperial values converted and the amounts written next to an
+ * ingredient scaled ("2 EL Öl" → "4 EL Öl" for twice the servings), so the text matches "Dafür brauchst du".
+ */
+export function displayScaledStep(text: string, language: Language | undefined, ingredients: RecipeIngredient[], factor: number, lookup: Lookup): string {
+  const shown = displayStep(text, language);
+  if (factor === 1) return shown;
+  return scaleStepText(shown, findStepAmountSpans(shown, ingredients, lookup), factor, formatAmount);
+}
+
+export interface StepIngredientDisplay extends IngredientDisplay {
+  source: StepAmountSource;
+  /** Whole amount of the ingredient list ("5 EL") when the step needs only a part of it. */
+  total?: string;
+}
+
+/**
+ * "Dafür brauchst du" for one step (decision 166): the part the step names ("2 EL Öl"), half or the rest,
+ * otherwise the whole list amount. Scaled by `factor` like the ingredient list.
+ */
+export function displayStepIngredients(
+  steps: string[],
+  index: number,
+  language: Language | undefined,
+  ingredients: RecipeIngredient[],
+  factor: number,
+  lookup: Lookup,
+  rename?: (ing: RecipeIngredient) => string | undefined,
+): StepIngredientDisplay[] {
+  const shown = steps.map((s) => displayStep(s, language));
+  return stepIngredientAmounts(shown, index, ingredients, lookup).items.map(({ ingredient, source, quantity }) => {
+    const whole = displayIngredient(ingredient, factor, rename);
+    if (!quantity) return { ...whole, source };
+    const { amount: _a, amountMax: _m, unit: _u, amountUncertain: _g, ...rest } = ingredient;
+    const part = displayIngredient({ ...rest, ...quantity }, factor, rename);
+    return { ...part, source, ...(whole.quantity ? { total: whole.quantity } : {}) };
+  });
 }
