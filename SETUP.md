@@ -232,9 +232,9 @@ inoffiziellen Schnittstellen und **keine** KptnCook-Zugangsdaten. Es gibt drei e
 KptnCook-Links lädt reciP nur einzeln, nicht im Stapel über **Mehrere Links / Datei** (siehe
 [Datenschutz-Übersicht](docs/secrets-and-privacy.md#rezepte-aus-kptncook)).
 
-Ob geteilte KptnCook-Seiten das ganze Rezept enthalten, ist noch nicht geprüft. Dafür gibt es das
-Prüfwerkzeug unter **Einstellungen → Import-Dienst → Aufbau einer Rezeptseite prüfen**
-([Anleitung](docs/extending/page-structure.md)).
+Die geteilte KptnCook-Seite enthält Titel, Bild, Portionen, Zeiten, Zutaten und Schritte mit Fotos.
+Ob dort immer alle Schritte stehen, ist noch nicht sicher. Vergleich beim ersten Import die Zahl der
+Schritte mit der App. Fehlen welche, ergänze sie im Editor oder nimm Weg C.
 
 ### Weg B: Datenauskunft nach DSGVO
 

@@ -336,6 +336,7 @@ const FRAMEWORKS: [RegExp, string][] = [
   [/\bng-version=/, 'angular'],
   [/\bdata-v-[0-9a-f]{6,}/, 'vue'],
   [/__remixContext/, 'remix'],
+  [/id=["']vike_(pageContext|globalContext)["']/, 'vike'],
   [/__sveltekit|data-sveltekit/, 'sveltekit'],
   [/___gatsby/, 'gatsby'],
   [/webflow/i, 'webflow'],

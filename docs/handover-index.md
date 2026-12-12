@@ -44,14 +44,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
    bleibt die Leiste hell (Nr. 94).
 4. **`README.md` und `SETUP.md`:** Anrede („du“) noch nicht geprüft.
 5. **Aufräumen:** `handover-2026-12.md` überarbeiten, beantwortete Entscheidungen markieren.
-6. **KptnCook-Import (Paket A, Branch `claude/kptncook-import-1797065299`, noch nicht in `main`):**
-   Texterkennung repariert mehr Lesefehler (Nr. 130). Einzelne KptnCook-Links gehen an den Import-Dienst,
-   der auch eingebettete Seitendaten liest (Nr. 131, 132). Regeln in Nr. 133. Neues Prüfwerkzeug unter
-   Einstellungen → Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Schrittfotos aus den
-   eingebetteten Daten gehen über `stepImages` aus Paket B. **Offen:** Der echte Aufbau
-   einer geteilten KptnCook-Seite ist unbekannt. Nach dem Merge (und dem automatischen Veröffentlichen des
-   Import-Dienstes) mit einem echten Teilen-Link prüfen und den Bericht in einen neuen Chat geben, siehe
-   `apps/worker/KPTNCOOK.md`. Entscheidungsnummern 130–139 gehören zu Paket A.
+6. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
+   Einzelne KptnCook-Links gehen an den Import-Dienst (Nr. 131–133). Prüfwerkzeug unter Einstellungen →
+   Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Die geteilte Seite enthält ein JSON-LD-Rezept
+   mit Zutaten und Schritten samt Fotos, das der Import liest (Nr. 135). **Offen:** ob die Seite alle Schritte
+   enthält oder nur einen Teil. Beim ersten Import mit der App vergleichen und Ergebnis melden.
+   Entscheidungsnummern 130–139 gehören zu Paket A.
 
 ## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
 

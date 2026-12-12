@@ -34,14 +34,19 @@ Nothing from KptnCook is committed: fixtures are invented, URLs in tests are pla
 The field names in `embedded-recipe.ts` are **guesses**, tested against the invented fixture
 `test/fixtures/kptncook-embedded.html`.
 
-## Next step: get the real structure
+## Structure of a real share page (checked 2026-12-12 with the structure tool)
 
-1. On a phone with the app: Settings → Import-Dienst → "Aufbau einer Rezeptseite prüfen" (`#/settings/developer`),
-   paste a share link, "Aufbau über den Link prüfen". The worker (`POST /inspect`) loads the page once and
-   returns only names, kinds and counts, never values. Alternatively paste the page source (Ctrl+U).
-2. Send the report to the developer.
-3. Write an invented fixture with the same shape, adjust the key lists in `embedded-recipe.ts` (or write a
-   dedicated mapping in `kptncook.ts`), test, `pnpm check:privacy`.
+Final page `app.kptncook.com/<lang>/recipes/<slug>/<uid>`, server-rendered with vike (no Next.js):
 
-If the report shows that the share page carries no recipe data at all (teaser only, content loaded later by
-the app), nothing more can be done within the rules: the screenshot import stays the way to go.
+- one JSON-LD `Recipe`: `name`, `description`, `image` (URL), `inLanguage`, `author`/`publisher` (`Organization`),
+  `prepTime`/`totalTime` (ISO), `recipeYield` (number as text), `url`, `recipeIngredient` (strings, 14 in the
+  checked recipe), `recipeInstructions` (`HowToStep` with `text` and `image`, 3 in the checked recipe);
+- `script#vike_pageContext` / `#vike_globalContext` (JSON): page title, language, route params – no recipe;
+- the page asks to open or install the app.
+
+So the JSON-LD path of `kptncook.ts` imports it, including step photos (`stepImages`). The invented fixture
+`test/fixtures/kptncook-jsonld.html` has the same shape. The embedded-data path is not used for KptnCook.
+
+**Open:** whether the share page lists all steps or only a preview (3 steps in the checked recipe). To be
+compared once with the app. If it is only a preview, options: mark such imports for review, or keep
+offering the screenshot import for the missing steps.

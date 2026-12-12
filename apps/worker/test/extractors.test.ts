@@ -8,6 +8,7 @@ import heuristic from './fixtures/heuristic-only.html?raw';
 import kptShare from './fixtures/kptncook-share.html?raw';
 import kptTeaser from './fixtures/kptncook-teaser.html?raw';
 import kptEmbedded from './fixtures/kptncook-embedded.html?raw';
+import kptJsonLd from './fixtures/kptncook-jsonld.html?raw';
 import stepImages from './fixtures/step-images.html?raw';
 import { extractors, runExtractors } from '../src/extractors';
 import { ImportError } from '../src/lib/errors';
@@ -164,6 +165,24 @@ describe('KptnCook', () => {
     expect(r.sourceName).toBe('KptnCook');
     expect(r.ingredients).toHaveLength(3);
     expect(r.steps).toHaveLength(2);
+  });
+  it('reads a share page with the structure reported for real pages (JSON-LD with step photos)', async () => {
+    const r = await runExtractors(kptJsonLd, u('https://app.kptncook.com/de/recipes/invented/invented-1'));
+    expect(r.extractor).toBe('kptncook');
+    expect(r.sourceName).toBe('KptnCook');
+    expect(r.title).toBe('Linsen-Ofenbowl');
+    expect(r.servings).toBe(2);
+    expect(r.prepTimeMin).toBe(15);
+    expect(r.totalTimeMin).toBe(40);
+    expect(r.language).toBe('de');
+    expect(r.imageUrl).toBe('https://images.example.org/cover.jpg');
+    expect(r.ingredients.map((i) => i.text)).toEqual(['250 g Süßkartoffel', '100 g rote Linsen', '1 Zwiebel', '½ Gurke', '2 EL Olivenöl', 'Salz']);
+    expect(r.steps).toHaveLength(3);
+    expect(r.stepImages).toEqual([
+      { step: 0, url: 'https://images.example.org/step-1.jpg' },
+      { step: 1, url: 'https://images.example.org/step-2.jpg' },
+      { step: 2, url: 'https://images.example.org/step-3.jpg' },
+    ]);
   });
   it('reads a recipe embedded as JSON in the page (invented shape)', async () => {
     const r = await runExtractors(kptEmbedded, u('https://app.kptncook.com/de/recipes/invented/invented-1'));
