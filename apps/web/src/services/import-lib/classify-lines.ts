@@ -1,5 +1,6 @@
 import { foldText } from '@recip/shared';
-import { looksGarbled, repairOcrFractions, repairOcrUmlauts } from './ocr-clean';
+import { looksGarbled, repairOcrLine } from './ocr-clean';
+import { sameLine } from './ocr-merge';
 
 export type LineKind = 'title' | 'ingredient' | 'step' | 'ignore';
 
@@ -24,7 +25,10 @@ const startsWithAmount = new RegExp(`^${AMOUNT}\\s*(?:(?:${UNITS})\\.?(?=\\s|$))
 const startsWithAmountUnit = new RegExp(`^${AMOUNT}\\s*(?:${UNITS})\\.?(?=\\s|$)`, 'i');
 const endsWithAmount = new RegExp(`^(.*?\\S)\\s+(${AMOUNT})\\s*(${UNITS})?\\.?$`, 'i');
 
-const HEADING_INGREDIENTS = /^zutaten\b/i;
+/** Headings of an ingredient block: "Zutaten für 2 Portionen", "Aus dem Vorrat" (short lines only, see isHeading). */
+const HEADING_INGREDIENTS = /^(zutaten|vorrat|aus (dem|deinem) vorrat|grundzutaten|basiszutaten|ingredients)\s*(?:\(.*\)|(?:für|for)\b.*)?\s*:?$/i;
+/** Kitchen equipment is listed like ingredients ("1 Backblech") but is none. */
+const HEADING_EQUIPMENT = /^(utensilien|küchenutensilien|kochutensilien|küchenhelfer|equipment|das brauchst du an utensilien)\s*:?$/i;
 const HEADING_STEPS = /^(zubereitung|anleitung|schritte?|so geht'?s|kochen)$/i;
 const SERVINGS = /(?:für\s+)?(\d{1,2})\s*(?:portion(?:en)?|personen|pers\.?)\b/i;
 const NOISE = [
@@ -32,6 +36,7 @@ const NOISE = [
   /^\d{1,2}:\d{2}(\s+\S{1,8}){0,3}$/, // clock + status icons ("05:01 A229]")
   /^\d{1,3}\s?%$/, // battery
   /^(lte|5g|4g|wifi|wlan)$/i,
+  /^(schritt\s*)?\d{1,2}\s*(von|of|\/)\s*\d{1,2}$/i, // step counter "Schritt 2 von 7", "2 / 7"
   /^(teilen|speichern|favorit(en)?|merken|einkaufsliste|zur einkaufsliste|jetzt kochen|alle zutaten|portionen|personen|weiter|zurück|premium|werbung|neu)$/i,
   /^(schwierigkeit|einfach|mittel|schwer|leicht|zeit|dauer|arbeitszeit|gesamtzeit|kochzeit)\b/i,
   /^(nährwerte|kalorien|brennwert|kcal|protein|eiweiß|kohlenhydrate|fett|ballaststoffe|zucker)\b/i,
@@ -56,7 +61,9 @@ const LEADING_MARKS = /^(?:[\p{Extended_Pictographic}•·▪◦*✓✔➡→]|\
 
 const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const UNIT_WORD = new RegExp(`^(?:${UNITS})\\.?$`, 'i');
-const endsSentence = (s: string) => /[.!?]["”)]?$/.test(s);
+/** Abbreviations that end with a dot inside a sentence ("25 Min. backen", "ca. 200 g"). */
+const ABBREVIATION = /(?:^|[\s(])(?:min|std|sek|ca|bzw|evtl|ggf|z\.\s?b|u\.\s?a|pck|pkg|stk|tl|el|msp|gr|max|mind|inkl)\.$/i;
+const endsSentence = (s: string) => /[.!?]["”)]?$/.test(s) && !ABBREVIATION.test(s);
 
 /** Folded words (≥ 3 letters) of a line, without units. */
 function nameWords(line: string): string[] {
@@ -110,6 +117,64 @@ export function normalizeIngredientLine(line: string): string {
   return `${m[2]!}${m[3] ? ` ${m[3]}` : ''} ${m[1]!}`.trim();
 }
 
+/** A heading is a short line, not a sentence: "Zutaten in eine Schüssel geben." is a step. */
+const isHeading = (line: string, re: RegExp) => re.test(line) && wordCount(line) <= 5 && !/\.$/.test(line);
+
+/** Only an amount, maybe with unit: "200 g", "½", "2 EL" (the name is in another column). */
+const AMOUNT_ONLY = new RegExp(`^${AMOUNT}\\s*(?:(?:${UNITS})\\.?)?$`, 'i');
+/** Only a name: "Mehl", "rote Linsen" – no digits, no sentence. */
+const isNameOnly = (line: string) => !/[\d½¼¾⅓⅔]/.test(line) && letters(line) >= 2 && wordCount(line) <= 5 && !/[.!?:]$/.test(line);
+
+/**
+ * Fixes ingredient lines that the OCR split up (runs after the classification):
+ * - Amount and name in two columns: Tesseract reads "200 g" / "Mehl" as separate lines, or a
+ *   whole column of amounts before the column of names. N amounts followed by names are paired in
+ *   order. If the counts differ the pairing is a guess and the lines are marked as uncertain;
+ *   amounts without a name are ignored.
+ * - A name wrapped at a hyphen ("2 Frühlingszwie-" / "beln") or a note on the next line
+ *   ("200 g Feta" / "(oder Hirtenkäse)") is joined to its line.
+ */
+function repairSplitIngredients(lines: ClassifiedLine[]): ClassifiedLine[] {
+  const out: ClassifiedLine[] = [];
+  const isIng = (l: ClassifiedLine | undefined) => l?.kind === 'ingredient';
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (!isIng(line) || !AMOUNT_ONLY.test(line.text)) {
+      out.push(line);
+      continue;
+    }
+    let a = i;
+    while (isIng(lines[a + 1]) && AMOUNT_ONLY.test(lines[a + 1]!.text)) a++;
+    let n = a;
+    while (isIng(lines[n + 1]) && isNameOnly(lines[n + 1]!.text)) n++;
+    const amounts = lines.slice(i, a + 1);
+    const names = lines.slice(a + 1, n + 1);
+    const prev = out[out.length - 1];
+    if (names.length === 0 && amounts.length === 1 && isIng(prev) && isNameOnly(prev!.text)) {
+      // name column first: "Mehl" / "200 g"
+      out[out.length - 1] = { ...prev!, text: `${line.text} ${prev!.text}`, ...(line.uncertain ? { uncertain: true } : {}) };
+      continue;
+    }
+    const guessed = amounts.length > 1 && names.length !== amounts.length;
+    amounts.forEach((amt, k) => {
+      const name = names[k];
+      if (!name) out.push({ ...amt, kind: 'ignore' });
+      else out.push({ ...amt, text: `${amt.text} ${name.text}`, ...(guessed || amt.uncertain || name.uncertain ? { uncertain: true } : {}) });
+    });
+    out.push(...names.slice(amounts.length));
+    i = n;
+  }
+  const joined: ClassifiedLine[] = [];
+  for (const line of out) {
+    const prev = joined[joined.length - 1];
+    if (isIng(line) && isIng(prev) && (/\p{L}-$/u.test(prev!.text) || /^\(.*\)$/.test(line.text))) {
+      const text = /-$/.test(prev!.text) ? (/^\p{Ll}/u.test(line.text) ? prev!.text.slice(0, -1) + line.text : prev!.text + line.text) : `${prev!.text} ${line.text}`;
+      joined[joined.length - 1] = { ...prev!, text, ...(line.uncertain ? { uncertain: true } : {}) };
+    } else joined.push(line);
+  }
+  return joined;
+}
+
 function isNoise(line: string): boolean {
   if (letters(line) + (line.match(/\d/g) ?? []).length < 2) return true; // dots, bullets, single glyphs
   return NOISE.some((r) => r.test(line.trim()));
@@ -121,7 +186,9 @@ function isNoise(line: string): boolean {
  */
 export function classifyLines(rawLines: string[]): Classification {
   const out: ClassifiedLine[] = [];
-  let section: 'none' | 'ingredients' | 'steps' = 'none';
+  let section: 'none' | 'ingredients' | 'equipment' | 'steps' = 'none';
+  /** Title lines, to drop the title when it repeats in a sticky header on later screenshots. */
+  const titles: string[] = [];
   let haveTitle = false;
   let servings: number | undefined;
   const state = { prev: 'ignore' as LineKind, last: 'ignore' as LineKind };
@@ -132,7 +199,7 @@ export function classifyLines(rawLines: string[]): Classification {
   let stepClosed = true;
 
   for (const raw of rawLines) {
-    const repaired = repairOcrFractions(repairOcrUmlauts(raw.replace(/\s+/g, ' ').trim().replace(LEADING_MARKS, '')));
+    const repaired = repairOcrLine(raw.replace(/\s+/g, ' ').trim().replace(LEADING_MARKS, ''));
     const text = repaired.text;
     if (!text) continue;
     const push = (kind: LineKind) => {
@@ -145,6 +212,7 @@ export function classifyLines(rawLines: string[]): Classification {
       state.last = kind;
       if (kind !== 'ignore') state.prev = kind;
       if (kind === 'ingredient') nameWords(text).forEach((w) => known.add(w));
+      if (kind === 'title') titles.push(text);
       if (kind === 'step') {
         seenStep = true;
         stepClosed = endsSentence(text);
@@ -152,7 +220,7 @@ export function classifyLines(rawLines: string[]): Classification {
     };
 
     const sv = SERVINGS.exec(text);
-    if (HEADING_INGREDIENTS.test(text)) {
+    if (isHeading(text, HEADING_INGREDIENTS)) {
       if (sv) servings = Number(sv[1]);
       section = 'ingredients';
       push('ignore');
@@ -168,12 +236,35 @@ export function classifyLines(rawLines: string[]): Classification {
       push('ignore');
       continue;
     }
+    if (isHeading(text, HEADING_EQUIPMENT)) {
+      section = 'equipment';
+      push('ignore');
+      continue;
+    }
+    // a lone amount in the amount column ("1", "½") – would otherwise count as noise
+    if ((section === 'ingredients' || state.last === 'ingredient') && AMOUNT_ONLY.test(text)) {
+      push('ingredient');
+      continue;
+    }
     if (isNoise(text)) {
+      push('ignore');
+      continue;
+    }
+    // the title again, in the header of a later screenshot
+    if (titles.length > 0 && state.last !== 'title' && [...titles, joinTitleLines(out)].some((t) => sameLine(t, text))) {
       push('ignore');
       continue;
     }
 
     const ingredientLike = looksLikeIngredient(text);
+    if (section === 'equipment') {
+      // "1 Backblech", "Schüssel" – ignored until a heading or the first sentence
+      if (isNumberedStep(text) || wordCount(text) >= 6 || endsSentence(text)) {
+        section = 'steps';
+        push('step');
+      } else push('ignore');
+      continue;
+    }
     // labels repeated next to a step, once the step text is complete
     if (seenStep && stepClosed && !isNumberedStep(text) && !endsSentence(text) && (ingredientLike || wordCount(text) <= 4) && isIngredientLabel(text, known)) {
       push('ignore');
@@ -213,7 +304,7 @@ export function classifyLines(rawLines: string[]): Classification {
     else if (state.prev === 'ingredient' && wordCount(text) <= 3) push('ingredient');
     else push('ignore');
   }
-  return { lines: out, ...(servings ? { servings } : {}) };
+  return { lines: repairSplitIngredients(out), ...(servings ? { servings } : {}) };
 }
 
 /**
@@ -271,7 +362,7 @@ export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
       const joined = steps[last]!.endsWith('-') && !/\s-$/.test(steps[last]!) ? steps[last]!.slice(0, -1) + text : `${steps[last]!} ${text}`;
       steps[last] = joined;
     }
-    open = !/[.!?]["”)]?$/.test(text);
+    open = !endsSentence(text);
   }
   return { title, titleUncertain, ingredients, uncertainIngredients, steps };
 }

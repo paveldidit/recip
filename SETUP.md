@@ -221,17 +221,20 @@ Der QR-Code enthält den Token und den Import-Schlüssel. Zeige ihn nur auf eure
 KptnCook bietet keinen „Alle Favoriten exportieren“-Knopf, und reciP nutzt bewusst **keine**
 inoffiziellen Schnittstellen und **keine** KptnCook-Zugangsdaten. Es gibt drei erlaubte Wege:
 
-### Weg A: Links sammeln (empfohlen)
+### Weg A: Link einzeln teilen
 
-1. In der KptnCook-App ein Lieblingsrezept öffnen → oben rechts auf **Teilen** → **Link kopieren**
-   (oder an dich selbst in eine Notiz bzw. einen Chat schicken).
-2. Für alle Favoriten wiederholen. Tipp: alles in **eine** Notiz einfügen, eine Zeile pro Link –
-   anderer Text dazwischen stört nicht.
-3. In reciP: **Mehr → Rezept importieren → Mehrere Links / Datei** → die ganze Notiz einfügen →
-   **… Links importieren**.
-4. Die App arbeitet die Liste im Hintergrund ab (auch wenn du sie zwischendurch schließt).
-   Doppelte Rezepte werden übersprungen.
-5. Liefert ein KptnCook-Link keine Rezeptdaten, schlägt die App den Screenshot-Import vor (Weg C).
+1. In der KptnCook-App das Rezept öffnen → oben rechts auf **Teilen** → **reciP** wählen
+   (Android) oder **Link kopieren**.
+2. Mit kopiertem Link in reciP: **Rezept importieren → Per Link** → **Einfügen** → **Importieren**.
+3. Enthält die geteilte Seite das ganze Rezept, landet es im Posteingang. Sonst schlägt die App den
+   Screenshot-Import vor (Weg C).
+
+KptnCook-Links lädt reciP nur einzeln, nicht im Stapel über **Mehrere Links / Datei** (siehe
+[Datenschutz-Übersicht](docs/secrets-and-privacy.md#rezepte-aus-kptncook)).
+
+Ob geteilte KptnCook-Seiten das ganze Rezept enthalten, ist noch nicht geprüft. Dafür gibt es das
+Prüfwerkzeug unter **Einstellungen → Import-Dienst → Aufbau einer Rezeptseite prüfen**
+([Anleitung](docs/extending/page-structure.md)).
 
 ### Weg B: Datenauskunft nach DSGVO
 
@@ -245,9 +248,8 @@ Du hast das Recht auf eine Kopie deiner Daten (Art. 15 DSGVO) in einem maschinen
 > meiner Favoriten-Liste (mit Rezeptnamen und Links bzw. Rezept-IDs), in einem maschinenlesbaren
 > Format (z. B. JSON oder CSV). Mein Konto ist mit der E-Mail-Adresse … verknüpft. Danke!
 
-Die Antwort kann bis zu einem Monat dauern. Die erhaltene Datei (JSON, CSV oder Text) wählst du in
-reciP unter **Mehrere Links / Datei** aus – die App sucht alle Links darin automatisch heraus.
-Enthält die Datei nur Rezeptnamen ohne Links, zeigt die App das an; dann helfen Weg A oder C.
+Die Antwort kann bis zu einem Monat dauern. Die Datei zeigt dir, welche Rezepte du gespeichert hattest.
+Die Rezepte selbst holst du dann einzeln über Weg A oder C.
 Die Datei bitte **nicht** ins Code-Repository legen.
 
 ### Weg C: Screenshots

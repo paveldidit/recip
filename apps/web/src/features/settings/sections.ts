@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { Archive, BookOpen, Cloud, Globe, HardDrive, Palette, QrCode, UserRound, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { Archive, BookOpen, Cloud, Code, Globe, HardDrive, Palette, QrCode, UserRound, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import type { PageComponent } from '../../app/feature';
 import { t } from '../../i18n';
 
@@ -10,6 +10,8 @@ export interface SettingsSectionDef {
   icon: LucideIcon;
   order: number;
   component: PageComponent;
+  /** Not in the settings list; reachable by its address (and a link elsewhere). */
+  hidden?: boolean;
 }
 
 const S = t.settings.sections;
@@ -26,4 +28,6 @@ export const builtInSections: SettingsSectionDef[] = [
   { id: 'cuisines', title: S.cuisines, hint: H.cuisines, icon: UtensilsCrossed, order: 60, component: lazy(() => import('./sections/CuisinesSection')) },
   { id: 'backup', title: S.backup, hint: H.backup, icon: Archive, order: 70, component: lazy(() => import('./sections/BackupSection')) },
   { id: 'storage', title: S.storage, hint: H.storage, icon: HardDrive, order: 80, component: lazy(() => import('./sections/StorageSection')) },
+  // developer tool, linked from the import worker section (docs/extending/page-structure.md)
+  { id: 'developer', title: S.developer, hint: H.developer, icon: Code, order: 900, hidden: true, component: lazy(() => import('./sections/DeveloperSection')) },
 ];

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { PlugZap, Sparkles, Trash2 } from 'lucide-react';
+import { Code, PlugZap, Sparkles, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { t } from '../../../i18n';
 import { Button, Section, TextField, toast } from '../../../ui';
 import { cleanWorkerUrl, removeWorkerSettings, saveWorkerSettings, testWorker, useWorkerSettings, type WorkerTest } from '../../../services/setup';
@@ -87,6 +88,12 @@ export default function WorkerSection() {
             <Sparkles size={16} className="mt-0.5 shrink-0" aria-hidden />
             {aiActive ? T.aiActive : T.aiInactive}
           </p>
+        )}
+        {stored && (
+          <Link to="/settings/developer" className="meta flex min-h-11 items-center gap-2 underline">
+            <Code size={16} className="shrink-0" aria-hidden />
+            {T.developerLink}
+          </Link>
         )}
       </form>
     </Section>

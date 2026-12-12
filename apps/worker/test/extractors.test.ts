@@ -7,6 +7,7 @@ import microdata from './fixtures/microdata.html?raw';
 import heuristic from './fixtures/heuristic-only.html?raw';
 import kptShare from './fixtures/kptncook-share.html?raw';
 import kptTeaser from './fixtures/kptncook-teaser.html?raw';
+import kptEmbedded from './fixtures/kptncook-embedded.html?raw';
 import stepImages from './fixtures/step-images.html?raw';
 import { extractors, runExtractors } from '../src/extractors';
 import { ImportError } from '../src/lib/errors';
@@ -158,14 +159,35 @@ describe('Heuristic headings', () => {
 
 describe('KptnCook', () => {
   it('extracts a share page that carries schema.org data', async () => {
-    const r = await runExtractors(kptShare, u('https://mobile.kptncook.com/recipe/x/abc123'));
+    const r = await runExtractors(kptShare, u('https://mobile.kptncook.com/recipe/invented/invented-1'));
     expect(r.extractor).toBe('kptncook');
     expect(r.sourceName).toBe('KptnCook');
     expect(r.ingredients).toHaveLength(3);
     expect(r.steps).toHaveLength(2);
   });
+  it('reads a recipe embedded as JSON in the page (invented shape)', async () => {
+    const r = await runExtractors(kptEmbedded, u('https://app.kptncook.com/de/recipes/invented/invented-1'));
+    expect(r.extractor).toBe('kptncook');
+    expect(r.title).toBe('Linsen-Ofenbowl');
+    expect(r.servings).toBe(2);
+    expect(r.ingredients.map((i) => i.text)).toEqual(['250 g Süßkartoffel', '½ Gurke', '1 ½ EL Olivenöl', 'Salz']);
+    expect(r.steps).toEqual([
+      'Ofen auf 200 °C vorheizen. Süßkartoffel würfeln.',
+      'Mit Öl und Salz mischen und 25 Minuten backen.',
+      'Gurke würfeln und alles in Schalen anrichten.',
+    ]);
+    expect(r.imageUrl).toBe('https://images.example.org/cover.jpg');
+    expect(r.stepImages).toEqual([{ step: 0, url: 'https://images.example.org/step-1.jpg' }]);
+    expect(r.language).toBe('de');
+  });
+  it('does not accept embedded data without steps (teaser)', async () => {
+    const teaser = kptEmbedded.replace(/"steps":\[[\s\S]*?\]\}\}\}\}/, '"steps":[]}}}}');
+    expect(teaser).not.toBe(kptEmbedded);
+    const err = await runExtractors(teaser, u('https://app.kptncook.com/de/recipes/invented/invented-1')).catch((e: unknown) => e);
+    expect(err).toMatchObject({ code: 'unsupported-source', redirect: 'screenshot' });
+  });
   it('redirects to screenshot import when the page has no recipe data', async () => {
-    const err = await runExtractors(kptTeaser, u('https://mobile.kptncook.com/recipe/x/abc123')).catch((e: unknown) => e);
+    const err = await runExtractors(kptTeaser, u('https://mobile.kptncook.com/recipe/invented/invented-1')).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ImportError);
     expect(err).toMatchObject({ code: 'unsupported-source', redirect: 'screenshot' });
   });

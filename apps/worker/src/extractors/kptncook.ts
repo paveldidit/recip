@@ -1,14 +1,19 @@
-import type { RecipeExtractor } from '@recip/shared';
+import type { ImportedRecipe, RecipeExtractor } from '@recip/shared';
+import { recipeFromEmbeddedData } from '../lib/embedded-recipe';
 import { ImportError } from '../lib/errors';
 import { extractFromJsonLd } from './jsonld';
 import { microdataExtractor } from './microdata';
 
+const complete = (r: ImportedRecipe | null | undefined): r is ImportedRecipe => !!r && r.ingredients.length > 0 && r.steps.length > 0;
+
 /**
- * KptnCook: only publicly served share pages are read (schema.org data embedded in the page).
- * No private API, no login. If the page carries no usable ingredients + steps (the app keeps
- * the full recipe behind its paywall/app) the import is reported as `unsupported-source`
- * with `redirect: 'screenshot'`, so the app can offer the screenshot/OCR import instead.
- * See apps/worker/KPTNCOOK.md.
+ * KptnCook: only the page a share link publicly delivers is read, once, when a person imports it
+ * (no login, no app API, no crawling). Order of attempts:
+ * 1. schema.org data (JSON-LD, Microdata),
+ * 2. data embedded for the web page itself (__NEXT_DATA__, window.__STATE__, JSON scripts).
+ * A result counts only with ingredients AND steps. Otherwise (the full recipe is only in the app)
+ * the import is reported as `unsupported-source` with `redirect: 'screenshot'`, and the app offers
+ * the screenshot import. See apps/worker/KPTNCOOK.md and docs/DECISIONS.md Nr. 131–133.
  */
 export const kptncookExtractor: RecipeExtractor = {
   id: 'kptncook',
@@ -16,14 +21,10 @@ export const kptncookExtractor: RecipeExtractor = {
   order: 10,
   matches: (url) => /(^|\.)kptncook\.com$/i.test(url.hostname),
   async extract(html, url) {
-    const recipe = extractFromJsonLd(html, url, 'kptncook') ?? (await microdataExtractor.extract(html, url));
-    if (recipe && recipe.ingredients.length > 0 && recipe.steps.length > 0) {
-      return { ...recipe, extractor: 'kptncook' };
-    }
-    throw new ImportError(
-      'unsupported-source',
-      'KptnCook share pages do not contain the full recipe. Use the screenshot import.',
-      'screenshot',
-    );
+    const schema = extractFromJsonLd(html, url, 'kptncook') ?? (await microdataExtractor.extract(html, url));
+    if (complete(schema)) return { ...schema, extractor: 'kptncook' };
+    const embedded = recipeFromEmbeddedData(html, url, 'kptncook');
+    if (complete(embedded)) return embedded;
+    throw new ImportError('unsupported-source', 'KptnCook share pages do not contain the full recipe. Use the screenshot import.', 'screenshot');
   },
 };

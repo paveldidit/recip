@@ -50,3 +50,19 @@ for (const granted of [false, true]) {
     }
   });
 }
+
+test('developer page shows the structure of pasted page source, without its texts', async ({ page }) => {
+  await page.goto('./#/settings');
+  await expect(page.getByRole('link', { name: /Import-Dienst/ })).toBeVisible();
+  // hidden from the list, reachable by its address
+  await expect(page.getByRole('link', { name: /Entwickler/ })).toHaveCount(0);
+  await page.goto('./#/settings/developer');
+  await page
+    .getByLabel('Oder Seitenquelltext einfügen')
+    .fill('<script type="application/ld+json">{"@type":"Recipe","name":"Erfundene Suppe","recipeIngredient":["1 l Wasser"]}</script>');
+  await page.getByRole('button', { name: 'Quelltext auswerten' }).click();
+  const report = page.getByTestId('structure-report');
+  await expect(report).toHaveValue(/recipeIngredient: array\(1\) of text/);
+  await expect(report).not.toHaveValue(/Erfundene|Wasser/);
+  await expect(page.getByRole('button', { name: 'Teilen oder kopieren' })).toBeVisible();
+});

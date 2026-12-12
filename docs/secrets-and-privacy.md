@@ -46,7 +46,7 @@ Cloudflare-Passwort hat, kommt sonst an alles oben heran.
 | **Privates Daten-Repository** `recip-data` auf GitHub | Rezepte, Bilder, Einkaufsliste, Bewertungen, Notizen, Profilnamen, „Heute gekocht“-Verlauf – mit kompletter Versionsgeschichte | Nur du (und wen du dort ausdrücklich einlädst) – solange es **Private** ist |
 | **Öffentliches Code-Repository** `recip` | Nur der App-Code. Keine Rezepte, Bilder, Namen oder Schlüssel – das prüft eine automatische Kontrolle bei jeder Änderung | Alle im Internet |
 | **App-Adresse** auf GitHub Pages | Nur die (leere) App. Eure Daten sind dort nicht | Alle im Internet |
-| **Import-Dienst** bei Cloudflare | Speichert **nichts**. Er lädt nur die Rezeptseite, die ihr importieren wollt, und gibt das Ergebnis an die App zurück | – |
+| **Import-Dienst** bei Cloudflare | Speichert **nichts**. Er lädt nur die Rezeptseite, die ihr importieren wollt, und gibt das Ergebnis an die App zurück. Beim Prüfwerkzeug (Einstellungen → Entwickler) gibt er nur den Aufbau der Seite zurück, keinen Inhalt | – |
 | **Sicherungsdatei** (Einstellungen → Daten sichern → Exportieren) | Alle Rezepte und Daten wie im Daten-Repository – aber **keine** Schlüssel und keinen Token | Wer die Datei hat. Gut aufbewahren, nicht ins Code-Repository legen |
 | **Anthropic** (nur mit KI, nur beim Antippen eines KI-Knopfs) | Was für diese eine Anfrage nötig ist: Screenshots, Rezepttext oder Zutaten | Anthropic verarbeitet es, um zu antworten |
 | **KptnCook-Datenauskunft** (falls angefordert, Schritt 8 B) | Deine Favoritenliste bei KptnCook | Nur du – nach dem Import löschen oder privat ablegen, nie ins Code-Repository |
@@ -58,6 +58,22 @@ Cloudflare-Passwort hat, kommt sonst an alles oben heran.
   (ohne Import-Schlüssel kann niemand den Dienst benutzen), aber du musst sie auch nirgends veröffentlichen.
 - Die **App-Adresse** enthält deinen GitHub-Benutzernamen. Der ist auf GitHub ohnehin öffentlich.
 - Beim Import per Link sieht die Rezeptseite nur Cloudflare als Besucher, nicht euer Handy.
+
+### Rezepte aus KptnCook
+
+Für KptnCook gelten diese Regeln (`DECISIONS.md` Nr. 131–134):
+
+- reciP liest nur, was ein geteilter KptnCook-Link ohnehin öffentlich zeigt. Es meldet sich nicht an,
+  nutzt keine inoffizielle Schnittstelle der App und umgeht keine Bezahlschranke.
+- Nur einzelne Rezepte, die du selbst importierst. Kein Abruf vieler Rezepte auf einmal. Im Import mit
+  mehreren Links werden KptnCook-Links deshalb nur aufgelistet, nicht geladen.
+- Nur für euch privat. Importierte Rezepte liegen wie alle anderen im privaten Daten-Repository
+  `recip-data`. Gebt sie nicht weiter und veröffentlicht sie nicht.
+- Im öffentlichen Code-Repository `recip` steht nichts von KptnCook: keine Rezepttexte, Schritte, Bilder,
+  Seiten, Rezeptlinks oder Bildadressen. Testdaten sind erfunden. Die automatische Kontrolle
+  (`pnpm check:privacy`) meldet KptnCook-Adressen in Testdaten.
+- Das Prüfwerkzeug (Einstellungen → Entwickler) zeigt nur den Aufbau einer Seite, keine Inhalte. Das
+  Ergebnis darfst du in einen Chat mit dem Entwickler geben, aber nicht ins Code-Repository legen.
 
 ---
 

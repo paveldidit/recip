@@ -115,3 +115,32 @@ test('the import queue counts only while it runs and names the outcome at the en
   await page.goto('./#/import');
   await expect(page.getByRole('link', { name: /Import-Warteschlange/ })).toContainText('1 importiert · 1 zu prüfen');
 });
+
+test('a single KptnCook link is tried once; a teaser page leads to the screenshot import', async ({ page }) => {
+  const asked: string[] = [];
+  await page.route(`${WORKER}**`, async (route) => {
+    const url = new URL(route.request().url());
+    const body = (data: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
+    if (url.pathname === '/health') return body({ ok: true });
+    if (url.pathname === '/ai/capabilities') return body({ ok: true, capabilities: [] });
+    if (url.pathname === '/import') {
+      asked.push((route.request().postDataJSON() as { url: string }).url);
+      return body({ ok: false, error: 'unsupported-source', redirect: 'screenshot' }, 422);
+    }
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto('./#/settings/worker');
+  await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+  await page.getByLabel('Schlüssel').fill('test-key');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Import-Dienst gespeichert.')).toBeVisible();
+
+  await page.goto('./#/import/url');
+  await page.getByLabel('Link zum Rezept').fill('https://mobile.kptncook.com/r/invented-1');
+  await expect(page.getByText('Bei KptnCook klappt der Link nur', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+  await expect(page.getByText('KptnCook-Rezept per Screenshot')).toBeVisible();
+  expect(asked).toEqual(['https://mobile.kptncook.com/r/invented-1']);
+  await page.getByRole('link', { name: 'Import über Fotos und Screenshots öffnen' }).click();
+  await expect(page).toHaveURL(/import\/screenshot/);
+});

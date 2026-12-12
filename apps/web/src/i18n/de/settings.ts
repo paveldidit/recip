@@ -10,6 +10,7 @@ export const settings = {
     cuisines: 'Küchen verwalten',
     backup: 'Daten sichern',
     storage: 'Speicher',
+    developer: 'Entwickler',
   },
   sectionHints: {
     display: 'Hell oder dunkel, Zutaten auf Deutsch',
@@ -21,6 +22,7 @@ export const settings = {
     cuisines: 'Umbenennen, ausblenden, hinzufügen',
     backup: 'Als Datei exportieren und importieren',
     storage: 'Platzbedarf und Offline-Bilder',
+    developer: 'Aufbau einer Rezeptseite prüfen',
   },
 
   sync: {
@@ -119,6 +121,31 @@ export const settings = {
     remove: 'Entfernen',
     aiActive: 'KI-Funktionen sind aktiv.',
     aiInactive: 'KI-Funktionen sind nicht eingerichtet (optional, siehe Einrichtungsanleitung).',
+    developerLink: 'Aufbau einer Rezeptseite prüfen (für Entwickler)',
+  },
+
+  developer: {
+    intro:
+      'Dieses Werkzeug zeigt, wie eine Rezeptseite aufgebaut ist: welche Datenblöcke sie enthält und wie deren Felder heißen. Texte, Zahlen, Bilder und Adressen der Seite zeigt es nicht. Das Ergebnis kannst du an die Person schicken, die den Import für diese Seite baut.',
+    urlLabel: 'Link zur Seite',
+    urlHint: 'Der Import-Dienst lädt die Seite einmal und gibt nur den Aufbau zurück.',
+    fromUrl: 'Aufbau über den Link prüfen',
+    sourceLabel: 'Oder Seitenquelltext einfügen',
+    sourceHint: 'Wird nur auf diesem Gerät ausgewertet. Am Computer: Seite öffnen, Strg+U (Mac: Wahl+Befehl+U), alles markieren und kopieren.',
+    fromSource: 'Quelltext auswerten',
+    result: 'Aufbau der Seite',
+    resultHint: 'Enthält nur Feldnamen, Arten und Anzahlen. Schau kurz drüber, ob doch Rezepttext darin steht, bevor du es weitergibst.',
+    share: 'Teilen oder kopieren',
+    copied: 'Kopiert.',
+    shareFailed: 'Kopieren hat nicht geklappt. Markier den Text und kopier ihn von Hand.',
+    errors: {
+      'no-input': 'Bitte einen Link oder Quelltext eingeben.',
+      'worker-not-configured': 'Der Import-Dienst ist nicht eingerichtet.',
+      unauthorized: 'Der Schlüssel des Import-Dienstes stimmt nicht.',
+      network: 'Import-Dienst nicht erreichbar.',
+      'worker-outdated': 'Der Import-Dienst kennt diese Prüfung noch nicht. Er wird mit der nächsten Veröffentlichung aktualisiert.',
+      failed: 'Die Seite ließ sich nicht laden ({detail}).',
+    },
   },
 
   profile: {

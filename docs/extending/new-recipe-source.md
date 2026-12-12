@@ -47,5 +47,8 @@ Nach dem Merge deployt GitHub Actions den Worker automatisch (falls die Cloudfla
 
 - Keine inoffiziellen/privaten APIs, kein Login mit fremden Zugangsdaten.
 - Der Worker speichert nichts.
+- Wie eine Seite ihre Daten einbettet, zeigt das Prüfwerkzeug in der App, ohne Inhalte weiterzugeben:
+  [`page-structure.md`](page-structure.md). Seiten, die ihre Daten als JSON für sich selbst einbetten
+  (`__NEXT_DATA__` u. Ä.), liest `apps/worker/src/lib/embedded-recipe.ts`.
 - Liefert eine Quelle keine Daten (z. B. KptnCook ohne eingebettete Daten), gibt der Worker
   `{ ok: false, error: 'unsupported-source', redirect: 'screenshot' }` zurück – die App leitet dann zum Screenshot-Import.
