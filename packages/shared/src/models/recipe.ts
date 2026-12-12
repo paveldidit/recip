@@ -23,6 +23,23 @@ export interface RecipeIngredient {
   amountUncertain?: boolean;
 }
 
+/**
+ * Photo of one cooking step (decision 140). Files live in the data repo like the cover image:
+ * `images/<recipeId>-<hash>.webp` (≤1200 px) + `-thumb.webp` (≈400 px), immutable.
+ * At most one photo per step. Read them only through `resolveStepImages()`.
+ */
+export interface StepImage {
+  /** 0-based index into `Recipe.steps`. */
+  step: number;
+  /**
+   * `stepKey()` of the step text when the photo was last saved. If an app version that does
+   * not know step photos reorders the steps, the photo finds its step again by this key.
+   */
+  key?: string;
+  image: string;
+  imageThumb: string;
+}
+
 export interface Recipe extends SyncRecord {
   title: string;
   description?: string;
@@ -42,6 +59,8 @@ export interface Recipe extends SyncRecord {
   /** Group headings in display order, e.g. "Für den Teig". */
   ingredientGroups?: string[];
   steps: string[];
+  /** Photos of single steps (optional, older recipes have none). See `StepImage`. */
+  stepImages?: StepImage[];
   /** Derived automatically from ingredients unless `dietManual` is true. */
   diet: Diet;
   dietManual?: boolean;
