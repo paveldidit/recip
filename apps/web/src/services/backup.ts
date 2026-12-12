@@ -1,7 +1,11 @@
 import { diffRecords, mergeRecords, migrateRecords, stableStringify, type SyncRecord } from '@recip/shared';
 import { collections } from '../data/collections';
 import { store } from '../adapters/sync/controller';
-import { requestSync } from './sync';
+import { requestSync, useSyncState } from './sync';
+import { getLocal, setLocal } from '../data/kv';
+import { db } from '../data/db';
+import { repos } from '../repositories';
+import { useLive } from './live';
 
 /**
  * "Daten sichern": all synced collections (incl. tombstones) as one JSON file.
@@ -38,6 +42,7 @@ export async function buildBackup(now = new Date()): Promise<BackupFile> {
 export async function exportBackup(): Promise<{ filename: string; blob: Blob }> {
   const b = await buildBackup();
   const blob = new Blob([stableStringify(b)], { type: 'application/json' });
+  await setLocal('lastBackupAt', b.exportedAt);
   return { filename: `recip-backup-${b.exportedAt.slice(0, 10)}.json`, blob };
 }
 
@@ -91,4 +96,25 @@ export async function importBackup(text: string): Promise<number> {
   }
   if (n > 0) void requestSync('backup-import');
   return n;
+}
+
+/** Days after which a device without sync is reminded to export a backup (U40). */
+export const BACKUP_REMINDER_DAYS = 30;
+
+/**
+ * Without sync the recipes live only on this phone. Returns the date of the last backup
+ * ('never' when there was none) when a reminder is due, otherwise undefined.
+ */
+export function useBackupReminder(now = Date.now()): { last: string | 'never' } | undefined {
+  const sync = useSyncState();
+  // one live query, so a missing date is not mistaken for "still loading"
+  const data = useLive(async () => {
+    await db.kv.get('lastBackupAt'); // subscribe to changes
+    const last = await getLocal('lastBackupAt');
+    const recipes = (await repos.recipes.all()).filter((r) => !r.inbox).length;
+    return { last, recipes };
+  }, []);
+  if (!data || sync.status !== 'disabled' || data.recipes === 0) return undefined;
+  if (data.last && now - Date.parse(data.last) < BACKUP_REMINDER_DAYS * 86_400_000) return undefined;
+  return { last: data.last ?? 'never' };
 }

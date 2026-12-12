@@ -3,8 +3,9 @@ import { ShieldCheck } from 'lucide-react';
 import { fmt, plural, t } from '../../../i18n';
 import { Button, Section, Toggle, toast } from '../../../ui';
 import { useLocalSetting } from '../../../services/settings';
-import { formatBytes, isIos, isStandalone, requestPersistentStorage, setOfflineAllImages, useStorageInfo } from '../../../services/storage';
+import { formatBytes, requestPersistentStorage, setOfflineAllImages, useStorageInfo } from '../../../services/storage';
 import { Notice } from '../components/Notice';
+import { HomeScreenHint } from '../components/HomeScreenHint';
 
 const T = t.settings.storage;
 
@@ -35,7 +36,7 @@ export default function StorageSection() {
           <Notice tone="ok">{persistAnswer ? T.persistGranted : T.persisted}</Notice>
         ) : (
           <div className="space-y-3">
-            <Notice tone="warn">{persistAnswer === false ? T.persistDenied : T.notPersisted}</Notice>
+            <Notice tone={persistAnswer === false ? 'warn' : 'info'}>{persistAnswer === false ? T.persistDenied : T.notPersisted}</Notice>
             <Button
               variant="secondary"
               icon={ShieldCheck}
@@ -69,11 +70,7 @@ export default function StorageSection() {
           }}
         />
       </Section>
-      {isIos() && !isStandalone() && (
-        <Section>
-          <Notice tone="warn">{T.iosHint}</Notice>
-        </Section>
-      )}
+      <HomeScreenHint className="mt-6" />
     </>
   );
 }

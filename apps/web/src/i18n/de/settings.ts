@@ -218,20 +218,34 @@ export const settings = {
       'Zeigt bei englischen Rezepten die deutschen Namen bekannter Zutaten – in der Zutatenliste und auf der Einkaufsliste. Das Originalrezept bleibt unverändert.',
   },
 
+  /** Hint to install the app (decision 79, U40). Shown only while reciP runs in the browser. */
+  homeScreen: {
+    title: 'reciP auf den Home-Bildschirm legen',
+    text: 'Dann startet reciP wie eine App, ohne Adresszeile. Vor allem auf dem iPhone ist das wichtig: Safari löscht Daten von Webseiten, die einige Wochen nicht geöffnet wurden. Die App auf dem Home-Bildschirm ist davon ausgenommen.',
+    ios: 'iPhone (Safari): Unten auf „Teilen“ tippen (Quadrat mit Pfeil nach oben), dann „Zum Home-Bildschirm“ und „Hinzufügen“.',
+    android: 'Android (Chrome): Oben rechts auf ⋮ tippen, dann „Zum Startbildschirm hinzufügen“ oder „App installieren“.',
+  },
+
+  /** Reminder on the "Mehr" page when there is no sync (U40). */
+  backupReminder: {
+    text: 'reciP läuft ohne Sync. Deine Rezepte liegen nur auf diesem Handy. Sichere sie ab und zu als Datei.',
+    never: 'Noch keine Sicherung.',
+    last: 'Letzte Sicherung am {date}.',
+    action: 'Jetzt sichern',
+  },
+
   storage: {
     usage: 'Belegt',
     usageValue: '{used} von etwa {quota}',
     images: { one: '{n} Bild offline gespeichert ({size})', many: '{n} Bilder offline gespeichert ({size})' },
     persisted: 'Daten sind dauerhaft gespeichert.',
-    notPersisted: 'Der Browser darf die Daten bei Platzmangel löschen.',
+    notPersisted: 'Wird der Speicher auf dem Handy sehr knapp, darf der Browser die Daten löschen. Mit „Dauerhaft speichern“ oder als App auf dem Home-Bildschirm sind sie davor geschützt.',
     requestPersist: 'Dauerhaft speichern',
     persistGranted: 'Erledigt. Der Browser löscht die Daten jetzt nicht mehr von selbst.',
     persistDenied: 'Der Browser hat das abgelehnt. Das entscheidet er selbst, meist nach Nutzung der App. Als App auf dem Home-Bildschirm sind die Daten am besten geschützt.',
     offlineAll: 'Alle Bilder offline verfügbar machen',
     offlineAllHint: 'Lädt alle großen Rezeptbilder herunter (braucht mehr Speicher).',
     downloading: 'Lade Bilder …',
-    iosHint:
-      'Auf dem iPhone: reciP bitte über „Zum Home-Bildschirm“ öffnen. Safari kann Daten von Webseiten löschen, die länger nicht genutzt wurden – die Home-Bildschirm-App ist davor geschützt.',
     unknown: 'unbekannt',
   },
 };
