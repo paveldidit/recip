@@ -52,3 +52,24 @@ test('shopping list: categories, and a ticked item stays in place for a moment (
   await expect(headings).toHaveText(['Gemüse', 'Milchprodukte & Eier', 'Sonstiges']);
   await expect(headings).toHaveText(['Milchprodukte & Eier', 'Sonstiges', 'Erledigt'], { timeout: 5000 });
 });
+
+test('servings can be typed; switching the person of this phone asks first (section 3)', async ({ page }) => {
+  await createRecipe(page, { title: 'Portionssuppe', ingredients: '200 g Linsen', steps: 'Kochen.', servings: 2 });
+  await page.getByRole('button', { name: /Portionen: 2 Portionen, zum Eintippen antippen/ }).click();
+  const field = page.getByRole('textbox', { name: 'Portionen' });
+  await field.fill('12');
+  await field.press('Enter');
+  await expect(page.getByText('12 Portionen')).toBeVisible();
+  await expect(page.getByText(/^(1,2 kg|1\.200 g)$/)).toBeVisible();
+
+  await page.goto('./#/settings/profile');
+  await page.getByLabel('Person 1').fill('Anna');
+  await page.getByLabel('Person 2').fill('Ben');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByRole('radio', { name: 'Anna' }).click();
+  await expect(page.getByRole('radio', { name: 'Anna' })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('radio', { name: 'Ben' }).click();
+  await expect(page.getByText('Dieses Handy Ben zuordnen?')).toBeVisible();
+  await page.getByRole('button', { name: 'Zuordnen' }).click();
+  await expect(page.getByRole('radio', { name: 'Ben' })).toHaveAttribute('aria-checked', 'true');
+});

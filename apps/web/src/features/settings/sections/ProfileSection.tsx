@@ -11,7 +11,7 @@ export default function ProfileSection() {
         <p className="text-muted">{T.intro}</p>
       </Section>
       <Section title={T.whoUsesDevice}>
-        <DeviceProfilePicker />
+        <DeviceProfilePicker confirmChange />
       </Section>
       <Section title={T.names}>
         <ProfileNames />

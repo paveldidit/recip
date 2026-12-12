@@ -82,11 +82,28 @@ export function ProfileNames({ onSaved, submitLabel = t.common.save }: { onSaved
 }
 
 /** "Wer nutzt dieses Gerät?" – picks the local profile id. */
-export function DeviceProfilePicker({ onPicked }: { onPicked?: (id: string) => void }) {
+export function DeviceProfilePicker({ onPicked, confirmChange }: { onPicked?: (id: string) => void; confirmChange?: boolean }) {
   const profiles = useProfiles();
   const current = useCurrentProfile();
+  /** Asked before switching away from an existing profile (settings, not the first start). */
+  const [asking, setAsking] = useState<Profile>();
   if (!profiles?.length) return null;
+  const pick = (p: Profile) => void setLocal('profileId', p.id).then(() => onPicked?.(p.id));
   return (
+    <>
+    <ConfirmDialog
+      open={!!asking}
+      title={fmt(T.switchTitle, { name: asking?.name ?? '' })}
+      text={fmt(T.switchText, { name: asking?.name ?? '' })}
+      confirmLabel={T.switchConfirm}
+      onConfirm={() => {
+        if (!asking) return;
+        const p = asking;
+        pick(p);
+        toast(fmt(T.switched, { name: p.name }));
+      }}
+      onClose={() => setAsking(undefined)}
+    />
     <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={T.whoUsesDevice}>
       {profiles.map((p) => (
         <Chip
@@ -96,7 +113,9 @@ export function DeviceProfilePicker({ onPicked }: { onPicked?: (id: string) => v
           active={current?.id === p.id}
           className="min-h-11 px-4 text-base"
           onClick={() => {
-            void setLocal('profileId', p.id).then(() => onPicked?.(p.id));
+            if (current?.id === p.id) return;
+            if (confirmChange && current) setAsking(p);
+            else pick(p);
           }}
         >
           {current?.id !== p.id && <UserRound size={16} aria-hidden />}
@@ -104,6 +123,7 @@ export function DeviceProfilePicker({ onPicked }: { onPicked?: (id: string) => v
         </Chip>
       ))}
     </div>
+    </>
   );
 }
 

@@ -1,4 +1,8 @@
 export const common = {
+  stepperDecrease: '{label} verringern',
+  stepperIncrease: '{label} erhöhen',
+  /** Name of the number in a stepper; a tap lets you type it (section 3). */
+  stepperValue: '{label}: {value}, zum Eintippen antippen',
   stars: { one: '{n} Stern', many: '{n} Sterne' },
   ratingOf: '{label}: {n} von 5',
   rating: 'Bewertung',
