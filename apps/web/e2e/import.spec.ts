@@ -75,3 +75,43 @@ test('leaving the link import while it loads does not pull you into the editor l
   await page.getByRole('button', { name: 'Rezept öffnen' }).click();
   await expect(page).toHaveURL(/edit\?review=1/);
 });
+
+test('the import queue counts only while it runs and names the outcome at the end', async ({ page }) => {
+  await page.route(`${WORKER}**`, async (route) => {
+    const url = new URL(route.request().url());
+    const body = (data: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
+    if (url.pathname === '/health') return body({ ok: true });
+    if (url.pathname === '/ai/capabilities') return body({ ok: true, capabilities: [] });
+    if (url.pathname === '/import') {
+      const { url: link } = route.request().postDataJSON() as { url: string };
+      const complete = link.endsWith('/eintopf');
+      return body({
+        ok: true,
+        recipe: {
+          title: complete ? 'Linsen-Eintopf' : 'Halbes Rezept',
+          ingredients: [{ text: '200 g Linsen' }],
+          steps: complete ? ['Kochen.'] : [],
+          sourceUrl: link,
+          extractor: 'test',
+        },
+      });
+    }
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto('./#/settings/worker');
+  await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+  await page.getByLabel('Schlüssel').fill('test-key');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Import-Dienst gespeichert.')).toBeVisible();
+
+  await page.goto('./#/import/bulk');
+  await page.getByRole('textbox', { name: 'Links' }).fill('https://example.org/eintopf\nhttps://example.org/halb');
+  await page.getByRole('button', { name: '2 Links importieren' }).click();
+  const queue = page.getByRole('region', { name: 'Warteschlange' });
+  await expect(queue.getByText('1 importiert · 1 zu prüfen')).toBeVisible({ timeout: 15_000 });
+  await expect(queue.getByText(/von 2 fertig/)).toHaveCount(0);
+  await expect(queue.getByRole('link', { name: 'Zum Posteingang' })).toBeVisible();
+
+  await page.goto('./#/import');
+  await expect(page.getByRole('link', { name: /Import-Warteschlange/ })).toContainText('1 importiert · 1 zu prüfen');
+});

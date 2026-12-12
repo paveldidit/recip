@@ -90,7 +90,22 @@ export const importTexts = {
 
   queue: {
     summary: '{done} von {total} fertig',
-    summaryDetail: { waiting: '{n} wartend', running: '{n} läuft', review: '{n} zu prüfen', duplicate: '{n} Duplikate', failed: '{n} fehlgeschlagen' },
+    summaryDetail: {
+      waiting: '{n} wartend',
+      running: '{n} läuft',
+      imported: '{n} importiert',
+      review: '{n} zu prüfen',
+      duplicate: '{n} schon vorhanden',
+      failed: '{n} fehlgeschlagen',
+    },
+    single: {
+      queued: 'Wartet',
+      running: 'Wird importiert',
+      imported: 'Importiert',
+      review: 'Importiert, zu prüfen',
+      duplicate: 'Schon vorhanden',
+      failed: 'Fehlgeschlagen',
+    },
     status: {
       queued: 'wartend',
       running: 'läuft',

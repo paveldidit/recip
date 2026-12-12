@@ -1,9 +1,10 @@
 import { ChevronRight, Inbox, Settings } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { fmt, t } from '../../i18n';
+import { t } from '../../i18n';
 import { summarizeJobs, useImportJobs } from '../../services/import-queue';
 import { useInboxRecipes, useWorkerConfigured } from '../../services/import';
 import { Badge, Page, PageHeader } from '../../ui';
+import { queueLine } from './lib/queue-text';
 import { importProviders, providerIcon } from './providers';
 
 export default function ImportHubPage() {
@@ -65,7 +66,7 @@ export default function ImportHubPage() {
             <Link to="/import/bulk" className="flex min-h-14 items-center gap-4 py-3">
               <span className="flex-1">
                 <span className="block font-semibold">{t.import.hub.queue}</span>
-                <span className="meta block">{fmt(t.import.queue.summary, { done: summary.finished, total: summary.total })}</span>
+                <span className="meta block">{queueLine(summary)}</span>
               </span>
               {active > 0 && <Badge>{active}</Badge>}
               <ChevronRight size={20} className="text-muted" aria-hidden />
