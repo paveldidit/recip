@@ -44,7 +44,10 @@ export function initImageLayer(): ImageLayer {
       void syncLog(level, plural(kind === 'images' ? t.settings.syncLog.images : t.settings.syncLog.imagesDownloaded, n)),
   });
   const l = layer;
-  setImageResolver((name) => l.resolve(name));
+  setImageResolver(
+    (name) => l.resolve(name),
+    (name) => imageStore.get(name),
+  );
   setImageService({
     saveRecipeImage: (recipeId, source) => l.saveRecipeImage(recipeId, source),
     saveRecipeImageFromUrl: (recipeId, url) => l.saveRecipeImageFromUrl(recipeId, url),
