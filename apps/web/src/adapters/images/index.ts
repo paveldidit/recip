@@ -21,6 +21,8 @@ async function listImages(includeLarge: boolean): Promise<string[]> {
   for (const r of recipes) {
     if (r.imageThumb) names.push(r.imageThumb);
     if (includeLarge && r.image) names.push(r.image);
+    // Step photos load on demand (cooking mode, recipe page); only "all images offline" fetches them ahead.
+    if (includeLarge) for (const s of r.stepImages ?? []) names.push(s.imageThumb, s.image);
   }
   return names;
 }
@@ -42,7 +44,10 @@ export function initImageLayer(): ImageLayer {
       void syncLog(level, plural(kind === 'images' ? t.settings.syncLog.images : t.settings.syncLog.imagesDownloaded, n)),
   });
   const l = layer;
-  setImageResolver((name) => l.resolve(name));
+  setImageResolver(
+    (name) => l.resolve(name),
+    (name) => imageStore.get(name),
+  );
   setImageService({
     saveRecipeImage: (recipeId, source) => l.saveRecipeImage(recipeId, source),
     saveRecipeImageFromUrl: (recipeId, url) => l.saveRecipeImageFromUrl(recipeId, url),

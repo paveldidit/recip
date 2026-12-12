@@ -47,7 +47,8 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 6. **KptnCook-Import (Paket A, Branch `claude/kptncook-import-1797065299`, noch nicht in `main`):**
    Texterkennung repariert mehr Lesefehler (Nr. 130). Einzelne KptnCook-Links gehen an den Import-Dienst,
    der auch eingebettete Seitendaten liest (Nr. 131, 132). Regeln in Nr. 133. Neues Prüfwerkzeug unter
-   Einstellungen → Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). **Offen:** Der echte Aufbau
+   Einstellungen → Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Schrittfotos aus den
+   eingebetteten Daten gehen über `stepImages` aus Paket B. **Offen:** Der echte Aufbau
    einer geteilten KptnCook-Seite ist unbekannt. Nach dem Merge (und dem automatischen Veröffentlichen des
    Import-Dienstes) mit einem echten Teilen-Link prüfen und den Bericht in einen neuen Chat geben, siehe
    `apps/worker/KPTNCOOK.md`. Entscheidungsnummern 130–139 gehören zu Paket A.

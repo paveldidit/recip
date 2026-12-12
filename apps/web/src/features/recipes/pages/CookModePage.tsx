@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Pause, Play, Timer as TimerIcon, UtensilsCrossed, X } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { detectTimers, ingredientsForStep, type Recipe, type TimerMatch } from '@recip/shared';
+import { detectTimers, ingredientsForStep, resolveStepImages, type Recipe, type TimerMatch } from '@recip/shared';
 import { fmt, plural, t } from '../../../i18n';
 import { useCatalog, useIngredientNamer } from '../../../services/catalog';
 import { addNote, markCooked, rateRecipe, useRecipe } from '../../../services/recipes';
 import { useLocalSetting } from '../../../services/settings';
 import { useWakeLock } from '../../../services/wake-lock';
-import { Button, EmptyState, IconButton, Stars, TextArea, cx, toast } from '../../../ui';
+import { prefetchImages } from '../../../services/images';
+import { Button, EmptyState, IconButton, Stars, StepPhoto, TextArea, cx, toast } from '../../../ui';
 import { displayIngredient, displayStep, scaleFactor } from '../lib/ingredient-display';
 import { GuessedMark } from '../components/GuessedMark';
 import {
@@ -90,6 +91,14 @@ function Cooking({ recipe }: { recipe: Recipe }) {
   const now = useNow(timers.some((x) => x.state === 'running'));
   const touch = useRef<{ x: number; y: number } | undefined>(undefined);
   const finished = step >= total;
+  const photos = useMemo(() => resolveStepImages(recipe.steps, recipe.stepImages), [recipe.steps, recipe.stepImages]);
+  const photo = finished ? undefined : photos[step];
+  const [photoLarge, setPhotoLarge] = useState(false);
+  // Photos load on demand: the current one, and the next one ahead so "Weiter" shows it at once.
+  useEffect(() => {
+    setPhotoLarge(false);
+    prefetchImages([photos[step + 1]?.image]);
+  }, [photos, step]);
 
   // persist (survives a reload while cooking)
   useEffect(() => {
@@ -203,6 +212,23 @@ function Cooking({ recipe }: { recipe: Recipe }) {
           <Finish recipe={recipe} servings={servings} onDone={finishCooking} />
         ) : (
           <>
+            {photo && (
+              <button
+                type="button"
+                className="mb-5 block w-full overflow-hidden rounded-card"
+                aria-label={photoLarge ? t.cook.photoShrink : t.cook.photoEnlarge}
+                aria-expanded={photoLarge}
+                onClick={() => setPhotoLarge((v) => !v)}
+              >
+                <StepPhoto
+                  key={photo.image}
+                  photo={photo}
+                  variant="large"
+                  natural={photoLarge}
+                  className={photoLarge ? 'w-full' : 'aspect-[4/3] max-h-[38dvh] w-full'}
+                />
+              </button>
+            )}
             <p className="text-[1.6rem] leading-snug font-semibold">
               <StepText text={text} matches={matches} />
             </p>

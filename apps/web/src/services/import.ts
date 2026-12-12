@@ -1,12 +1,16 @@
 import {
   draftFromImported,
+  draftStepIndexes,
   findDuplicate,
+  importedStepImages,
+  withStepKeys,
   normalizeUrl,
   uuid,
   type ImportedIngredientLine,
   type ImportedRecipe,
   type ImportErrorCode,
   type Recipe,
+  type StepImage,
 } from '@recip/shared';
 import { repos } from '../repositories';
 import { db } from '../data/db';
@@ -53,6 +57,45 @@ export interface SaveImportedOptions {
   imageBlob?: Blob;
   /** Extra review hints on top of the automatic ones. */
   extraIssues?: string[];
+  /**
+   * Local step photos (cut out of screenshots); `step` indexes `imported.steps`.
+   * Win over `imported.stepImages` for the same step.
+   */
+  stepImageBlobs?: { step: number; blob: Blob }[];
+}
+
+/** Parallel downloads/encodings of step photos during one import. */
+const STEP_IMAGE_CONCURRENCY = 3;
+
+/**
+ * Stores the step photos of an import (worker URLs and local blobs) like the cover image.
+ * Photos that fail to load are left out; a missing photo never blocks the import.
+ */
+async function saveStepImages(recipeId: string, imported: ImportedRecipe, blobs: { step: number; blob: Blob }[] = []): Promise<StepImage[]> {
+  const draftIndex = draftStepIndexes(imported.steps);
+  const local = new Map<number, Blob>();
+  for (const b of blobs) {
+    const step = draftIndex[b.step];
+    if (step !== undefined && !local.has(step)) local.set(step, b.blob);
+  }
+  type Task = { step: number; blob?: Blob; url?: string };
+  const tasks: Task[] = [...local].map(([step, blob]) => ({ step, blob }));
+  for (const s of importedStepImages(imported)) if (!local.has(s.step)) tasks.push({ step: s.step, url: s.url });
+  const out: StepImage[] = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < tasks.length) {
+      const task = tasks[next++]!;
+      try {
+        const fields = task.blob ? await images().saveRecipeImage(recipeId, task.blob) : await images().saveRecipeImageFromUrl(recipeId, task.url!);
+        if (fields) out.push({ step: task.step, image: fields.image, imageThumb: fields.imageThumb });
+      } catch {
+        // skip this photo
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(STEP_IMAGE_CONCURRENCY, tasks.length) }, worker));
+  return out;
 }
 
 /**
@@ -75,6 +118,8 @@ export async function saveImportedRecipe(imported: ImportedRecipe, opts: SaveImp
   } catch {
     // a missing picture never blocks the import
   }
+  const stepImages = await saveStepImages(id, imported, opts.stepImageBlobs);
+  if (stepImages.length) draft.stepImages = withStepKeys(stepImages, draft.steps);
   let rec = await saveRecipe({ ...draft, id }, { inbox: true });
   if (opts.extraIssues?.length) {
     rec = await repos.recipes.put({ ...rec, issues: [...new Set([...(rec.issues ?? []), ...opts.extraIssues])] });
@@ -233,17 +278,22 @@ export async function saveScreenshotRecipe(input: {
   /** AI transcription the texts were edited from (keeps times, language …). */
   base?: ImportedRecipe;
   extraIssues?: string[];
+  /** Photos cut out of the screenshots, `step` indexes `steps`. */
+  stepImages?: { step: number; blob: Blob }[];
 }): Promise<Recipe> {
   const imported: ImportedRecipe = {
     ...input.base,
     title: input.title.trim(),
     ingredients: input.ingredients.map((l) => (typeof l === 'string' ? { text: l } : l)),
     steps: input.steps,
+    // the steps were edited by hand: photo indexes of the base would point at the wrong steps
+    stepImages: undefined,
     extractor: input.base?.extractor ?? 'ocr',
     ...(input.servings ? { servings: input.servings } : {}),
   };
   return saveImportedRecipe(imported, {
     ...(input.image ? { imageBlob: input.image } : {}),
     ...(input.extraIssues?.length ? { extraIssues: input.extraIssues } : {}),
+    ...(input.stepImages?.length ? { stepImageBlobs: input.stepImages } : {}),
   });
 }

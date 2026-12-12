@@ -1,6 +1,7 @@
 import type { ImportedIngredientLine, ImportedRecipe } from '@recip/shared';
 // Deep import: pulling the whole shared index into the worker bundle would include large JSON.
 import { embeddedJson } from '../../../../packages/shared/src/domain/page/structure';
+import { stepImagesOf, type ExtractedStep } from '../extractors/jsonld';
 import { compact, finishRecipe, parseHtml } from './html';
 import { absoluteUrl, cleanText, parseDuration, parseYield } from './text';
 
@@ -107,22 +108,30 @@ function ingredientsFrom(value: unknown, group?: string, depth = 0): ImportedIng
   return out;
 }
 
-/** Step lists: strings or objects with a text (HowToSection-like nesting is flattened). */
-function stepsFrom(value: unknown, depth = 0): string[] {
+const STEP_IMAGE_KEYS = ['image', 'images', 'imageList', 'photo', 'media'];
+
+/**
+ * Step lists: strings or objects with a text (HowToSection-like nesting is flattened). A step object
+ * may carry its photo (`image: { url }`, a URL or a list); it is passed on in the import contract of
+ * step photos (`ImportedRecipe.stepImages`, DECISIONS Nr. 141), only as an absolute http(s) URL.
+ */
+function stepsFrom(value: unknown, base: URL, depth = 0): ExtractedStep[] {
   if (depth > 3) return [];
-  if (typeof value === 'string') return cleanText(value) ? [cleanText(value)] : [];
+  if (typeof value === 'string') return cleanText(value) ? [{ text: cleanText(value) }] : [];
   if (!Array.isArray(value)) return [];
-  const out: string[] = [];
+  const out: ExtractedStep[] = [];
   for (const item of value) {
     if (isObj(item)) {
       const inner = first(item, ['steps', 'itemListElement', 'items']);
       if (Array.isArray(inner)) {
-        out.push(...stepsFrom(inner, depth + 1));
+        out.push(...stepsFrom(inner, base, depth + 1));
         continue;
       }
     }
     const text = typeof item === 'string' ? cleanText(item) : isObj(item) ? textIn(first(item, ['text', 'title', 'localizedTitle', 'description', 'content', 'instruction', 'body'])) : '';
-    if (text) out.push(text);
+    if (!text) continue;
+    const image = isObj(item) ? imageFrom(first(item, STEP_IMAGE_KEYS), base) : undefined;
+    out.push(image && /^https?:/i.test(image) ? { text, image } : { text });
   }
   return out;
 }
@@ -146,30 +155,30 @@ function imageFrom(value: unknown, base: URL, depth = 0): string | undefined {
 interface Candidate {
   node: Json;
   ingredients: ImportedIngredientLine[];
-  steps: string[];
+  steps: ExtractedStep[];
   title: string;
 }
 
-function findCandidates(value: unknown, out: Candidate[], depth = 0): void {
+function findCandidates(value: unknown, base: URL, out: Candidate[], depth = 0): void {
   if (depth > 14 || value == null || typeof value !== 'object') return;
   if (Array.isArray(value)) {
-    for (const v of value.slice(0, 500)) findCandidates(v, out, depth + 1);
+    for (const v of value.slice(0, 500)) findCandidates(v, base, out, depth + 1);
     return;
   }
   const node = value as Json;
   const ingredients = ingredientsFrom(first(node, INGREDIENT_KEYS));
   if (ingredients.length) {
     const title = textIn(first(node, TITLE_KEYS));
-    const steps = stepsFrom(first(node, STEP_KEYS));
+    const steps = stepsFrom(first(node, STEP_KEYS), base);
     if (title) out.push({ node, ingredients, steps, title });
   }
-  for (const v of Object.values(node)) findCandidates(v, out, depth + 1);
+  for (const v of Object.values(node)) findCandidates(v, base, out, depth + 1);
 }
 
 /** The most complete recipe in the embedded data of a page, or null. */
 export function recipeFromEmbeddedData(html: string, url: URL, extractor: string): ImportedRecipe | null {
   const candidates: Candidate[] = [];
-  for (const block of embeddedJson(html)) findCandidates(block.value, candidates);
+  for (const block of embeddedJson(html)) findCandidates(block.value, url, candidates);
   if (!candidates.length) return null;
   const score = (c: Candidate) => c.ingredients.length * 2 + c.steps.length;
   const best = candidates.reduce((a, b) => (score(b) > score(a) ? b : a));
@@ -185,7 +194,8 @@ export function recipeFromEmbeddedData(html: string, url: URL, extractor: string
       cookTimeMin: durations(['cookTime', 'cookingTime']),
       totalTimeMin: durations(['totalTime']),
       ingredients: best.ingredients,
-      steps: best.steps,
+      steps: best.steps.map((st) => st.text),
+      stepImages: stepImagesOf(best.steps),
       extractor,
     }),
     parseHtml(html),

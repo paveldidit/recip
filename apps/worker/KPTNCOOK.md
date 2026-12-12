@@ -28,7 +28,8 @@ Nothing from KptnCook is committed: fixtures are invented, URLs in tests are pla
   A result is accepted only with ingredients **and** steps.
 - Otherwise the worker answers `{ ok: false, error: 'unsupported-source', redirect: 'screenshot' }` and the app
   offers the screenshot (OCR) import.
-- Step images are not passed on until package B defines the import contract for them.
+- A photo attached to a step object in the embedded data is passed on as `stepImages` (import contract of
+  package B, DECISIONS Nr. 141). Schema.org `HowToStep.image` is handled by the JSON-LD path.
 
 The field names in `embedded-recipe.ts` are **guesses**, tested against the invented fixture
 `test/fixtures/kptncook-embedded.html`.

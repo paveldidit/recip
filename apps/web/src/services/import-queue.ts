@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { findExistingRecipe, planUrls, saveImportedRecipe, OCR_ISSUE, type UrlPlan } from './import';
 import { recognizeImages } from './ocr';
 import { assembleRecipe, classifyLines } from './import-lib/classify-lines';
+import { stepPhotosFromScreenshots } from './screenshot-photos';
 import { mergeOcrPages } from './import-lib/ocr-merge';
 import { isKptnCookUrl } from './import-lib/links';
 import { useLive } from './live';
@@ -197,7 +198,13 @@ async function runScreenshots(job: ImportJob): Promise<void> {
     }
   }
   imported ??= await recognizeOnDevice(job, blobs);
-  const rec = await saveImportedRecipe(imported, { extraIssues: [issue], ...(job.photo ? { imageBlob: job.photo } : {}) });
+  // photos inside the screenshots go to their steps when their number fits the steps (decision 142)
+  const stepImageBlobs = await stepPhotosFromScreenshots(blobs, imported.steps);
+  const rec = await saveImportedRecipe(imported, {
+    extraIssues: [issue],
+    ...(job.photo ? { imageBlob: job.photo } : {}),
+    ...(stepImageBlobs.length ? { stepImageBlobs } : {}),
+  });
   // blobs are only needed until the recipe exists
   await finish(job.id, 'review', { attempts, recipeId: rec.id, title: rec.title }, ['images', 'photo', 'error', 'errorCode']);
 }
