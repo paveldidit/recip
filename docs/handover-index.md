@@ -41,7 +41,25 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
      hinzufügen“. Vorschlag: „Löschen“ mit Rückfrage („3 Rezepte in den Papierkorb verschieben?“), danach
      endet der Auswahlmodus. `deleteRecipe` und der Papierkorb (30 Tage) gibt es schon.
      **Offene Entscheidung der Nutzer:** zweiter Knopf neben „Zu Sammlung hinzufügen“ oder ein „Mehr“-Menü?
-   - Der Chat wartete auf das Zeichen, dass die Sammlung komplett ist. Vor dem Umsetzen nachfragen,
+   - **Startseite, Rückmeldung vom 12.12.2026:**
+     - Die zwei großen Kacheln „Überrasch mich“ und „Was muss weg?“ oben auf der Startseite sollen
+       wegfallen, weil beide Ziele schon in der unteren Navigation stehen
+       (`RecipeListPage.tsx`, Block mit `ActionTile`; die Texte `tileRandom`, `tileRandomHint`,
+       `tileLeftovers`, `tileLeftoversHint` in `i18n/de/recipes.ts` entfallen dann auch).
+     - Die beiden Knöpfe oben rechts zum Hinzufügen sollen dieselbe Farbe haben. Aktuell ist
+       „Rezept importieren“ (Pfeil nach unten) hervorgehoben (`variant="primary"`), „Neues Rezept“
+       (Plus) ist grau (`variant="secondary"`).
+     - „Neues Rezept“ soll einen Stift als Symbol bekommen. Das Plus soll danach der andere Knopf haben
+       („Rezept hinzufügen“, gemeint ist vermutlich der Import-Knopf mit dem Pfeil). **Zu klären:**
+       Soll der Import-Knopf wirklich ein Plus bekommen, und wie soll er beschriftet sein
+       („Rezept importieren“ oder „Rezept hinzufügen“)?
+     - **Wichtig für den Chat, der das umsetzt:** Der Sammel-Chat hat auf einem alten Stand gesucht und
+       das Plus bei „Neues Rezept“ nicht gefunden, weil es erst seit PR #11 existiert (seitdem gibt es
+       keinen Auswahl-Dialog „Rezept hinzufügen“ mehr, sondern zwei Knöpfe direkt in der Kopfzeile). Vor
+       dem Umsetzen `git fetch` und von aktuellem `main` aus arbeiten. Die e2e-Tests
+       (`apps/web/e2e/home-header.spec.ts`, `helpers.ts`) suchen die Knöpfe über ihre Namen, bei einer
+       Umbenennung mitziehen.
+   - Der Chat wartet auf das Zeichen, dass die Sammlung komplett ist. Vor dem Umsetzen nachfragen,
      ob weitere Punkte dazukommen.
 
 ## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
