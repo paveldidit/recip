@@ -1,4 +1,4 @@
-# Übergabe: Gesamtüberblick (Stand 09.12.2026, abends)
+# Übergabe: Gesamtüberblick (Stand 12.12.2026)
 
 Diese Datei sagt, was live ist, was offen ist und wo die Einzelheiten stehen. Sie ist der Einstieg für
 einen neuen Chat. Die Einzelübergaben stehen daneben:
@@ -25,28 +25,63 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 
 1. **Usability-Test Paket 5:** U34–U47, danach die kleineren Verbesserungen (Abschnitt 3 der Befundliste),
    Hilfe-Seite und Hinweis „Zum Home-Bildschirm“ in den Einstellungen (Nr. 79). Beginn mit U34.
-2. **Rest der Feedback-Runde:** Erkennung kleiner Brüche, heller Titeltext auf Fotos (Weiß-Maske, Nr. 88),
-   Erkennung von Kochbuchseiten. Alles erst mit echten Fotos prüfen.
+2. **Rest der Feedback-Runde (Texterkennung beim Foto- und Screenshot-Import).** Alle drei Punkte brauchen
+   zuerst echte Bilder der Nutzer. Ohne sie nicht am Code weiterarbeiten.
+   - **Kleine Brüche:** Kann die Erkennung ein klein gedrucktes ¼ oder ⅓ nicht lesen, setzt die App ½ ein und
+     markiert die Zeile mit „Menge geraten“. Die Markierung funktioniert, das richtige Lesen der Brüche
+     ist offen. Bekannte Fehlformen: „Y,“, „v,“, „1%;“.
+   - **Heller Titeltext auf Fotos:** Weiße Schrift über einem Foto (typisch bei KptnCook-Screenshots) wird oft
+     falsch gelesen. Im Test wirksam war eine Maske nur für den oberen Bildbereich (fast weiße Pixel schwarz,
+     alles andere weiß), siehe `DECISIONS.md` Nr. 88. Aufwand etwa ein halber Tag. Vorher mit echten
+     Screenshots prüfen, weil helle Teller oder Lichter im Foto Zeichensalat erzeugen können.
+   - **Kochbuchseiten:** Der Kamera-Knopf ist da. Wie gut abfotografierte Buchseiten erkannt werden
+     (einspaltig, zweispaltig, schräg, gewölbt, Zierschrift), ist nicht getestet. Erst Ergebnisse von
+     echten Fotos sammeln (Prüfliste unten, Punkt 12), dann entscheiden.
 3. **Balkenfarbe unten:** Das Manifest kennt nur eine Farbe. Im Dunkelmodus und bei anderen Farbschemata
    bleibt die Leiste hell (Nr. 94).
 4. **`README.md` und `SETUP.md`:** Anrede („du“) noch nicht geprüft.
 5. **Aufräumen:** `handover-2026-12.md` überarbeiten, beantwortete Entscheidungen markieren.
-6. **Rückmeldungen aus dem Sammel-Chat:** umgesetzt auf dem Branch `claude/feedback-home-import-1797063823`
-   (noch nicht in `main`): Import-Zähler (Nr. 122), Löschen im Auswahlmodus (Nr. 121), Startseite ohne Kacheln
-   und mit gleichen Knöpfen „Rezept erstellen“ / „Rezept importieren“ (Nr. 120).
+6. **Rückmeldungen aus dem Sammel-Chat (12.12.2026):** umgesetzt auf dem Branch
+   `claude/feedback-home-import-1797063823`, als PR offen, noch nicht in `main`: Import-Zähler (Nr. 122),
+   Löschen im Auswahlmodus (Nr. 121), Startseite ohne Kacheln und mit gleichen Knöpfen „Rezept erstellen“ /
+   „Rezept importieren“ (Nr. 120). Wenn der PR gemergt ist, diesen Punkt entfernen und die neuen Punkte
+   unten in die Prüfliste fürs Handy übernehmen.
 
 ## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
 
-Die vollständigen Listen stehen in `handover-bugs.md` und `handover-changes.md`. Zuerst diese:
+Getestet wurde bisher nur in emulierten Browsern (Pixel 7, iPhone 14). Auf dem Pixel 9 durchgehen, Punkte
+zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notieren und hier abhaken.
 
-1. Zuschnitt im Screenshot-Import: Wischen scrollt die Seite, „Ausschnitt übernehmen“, Rezept anlegen.
-2. Kamera in der installierten App (Einzel- und Stapel-Import).
-3. Tastatur offen: Menüleiste weg, Formular springt nicht.
-4. Größte Systemschrift: Editor, Kochmodus, untere Leiste (U21).
-5. Zurück aus einem Rezept: Scrollposition der Liste (U22), vor allem auf dem iPhone.
-6. Untere Leiste mit Wörtern unter den Symbolen (U33).
-7. Unterer Balken der installierten App: wirkt erst nach dem Update der App oder nach neuem
-   Hinzufügen zum Startbildschirm.
+**Darstellung**
+
+- [ ] 1. Untere Leiste: Unter jedem Symbol steht ein Wort. Alles lesbar, nichts abgeschnitten? (U33)
+- [ ] 2. Größte Systemschrift am Handy einstellen: Editor, Kochmodus mit zwei Timern und untere Leiste
+  ansehen. Läuft etwas über den Rand? (U21)
+- [ ] 3. Unterer Balken der installierten App ist cremefarben statt weiß. Wirkt erst nach einem App-Update
+  (bis zu etwa einem Tag) oder nach Löschen und neuem Hinzufügen zum Startbildschirm. Im Dunkelmodus
+  bleibt er hell (Nr. 94).
+
+**Bedienung**
+
+- [ ] 4. Tastatur offen (z. B. im Editor): Die Menüleiste unten verschwindet, das Formular springt nicht.
+- [ ] 5. Zurück aus einem Rezept: Die Liste steht wieder an derselben Stelle, vor allem auf dem iPhone. (U22)
+- [ ] 6. Sync-Fehler: Ein Tipp auf die Sync-Plakette öffnet ein Blatt mit der Ursache. (U24)
+
+**Import**
+
+- [ ] 7. Kamera-Knopf in der installierten App öffnet die Kamera (Einzel- und Stapel-Import).
+- [ ] 8. Zuschneiden: Wischen auf dem Bild scrollt die Seite, nur Rahmen und Ecken verschieben den
+  Ausschnitt. Dann „Ausschnitt übernehmen“ und „Rezept anlegen“: Hat das Rezept das Bild? Bei einer
+  Fehlermeldung notieren, bei welchem Bild.
+- [ ] 9. Screenshot mit unlesbarem Bruch: „Menge geraten“ steht in der Zutatenliste und im Kochmodus.
+- [ ] 10. Link teilen: Einen Text mit Link aus einer anderen App teilen. Wird der Link gefunden? (U13)
+  Während des Ladens auf eine andere Seite wechseln: kein erzwungener Sprung in den Editor. (U16)
+- [ ] 11. Screenshot aus Instagram oder TikTok: Namen, Likes und Hashtags werden ignoriert. (U15)
+  Ohne Internet beim ersten Mal: Die Fehlermeldung der Texterkennung ist oben sichtbar. (U14)
+- [ ] 12. Kochbuchseiten fotografieren: einspaltig, zweispaltig (Zutaten neben Zubereitung), schräg oder mit
+  Schatten, gewölbt an der Bindung, Zierschrift im Titel, Mengen mit Brüchen. Notieren, welche Zeilen
+  falsch gelesen oder zugeordnet werden. Keine Fotos ins Repository legen.
+- [ ] 13. „Dauerhaft speichern“ in Chrome und Safari: Was antwortet der Browser? (U28)
 
 ## So geht es weiter
 
