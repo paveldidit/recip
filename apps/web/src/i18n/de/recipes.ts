@@ -175,7 +175,7 @@ export const recipes = {
   fieldDietAuto: 'Automatisch',
   fieldDietAutoHint: 'Wird aus den Zutaten abgeleitet: {diet}',
   fieldDietUnsureHint: 'Unbekannte Zutaten: {names}. Bitte die Ernährungsform festlegen oder die Zutaten unter Einstellungen → Zutaten einordnen.',
-  fieldCuisine: 'Küche',
+  fieldCuisine: 'Landesküche',
   fieldCuisineNone: 'Keine Angabe',
   fieldTemperature: 'Warm oder kalt',
   fieldMealTypes: 'Gerichtart',

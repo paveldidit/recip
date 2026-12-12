@@ -1,7 +1,7 @@
 export const filters = {
   title: 'Filter',
   diet: 'Ernährung',
-  cuisine: 'Küche',
+  cuisine: 'Landesküche',
   temperature: 'Warm / kalt',
   favorites: 'Favoriten',
   maxTime: 'Max. Zeit',

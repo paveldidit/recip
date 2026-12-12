@@ -1,6 +1,6 @@
 export const onboarding = {
   welcomeTitle: 'Willkommen bei',
-  welcomeText: 'Eine gemeinsame Rezeptsammlung mit Einkaufsliste. Sie funktioniert auch ohne Internet.',
+  welcomeText: 'Rezepte und Einkaufsliste, gemeinsam auf zwei Handys. reciP funktioniert auch ohne Internet.',
   start: 'Weiter',
   connectTitle: 'Wie möchtest du starten?',
   connectIntro: 'Läuft reciP schon auf dem anderen Handy, nimm den ersten Punkt. Die Einrichtung mit GitHub ist nur einmal nötig, auf dem ersten Handy.',

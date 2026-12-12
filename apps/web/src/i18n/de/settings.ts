@@ -7,7 +7,7 @@ export const settings = {
     worker: 'Import-Dienst',
     profile: 'Profil',
     catalog: 'Zutatenkatalog verwalten',
-    cuisines: 'Küchen verwalten',
+    cuisines: 'Landesküchen',
     backup: 'Daten sichern',
     storage: 'Speicher',
     developer: 'Entwickler',
@@ -187,13 +187,13 @@ export const settings = {
   },
 
   cuisines: {
-    intro: 'Küchen umbenennen, ausblenden oder eigene hinzufügen. Gilt für beide Geräte.',
+    intro: 'Landesküchen wie „Italienisch“ oder „Indisch“ umbenennen, ausblenden oder eigene hinzufügen. Gilt für beide Handys.',
     rename: 'Umbenennen',
     hidden: 'ausgeblendet',
     hide: 'Ausblenden',
     show: 'Einblenden',
-    add: 'Küche hinzufügen',
-    newLabel: 'Name der Küche',
+    add: 'Landesküche hinzufügen',
+    newLabel: 'Name der Landesküche',
     saved: 'Gespeichert.',
   },
 

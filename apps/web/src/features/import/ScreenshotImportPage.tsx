@@ -298,7 +298,7 @@ export default function ScreenshotImportPage() {
                   <p className="meta">{t.ai.fromImagesHint}</p>
                 </div>
               )}
-              <p className="meta">{t.import.screenshot.firstTimeHint}</p>
+              <p className="rounded-control bg-surface px-3 py-2 text-sm">{t.import.screenshot.firstTimeHint}</p>
               <Button size="lg" block variant={canAi ? 'secondary' : 'primary'} icon={ScanText} onClick={() => void recognize()}>
                 {t.import.screenshot.recognize}
               </Button>
