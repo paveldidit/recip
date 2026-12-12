@@ -1,21 +1,35 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Timer as TimerIcon, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { fmt, plural, t } from '../i18n';
-import { alertTimerDone, formatClock, remainingMs, removeAppTimer, tickAppTimers, useNow, useTimers, type AppTimer } from '../services/timers';
+import { alertTimerDone, formatClock, getTimers, remainingMs, removeAppTimer, tickAppTimers, useNow, useTimers, type AppTimer } from '../services/timers';
 import { IconButton, cx, toast } from '../ui';
 
 const BAR_HEIGHT = '3.25rem';
 
+/** A finished timer rings again every few seconds until it is dismissed, for at most two minutes (U41). */
+export const RING_REPEAT_MS = 5000;
+export const RING_FOR_MS = 120_000;
+
 /** Runs the timers app-wide: rings when one is done, wherever the user is (U3, decision 70). */
 function useTimerAlerts(active: boolean) {
+  const lastRing = useRef(0);
   useEffect(() => {
     if (!active) return;
     const tick = () => {
-      const finished = tickAppTimers();
-      if (finished.length === 0) return;
-      alertTimerDone();
-      finished.forEach((f) => toast(fmt(t.cook.timerDoneToast, { label: f.label }), { durationMs: 8000 }));
+      const now = Date.now();
+      const finished = tickAppTimers(now);
+      if (finished.length > 0) {
+        lastRing.current = now;
+        alertTimerDone();
+        finished.forEach((f) => toast(fmt(t.cook.timerDoneToast, { label: f.label }), { durationMs: 8000 }));
+        return;
+      }
+      const ringing = getTimers().some((x) => x.state === 'done' && now - x.endsAt < RING_FOR_MS);
+      if (ringing && now - lastRing.current >= RING_REPEAT_MS) {
+        lastRing.current = now;
+        alertTimerDone();
+      }
     };
     tick();
     const iv = setInterval(tick, 500);
@@ -42,7 +56,7 @@ export function TimerBar() {
   const all = useTimers();
   const { pathname } = useLocation();
   const running = all.some((x) => x.state === 'running');
-  useTimerAlerts(running);
+  useTimerAlerts(running || all.some((x) => x.state === 'done'));
   const now = useNow(running);
 
   const cookOf = /^\/recipes\/([^/]+)\/cook$/.exec(pathname)?.[1];

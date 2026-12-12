@@ -93,3 +93,24 @@ test('works offline after the first visit (service worker)', async ({ page, cont
   await expect(page.getByText('Spülmittel')).toBeVisible();
   await context.setOffline(false);
 });
+
+test('a finished timer keeps ringing every few seconds until it is dismissed (U41)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { rings: number };
+    w.rings = 0;
+    Object.defineProperty(navigator, 'vibrate', { value: () => ((w.rings += 1), true) });
+  });
+  await page.clock.install();
+  await createRecipe(page, { title: 'Klingeltest', ingredients: '1 Ei', steps: 'Ei 1 Minute kochen.' });
+  await page.getByRole('link', { name: 'Jetzt kochen' }).click();
+  await page.getByRole('button', { name: 'Timer 1 Minute starten' }).click();
+  await page.clock.runFor(61_000);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { rings: number }).rings)).toBe(1);
+  await page.clock.runFor(11_000);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { rings: number }).rings)).toBeGreaterThanOrEqual(3);
+  // after two minutes it stops
+  await page.clock.runFor(130_000);
+  const rings = await page.evaluate(() => (window as unknown as { rings: number }).rings);
+  await page.clock.runFor(20_000);
+  expect(await page.evaluate(() => (window as unknown as { rings: number }).rings)).toBe(rings);
+});

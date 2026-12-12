@@ -69,6 +69,9 @@ export function primeAudio(): void {
   try {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
+    // iOS 17+: "playback" lets the alarm sound with the ring/silent switch on (U41); older iOS ignores it.
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = 'playback';
     audio ??= new Ctor();
     void audio.resume();
   } catch {
