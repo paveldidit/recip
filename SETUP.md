@@ -232,7 +232,7 @@ inoffiziellen Schnittstellen und **keine** KptnCook-Zugangsdaten. Es gibt drei e
 KptnCook-Links lädt reciP nur einzeln, nicht im Stapel über **Mehrere Links / Datei** (siehe
 [Datenschutz-Übersicht](docs/secrets-and-privacy.md#rezepte-aus-kptncook)).
 
-Die geteilte KptnCook-Seite enthält Titel, Bild, Portionen, Zeiten, Zutaten und nur die **ersten**
+Die geteilte KptnCook-Seite enthält Titel, Bild, Portionen, Zeiten, alle Zutaten und nur die **ersten**
 Schritte mit Fotos. Der Rest steht nur in der App. reciP übernimmt, was die Seite zeigt, und markiert das
 Rezept im Posteingang mit **Schritte unvollständig**. Die übrigen Schritte trägst du im Editor unter
 „Zubereitung“ nach. Wer das nicht will, nimmt gleich Weg C.
