@@ -35,9 +35,10 @@ export const importTexts = {
     open: 'Rezept öffnen',
     savedAway: '„{title}“ ist importiert und liegt im Posteingang.',
     importAnyway: 'Trotzdem importieren',
-    kptncookTitle: 'KptnCook-Rezepte per Screenshot',
+    kptncookTry: 'Bei KptnCook klappt der Link nur, wenn die geteilte Seite das ganze Rezept enthält. Sonst geht es mit Screenshots weiter.',
+    kptncookTitle: 'KptnCook-Rezept per Screenshot',
     kptncookText:
-      'KptnCook gibt Rezepte nicht über Links heraus. Mach stattdessen Screenshots vom Rezept in der App. reciP liest den Text aus, und du kannst ihn in Ruhe zuordnen.',
+      'Die geteilte KptnCook-Seite enthält nicht das ganze Rezept. Mach stattdessen Screenshots vom Rezept in der App. reciP liest den Text aus, und du kannst ihn in Ruhe zuordnen.',
     toScreenshots: 'Import über Fotos und Screenshots öffnen',
     errorTitle: 'Import hat nicht geklappt',
     errors: {
@@ -73,7 +74,7 @@ export const importTexts = {
     duplicateBatch: { one: '{n} doppelter Link in dieser Liste', many: '{n} doppelte Links in dieser Liste' },
     duplicateQueued: { one: '{n} Link schon in der Warteschlange', many: '{n} Links schon in der Warteschlange' },
     kptncook: { one: '{n} KptnCook-Link', many: '{n} KptnCook-Links' },
-    kptncookHint: 'KptnCook-Links lassen sich nicht automatisch laden. Nimm dafür den Import über Fotos und Screenshots.',
+    kptncookHint: 'KptnCook-Links lädt die App nicht im Stapel. Importier sie einzeln über „Per Link“ oder mit Fotos und Screenshots.',
     invalid: { one: '{n} ungültiger Eintrag übersprungen', many: '{n} ungültige Einträge übersprungen' },
     unresolvedTitle: { one: '{n} Eintrag ohne Link', many: '{n} Einträge ohne Link' },
     unresolvedText:

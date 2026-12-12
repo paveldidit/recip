@@ -20,7 +20,7 @@ import {
   summarizeJobs,
   whenQueueIdle,
 } from './import-queue';
-import { planUrlList, acceptCleanInboxRecipes } from './import';
+import { planUrlList, acceptCleanInboxRecipes, importUrl } from './import';
 import { setOcrEngine } from './ocr';
 import { setAiService, ai as defaultAi } from './ai';
 import { setImageService, images } from './images';
@@ -286,12 +286,26 @@ describe('import queue', () => {
 describe('planUrlList', () => {
   it('sorts links into fresh, duplicate, kptncook and invalid', () => {
     const plan = planUrlList(
-      ['https://a.test/x', 'https://a.test/x#frag', 'https://share.kptncook.com/abc', 'ftp://nope', 'https://known.test/r', 'https://q.test/1'],
+      ['https://a.test/x', 'https://a.test/x#frag', 'https://share.kptncook.com/invented-1', 'ftp://nope', 'https://known.test/r', 'https://q.test/1'],
       { recipes: [{ id: '1', title: 'Bekannt', sourceUrl: 'https://www.known.test/r/' }], queuedUrls: ['https://q.test/1'] },
     );
     expect(plan.fresh).toEqual(['https://a.test/x']);
     expect(plan.duplicates.map((d) => d.reason)).toEqual(['batch', 'existing', 'queued']);
-    expect(plan.kptncook).toEqual(['https://share.kptncook.com/abc']);
+    expect(plan.kptncook).toEqual(['https://share.kptncook.com/invented-1']);
     expect(plan.invalid).toEqual(['ftp://nope']);
+  });
+});
+
+describe('importUrl with a KptnCook link (single import only)', () => {
+  it('asks the worker and saves what the shared page contains', async () => {
+    importFromUrl.mockResolvedValueOnce(ok('Linsenbowl'));
+    const r = await importUrl('https://mobile.kptncook.com/r/invented-1');
+    expect(importFromUrl).toHaveBeenCalledWith('https://mobile.kptncook.com/r/invented-1');
+    expect(r.kind).toBe('saved');
+  });
+
+  it('offers the screenshot import when the page is only a teaser', async () => {
+    importFromUrl.mockResolvedValueOnce({ ok: false, error: 'unsupported-source', redirect: 'screenshot' });
+    expect(await importUrl('https://mobile.kptncook.com/r/invented-2')).toEqual({ kind: 'redirect-screenshot' });
   });
 });

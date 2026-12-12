@@ -90,7 +90,8 @@ export type UrlImportOutcome =
 
 /** Imports one URL end to end (single import screen). */
 export async function importUrl(url: string, opts: { force?: boolean } = {}): Promise<UrlImportOutcome> {
-  if (isKptnCookUrl(url)) return { kind: 'redirect-screenshot' };
+  // KptnCook links go to the worker as well: it reads the shared page once and answers
+  // `redirect: 'screenshot'` when the page does not contain the whole recipe (DECISIONS Nr. 131).
   if (!opts.force) {
     const existing = await findExistingRecipe({ sourceUrl: url });
     if (existing) return { kind: 'duplicate', existing };

@@ -46,8 +46,8 @@ describe('extractLinks', () => {
 
 describe('isKptnCookUrl', () => {
   it('matches hosts and sub domains only', () => {
-    expect(isKptnCookUrl('https://share.kptncook.com/abc')).toBe(true);
-    expect(isKptnCookUrl('https://www.kptncook.com/x')).toBe(true);
+    expect(isKptnCookUrl('https://share.kptncook.com/invented-1')).toBe(true);
+    expect(isKptnCookUrl('https://www.kptncook.com/invented')).toBe(true);
     expect(isKptnCookUrl('https://notkptncook.com/x')).toBe(false);
     expect(isKptnCookUrl('nonsense')).toBe(false);
   });

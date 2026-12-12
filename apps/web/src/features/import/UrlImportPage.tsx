@@ -24,6 +24,7 @@ export default function UrlImportPage() {
   const valid = isHttpUrl(url);
   const kptn = valid && isKptnCookUrl(url);
   const loading = state.phase === 'loading';
+  const outcome = state.phase === 'done' ? state.outcome : undefined;
 
   /** false once the user has left the page: then a finished import only shows a toast (U16). */
   const here = useRef(true);
@@ -61,7 +62,7 @@ export default function UrlImportPage() {
   useEffect(() => {
     if (autoStarted.current || workerConfigured === undefined) return;
     const initial = cleanInput(params.get('url') ?? '');
-    if (initial && isHttpUrl(initial) && !isKptnCookUrl(initial) && workerConfigured) {
+    if (initial && isHttpUrl(initial) && workerConfigured) {
       autoStarted.current = true;
       void run(initial);
     }
@@ -77,8 +78,6 @@ export default function UrlImportPage() {
     }
   }
 
-  const outcome = state.phase === 'done' ? state.outcome : undefined;
-
   return (
     <Page>
       <PageHeader title={t.import.url.title} back="/import" />
@@ -89,7 +88,7 @@ export default function UrlImportPage() {
         onSubmit={(e) => {
           e.preventDefault();
           setTouched(true);
-          if (valid && !kptn && !loading) void run(url);
+          if (valid && !loading) void run(url);
         }}
       >
         <TextField
@@ -112,19 +111,18 @@ export default function UrlImportPage() {
           <Button type="button" variant="secondary" icon={ClipboardPaste} onClick={() => void paste()}>
             {t.import.url.paste}
           </Button>
-          {!kptn && (
-            <Button type="submit" block disabled={!valid || loading || workerConfigured === false}>
-              {loading ? (
-                <>
-                  <Loader2 size={20} className="animate-spin" aria-hidden />
-                  {t.import.url.importing}
-                </>
-              ) : (
-                t.import.url.submit
-              )}
-            </Button>
-          )}
+          <Button type="submit" block disabled={!valid || loading || workerConfigured === false}>
+            {loading ? (
+              <>
+                <Loader2 size={20} className="animate-spin" aria-hidden />
+                {t.import.url.importing}
+              </>
+            ) : (
+              t.import.url.submit
+            )}
+          </Button>
         </div>
+        {kptn && !outcome && <p className="meta">{t.import.url.kptncookTry}</p>}
       </form>
 
       {workerConfigured === false && (
@@ -137,7 +135,7 @@ export default function UrlImportPage() {
         </div>
       )}
 
-      {(kptn || outcome?.kind === 'redirect-screenshot') && <KptnCookCard />}
+      {outcome?.kind === 'redirect-screenshot' && <KptnCookCard />}
 
       {outcome?.kind === 'duplicate' && (
         <div className="mt-4 rounded-card bg-surface p-4">

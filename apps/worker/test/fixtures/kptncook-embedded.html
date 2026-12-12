@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Invented test page: a single-page app that embeds its recipe as JSON (field names are guesses,
+     to be replaced by the shape the structure tool reports for a real share page). -->
+<html lang="de"><head><meta charset="utf-8"><title>Linsen-Ofenbowl</title>
+<meta property="og:image" content="https://images.example.org/bowl-og.jpg"></head>
+<body><div id="__next"><h1>Linsen-Ofenbowl</h1><p>Öffne das Rezept in der App.</p></div>
+<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"recipe":{
+"id":"invented-1",
+"localizedTitle":{"de":"Linsen-Ofenbowl","en":"Lentil tray bowl"},
+"portions":2,
+"imageList":[{"type":"step","url":"https://images.example.org/step-1.jpg"},{"type":"cover","url":"https://images.example.org/cover.jpg"}],
+"ingredients":[
+ {"quantity":250,"measure":"g","ingredient":{"title":{"de":"Süßkartoffel","en":"Sweet potato"}}},
+ {"quantity":0.5,"ingredient":{"title":{"de":"Gurke"}}},
+ {"quantity":1.5,"measure":{"de":"EL"},"ingredient":{"title":{"de":"Olivenöl"}}},
+ {"ingredient":{"title":{"de":"Salz"}}}
+],
+"steps":[
+ {"title":{"de":"Ofen auf 200 °C vorheizen. Süßkartoffel würfeln.","en":"Preheat the oven."},"ingredients":[{"ingredient":{"title":{"de":"Süßkartoffel"}}}],"image":{"url":"https://images.example.org/step-1.jpg"}},
+ {"title":{"de":"Mit Öl und Salz mischen und 25 Minuten backen."}},
+ {"title":{"de":"Gurke würfeln und alles in Schalen anrichten."}}
+]}}}}</script>
+</body></html>
