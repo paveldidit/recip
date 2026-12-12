@@ -3,7 +3,7 @@ import { ClipboardPaste, Loader2, ScanText, Settings } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { findUrl } from '@recip/shared';
 import { fmt, t } from '../../i18n';
-import { importUrl, isHttpUrl, isKptnCookUrl, useWorkerConfigured, type UrlImportOutcome } from '../../services/import';
+import { importUrl, isHttpUrl, isKptnCookUrl, isSocialVideoUrl, useWorkerConfigured, type UrlImportOutcome } from '../../services/import';
 import { Button, Page, PageHeader, TextField, toast } from '../../ui';
 
 /** Accepts pasted text / "www.…" and returns a clean https link when there is one. */
@@ -23,6 +23,7 @@ export default function UrlImportPage() {
   const url = cleanInput(value);
   const valid = isHttpUrl(url);
   const kptn = valid && isKptnCookUrl(url);
+  const social = valid && isSocialVideoUrl(url);
   const loading = state.phase === 'loading';
   const outcome = state.phase === 'done' ? state.outcome : undefined;
 
@@ -123,7 +124,19 @@ export default function UrlImportPage() {
           </Button>
         </div>
         {kptn && !outcome && <p className="meta">{t.import.url.kptncookTry}</p>}
+        {social && !outcome && <p className="meta">{t.import.url.socialTry}</p>}
       </form>
+
+      {!outcome && !loading && (
+        <details className="mt-4 rounded-card bg-surface px-4">
+          <summary className="flex min-h-12 cursor-pointer items-center font-semibold">{t.import.url.howToTitle}</summary>
+          <ol className="list-decimal space-y-1.5 pb-4 pl-5 text-[0.95rem]">
+            {t.import.url.howTo.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ol>
+        </details>
+      )}
 
       {workerConfigured === false && (
         <div className="mt-4 rounded-card bg-warning-soft p-4 text-warning">
@@ -135,7 +148,8 @@ export default function UrlImportPage() {
         </div>
       )}
 
-      {outcome?.kind === 'redirect-screenshot' && <KptnCookCard />}
+      {outcome?.kind === 'redirect-screenshot' && <ScreenshotCard title={t.import.url.kptncookTitle} text={t.import.url.kptncookText} />}
+      {outcome?.kind === 'error' && outcome.code === 'no-recipe-found' && social && <ScreenshotCard title={t.import.url.socialTitle} text={t.import.url.socialText} />}
 
       {outcome?.kind === 'duplicate' && (
         <div className="mt-4 rounded-card bg-surface p-4">
@@ -156,7 +170,7 @@ export default function UrlImportPage() {
         </div>
       )}
 
-      {outcome?.kind === 'error' && (
+      {outcome?.kind === 'error' && !(outcome.code === 'no-recipe-found' && social) && (
         <div className="mt-4 rounded-card bg-danger-soft p-4 text-danger" role="alert">
           <p className="font-bold">{t.import.url.errorTitle}</p>
           <p className="mt-1 text-[0.95rem]">{(t.import.url.errors as Record<string, string>)[outcome.code] ?? t.import.url.errors.unknown}</p>
@@ -188,11 +202,11 @@ export default function UrlImportPage() {
   );
 }
 
-function KptnCookCard() {
+function ScreenshotCard({ title, text }: { title: string; text: string }) {
   return (
     <div className="mt-4 rounded-card bg-accent-soft p-4 text-accent-strong">
-      <p className="font-bold">{t.import.url.kptncookTitle}</p>
-      <p className="mt-1 text-[0.95rem]">{t.import.url.kptncookText}</p>
+      <p className="font-bold">{title}</p>
+      <p className="mt-1 text-[0.95rem]">{text}</p>
       <Link to="/import/screenshot" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-4 font-semibold text-on-accent">
         <ScanText size={20} aria-hidden />
         {t.import.url.toScreenshots}

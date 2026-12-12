@@ -35,6 +35,17 @@ export const importTexts = {
     open: 'Rezept öffnen',
     savedAway: '„{title}“ ist importiert und liegt im Posteingang.',
     importAnyway: 'Trotzdem importieren',
+    socialTry: 'Bei TikTok, Instagram und YouTube steht das Rezept meist im Video oder in der Beschreibung. Findet der Link nichts, geht es mit Screenshots weiter.',
+    socialTitle: 'Rezept aus einem Video per Screenshot',
+    socialText:
+      'Aus dem Link von TikTok, Instagram oder YouTube kann reciP kein Rezept lesen. Mach Screenshots vom Rezept-Text, er steht oft in der Beschreibung oder im ersten Kommentar. reciP liest den Text aus, und du ordnest ihn zu.',
+    howToTitle: 'So kommt ein Link hierher',
+    howTo: [
+      'In Instagram, TikTok, KptnCook oder im Browser auf „Teilen“ tippen und „Link kopieren“ wählen.',
+      'Hier auf „Einfügen“ tippen. Fragt das iPhone nach, „Einfügen erlauben“ wählen.',
+      'Klappt das nicht: lange ins Feld drücken und „Einfügen“ wählen.',
+      'Auf Android geht es auch direkt: Teilen → reciP.',
+    ],
     kptncookTry: 'Bei KptnCook klappt der Link nur, wenn die geteilte Seite das ganze Rezept enthält. Sonst geht es mit Screenshots weiter.',
     kptncookTitle: 'KptnCook-Rezept per Screenshot',
     kptncookText:

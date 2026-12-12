@@ -25,7 +25,7 @@ import { assembleRecipe, classifyLines, type ClassifiedLine } from './import-lib
 import { mergeOcrPages } from './import-lib/ocr-merge';
 import { recognizeImages, type OcrProgress } from './ocr';
 
-export { extractLinks, isKptnCookUrl } from './import-lib/links';
+export { extractLinks, isKptnCookUrl, isSocialVideoUrl } from './import-lib/links';
 export type { LinkExtraction } from './import-lib/links';
 
 /** Review hint for recipes created from OCR text – they always need a human look. */
