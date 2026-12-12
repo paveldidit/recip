@@ -27,7 +27,15 @@ export function useSyncState(): SyncState {
   return syncStateStore.use();
 }
 
-/** Last sync log entries, newest first (settings → "Sync-Protokoll"). */
+/** Last sync log entries, newest first (settings → "Verlauf anzeigen"). */
 export function useSyncLog(limit = 200): SyncLogEntry[] | undefined {
   return useLive(() => db.syncLog.orderBy('id').reverse().limit(limit).toArray(), [limit]);
+}
+
+/**
+ * Ids of records of one collection that changed here and are not uploaded yet (U37).
+ * Empty once the sync has pushed them.
+ */
+export function usePendingRecordIds(collection: string): Set<string> | undefined {
+  return useLive(async () => new Set((await db.outbox.where('collection').equals(collection).toArray()).map((e) => e.recordId)), [collection]);
 }

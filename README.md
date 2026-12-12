@@ -1,7 +1,7 @@
 # reciP
 
-**reciP** ist eure private Rezeptsammlung für zwei – als App auf Android und iPhone, komplett
-offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
+**reciP** ist eine private Rezept-App für zwei Personen, auf Android und iPhone. Sie funktioniert
+auch ohne Internet und gleicht die Daten automatisch zwischen beiden Handys ab.
 
 > Einrichtung: siehe **[SETUP.md](SETUP.md)** (Schritt für Schritt, ohne Programmierkenntnisse).
 
@@ -9,11 +9,11 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
 
 - **Rezepte sammeln:** per Link (Chefkoch, Pickup Limes, viele Rezept-Blogs), per Screenshot
   (z. B. aus KptnCook, mit Texterkennung direkt auf dem Handy), viele Links auf einmal
-  (Massen-Import mit Warteschlange) oder von Hand. Neue Rezepte landen erst im
-  **Import-Posteingang**, damit ihr sie in Ruhe prüfen könnt.
+  (Massen-Import mit Warteschlange) oder von Hand. Neue Rezepte landen erst unter
+  **Neu importiert**, damit du sie in Ruhe prüfen kannst.
 - **Ansehen:** große Bilder, klare Schrift, Salbeitöne. Hell, dunkel oder wie am Handy eingestellt
   (**Mehr → Einstellungen → Darstellung**). Rezepte ohne Bild bekommen einen Platzhalter.
-- **Finden:** Suche (verzeiht Tippfehler), Filter (vegan/vegetarisch, Küche, warm/kalt,
+- **Finden:** Suche (verzeiht Tippfehler), Filter (vegan/vegetarisch, Landesküche, warm/kalt,
   Favoriten, Zeit, Sammlung) und Sortierung (zuletzt hinzugefügt, alphabetisch, zuletzt gekocht,
   lange nicht gekocht, Bewertung).
 - **Kochen:** Portionen umrechnen, Zutaten abhaken, **Kochmodus** Schritt für Schritt mit großer
@@ -36,27 +36,28 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
   erkennen, importierte Rezepte aufräumen, Rezeptideen für Reste, Ersatz für fehlende Zutaten.
   Ohne Schlüssel sind diese Knöpfe unsichtbar. Einrichtung: `SETUP.md`, Schritt 6.5.
 
-## So benutzt ihr reciP
+## So benutzt du reciP
 
 - Unten ist die Navigation: **Rezepte**, **Zufall**, **Reste**, **Einkauf**, **Mehr**.
-- **Neues Rezept:** Auf der Startseite oben rechts importiert **+** ein Rezept (Link, Fotos, Screenshots),
-  der Stift öffnet ein leeres Rezept zum Selbsteintippen. Den Import gibt es auch unter **Mehr → Rezept importieren**.
+- **Neues Rezept:** Auf der Startseite oben rechts holt **Importieren** ein Rezept (Link, Fotos, Screenshots),
+  **Erstellen** öffnet ein leeres Rezept zum Selbsteintippen. Den Import gibt es auch unter **Mehr → Rezept importieren**.
   Auf Android geht es auch direkt aus dem Browser: **Teilen → reciP**. Auf dem iPhone den Link
   kopieren und in reciP **Einfügen** tippen.
 - **Screenshots:** Auf Android in Google Fotos oder der Galerie die Bilder auswählen und **Teilen → reciP**
   tippen, dann öffnet sich der Screenshot-Import. Auf dem iPhone geht das nicht (Apple erlaubt Web-Apps
   keinen Eintrag im Teilen-Menü). Dort das Bild in Fotos kopieren und in reciP
   **Aus Zwischenablage einfügen** tippen, oder die Screenshots über **Screenshots wählen** holen.
-- **Unbekannte Zutaten** (rot markiert) könnt ihr beim Prüfen einer vorhandenen Zutat zuordnen oder neu anlegen.
+- **Unbekannte Zutaten** (rot markiert) kannst du beim Prüfen einer vorhandenen Zutat zuordnen oder neu anlegen.
   reciP merkt sich das für das nächste Mal.
+- **Hilfe:** Unter **Mehr → Hilfe** stehen kurze Erklärungen zu Wischen, Timern, Einkaufsliste, Sync und Sicherung.
 - **Sync-Status** steht unter **Mehr** (und in der Einkaufsliste): „Synchronisiert“, „Offline – X Änderungen ausstehend“ oder ein Hinweis, was zu tun ist.
 
 ## Datenschutz
 
 - Dieses Code-Repository ist öffentlich und enthält **nur den App-Code** – keine Rezepte, keine Bilder, keine Namen.
-- Eure Rezepte, Bilder, Einkaufsliste und Bewertungen liegen **nur** auf euren Handys und in eurem **privaten** Daten-Repository.
+- Rezepte, Bilder, Einkaufsliste und Bewertungen liegen **nur** auf den beiden Handys und im **privaten** Daten-Repository.
 - Der Import-Dienst bei Cloudflare speichert nichts.
-- Nur wenn ihr KI-Funktionen eingeschaltet habt und einen KI-Knopf antippt, schickt der Import-Dienst
+- Nur wenn du KI-Funktionen eingeschaltet hast und einen KI-Knopf antippt, schickt der Import-Dienst
   die dafür nötigen Daten (z. B. die Screenshots oder die Zutaten) an Anthropic.
 - Alle Schlüssel und Tokens, wo sie liegen und was im Notfall zu tun ist:
   [docs/secrets-and-privacy.md](docs/secrets-and-privacy.md).

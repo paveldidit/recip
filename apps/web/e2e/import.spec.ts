@@ -70,10 +70,18 @@ test('leaving the link import while it loads does not pull you into the editor l
   await expect(page.getByText('Rezept wird geladen …')).toBeVisible();
   await page.getByRole('link', { name: 'Einkauf', exact: true }).click();
   release();
-  await expect(page.getByText('„Langsame Suppe“ ist importiert und liegt im Posteingang.')).toBeVisible();
+  await expect(page.getByText('„Langsame Suppe“ ist importiert und wartet unter „Neu importiert“.')).toBeVisible();
   await expect(page).not.toHaveURL(/edit/);
   await page.getByRole('button', { name: 'Rezept öffnen' }).click();
   await expect(page).toHaveURL(/edit\?review=1/);
+
+  // the start page says that a recipe waits in the inbox (U35)
+  await page.goto('./#/');
+  const hint = page.getByRole('link', { name: /1 importiertes Rezept wartet/ });
+  await expect(hint).toBeVisible();
+  await expect(page.getByText('Importierte Rezepte erscheinen hier', { exact: false })).toBeVisible();
+  await hint.click();
+  await expect(page).toHaveURL(/#\/import\/inbox$/);
 });
 
 test('the import queue counts only while it runs and names the outcome at the end', async ({ page }) => {
@@ -110,7 +118,7 @@ test('the import queue counts only while it runs and names the outcome at the en
   const queue = page.getByRole('region', { name: 'Warteschlange' });
   await expect(queue.getByText('1 importiert · 1 zu prüfen')).toBeVisible({ timeout: 15_000 });
   await expect(queue.getByText(/von 2 fertig/)).toHaveCount(0);
-  await expect(queue.getByRole('link', { name: 'Zum Posteingang' })).toBeVisible();
+  await expect(queue.getByRole('link', { name: 'Zu „Neu importiert“' })).toBeVisible();
 
   await page.goto('./#/import');
   await expect(page.getByRole('link', { name: /Import-Warteschlange/ })).toContainText('1 importiert · 1 zu prüfen');
@@ -143,6 +151,53 @@ test('a single KptnCook link is tried once; a teaser page leads to the screensho
   expect(asked).toEqual(['https://mobile.kptncook.com/r/invented-1']);
   await page.getByRole('link', { name: 'Import über Fotos und Screenshots öffnen' }).click();
   await expect(page).toHaveURL(/import\/screenshot/);
+});
+
+test('a video link without a recipe points to screenshots; the page explains how links get here (U38, U39)', async ({ page }) => {
+  await page.route(`${WORKER}**`, async (route) => {
+    const url = new URL(route.request().url());
+    const body = (data: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
+    if (url.pathname === '/health') return body({ ok: true });
+    if (url.pathname === '/ai/capabilities') return body({ ok: true, capabilities: [] });
+    if (url.pathname === '/import') return body({ ok: false, error: 'no-recipe-found' }, 422);
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto('./#/settings/worker');
+  await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+  await page.getByLabel('Schlüssel').fill('test-key');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Import-Dienst gespeichert.')).toBeVisible();
+
+  await page.goto('./#/import/url');
+  await page.getByText('So kommt ein Link hierher').click();
+  await expect(page.getByText('„Einfügen erlauben“', { exact: false })).toBeVisible();
+  await page.getByLabel('Link zum Rezept').fill('https://www.tiktok.com/@someone/video/123');
+  await expect(page.getByText('Bei TikTok, Instagram und YouTube', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+  await expect(page.getByText('Rezept aus einem Video per Screenshot')).toBeVisible();
+  await expect(page.getByText('Import hat nicht geklappt')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Import über Fotos und Screenshots öffnen' }).click();
+  await expect(page).toHaveURL(/import\/screenshot/);
+});
+
+test('buttons are not greyed out without a reason; they say what is missing (U43)', async ({ page }) => {
+  await page.route(`${WORKER}**`, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, capabilities: [] }) }));
+  await page.goto('./#/settings/worker');
+  await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+  await page.getByLabel('Schlüssel').fill('test-key');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Import-Dienst gespeichert.')).toBeVisible();
+  await page.goto('./#/import/url');
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+  await expect(page.getByText('Füge zuerst einen Link ein.')).toBeVisible();
+
+  await page.goto('./#/settings/sync');
+  await page.getByRole('button', { name: 'Verbindung testen' }).click();
+  await expect(page.getByText('Bitte Benutzername, Repository und Token ausfüllen.')).toBeVisible();
+
+  await page.goto('./#/shopping');
+  await page.getByRole('button', { name: 'Hinzufügen' }).click();
+  await expect(page.getByLabel('Artikel hinzufügen')).toBeFocused();
 });
 
 test('a KptnCook link with only the first steps is imported and marked for completion', async ({ page }) => {

@@ -12,4 +12,6 @@ export interface ShoppingItem extends SyncRecord {
   recipeIds?: string[];
   checked: boolean;
   createdAt?: string;
+  /** Profile id of the person who put it on the list (optional, newer app versions). */
+  addedBy?: string;
 }

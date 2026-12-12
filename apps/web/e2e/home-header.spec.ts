@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { skipOnboarding } from './helpers';
+import { createRecipe, skipOnboarding } from './helpers';
 
 test('start page header: view, create and import are direct buttons (no add sheet, no tiles)', async ({ page }) => {
   await skipOnboarding(page);
@@ -24,4 +24,37 @@ test('start page header: view, create and import are direct buttons (no add shee
   await page.goBack();
   await header.getByRole('button', { name: 'Rezept importieren' }).click();
   await page.waitForURL(/#\/import$/);
+});
+
+test('header icons and the basket on the recipe page carry a word; editing is one tap away (U34)', async ({ page }) => {
+  await skipOnboarding(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('./');
+  const header = page.locator('main header').first();
+  for (const word of [/^(Raster|Liste)$/, /^Erstellen$/, /^Importieren$/]) await expect(header.getByText(word)).toBeVisible();
+
+  await createRecipe(page, { title: 'Linsensuppe', ingredients: '200 g Linsen', steps: 'Kochen.' });
+  await expect(page.getByRole('button', { name: 'Zur Einkaufsliste' }).getByText('Einkaufsliste')).toBeVisible();
+  const edit = page.locator('main').getByRole('link', { name: 'Bearbeiten' });
+  await expect(edit).toBeVisible();
+  expect((await edit.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await edit.click();
+  await page.waitForURL(/\/edit$/);
+});
+
+test('touch targets named in the usability test are at least 44 px (U44)', async ({ page }) => {
+  await skipOnboarding(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await createRecipe(page, { title: 'Zielsuppe', ingredients: '1 Zwiebel', steps: 'Kochen.' });
+  for (const name of ['Portionen verringern', 'Portionen erhöhen']) {
+    const box = (await page.getByRole('button', { name }).boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  await page.goto('./#/');
+  const chip = page.getByRole('button', { name: 'Favoriten' });
+  expect((await chip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.goto('./#/import/screenshot');
+  for (const b of await page.getByRole('button', { name: /Kamera|Galerie|Foto aufnehmen|Bilder wählen/ }).all()) {
+    expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
 });

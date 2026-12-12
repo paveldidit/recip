@@ -39,7 +39,8 @@ export interface FilterDefinition<V = unknown> {
   order?: number;
   options?: (ctx: FilterContext) => FilterOption[];
   /** For range filters. */
-  range?: { min: number; max: number; step: number; unit: string };
+  /** For range filters. `presets` are shown as quick choices above the slider. */
+  range?: { min: number; max: number; step: number; unit: string; presets?: number[] };
   /** Whether the given value actually restricts the result. */
   isActive(value: V | undefined): boolean;
   predicate(view: RecipeView, value: V, ctx: FilterContext): boolean;

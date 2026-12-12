@@ -9,6 +9,7 @@ import {
   getCollectionRecipeIds,
   getCollections,
   removeFromCollection,
+  restoreCollection,
   setRecipeCollections,
   updateCollection,
 } from './collections';
@@ -62,6 +63,16 @@ describe('collections service', () => {
     expect(await repos.collections.get(c1.id)).toBeUndefined();
     expect(await repos.collectionEntries.where('collectionId', c1.id)).toEqual([]);
     expect(await repos.collectionEntries.where('collectionId', c2.id)).toHaveLength(1);
+  });
+
+  it('"Rückgängig" brings a deleted collection back with its recipes (U42)', async () => {
+    const c = await createCollection({ name: 'Zurück' });
+    await addToCollection(c.id, ['ra', 'rb']);
+    const entryIds = await deleteCollection(c.id);
+    expect(entryIds).toHaveLength(2);
+    await restoreCollection(c.id, entryIds);
+    expect((await repos.collections.get(c.id))?.name).toBe('Zurück');
+    expect((await repos.collectionEntries.where('collectionId', c.id)).map((e) => e.recipeId).sort()).toEqual(['ra', 'rb']);
   });
 });
 

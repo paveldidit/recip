@@ -5,6 +5,7 @@ import type { Recipe } from '@recip/shared';
 import { fmt, plural, t } from '../../i18n';
 import { acceptCleanInboxRecipes, discardInboxRecipe, unknownIngredientCount, useInboxRecipes } from '../../services/import';
 import { summarizeJobs, useImportJobs } from '../../services/import-queue';
+import { restoreRecipe } from '../../services/recipes';
 import { Badge, Button, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, RecipeImage, toast } from '../../ui';
 import { isQueueActive, queueProgress } from './lib/queue-text';
 
@@ -105,7 +106,9 @@ export default function InboxPage() {
         confirmLabel={t.common.delete}
         danger
         onConfirm={() => {
-          if (toDelete) void discardInboxRecipe(toDelete.id).then(() => toast(t.import.inbox.deleted));
+          if (!toDelete) return;
+          const id = toDelete.id;
+          void discardInboxRecipe(id).then(() => toast(t.import.inbox.deleted, { durationMs: 8000, action: { label: t.common.undo, onClick: () => void restoreRecipe(id) } }));
         }}
         onClose={() => setToDelete(undefined)}
       />

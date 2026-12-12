@@ -1,62 +1,54 @@
-# Übergabe: Umsetzung des Usability-Tests (Stand 09.12.2026)
+# Übergabe: Umsetzung des Usability-Tests (Stand 12.12.2026)
 
 Grundlage ist `docs/usability-test-2026-12.md`. Die Nummern U1–U47 sind die Zeilen dort.
-Entscheidungen stehen in `docs/DECISIONS.md`: Nr. 69–83 für die Pakete 1–3 und Nr. 100–115 für die Pakete 3–4.
-Die Nummern 84–94 gehören zur Feedback-Runde 1 (andere Sitzung).
+Entscheidungen stehen in `docs/DECISIONS.md`: Nr. 69–83 (Pakete 1–3), 100–119 (Pakete 3–5) und
+146–165 (Paket 5 und Abschnitt 3, dieser Branch).
 
-Arbeits-Branch: `claude/usability-u11-u31-179684744431113`. Er basiert auf `main` mit PR #10 und #11.
-Der alte Branch `claude/focused-clarke-m5lqs9` ist über PR #8 und #9 gemergt und wird nicht mehr benutzt.
+Arbeits-Branch für Paket 5: `claude/usability-paket5-1797075383`, von `main` mit PR #19, #20 und #21.
+Noch nicht in `main`. Ein PR wird erst angelegt, wenn die Nutzer es wollen.
 
 ## Status je Punkt
 
 | Punkt | Status |
 |---|---|
-| U1–U7 | in `main` (PR #8) |
-| U8–U10 | in `main` (PR #9) |
-| U11, U12 | auf dem Branch, Commit „Leftovers: lists, related ingredients …“ |
-| U13–U16 | auf dem Branch, Commit „Import: links in text …“ |
-| U17–U19 | auf dem Branch, Commit „Ingredient parsing, shopping ranges …“ |
-| U20 | bewusst nicht geändert: Ein zweiter Tipp löscht die Bewertung (Nr. 77) |
-| U21 | auf dem Branch, Commit „Layout for large text, backup and storage feedback …“ (Nr. 116) |
-| U22, U23 | auf dem Branch, Commit „Editor fields, list scroll …“ |
-| U24 | auf dem Branch, Commit „Sync badge: error sheet …“ |
-| U25, U26 | auf dem Branch, Commit „Editor fields, list scroll …“ |
-| U27 | auf dem Branch, Commit „Layout for large text, backup and storage feedback …“ (Nr. 117) |
-| U28 | auf dem Branch, gleicher Commit (Nr. 117). Auf echten Geräten noch nicht geprüft |
-| U29 | in `main` (PR #8, zusammen mit U1; Test in `e2e/onboarding.spec.ts`) |
-| U30, U31 | auf dem Branch, Commit „Editor fields, list scroll …“ |
-| U32 | auf dem Branch, gleicher Commit |
-| U33 | auf dem Branch, Commit „Bottom navigation with a word under each icon …“ (Nr. 119) |
-| U34–U47 | offen (Paket 5) |
-| Anrede (Abschnitt 3) | auf dem Branch: alle UI-Texte in „du“ (Nr. 118). `README.md` und `SETUP.md` noch nicht geprüft |
-| Abschnitt 3 („Kleinere Verbesserungen“) | offen |
+| U1–U33 | in `main` (PR #8, #9, #12) |
+| U34 Versteckte Aktionen | Branch, Nr. 146: „Bearbeiten“ unter dem Titel, Wörter unter den Symbolen oben und am Einkaufskorb |
+| U35 Posteingang unsichtbar | Branch, Nr. 147: Hinweis auf der Startseite |
+| U36 Einrichtung | Branch, Nr. 148: drei Wege klar benannt, Branch-Feld eingeklappt, „Verbindungstext“ |
+| U37 Vertrauen in Sync | Branch, Nr. 149: Wolken-Symbol und Satz auf der Einkaufsliste |
+| U38, U39 iPhone, TikTok/Instagram | Branch, Nr. 150: Anleitung „So kommt ein Link hierher“, Screenshot-Karte für Video-Links |
+| U40 Home-Bildschirm, Sicherung | Branch, Nr. 151: Hinweis in den Einstellungen (auch Nr. 79), Sicherungs-Erinnerung ohne Sync |
+| U41 Timer-Alarm | Branch, Nr. 153: klingelt 2 Minuten lang alle 5 Sekunden, `audioSession` auf iOS |
+| U42 Rückgängig | Branch, Nr. 154: auch für Sammlungen und „Neu importiert“, Hinweis zum Wischen |
+| U43 Ausgegraute Knöpfe | Branch, Nr. 155 |
+| U44 Barrierefreiheit | Branch, Nr. 156: nur die Stellen aus dem Test (Antwort Nr. 152) |
+| U45 Editor-Platzhalter | Branch, Nr. 157 |
+| U46 Hilfe-Seite | Branch, Nr. 159: Mehr → Hilfe |
+| U47 Fachwörter | Branch, Nr. 158: „Neu importiert“, „Vorratszutat“, „Verlauf der Synchronisierung“ … |
+| Abschnitt 3 | Branch, Nr. 160–165. Nicht umgesetzt: Vorschläge bei leerer Suche (ähnliche Treffer gibt es schon) |
+| Anrede in `README.md`, `SETUP.md` | Branch: durchgehend „du“. `docs/secrets-and-privacy.md` nutzt noch „ihr“ |
 
-## Reihenfolge fürs Weitermachen
+## Offene Wünsche
 
-1. Paket 4 ist abgeschlossen.
-2. Paket 5 (U33–U47), dazu Hilfe-Seite und Hinweis „Zum Home-Bildschirm“ in den Einstellungen (Nr. 79) und einheitliche Texte.
-   Beantwortet: Anrede „du“ (Nr. 118), Wörter unter den Symbolen (Nr. 119). Noch offen aus `docs/handover-2026-12.md`: 11, 12, 13.
-3. Danach die kleineren Verbesserungen aus Abschnitt 3.
-4. Zum Schluss `docs/handover-2026-12.md` aufräumen (PR #6 ist gemergt, beantwortete Entscheidungen markieren) und einen PR nur auf Wunsch der Nutzer anlegen.
+- **„Rezept auf Deutsch übersetzen“** mit KI: Die Nutzer wollen den Knopf (Nr. 152). Noch nicht gebaut.
+  Er gehört hinter `useAiCapability(...)` und nach `docs/extending/enable-ai.md`.
 
 ## Stolperstellen
 
-- Die e2e-Tests laufen auf dem fertigen Build. `npx playwright test` in `apps/web` baut neu. `?seed=many` gibt es nur mit `VITE_RECIP_DEMO=1`.
-- Im Screenshot-Import gibt es jetzt zwei Datei-Felder (Galerie und Kamera). Tests wählen das Feld ohne `capture`.
-- Die Scroll-Wiederherstellung (`app/scroll.ts`) wartet bis zu 5 Sekunden auf die Liste. Tests klicken Links mit `dispatchEvent('click')`, weil Playwright sonst selbst scrollt.
-- Neue Entscheidungen in `docs/DECISIONS.md` ab Nr. 120 vergeben, solange parallel andere Sitzungen schreiben.
+- „Bearbeiten“ gibt es auf der Rezeptseite zweimal (Knopf und ⋯-Menü). e2e-Tests nehmen `openEditor()`
+  aus `e2e/helpers.ts` oder suchen im Dialog „Weitere Aktionen“. Playwright sieht den Rest der Seite auch bei
+  offenem `<dialog>`.
+- Toasts ohne Knopf verschwinden beim Seitenwechsel, wenn sie älter als 1 Sekunde sind (Nr. 160). Tests, die
+  nach einem Seitenwechsel einen Toast erwarten, brauchen einen Knopf im Toast oder müssen schnell sein.
+- „Importieren“ (Link) ist nur ohne eingerichteten Import-Dienst gesperrt. Tests, die das Formular prüfen,
+  richten vorher einen Import-Dienst ein (siehe `e2e/import.spec.ts`).
+- Die Einkaufsliste ist nach Kategorien gruppiert (`main h2`). Ein abgehakter Eintrag bleibt 2,5 Sekunden
+  an seiner Stelle.
+- Die e2e-Tests laufen auf dem fertigen Build. `npx playwright test` in `apps/web` baut neu.
 
 ## Auf einem echten Handy prüfen
 
-- Scroll-Position beim Zurückgehen aus einem Rezept (U22), vor allem auf dem iPhone.
-- Sync-Plakette bei Fehler: Ein Tipp öffnet ein Blatt mit der Ursache (U24).
-- Link-Import mit einem geteilten Text samt Link (U13) und Wechsel auf eine andere Seite während des Ladens (U16).
-- Screenshot aus Instagram oder TikTok: Werden Namen, Likes und Hashtags ignoriert (U15)?
-- Fehler der Texterkennung ohne Internet beim ersten Mal: Ist die Meldung oben sichtbar (U14)?
-- „Dauerhaft speichern“ in Chrome und Safari: Was antwortet der Browser (U28)?
-- Größte Systemschrift auf beiden Handys: Editor, Kochmodus mit zwei Timern, untere Leiste (U21).
-
-## Bemerkt, aber nicht angefasst
-
-- „Schnell“ als Suchwort heißt höchstens 30 Minuten (Nr. 82). Den Wert könnte man später einstellbar machen.
-- „200 g Feta, gewürfelt“ wird auf der Einkaufsliste zu zwei Einträgen (Nebenwirkung von Nr. 74).
+- Timer bei eingeschaltetem Stummschalter auf dem iPhone: Kommt der Ton? (Nr. 153)
+- Langes Drücken auf ein Rezept in der Liste auf dem iPhone: Startet die Auswahl ohne Safari-Menü? (Nr. 164)
+- Export: Erscheint „Datei teilen“, und landet die Datei in „Dateien“ bzw. Google Drive? (Nr. 160)
+- Einrichtung auf einem neuen Handy: Sind die drei Wege verständlich? (Nr. 148)

@@ -1,0 +1,104 @@
+/** Help page (U46). Each topic: title + paragraphs. Keep in step with the app when buttons change. */
+export const help = {
+  title: 'Hilfe',
+  intro: 'Kurze Erklärungen zu allem, was man nicht sofort sieht. Tippe auf ein Thema.',
+  topics: [
+    {
+      id: 'nav',
+      title: 'Die Leiste unten',
+      text: [
+        'Rezepte: alle Rezepte mit Suche und Filtern.',
+        'Zufall: schlägt ein Rezept vor, wenn du nicht weißt, was du kochen sollst.',
+        'Reste: Tippe ein, was weg muss, zum Beispiel „Reis, Paprika“. reciP zeigt Rezepte, die dazu passen, und was noch fehlt.',
+        'Einkauf: die Einkaufsliste.',
+        'Mehr: Sammlungen, Import, „Neu importiert“, „Zuletzt gelöscht“, Einstellungen und diese Hilfe.',
+      ],
+    },
+    {
+      id: 'add',
+      title: 'Rezepte hinzufügen',
+      text: [
+        'Auf der Startseite oben: „Importieren“ holt ein Rezept über einen Link oder aus Fotos und Screenshots. „Erstellen“ öffnet ein leeres Rezept zum Eintippen.',
+        'Importierte Rezepte stehen zuerst unter „Neu importiert“. Dort prüfst du sie und übernimmst sie. Erst dann erscheinen sie bei den Rezepten. Die Startseite sagt dir, wenn dort etwas wartet.',
+        'Bei Videos von TikTok oder Instagram steht das Rezept meist im Video oder in der Beschreibung. Mach dann Screenshots vom Rezept-Text.',
+      ],
+    },
+    {
+      id: 'photos',
+      title: 'Rezepte aus Fotos und Screenshots',
+      text: [
+        'reciP liest den Text auf den Bildern direkt auf dem Handy. Beim ersten Mal lädt die Texterkennung Daten aus dem Internet, danach geht es auch ohne.',
+        'Danach ordnest du jede Zeile zu: Titel, Zutat, Schritt oder weglassen. Zeilen, bei denen reciP eine Menge raten musste, sind mit „Menge geraten“ markiert.',
+      ],
+    },
+    {
+      id: 'edit',
+      title: 'Rezepte bearbeiten',
+      text: [
+        'Auf der Rezeptseite unter dem Titel steht „Bearbeiten“.',
+        'Im Editor steht eine Zutat pro Zeile. Eine Zeile mit Doppelpunkt am Ende, etwa „Für den Teig:“, wird zur Überschrift für die Zeilen darunter.',
+        'Kennt reciP eine Zutat nicht, kannst du sie zuordnen. Dann landet sie auf der Einkaufsliste unter dem richtigen Namen und zählt bei der Ernährungsform mit.',
+      ],
+    },
+    {
+      id: 'cook',
+      title: 'Kochen und Timer',
+      text: [
+        '„Jetzt kochen“ zeigt einen Schritt nach dem anderen in großer Schrift. Nach links wischen geht zum nächsten Schritt, nach rechts zum vorigen. Das Handy bleibt dabei an.',
+        'Steht im Schritt eine Zeit, startet der Knopf darunter einen Timer. Timer laufen weiter, wenn du den Kochmodus verlässt. Oben erscheint dann eine Leiste mit der Restzeit.',
+        'Ein abgelaufener Timer klingelt zwei Minuten lang alle paar Sekunden, bis du ihn ausblendest. Auf dem iPhone lässt du reciP dafür am besten offen.',
+      ],
+    },
+    {
+      id: 'shopping',
+      title: 'Einkaufsliste',
+      text: [
+        'Zutaten aus einem Rezept kommen über den Knopf „Einkaufsliste“ neben „Jetzt kochen“ auf die Liste. Vorratszutaten wie Salz und Öl sind dort zuerst abgewählt.',
+        'Antippen hakt einen Eintrag ab. Zum Löschen einen Eintrag nach links wischen oder lange drücken, dann auf den Mülleimer tippen.',
+        'Mit Sync sehen beide Handys dieselbe Liste. Ein Wolken-Symbol heißt: Dieser Eintrag ist noch nicht beim anderen Handy.',
+      ],
+    },
+    {
+      id: 'select',
+      title: 'Mehrere Rezepte auf einmal',
+      text: [
+        'In der Rezeptliste auf „Auswählen“ tippen oder ein Rezept lange drücken. Dann weitere Rezepte antippen.',
+        'Unten erscheinen „Zu Sammlung hinzufügen“ und der rote Mülleimer zum Löschen.',
+      ],
+    },
+    {
+      id: 'undo',
+      title: 'Gelöscht, was nun?',
+      text: [
+        'Nach dem Löschen steht unten einige Sekunden lang „Rückgängig“.',
+        'Gelöschte Rezepte liegen 30 Tage unter Mehr → Zuletzt gelöscht und lassen sich dort zurückholen.',
+      ],
+    },
+    {
+      id: 'sync',
+      title: 'Zwei Handys',
+      text: [
+        'Mit Sync sehen beide Handys dieselben Rezepte, Bewertungen und dieselbe Einkaufsliste. Die Daten liegen in einem privaten Speicher bei GitHub.',
+        'Eingerichtet wird der Sync einmal auf dem ersten Handy, Schritt für Schritt in der Anleitung SETUP.md. Das zweite Handy verbindet sich per QR-Code: auf dem ersten Handy Mehr → Einstellungen → Zweites Gerät verbinden.',
+        'Die Plakette oben auf der Einkaufsliste und unter „Mehr“ zeigt, ob alles übertragen ist. Ein Tipp darauf erklärt einen Fehler.',
+      ],
+    },
+    {
+      id: 'backup',
+      title: 'Daten sichern',
+      text: [
+        'Ohne Sync liegen die Rezepte nur auf diesem Handy. Unter Mehr → Einstellungen → Daten sichern speichert „Daten exportieren“ alles in eine Datei. Bilder sind darin nicht enthalten.',
+        'Mit „Datei importieren“ kommt eine Sicherung zurück. Was neuer ist, wird dabei nicht überschrieben.',
+      ],
+    },
+    {
+      id: 'install',
+      title: 'reciP als App auf dem Home-Bildschirm',
+      text: [
+        'Als App auf dem Home-Bildschirm startet reciP ohne Adresszeile, und Safari löscht die Daten nicht nach einigen Wochen ohne Nutzung.',
+        'iPhone (Safari): Unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm“ und „Hinzufügen“.',
+        'Android (Chrome): Oben rechts auf ⋮ tippen, dann „Zum Startbildschirm hinzufügen“ oder „App installieren“.',
+      ],
+    },
+  ],
+};

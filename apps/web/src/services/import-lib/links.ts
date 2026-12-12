@@ -1,6 +1,18 @@
 import { extractUrls, normalizeUrl } from '@recip/shared';
 
 /** True for kptncook.com and its sub domains (share.kptncook.com, mobile.kptncook.com …). */
+/** Video and social platforms: the recipe is usually in the video or caption, not on the page (U39). */
+const SOCIAL_HOSTS = ['tiktok.com', 'instagram.com', 'facebook.com', 'fb.watch', 'youtube.com', 'youtu.be', 'threads.net'];
+
+export function isSocialVideoUrl(url: string): boolean {
+  try {
+    const h = new URL(url).hostname.toLowerCase();
+    return SOCIAL_HOSTS.some((s) => h === s || h.endsWith('.' + s));
+  } catch {
+    return false;
+  }
+}
+
 export function isKptnCookUrl(url: string): boolean {
   try {
     const h = new URL(url).hostname.toLowerCase();

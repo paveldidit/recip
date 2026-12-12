@@ -12,10 +12,19 @@ type AnyFilter = FilterDefinition<unknown>;
  */
 export function FilterOptions({ def, ctx, value, onChange }: { def: AnyFilter; ctx: FilterContext; value: unknown; onChange: (v: unknown) => void }) {
   if (def.type === 'range' && def.range) {
-    const { min, max, step, unit } = def.range;
+    const { min, max, step, unit, presets = [] } = def.range;
     const current = typeof value === 'number' && value > 0 ? value : undefined;
     return (
       <div>
+        {presets.length > 0 && (
+          <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={t.filters.quickChoice}>
+            {presets.map((p) => (
+              <Chip key={p} active={current === p} onClick={() => onChange(current === p ? undefined : p)}>
+                {fmt(t.filters.rangePreset, { n: p, unit })}
+              </Chip>
+            ))}
+          </div>
+        )}
         <p className="mb-1 font-bold">{current ? fmt(t.filters.rangeMax, { n: current, unit }) : t.filters.any}</p>
         <input
           type="range"

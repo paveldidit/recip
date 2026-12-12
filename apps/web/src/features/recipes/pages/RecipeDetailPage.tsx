@@ -100,6 +100,14 @@ export default function RecipeDetailPage() {
         {(cuisine || recipe.description) && (
           <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{recipe.description ?? cuisine}</p>
         )}
+        <Link
+          to={`/recipes/${recipe.id}/edit`}
+          state={{ fromDetail: true }}
+          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-control bg-surface px-4 text-[0.95rem] font-semibold active:brightness-95"
+        >
+          <Pencil size={18} aria-hidden />
+          {t.recipes.edit}
+        </Link>
 
         <div className="mt-4 flex gap-2">
           <StatTile label={t.recipes.statTime} icon={Clock}>
@@ -244,7 +252,15 @@ export default function RecipeDetailPage() {
       <div className="h-24" aria-hidden />
 
       <BottomBar bare>
-        <IconButton icon={ShoppingBasket} label={t.recipes.shoppingButton} variant="secondary" size={56} className="bg-bg shadow-lg shadow-black/10 ring-1 ring-border" onClick={() => setShopOpen(true)} />
+        <button
+          type="button"
+          aria-label={t.recipes.shoppingButton}
+          className="flex min-h-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-control bg-bg px-2.5 text-text shadow-lg ring-1 shadow-black/10 ring-border active:brightness-95"
+          onClick={() => setShopOpen(true)}
+        >
+          <ShoppingBasket size={22} aria-hidden />
+          <span className="text-[12px] leading-[14px] font-semibold">{t.recipes.shoppingButtonShort}</span>
+        </button>
         <Link
           to={`/recipes/${recipe.id}/cook?servings=${servings}`}
           className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-control bg-accent px-6 text-base font-bold text-on-accent shadow-lg shadow-black/10 active:brightness-95"

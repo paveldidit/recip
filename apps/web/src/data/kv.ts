@@ -25,6 +25,8 @@ export interface LocalSettings {
   offlineAllImages: boolean;
   /** Show German catalog names for ingredients of non-German recipes (display + shopping list). */
   germanIngredients: boolean;
+  /** When this device last exported a backup file (ISO); drives the reminder without sync (U40). */
+  lastBackupAt?: string;
 }
 
 export const localDefaults: Omit<LocalSettings, 'deviceId'> = {

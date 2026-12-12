@@ -12,7 +12,7 @@ export const moreFeature: FeatureManifest = {
       path: '/more',
       order: 50,
       placement: 'main',
-      activePrefixes: ['/collections', '/import', '/settings', '/trash'],
+      activePrefixes: ['/collections', '/import', '/settings', '/trash', '/help'],
     },
   ],
   routes: [{ path: '/more', component: lazy(() => import('./MorePage')) }],

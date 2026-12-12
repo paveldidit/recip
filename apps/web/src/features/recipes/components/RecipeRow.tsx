@@ -109,7 +109,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
       ) : (
         <Link
           to={`/recipes/${recipe.id}`}
-          className={cx(rowCls, 'w-full select-none')}
+          className={cx(rowCls, 'w-full select-none [-webkit-touch-callout:none]')} // no iOS link menu on long press (selection mode, section 3)
           draggable={false}
           {...pressProps}
           onClick={(e) => {

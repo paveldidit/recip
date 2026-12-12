@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createRecipe, skipOnboarding } from './helpers';
+import { createRecipe, openEditor, skipOnboarding } from './helpers';
 
 /**
  * Test images are drawn in the browser (no real photos in the repository):
@@ -78,8 +78,7 @@ test('a step photo added in the editor shows in the cooking mode and follows its
     photos: [{ y: 0, h: 480, seed: 1 }],
   });
 
-  await page.getByRole('button', { name: 'Weitere Aktionen' }).click();
-  await page.getByRole('link', { name: 'Bearbeiten' }).click();
+  await openEditor(page);
   await page.getByRole('button', { name: /Fotos zu den Schritten/ }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Foto zu Schritt 2 hinzufügen' }).click();

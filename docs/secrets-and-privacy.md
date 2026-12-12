@@ -13,7 +13,7 @@ deinen Passwort-Manager.
 
 | Was | Wofür | Wo gespeichert | Wer kann es sehen | Läuft ab? |
 |---|---|---|---|---|
-| **GitHub-Token** `reciP Handys` (beginnt mit `github_pat_…`) | Die App liest und schreibt eure Daten im privaten Repository `recip-data` | In der App auf beiden Handys; im QR-Code / Einrichtungs-Text (Schritt 7); dein Passwort-Manager | Nur ihr beide. GitHub zeigt ihn nach dem Erstellen nie wieder an | Ja, nach dem gewählten Datum (ca. 1 Jahr) |
+| **GitHub-Token** `reciP Handys` (beginnt mit `github_pat_…`) | Die App liest und schreibt eure Daten im privaten Repository `recip-data` | In der App auf beiden Handys; im QR-Code / Verbindungstext (Schritt 7); dein Passwort-Manager | Nur ihr beide. GitHub zeigt ihn nach dem Erstellen nie wieder an | Ja, nach dem gewählten Datum (ca. 1 Jahr) |
 | **Import-Schlüssel** `RECIP_KEY` | Nur eure App darf den Import-Dienst benutzen | GitHub-Secret im Code-Repository `recip`; im Import-Dienst bei Cloudflare; in der App auf beiden Handys; im QR-Code; dein Passwort-Manager | Ihr beide. GitHub und Cloudflare zeigen ihn nach dem Speichern nicht mehr an | Nein |
 | **Cloudflare-API-Token** `CLOUDFLARE_API_TOKEN` | GitHub darf damit neue Versionen des Import-Dienstes veröffentlichen | Nur als GitHub-Secret im Code-Repository `recip` | Niemand (auch du nicht mehr). In Cloudflare unter **API Tokens** siehst du nur, *dass* es ihn gibt | Je nach Wahl in Schritt 6.2: nie oder nach 1 Jahr |
 | **Cloudflare Account ID** `CLOUDFLARE_ACCOUNT_ID` | Sagt GitHub, in welches Cloudflare-Konto veröffentlicht wird | GitHub-Secret | Kein echtes Geheimnis, aber trotzdem nicht veröffentlichen | Nein |
@@ -77,12 +77,12 @@ Für KptnCook gelten diese Regeln (`DECISIONS.md` Nr. 131–134):
 
 ---
 
-## 3. Der QR-Code und der Einrichtungs-Text
+## 3. Der QR-Code und der Verbindungstext
 
-Der QR-Code bzw. Einrichtungs-Text aus Schritt 7 enthält **GitHub-Token und Import-Schlüssel**.
+Der QR-Code bzw. Verbindungstext aus Schritt 7 enthält **GitHub-Token und Import-Schlüssel**.
 
 - Nur auf euren eigenen Handys anzeigen.
-- Hast du den Einrichtungs-Text per Nachricht an dich selbst geschickt: die Nachricht danach löschen.
+- Hast du den Verbindungstext per Nachricht an dich selbst geschickt: die Nachricht danach löschen.
 - Nicht fotografieren und nicht als Screenshot aufheben.
 
 ---

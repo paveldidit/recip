@@ -3,6 +3,7 @@ import { aggregateShopping, parseShoppingEntry, splitShoppingInput, uuid, type S
 import { repos } from '../repositories';
 import { nowStamp } from '../data/device';
 import { getCatalog } from './catalog';
+import { getLocal } from '../data/kv';
 import { useLive } from './live';
 
 export interface NewShoppingEntry {
@@ -20,6 +21,7 @@ export interface NewShoppingEntry {
  */
 export async function addToShopping(entries: NewShoppingEntry[]): Promise<void> {
   const createdAt = nowStamp();
+  const addedBy = await getLocal('profileId');
   await repos.shopping.putMany(
     entries.map(
       (e) =>
@@ -28,6 +30,7 @@ export async function addToShopping(entries: NewShoppingEntry[]): Promise<void> 
           text: e.text,
           checked: false,
           createdAt,
+          ...(addedBy ? { addedBy } : {}),
           ...(e.ingredientId ? { ingredientId: e.ingredientId } : {}),
           ...(e.amount !== undefined ? { amount: e.amount } : {}),
           ...(e.amount !== undefined && e.amountMax !== undefined ? { amountMax: e.amountMax } : {}),

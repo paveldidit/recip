@@ -44,7 +44,7 @@ Diese Datei und die Befundliste sind Arbeitsnotizen. Wenn alles erledigt ist, k�
 
 ## 2. Offene Entscheidungen
 
-> Stand 09.12.2026: Beantwortet sind 1 (Entscheidung 76), 2, 3, 4, 5, 7 (69–75) sowie die Fragen zu Sternen, Neueinstufung und Hilfe-Seite (77–79). Offen sind noch 6, 8, 9, 10, 11, 12 und 13.
+> Stand 12.12.2026: Alle Fragen sind beantwortet. 1–5, 7 (69–76), 6 (119), 8 und 9 (Pakete 3–4), 10 (118), 11–13 (152): Große Schrift ist kein Problem, ein Übersetzen-Knopf soll später mit KI kommen, die Tag-Liste bleibt.
 
 1. **Farbschemata:** Welche der 5 Vorschläge bleiben, und was soll sich ändern?
    Übersicht: https://claude.ai/artifact/Q2twa4Hbcu8yWpXsf5awG4. Die Schlüsselfarben (hell/dunkel):

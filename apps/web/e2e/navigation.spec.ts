@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { createRecipe, skipOnboarding } from './helpers';
+import { createRecipe, openEditor, skipOnboarding } from './helpers';
 
 test.beforeEach(async ({ page }) => skipOnboarding(page));
 
 test('after editing and saving, "Zurück" leaves the recipe instead of showing it again (U26)', async ({ page }) => {
   await createRecipe(page, { title: 'Linsensuppe', ingredients: '200 g Linsen', steps: 'Kochen.' });
-  await page.getByRole('button', { name: 'Weitere Aktionen' }).click();
-  await page.getByRole('link', { name: 'Bearbeiten' }).click();
+  await openEditor(page);
   await page.getByLabel('Titel').fill('Rote Linsensuppe');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Rote Linsensuppe', level: 1 })).toBeVisible();

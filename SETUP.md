@@ -7,7 +7,7 @@ durch, danach läuft alles von selbst. Plane insgesamt etwa 45 Minuten ein.
 
 - die App reciP auf beiden Handys (Android und iPhone), auch offline nutzbar,
 - ein **privates** Daten-Repository auf GitHub, über das sich beide Handys abgleichen,
-- optional einen kleinen kostenlosen Import-Dienst bei Cloudflare, mit dem ihr Rezepte per Link importieren könnt,
+- optional einen kleinen kostenlosen Import-Dienst bei Cloudflare, mit dem du Rezepte per Link importieren kannst,
 - optional KI-Funktionen (kostenpflichtig pro Anfrage, siehe 6.5).
 
 Bis auf die optionale KI ist alles kostenlos. Ohne Schritt 3–5 funktioniert die App trotzdem, aber nur auf einem Gerät;
@@ -15,7 +15,7 @@ ohne Schritt 6 klappt der Import per Link nicht (manuell eingeben und Screenshot
 
 > **Wichtig:** Der Token (Schritt 4) und der Import-Schlüssel (Schritt 6) sind wie Passwörter.
 > Schicke sie niemandem und trage sie nirgends öffentlich ein. Sie werden nur in der App auf
-> euren Handys gespeichert.
+> den beiden Handys gespeichert.
 > Eine Übersicht über alle Schlüssel, wo sie liegen und was im Notfall zu tun ist:
 > [docs/secrets-and-privacy.md](docs/secrets-and-privacy.md).
 
@@ -63,11 +63,11 @@ Das musst du nur einmal machen.
 
 ## 3. Privates Daten-Repository anlegen
 
-Hier liegen später eure Rezepte, Bilder und die Einkaufsliste – **privat**, nur für euch sichtbar.
+Hier liegen später die Rezepte, Bilder und die Einkaufsliste. Das Repository ist **privat**: Sehen kann es nur, wer dein GitHub-Konto oder den Token hat.
 
 1. Auf github.com oben rechts auf **+** → **New repository** klicken.
 2. **Repository name:** `recip-data` (ein anderer Name geht auch, du gibst ihn später in der App ein).
-3. **Private** auswählen. Das ist wichtig!
+3. **Private** auswählen. Ein öffentliches Repository könnte jeder lesen.
 4. Den Haken bei **Add a README file** setzen.
 5. **Create repository** klicken.
 
@@ -75,7 +75,7 @@ Mehr ist hier nicht zu tun – die App legt die Dateien selbst an.
 
 ## 4. Zugangsschlüssel (Token) erstellen
 
-Der Token erlaubt der App, **nur** in `recip-data` zu lesen und zu schreiben. Ihr braucht nur einen
+Der Token erlaubt der App, **nur** in `recip-data` zu lesen und zu schreiben. Du brauchst nur einen
 Token für beide Handys. Deine Freundin bzw. dein Freund braucht **kein** eigenes GitHub-Konto.
 
 1. Auf github.com oben rechts auf dein Profilbild → **Settings**.
@@ -109,19 +109,19 @@ Token für beide Handys. Deine Freundin bzw. dein Freund braucht **kein** eigene
 
 ### Erster Start
 
-1. Beim ersten Öffnen begrüßt dich reciP. Tippe auf **Los geht's**.
-2. Bei **Wie möchtest du starten?** wählst du **Sync einrichten** und trägst ein:
+1. Beim ersten Öffnen begrüßt dich reciP. Tippe auf **Weiter**.
+2. Bei **Wie möchtest du starten?** wählst du **Gemeinsame Daten neu einrichten** und trägst ein:
    - **GitHub-Benutzername:** dein GitHub-Name
    - **Name des Daten-Repositorys:** `recip-data`
-   - **Branch:** `main` (so lassen)
    - **Zugangsschlüssel (Token):** den Token aus Schritt 4 einfügen
+   - Unter **Weitere Einstellungen** steht der **Branch** `main`. So lassen.
 3. **Verbindung testen** → es erscheint „Verbindung klappt.“ → **Speichern und synchronisieren**.
    (Steht dort „Achtung: Dieses Repository ist öffentlich!“, stelle `recip-data` auf GitHub unter
    *Settings → General → Danger Zone → Change visibility* auf **Private**.)
-4. Bei **Wer seid ihr?** eure beiden Namen eintragen, dann bei **Wer nutzt dieses Gerät?** dich auswählen → **Fertig**.
+4. Bei **Wer nutzt reciP?** beide Namen eintragen, dann bei **Wer nutzt dieses Gerät?** dich auswählen → **Fertig**.
 5. Unter **Mehr** steht jetzt „Synchronisiert“.
 
-Du kannst auch **Erstmal nur auf diesem Gerät** wählen und den Sync später einrichten:
+Du kannst auch **Erstmal nur auf diesem Handy** wählen und den Sync später einrichten:
 **Mehr → Einstellungen → Sync einrichten**.
 
 ## 6. Import-Dienst bei Cloudflare einrichten
@@ -199,22 +199,22 @@ meist wenige Cent (ein Screenshot-Rezept etwa 5–15 Cent, ein Ersatz-Vorschlag 
    (eventuell die App einmal schließen und neu öffnen).
 
 Der Schlüssel liegt danach nur im Import-Dienst bei Cloudflare – nicht in der App und nicht auf den Handys.
-Was ihr an die KI schickt (Screenshots, Rezepttexte, Zutaten), verarbeitet Anthropic, um zu antworten.
+Was du an die KI schickst (Screenshots, Rezepttexte, Zutaten), verarbeitet Anthropic, um zu antworten.
 Ausschalten: Secret `AI_API_KEY` in GitHub löschen und in Cloudflare unter
 **Workers & Pages → recip-import → Settings → Variables and Secrets** ebenfalls entfernen.
 
 ## 7. Zweites Handy per QR-Code verbinden
 
-1. Auf dem **zweiten** Handy die App installieren (siehe Schritt 5) und öffnen → **Los geht's**.
+1. Auf dem **zweiten** Handy die App installieren (siehe Schritt 5) und öffnen → **Weiter**.
 2. Auf dem **ersten** Handy: **Mehr → Einstellungen → Zweites Gerät verbinden → QR-Code anzeigen**.
-3. Auf dem **zweiten** Handy **Mit anderem Gerät verbinden** wählen → **QR-Code scannen** und die Kamera
+3. Auf dem **zweiten** Handy **Mit dem anderen Handy verbinden** wählen → **QR-Code scannen** und die Kamera
    auf den Code halten (die App fragt nach Kamera-Erlaubnis).
-   Klappt die Kamera nicht: Auf dem ersten Handy **Einrichtungs-Text kopieren**, z. B. per Nachricht
-   an sich selbst schicken, und auf dem zweiten Handy bei **Oder Einrichtungs-Text einfügen** einfügen → **Verbinden**.
-4. reciP lädt eure Daten. Danach auf dem zweiten Handy bei **Wer nutzt dieses Gerät?** die richtige Person auswählen → **Fertig**.
+   Klappt die Kamera nicht: Auf dem ersten Handy **Verbindungstext kopieren**, z. B. per Nachricht
+   an dich selbst schicken, und auf dem zweiten Handy bei **Oder Verbindungstext einfügen** einfügen → **Verbinden**.
+4. reciP lädt die Daten. Danach auf dem zweiten Handy bei **Wer nutzt dieses Gerät?** die richtige Person auswählen → **Fertig**.
 5. Fertig – Rezepte, Einkaufsliste usw. sind jetzt auf beiden Handys.
 
-Der QR-Code enthält den Token und den Import-Schlüssel. Zeige ihn nur auf euren eigenen Handys.
+Der QR-Code enthält den Token und den Import-Schlüssel. Zeige ihn nur auf den beiden Handys, die reciP nutzen sollen.
 
 ## 8. KptnCook-Favoriten übernehmen
 
@@ -226,7 +226,7 @@ inoffiziellen Schnittstellen und **keine** KptnCook-Zugangsdaten. Es gibt drei e
 1. In der KptnCook-App das Rezept öffnen → oben rechts auf **Teilen** → **reciP** wählen
    (Android) oder **Link kopieren**.
 2. Mit kopiertem Link in reciP: **Rezept importieren → Per Link** → **Einfügen** → **Importieren**.
-3. Das Rezept landet im Posteingang (siehe unten: es fehlen Schritte). Liefert der Link gar keine
+3. Das Rezept landet unter **Neu importiert** (siehe unten: es fehlen Schritte). Liefert der Link gar keine
    Rezeptdaten, schlägt die App den Screenshot-Import vor (Weg C).
 
 KptnCook-Links lädt reciP nur einzeln, nicht im Stapel über **Mehrere Links / Datei** (siehe
@@ -234,7 +234,7 @@ KptnCook-Links lädt reciP nur einzeln, nicht im Stapel über **Mehrere Links / 
 
 Die geteilte KptnCook-Seite enthält Titel, Bild, Portionen, Zeiten, alle Zutaten und nur die **ersten**
 Schritte mit Fotos. Der Rest steht nur in der App. reciP übernimmt, was die Seite zeigt, und markiert das
-Rezept im Posteingang mit **Schritte unvollständig**. Die übrigen Schritte trägst du im Editor unter
+Rezept unter **Neu importiert** mit **Schritte unvollständig**. Die übrigen Schritte trägst du im Editor unter
 „Zubereitung“ nach. Wer das nicht will, nimmt gleich Weg C.
 
 ### Weg B: Datenauskunft nach DSGVO
@@ -272,7 +272,7 @@ Rezepte aus Kochbüchern gehen auf demselben Weg: **Foto aufnehmen** öffnet die
 vorhandene Fotos. Die Erkennung ist auf Screenshots aus Rezept-Apps ausgelegt; bei fotografierten Seiten
 (mehrere Spalten, Schatten, gewölbtes Papier) muss meist mehr von Hand zugeordnet werden.
 
-Alle importierten Rezepte landen zuerst im **Import-Posteingang** (**Mehr → Import-Posteingang**).
+Alle importierten Rezepte landen zuerst unter **Neu importiert** (**Mehr → Neu importiert**).
 Mit **Alle ohne Auffälligkeiten übernehmen** übernimmst du alle unproblematischen Rezepte mit einem Tipp; die übrigen öffnest du einzeln, prüfst sie und tippst auf **Übernehmen**.
 
 ## 9. Token erneuern
@@ -295,6 +295,6 @@ sobald der neue Token eingetragen ist.
 - **„Bitte App aktualisieren“:** Das andere Handy hat schon eine neuere Version. Die App neu laden (ggf. schließen und wieder öffnen).
 - **Sicherung:** **Mehr → Einstellungen → Daten sichern → Exportieren** speichert alle Daten als Datei. Mit **Importieren** kannst du sie wiederherstellen. Zusätzlich ist das private Daten-Repository selbst eine Sicherung mit kompletter Versionsgeschichte.
 - **Speicher:** Unter **Einstellungen → Speicher** siehst du, wie viel Platz reciP belegt, und kannst alle Bilder offline verfügbar machen.
-- **Kosten:** GitHub (privates Repository, Pages, Actions) und Cloudflare Workers sind im kostenlosen Umfang mehr als ausreichend. Kosten entstehen nur, wenn ihr die KI (6.5) einschaltet.
+- **Kosten:** GitHub (privates Repository, Pages, Actions) und Cloudflare Workers sind im kostenlosen Umfang mehr als ausreichend. Kosten entstehen nur, wenn du die KI (6.5) einschaltest.
 - **Termine im Kalender:** das Ablaufdatum des GitHub-Tokens (Schritt 4) und – falls du in 6.2 „1 year“ gewählt hast – des Cloudflare-Tokens. Läuft der Cloudflare-Token ab, funktioniert der Import-Dienst weiter; nur neue Versionen des Dienstes werden dann nicht mehr veröffentlicht (neuen Token erstellen und das Secret `CLOUDFLARE_API_TOKEN` ersetzen).
 - **Ab und zu sichern:** z. B. einmal im Monat **Exportieren** und die Datei an einem sicheren Ort ablegen (nicht im Code-Repository).

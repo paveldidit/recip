@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import { t } from '../../i18n';
 import { Page, PageHeader } from '../../ui';
 import { allSettingsSections } from './all-sections';
+import { HomeScreenHint } from './components/HomeScreenHint';
 
 export default function SettingsPage() {
   return (
     <Page>
       <PageHeader title={t.settings.title} back />
+      <HomeScreenHint className="mb-4" />
       <ul className="divide-y divide-divider">
         {allSettingsSections()
           .filter((s) => !s.hidden)
