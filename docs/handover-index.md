@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 166. |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 168. |
 
 ## Was live ist
 
@@ -24,18 +24,19 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   „Was muss weg?“, gleiche Knöpfe „Rezept erstellen“ (Stift) und „Rezept importieren“ (Plus), Löschen im
   Auswahlmodus, Zähler der Import-Warteschlange nur während des Imports (PR #17, Nr. 120–122).
 - KptnCook-Import (Paket A, PR #19, Nr. 130–139) und Schrittfotos (Paket B, PR #20, Nr. 140–145).
+- Usability-Test Paket 5 (PR #23, Nr. 146–165).
 
 ## Fertig, aber noch nicht in `main`
 
-- **Usability-Test Paket 5** auf `claude/usability-paket5-1797075383` (Nr. 146–165): U34–U47, die kleineren
-  Verbesserungen aus Abschnitt 3, Hilfe-Seite unter **Mehr → Hilfe**, Hinweis „Zum Home-Bildschirm“ in den
-  Einstellungen, „du“ in `README.md` und `SETUP.md`. `pnpm check`, `pnpm e2e` und `pnpm check:privacy` grün.
-  Einzelheiten in `handover-changes.md`. PR nur auf Wunsch der Nutzer.
+- **Mengen im Schritt** auf `claude/step-amounts-1797078255` (Nr. 166–167): Nennt ein Schritt eine Menge
+  bei der Zutat („2 EL Öl erhitzen“, Liste 5 EL), zeigt der Kochmodus unter „Dafür brauchst du“ „2 EL“ und
+  klein „von 5 EL“. „Die Hälfte der …“ und „das restliche …“ werden ausgerechnet, wenn es eindeutig ist.
+  Die Mengen im Schritt-Text gehen jetzt mit den Portionen mit (Kochmodus und Rezeptansicht).
+  Offen: Zahlwörter („zwei Eier“), „ein Drittel“, „Öl, 2 EL“ ohne Klammer. PR nur auf Wunsch der Nutzer.
 
 ## Was offen ist
 
-1. **Paket 5 mergen:** Branch `claude/usability-paket5-1797075383` prüfen und auf Wunsch als PR anlegen.
-   Danach den Knopf „Rezept auf Deutsch übersetzen“ mit KI bauen (gewünscht, Nr. 152).
+1. **Paket 5 ist gemergt (PR #23).** Als Nächstes den Knopf „Rezept auf Deutsch übersetzen“ mit KI bauen (gewünscht, Nr. 152).
 2. **Rest der Feedback-Runde (Texterkennung beim Foto- und Screenshot-Import).** Alle drei Punkte brauchen
    zuerst echte Bilder der Nutzer. Ohne sie nicht am Code weiterarbeiten.
    - **Kleine Brüche:** Kann die Erkennung ein klein gedrucktes ¼ oder ⅓ nicht lesen, setzt die App ½ ein und
@@ -106,7 +107,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 16. Mehrere Links importieren: Während des Imports steht „x von y fertig“, danach das Ergebnis
   („2 importiert · 1 zu prüfen“) mit „Zum Posteingang“. Ein einzelner Link zeigt keinen Zähler. (Nr. 122)
 
-**Paket 5 (Branch `claude/usability-paket5-1797075383`, erst nach dem Merge)**
+**Paket 5 (PR #23)**
 
 - [ ] 17. Rezeptseite: „Bearbeiten“ unter dem Titel, unter dem Einkaufskorb steht „Einkaufsliste“. (Nr. 146)
 - [ ] 18. iPhone mit Stummschalter: Klingelt ein abgelaufener Timer, und wiederholt er sich? (Nr. 153)
@@ -116,13 +117,19 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 21. Einstellungen → Daten sichern → „Daten exportieren“: Wo liegt die Datei, klappt „Datei teilen“? (Nr. 160)
 - [ ] 22. Mehr → Hilfe: Stimmt alles, fehlt etwas? (Nr. 159)
 
+**Mengen im Schritt (erst nach dem Merge)**
+
+- [ ] 23. Kochmodus bei einem Rezept, dessen Schritt nur einen Teil einer Zutat nennt (z. B. KptnCook):
+  Steht unter „Dafür brauchst du“ die Menge aus dem Schritt mit „von …“? Portionen ändern: Gehen Text und
+  Anzeige gemeinsam mit? Falsch erkannte Zahlen bitte mit dem Schritt-Text notieren. (Nr. 166, 167)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, danach ab 166.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, danach ab 168.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

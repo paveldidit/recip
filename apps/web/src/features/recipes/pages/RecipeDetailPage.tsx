@@ -5,7 +5,7 @@ import { normalizeTags, resolveStepImages } from '@recip/shared';
 import { fmt, formatMinutes, plural, t } from '../../../i18n';
 import { useCollections, useRecipeCollectionIds } from '../../../services/collections';
 import { deleteRecipe, restoreRecipe, setFavorite, useRecipeView } from '../../../services/recipes';
-import { useIngredientNamer } from '../../../services/catalog';
+import { useCatalog, useIngredientNamer } from '../../../services/catalog';
 import { setLocal, useLocalSetting } from '../../../services/settings';
 import { formatRecipeShareText, shareText } from '../../../services/share';
 import { useCuisines } from '../../../services/settings';
@@ -18,7 +18,7 @@ import { CookedSection, NotesSection, RatingsSection } from '../components/Detai
 import { ShoppingSheet } from '../components/ShoppingSheet';
 import { SubstituteSheet } from '../components/SubstituteSheet';
 import { useAiCapability } from '../../../services/ai';
-import { displayIngredient, displayStep, groupIngredients, scaleFactor } from '../lib/ingredient-display';
+import { displayIngredient, displayScaledStep, groupIngredients, scaleFactor } from '../lib/ingredient-display';
 import { GuessedMark } from '../components/GuessedMark';
 import { formatRating } from '../components/RecipeRow';
 
@@ -31,6 +31,7 @@ export default function RecipeDetailPage() {
   const collections = useCollections();
   const collectionIds = useRecipeCollectionIds(id) ?? [];
   const namer = useIngredientNamer(view?.recipe.language);
+  const catalog = useCatalog();
   const [servingsOverride, setServings] = useState<number | undefined>();
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [moreOpen, setMoreOpen] = useState(false);
@@ -192,7 +193,7 @@ export default function RecipeDetailPage() {
                 <div className="min-w-0 flex-1">
                   <p className="leading-relaxed">
                     <span className="sr-only">{fmt('{n}.', { n: i + 1 })} </span>
-                    {displayStep(s, recipe.language)}
+                    {displayScaledStep(s, recipe.language, recipe.ingredients, factor, (i) => catalog?.get(i))}
                   </p>
                   {stepPhotos[i] && <StepPhoto photo={stepPhotos[i]} lazy className="mt-2 aspect-[4/3] w-full max-w-sm rounded-image" />}
                 </div>

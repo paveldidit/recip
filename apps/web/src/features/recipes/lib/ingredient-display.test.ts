@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RecipeIngredient } from '@recip/shared';
-import { displayIngredient, groupIngredients, scaleFactor } from './ingredient-display';
+import { displayIngredient, displayScaledStep, displayStepIngredients, groupIngredients, scaleFactor } from './ingredient-display';
 
 describe('servings scaling display', () => {
   const flour: RecipeIngredient = { raw: '250 g Mehl', name: 'Mehl', amount: 250, unit: 'g' };
@@ -26,5 +26,23 @@ describe('servings scaling display', () => {
     const g = groupIngredients([{ group: 'Teig' }, { group: 'Teig' }, { group: undefined }, { group: 'Sauce' }]);
     expect(g.map((x) => [x.group, x.items.length])).toEqual([['Teig', 2], [undefined, 1], ['Sauce', 1]]);
     expect(g[0]!.items[1]!.index).toBe(1);
+  });
+});
+
+describe('step amounts in the cooking mode (decision 166)', () => {
+  const list: RecipeIngredient[] = [
+    { raw: '5 EL Öl', name: 'Öl', amount: 5, unit: 'EL', amountUncertain: true },
+    { raw: '2 Zwiebeln', name: 'Zwiebeln', amount: 2 },
+  ];
+  const none = () => undefined;
+  it('shows the part named in the step, scaled, with the whole amount', () => {
+    const steps = ['2 EL Öl erhitzen, die Zwiebeln darin 5 Minuten anbraten.'];
+    const d = displayStepIngredients(steps, 0, 'de', list, 2, none);
+    expect(d.map((x) => [x.name, x.quantity, x.total, x.guessed])).toEqual([
+      ['Öl', '4 EL', '10 EL', false],
+      ['Zwiebeln', '4', undefined, false],
+    ]);
+    expect(displayScaledStep(steps[0]!, 'de', list, 2, none)).toBe('4 EL Öl erhitzen, die Zwiebeln darin 5 Minuten anbraten.');
+    expect(displayScaledStep(steps[0]!, 'de', list, 1, none)).toBe(steps[0]);
   });
 });
