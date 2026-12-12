@@ -42,6 +42,7 @@ export const nav = {
   import: 'Rezept importieren',
   settings: 'Einstellungen',
   trash: 'Zuletzt gelöscht',
+  help: 'Hilfe',
   mainNavigation: 'Hauptnavigation',
 };
 
