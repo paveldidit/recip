@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
 import { diets, ingredientCategories, type Diet, type Ingredient } from '@recip/shared';
 import { fmt, plural, t } from '../../../i18n';
-import { Badge, Button, SearchField, Section, Sheet, TextField, Toggle, toast } from '../../../ui';
+import { Badge, Button, Chip, SearchField, Section, Sheet, TextField, Toggle, toast } from '../../../ui';
 import { createIngredient, getCatalog, updateIngredient, useCatalog } from '../../../services/catalog';
 import { reclassifyDiets } from '../../../services/recipes';
 
@@ -81,6 +81,13 @@ function IngredientEditor({ ingredient, onClose }: { ingredient: Ingredient; onC
 export default function CatalogSection() {
   const catalog = useCatalog();
   const [query, setQuery] = useState('');
+  /** Category shown while there is no search (the page looked empty with only a search field). */
+  const [category, setCategory] = useState<string>();
+  const byCategory = useMemo(() => {
+    const m = new Map<string, Ingredient[]>();
+    for (const i of catalog?.all() ?? []) m.set(i.category, [...(m.get(i.category) ?? []), i]);
+    return m;
+  }, [catalog]);
   const [editing, setEditing] = useState<Ingredient>();
   const results = useMemo(() => (catalog && query.trim() ? catalog.search(query, 30) : []), [catalog, query]);
   const exact = results.some((r) => r.name.toLowerCase() === query.trim().toLowerCase());
@@ -100,8 +107,27 @@ export default function CatalogSection() {
       </Section>
       <Section>
         <SearchField value={query} onChange={setQuery} placeholder={T.search} />
+        {!query.trim() && !category && (
+          <>
+            <p className="meta mt-4 mb-2">{T.browse}</p>
+            <div className="flex flex-wrap gap-2">
+              {ingredientCategories
+                .filter((c) => byCategory.has(c.id))
+                .map((c) => (
+                  <Chip key={c.id} onClick={() => setCategory(c.id)}>
+                    {fmt(T.categoryCount, { label: c.label, n: byCategory.get(c.id)!.length })}
+                  </Chip>
+                ))}
+            </div>
+          </>
+        )}
+        {!query.trim() && category && (
+          <Button variant="ghost" size="sm" className="mt-3" onClick={() => setCategory(undefined)}>
+            {T.backToCategories}
+          </Button>
+        )}
         <ul className="mt-3 divide-y divide-divider">
-          {results.map((i) => (
+          {(query.trim() ? results : category ? [...(byCategory.get(category) ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'de')) : []).map((i) => (
             <li key={i.id}>
               <button type="button" className="flex min-h-14 w-full items-center gap-3 py-2 text-left" onClick={() => setEditing(i)}>
                 <span className="flex-1">

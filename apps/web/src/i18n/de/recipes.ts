@@ -217,6 +217,7 @@ export const recipes = {
   assignFor: '„{name}“ bedeutet:',
   assignSearch: 'Zutat suchen',
   assignNone: 'Keine passende Zutat gefunden.',
+  assignCreateHint: 'Nur, wenn die Zutat oben nicht dabei ist. Sonst gibt es sie doppelt.',
   assignCreate: '„{name}“ als neue Zutat anlegen',
   assignCategory: 'Kategorie',
   assignDiet: 'Ernährung',

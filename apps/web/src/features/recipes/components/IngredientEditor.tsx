@@ -96,9 +96,13 @@ function AssignSheet({ name, catalog, onClose }: { name: string; catalog: Ingred
             ))}
             {q.trim() && results.length === 0 && <li className="py-3 text-muted">{t.recipes.assignNone}</li>}
           </ul>
-          <Button variant="secondary" block icon={Plus} className="mt-3 mb-2" onClick={() => setCreating(true)}>
-            {fmt(t.recipes.assignCreate, { name })}
-          </Button>
+          {/* less prominent than the matches above: creating too quickly made duplicates (section 3) */}
+          <div className="mt-4 mb-2 border-t border-divider pt-3">
+            <Button variant="ghost" size="sm" icon={Plus} onClick={() => setCreating(true)}>
+              {fmt(t.recipes.assignCreate, { name })}
+            </Button>
+            <p className="meta mt-1">{t.recipes.assignCreateHint}</p>
+          </div>
         </>
       ) : (
         <div className="space-y-4 pb-2">

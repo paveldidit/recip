@@ -169,6 +169,9 @@ describe('IngredientCatalog.search', () => {
     expect(catalog.search('mohre')[0]?.id).toBe('carrot');
     expect(catalog.search('olive oil')[0]?.id).toBe('olive-oil');
     expect(catalog.search('')).toEqual([]);
+    // typos find the ingredient when nothing else matches (usability test, section 3)
+    expect(catalog.search('zwibel')[0]?.id).toBe('onion');
+    expect(catalog.search('kartofeln').map((i) => i.id)).toContain('potato');
     expect(catalog.search('zucchini', 3).length).toBeLessThanOrEqual(3);
   });
 });

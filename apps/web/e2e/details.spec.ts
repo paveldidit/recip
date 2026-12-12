@@ -73,3 +73,12 @@ test('servings can be typed; switching the person of this phone asks first (sect
   await page.getByRole('button', { name: 'Zuordnen' }).click();
   await expect(page.getByRole('radio', { name: 'Ben' })).toHaveAttribute('aria-checked', 'true');
 });
+
+test('ingredient catalog can be browsed by category and forgives typos (section 3)', async ({ page }) => {
+  await page.goto('./#/settings/catalog');
+  await page.getByRole('button', { name: /^Gemüse \(\d+\)$/ }).click();
+  await expect(page.getByRole('button', { name: /^Zwiebel/ }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Alle Kategorien' }).click();
+  await page.getByPlaceholder('Zutat suchen').fill('zwibel');
+  await expect(page.locator('main li').first()).toContainText('Zwiebel');
+});
