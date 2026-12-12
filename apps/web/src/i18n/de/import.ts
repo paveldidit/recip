@@ -47,7 +47,8 @@ export const importTexts = {
       'Klappt das nicht: lange ins Feld drücken und „Einfügen“ wählen.',
       'Auf Android geht es auch direkt: Teilen → reciP.',
     ],
-    kptncookTry: 'Bei KptnCook klappt der Link nur, wenn die geteilte Seite das ganze Rezept enthält. Sonst geht es mit Screenshots weiter.',
+    kptncookTry:
+      'Über einen KptnCook-Link kommen Titel, Bild, Zutaten und die ersten Schritte. Die übrigen Schritte zeigt nur die App. Du ergänzt sie danach im Editor, oder du nimmst gleich Screenshots.',
     kptncookTitle: 'KptnCook-Rezept per Screenshot',
     kptncookText:
       'Die geteilte KptnCook-Seite enthält nicht das ganze Rezept. Mach stattdessen Screenshots vom Rezept in der App. reciP liest den Text aus, und du kannst ihn in Ruhe zuordnen.',
@@ -169,6 +170,7 @@ export const importTexts = {
       'missing-title': 'Titel fehlt',
       'ocr-unchecked': 'Aus Bildern erkannt – Text prüfen',
       'ai-unchecked': 'Von der KI – bitte prüfen',
+      'steps-incomplete': 'Schritte unvollständig',
     },
   },
 
