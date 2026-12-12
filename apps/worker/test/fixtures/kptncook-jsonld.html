@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Invented test page with the structure the page structure tool reported for a shared recipe page
+     (2026-12-12): one JSON-LD Recipe with string ingredients, HowToSteps with text + image, recipeYield
+     as text, ISO times, Organization as author/publisher; vike_* JSON scripts without recipe data.
+     All texts, numbers and addresses are made up. -->
+<html lang="de"><head><meta charset="utf-8"><title>Linsen-Ofenbowl | Beispiel</title>
+<meta name="description" content="Erfundene Beschreibung.">
+<meta property="og:title" content="Linsen-Ofenbowl"><meta property="og:image" content="https://images.example.org/og.jpg">
+<meta name="apple-itunes-app" content="app-id=0">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Recipe","name":"Linsen-Ofenbowl",
+"description":"Erfundene Beschreibung einer Bowl.","image":"https://images.example.org/cover.jpg","inLanguage":"de",
+"author":{"@type":"Organization","name":"Beispielverlag"},"publisher":{"@type":"Organization","name":"Beispielverlag","url":"https://www.example.org"},
+"prepTime":"PT15M","totalTime":"PT40M","recipeYield":"2","url":"https://www.example.org/r/invented-1",
+"recipeIngredient":["250 g Süßkartoffel","100 g rote Linsen","1 Zwiebel","½ Gurke","2 EL Olivenöl","Salz"],
+"recipeInstructions":[
+ {"@type":"HowToStep","text":"Ofen auf 200 °C vorheizen. Süßkartoffel würfeln.","image":"https://images.example.org/step-1.jpg"},
+ {"@type":"HowToStep","text":"Linsen in Wasser 12 Minuten garen, Zwiebel fein hacken und mit Öl und Salz unter die Süßkartoffel mischen.","image":"https://images.example.org/step-2.jpg"},
+ {"@type":"HowToStep","text":"Alles anrichten.","image":"https://images.example.org/step-3.jpg"}
+]}</script>
+</head><body><h1>Linsen-Ofenbowl</h1><p>Öffne das Rezept in der App.</p>
+<script id="vike_pageContext" type="application/json">{"_configViaHook":{"title":"Erfunden","lang":"de","description":"Erfundene Beschreibung."},"pageId":"/pages/invented","routeParams":{"slug":"invented","uid":"invented-1"}}</script>
+<script id="vike_globalContext" type="application/json">{}</script>
+</body></html>

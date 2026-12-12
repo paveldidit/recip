@@ -145,6 +145,8 @@ export const recipes = {
     'unmatched-ingredients': 'Einige Zutaten sind noch keiner bekannten Zutat zugeordnet.',
     'ocr-unchecked': 'Der Text stammt aus einer Bilderkennung – bitte auf Lesefehler prüfen.',
     'ai-unchecked': 'Dieses Rezept hat die KI erstellt oder gelesen – bitte Mengen und Schritte prüfen.',
+    'steps-incomplete':
+      'Die Quelle zeigt nur die ersten Schritte, die übrigen stehen nur in der App. Ergänze sie unter „Zubereitung“, zum Beispiel abgetippt oder aus Screenshots.',
   } as Record<string, string>,
   fieldTitle: 'Titel',
   fieldTitlePlaceholder: 'z. B. Zucchini-Pfanne mit Feta',
