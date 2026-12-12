@@ -181,6 +181,11 @@ export async function deleteRecipe(id: string): Promise<void> {
   );
 }
 
+/** Deletes several recipes (multi-select on the start page). Each one can be restored on its own. */
+export async function deleteRecipes(ids: readonly string[]): Promise<void> {
+  for (const id of ids) await deleteRecipe(id);
+}
+
 type Related = { id: string; deletedWith?: string };
 const relatedIds = (records: Related[], recipeId: string) => records.filter((r) => r.deletedWith === recipeId).map((r) => r.id);
 
@@ -198,6 +203,11 @@ export async function restoreRecipe(id: string): Promise<void> {
   await repos.ratings.restoreMany(relatedIds(ratings as Related[], id), unmark as Partial<Rating>);
   await repos.notes.restoreMany(relatedIds(notes as Related[], id), unmark as Partial<Note>);
   await repos.collectionEntries.restoreMany(relatedIds(entries as Related[], id), unmark as Partial<CollectionEntry>);
+}
+
+/** Undo for `deleteRecipes`. */
+export async function restoreRecipes(ids: readonly string[]): Promise<void> {
+  for (const id of ids) await restoreRecipe(id);
 }
 
 /** A recipe in "Zuletzt gelöscht". */

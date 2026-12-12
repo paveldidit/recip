@@ -28,6 +28,31 @@ test('a deleted recipe comes back via "Rückgängig" and via "Zuletzt gelöscht"
   await expect(page.getByRole('heading', { name: 'Löschtest Eintopf' })).toBeVisible();
 });
 
+test('multi-select on the start page deletes the chosen recipes after asking, with undo', async ({ page }) => {
+  await createRecipe(page, { title: 'Auswahl Suppe', ingredients: '1 Zwiebel', steps: 'Kochen.' });
+  await createRecipe(page, { title: 'Auswahl Salat', ingredients: '1 Gurke', steps: 'Schneiden.' });
+  await createRecipe(page, { title: 'Auswahl Bleibt', ingredients: '1 Apfel', steps: 'Essen.' });
+  await page.goto('./#/');
+  await page.getByRole('button', { name: 'Auswählen' }).click();
+  await page.getByRole('checkbox', { name: 'Auswahl Suppe auswählen' }).click();
+  await page.getByRole('checkbox', { name: 'Auswahl Salat auswählen' }).click();
+  await page.getByRole('button', { name: 'Löschen' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: '2 Rezepte löschen?' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Löschen' }).click();
+
+  // selection mode ends, both recipes are gone, the third stays
+  await expect(page.getByRole('button', { name: 'Auswählen' })).toBeVisible();
+  await expect(page.getByText('2 Rezepte gelöscht')).toBeVisible();
+  await expect(page.getByText('Auswahl Suppe')).toHaveCount(0);
+  await expect(page.getByText('Auswahl Salat')).toHaveCount(0);
+  await expect(page.getByText('Auswahl Bleibt')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(page.getByText('Auswahl Suppe')).toBeVisible();
+  await expect(page.getByText('Auswahl Salat')).toBeVisible();
+});
+
 test('shopping list keeps typed text, splits entries and can undo clearing (U5, U7)', async ({ page }) => {
   await page.goto('./#/shopping');
   const input = page.getByPlaceholder(/Mehl/);

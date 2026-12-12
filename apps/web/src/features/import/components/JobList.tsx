@@ -6,6 +6,7 @@ import { fmt, plural, t } from '../../../i18n';
 import { clearJobs, removeJob, retryFailedJobs, retryJob, summarizeJobs, useImportJobs, type ImportJob, type ImportJobStatus } from '../../../services/import-queue';
 import { Badge, Button, ConfirmDialog, IconButton } from '../../../ui';
 import { ProgressBar } from '../../../ui/ProgressBar';
+import { isQueueActive, queueDetail, queueProgress, queueResult } from '../lib/queue-text';
 
 const statusTone: Record<ImportJobStatus, 'accent' | 'neutral' | 'warning' | 'danger'> = {
   queued: 'neutral',
@@ -49,21 +50,29 @@ export function JobList({ kind }: { kind?: ImportJob['kind'] }) {
   const jobs = (all ?? []).filter((j) => !kind || j.kind === kind);
   if (jobs.length === 0) return null;
   const s = summarizeJobs(jobs);
-  const parts = [
-    s.waiting && fmt(t.import.queue.summaryDetail.waiting, { n: s.waiting }),
-    s.running && fmt(t.import.queue.summaryDetail.running, { n: s.running }),
-    s.review && fmt(t.import.queue.summaryDetail.review, { n: s.review }),
-    s.duplicate && fmt(t.import.queue.summaryDetail.duplicate, { n: s.duplicate }),
-    s.failed && fmt(t.import.queue.summaryDetail.failed, { n: s.failed }),
-  ].filter(Boolean);
+  // A single job shows its state in its own row; the box then only holds the buttons.
+  const several = s.total > 1;
+  const progress = queueProgress(s);
+  const detail = queueDetail(s);
+  const finished = several && !isQueueActive(s);
 
   return (
     <div className="space-y-3">
-      <div className="rounded-card bg-surface p-4">
-        <p className="font-semibold">{fmt(t.import.queue.summary, { done: s.finished, total: s.total })}</p>
-        <ProgressBar className="mt-2" value={s.total ? s.finished / s.total : 0} label={fmt(t.import.queue.summary, { done: s.finished, total: s.total })} />
-        {parts.length > 0 && <p className="meta mt-2">{parts.join(' · ')}</p>}
-        <div className="mt-3 flex flex-wrap gap-2">
+      <div className="space-y-2 rounded-card bg-surface p-4">
+        {progress && (
+          <>
+            <p className="font-semibold">{progress}</p>
+            <ProgressBar value={s.finished / s.total} label={progress} />
+            {detail && <p className="meta">{detail}</p>}
+          </>
+        )}
+        {finished && <p className="font-semibold">{queueResult(s)}</p>}
+        {finished && s.done + s.review > 0 && (
+          <Link to="/import/inbox" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-strong">
+            {t.import.queue.openInbox}
+          </Link>
+        )}
+        <div className="flex flex-wrap gap-2">
           {s.failed > 0 && (
             <Button variant="secondary" size="sm" icon={RotateCcw} onClick={() => void retryFailedJobs()}>
               {t.import.queue.retryFailed}

@@ -1,13 +1,12 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { BookOpen, Dices, Download, LayoutGrid, List, ListChecks, Plus, PencilLine, Carrot, SearchX, X } from 'lucide-react';
+import { BookOpen, LayoutGrid, List, ListChecks, Plus, PencilLine, SearchX, Trash2, X } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../../i18n';
 import { setFilter, resetFilters, setQuery, useFilterContext, useFilterState } from '../../../services/filter-state';
-import { useRecipeViews } from '../../../services/recipes';
+import { deleteRecipes, restoreRecipes, useRecipeViews } from '../../../services/recipes';
 import { useSearchIndex } from '../../../services/search';
 import { setLocal, useCurrentProfile, useCuisines, useLocalSetting } from '../../../services/settings';
-import { Button, EmptyState, IconButton, Page, SearchField, Wordmark } from '../../../ui';
-import { ActionTile } from '../../../ui/Tiles';
+import { Button, ConfirmDialog, EmptyState, IconButton, Page, SearchField, Wordmark, toast } from '../../../ui';
 import { BottomBar } from '../../../ui/BottomBar';
 import { VirtualList } from '../../../ui/VirtualList';
 import { AddToCollectionSheet } from '../../collections/CollectionSheets';
@@ -44,6 +43,8 @@ export default function RecipeListPage() {
   const index = useSearchIndex(recipes);
   const [selection, setSelection] = useState<Set<string> | null>(null);
   const [pickOpen, setPickOpen] = useState(false);
+  /** Recipes waiting for the delete confirmation (kept apart from the selection so the dialog text stays put while it closes). */
+  const [toDelete, setToDelete] = useState<string[] | null>(null);
 
   const listResult = useMemo(
     () => (views && ctx ? queryRecipes({ views, filters, ctx, query: deferredQuery, index, sortId }) : undefined),
@@ -77,8 +78,8 @@ export default function RecipeListPage() {
           variant="secondary"
           onClick={() => void setLocal('listView', grid ? 'list' : 'grid')}
         />
-        <IconButton icon={Plus} label={t.recipes.newRecipe} variant="secondary" onClick={() => navigate('/recipes/new')} />
-        <IconButton icon={Download} label={t.recipes.importRecipeLabel} variant="primary" onClick={() => navigate('/import')} />
+        <IconButton icon={PencilLine} label={t.recipes.createRecipe} variant="primary" onClick={() => navigate('/recipes/new')} />
+        <IconButton icon={Plus} label={t.recipes.importRecipeLabel} variant="primary" onClick={() => navigate('/import')} />
       </header>
 
       <SearchField value={query} onChange={setQuery} placeholder={t.recipes.searchPlaceholder} label={t.recipes.searchLabel} />
@@ -95,11 +96,6 @@ export default function RecipeListPage() {
         )}
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <ActionTile to="/random" icon={Dices} title={t.recipes.tileRandom} hint={t.recipes.tileRandomHint} tone="accent" />
-        <ActionTile to="/leftovers" icon={Carrot} title={t.recipes.tileLeftovers} hint={t.recipes.tileLeftoversHint} tone="highlight" />
-      </div>
-
       {views && views.length === 0 ? (
         <EmptyState
           icon={BookOpen}
@@ -108,12 +104,12 @@ export default function RecipeListPage() {
           action={
             <div className="flex flex-col gap-2">
               <Link to="/import" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent px-4 font-semibold text-on-accent">
-                <Download size={20} aria-hidden />
-                {t.recipes.emptyImport}
+                <Plus size={20} aria-hidden />
+                {t.recipes.importRecipeLabel}
               </Link>
-              <Link to="/recipes/new" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-surface px-4 font-semibold">
+              <Link to="/recipes/new" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent px-4 font-semibold text-on-accent">
                 <PencilLine size={20} aria-hidden />
-                {t.recipes.emptyCreate}
+                {t.recipes.createRecipe}
               </Link>
             </div>
           }
@@ -188,10 +184,44 @@ export default function RecipeListPage() {
           <Button size="lg" block disabled={selection.size === 0} onClick={() => setPickOpen(true)}>
             {t.recipes.selectionAdd}
           </Button>
+          {/* icon only: with a text label both buttons do not fit side by side on a phone */}
+          <Button
+            size="lg"
+            variant="danger"
+            icon={Trash2}
+            aria-label={t.recipes.selectionDelete}
+            title={t.recipes.selectionDelete}
+            disabled={selection.size === 0}
+            onClick={() => setToDelete([...selection])}
+          />
         </BottomBar>
       )}
 
       <AddToCollectionSheet open={pickOpen} onClose={() => setPickOpen(false)} recipeIds={[...(selection ?? [])]} onDone={() => setSelection(null)} />
+
+      <ConfirmDialog
+        open={!!toDelete}
+        danger
+        title={plural(t.recipes.selectionDeleteTitle, toDelete?.length ?? 0)}
+        text={plural(t.recipes.selectionDeleteText, toDelete?.length ?? 0)}
+        confirmLabel={t.common.delete}
+        onClose={() => setToDelete(null)}
+        onConfirm={() => {
+          const ids = toDelete ?? [];
+          setSelection(null);
+          void (async () => {
+            await deleteRecipes(ids);
+            // Images stay until the recipes are deleted for good ("Zuletzt gelöscht", decision 69).
+            toast(plural(t.recipes.selectionDeleted, ids.length), {
+              durationMs: 8000,
+              action: {
+                label: t.common.undo,
+                onClick: () => void restoreRecipes(ids).then(() => toast(plural(t.recipes.selectionRestored, ids.length))),
+              },
+            });
+          })();
+        }}
+      />
 
     </Page>
   );

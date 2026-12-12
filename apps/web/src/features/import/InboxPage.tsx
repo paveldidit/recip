@@ -6,6 +6,7 @@ import { fmt, plural, t } from '../../i18n';
 import { acceptCleanInboxRecipes, discardInboxRecipe, unknownIngredientCount, useInboxRecipes } from '../../services/import';
 import { summarizeJobs, useImportJobs } from '../../services/import-queue';
 import { Badge, Button, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, RecipeImage, toast } from '../../ui';
+import { isQueueActive, queueProgress } from './lib/queue-text';
 
 function issueLabels(r: Recipe): string[] {
   const labels = t.import.inbox.issues;
@@ -32,6 +33,7 @@ export default function InboxPage() {
   const [toDelete, setToDelete] = useState<Recipe>();
   const cleanCount = recipes?.filter((r) => !(r.issues && r.issues.length)).length ?? 0;
   const s = summarizeJobs(jobs);
+  const progress = queueProgress(s);
 
   async function acceptClean() {
     const n = await acceptCleanInboxRecipes();
@@ -42,9 +44,10 @@ export default function InboxPage() {
     <Page>
       <PageHeader title={t.import.inbox.title} subtitle={t.import.inbox.subtitle} back="/import" />
 
-      {s.waiting + s.running > 0 && (
+      {isQueueActive(s) && (
         <Link to="/import/bulk" className="mb-3 block rounded-control bg-accent-soft px-4 py-3 text-[0.95rem] font-semibold text-accent-strong">
-          {t.import.inbox.queueRunning} {fmt(t.import.queue.summary, { done: s.finished, total: s.total })}
+          {t.import.inbox.queueRunning}
+          {progress && ` ${progress}`}
         </Link>
       )}
 
