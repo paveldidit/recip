@@ -10,7 +10,7 @@ offline nutzbar und automatisch zwischen beiden Handys abgeglichen.
 - **Rezepte sammeln:** per Link (Chefkoch, Pickup Limes, viele Rezept-Blogs), per Screenshot
   (z. B. aus KptnCook, mit Texterkennung direkt auf dem Handy), viele Links auf einmal
   (Massen-Import mit Warteschlange) oder von Hand. Neue Rezepte landen erst im
-  **Import-Posteingang**, damit ihr sie in Ruhe prüfen könnt.
+  **Neu importiert**, damit ihr sie in Ruhe prüfen könnt.
 - **Ansehen:** große Bilder, klare Schrift, Salbeitöne. Hell, dunkel oder wie am Handy eingestellt
   (**Mehr → Einstellungen → Darstellung**). Rezepte ohne Bild bekommen einen Platzhalter.
 - **Finden:** Suche (verzeiht Tippfehler), Filter (vegan/vegetarisch, Küche, warm/kalt,

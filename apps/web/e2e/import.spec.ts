@@ -70,7 +70,7 @@ test('leaving the link import while it loads does not pull you into the editor l
   await expect(page.getByText('Rezept wird geladen …')).toBeVisible();
   await page.getByRole('link', { name: 'Einkauf', exact: true }).click();
   release();
-  await expect(page.getByText('„Langsame Suppe“ ist importiert und liegt im Posteingang.')).toBeVisible();
+  await expect(page.getByText('„Langsame Suppe“ ist importiert und wartet unter „Neu importiert“.')).toBeVisible();
   await expect(page).not.toHaveURL(/edit/);
   await page.getByRole('button', { name: 'Rezept öffnen' }).click();
   await expect(page).toHaveURL(/edit\?review=1/);
@@ -118,7 +118,7 @@ test('the import queue counts only while it runs and names the outcome at the en
   const queue = page.getByRole('region', { name: 'Warteschlange' });
   await expect(queue.getByText('1 importiert · 1 zu prüfen')).toBeVisible({ timeout: 15_000 });
   await expect(queue.getByText(/von 2 fertig/)).toHaveCount(0);
-  await expect(queue.getByRole('link', { name: 'Zum Posteingang' })).toBeVisible();
+  await expect(queue.getByRole('link', { name: 'Zu „Neu importiert“' })).toBeVisible();
 
   await page.goto('./#/import');
   await expect(page.getByRole('link', { name: /Import-Warteschlange/ })).toContainText('1 importiert · 1 zu prüfen');

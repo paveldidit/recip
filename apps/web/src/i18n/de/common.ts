@@ -38,7 +38,7 @@ export const nav = {
   shopping: 'Einkauf',
   more: 'Mehr',
   collections: 'Sammlungen',
-  inbox: 'Import-Posteingang',
+  inbox: 'Neu importiert',
   import: 'Rezept importieren',
   settings: 'Einstellungen',
   trash: 'Zuletzt gelöscht',

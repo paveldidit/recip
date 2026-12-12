@@ -226,7 +226,7 @@ inoffiziellen Schnittstellen und **keine** KptnCook-Zugangsdaten. Es gibt drei e
 1. In der KptnCook-App das Rezept öffnen → oben rechts auf **Teilen** → **reciP** wählen
    (Android) oder **Link kopieren**.
 2. Mit kopiertem Link in reciP: **Rezept importieren → Per Link** → **Einfügen** → **Importieren**.
-3. Enthält die geteilte Seite das ganze Rezept, landet es im Posteingang. Sonst schlägt die App den
+3. Enthält die geteilte Seite das ganze Rezept, landet es unter **Neu importiert**. Sonst schlägt die App den
    Screenshot-Import vor (Weg C).
 
 KptnCook-Links lädt reciP nur einzeln, nicht im Stapel über **Mehrere Links / Datei** (siehe
@@ -271,7 +271,7 @@ Rezepte aus Kochbüchern gehen auf demselben Weg: **Foto aufnehmen** öffnet die
 vorhandene Fotos. Die Erkennung ist auf Screenshots aus Rezept-Apps ausgelegt; bei fotografierten Seiten
 (mehrere Spalten, Schatten, gewölbtes Papier) muss meist mehr von Hand zugeordnet werden.
 
-Alle importierten Rezepte landen zuerst im **Import-Posteingang** (**Mehr → Import-Posteingang**).
+Alle importierten Rezepte landen zuerst unter **Neu importiert** (**Mehr → Neu importiert**).
 Mit **Alle ohne Auffälligkeiten übernehmen** übernimmst du alle unproblematischen Rezepte mit einem Tipp; die übrigen öffnest du einzeln, prüfst sie und tippst auf **Übernehmen**.
 
 ## 9. Token erneuern

@@ -27,7 +27,7 @@ export function useSyncState(): SyncState {
   return syncStateStore.use();
 }
 
-/** Last sync log entries, newest first (settings → "Sync-Protokoll"). */
+/** Last sync log entries, newest first (settings → "Verlauf anzeigen"). */
 export function useSyncLog(limit = 200): SyncLogEntry[] | undefined {
   return useLive(() => db.syncLog.orderBy('id').reverse().limit(limit).toArray(), [limit]);
 }
