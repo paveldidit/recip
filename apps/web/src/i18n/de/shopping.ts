@@ -5,6 +5,10 @@ export const shopping = {
   inputPlaceholder: 'z. B. 200 g Mehl, Spülmittel …',
   addItem: 'Hinzufügen',
   progress: 'Fortschritt beim Einkaufen',
+  /** Sync status of the list (U37). */
+  sharedOk: 'Das andere Handy sieht dieselbe Liste.',
+  sharedPending: { one: '{n} Eintrag ist noch nicht auf dem anderen Handy. Er wird beim nächsten Sync übertragen.', many: '{n} Einträge sind noch nicht auf dem anderen Handy. Sie werden beim nächsten Sync übertragen.' },
+  notSynced: 'Noch nicht übertragen',
   fromRecipes: 'Aus: {titles}',
   deleteItem: 'Eintrag löschen',
   deleteItemTitle: '„{name}“ löschen?',

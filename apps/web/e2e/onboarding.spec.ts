@@ -81,3 +81,20 @@ test('a tap on "Sync-Fehler" explains the cause and offers a retry and the setti
   await sheet.getByRole('button', { name: 'Zu den Sync-Einstellungen' }).click();
   await expect(page).toHaveURL(/#\/settings\/sync/);
 });
+
+test('shopping items that are not uploaded yet are marked (U37)', async ({ page }) => {
+  await rejectGitHub(page);
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await page.getByRole('button', { name: /Mit dem anderen Handy verbinden/ }).click();
+  await page.getByLabel('Oder Verbindungstext einfügen').fill(setupString());
+  await page.getByRole('button', { name: 'Verbinden' }).click();
+  await expect(page.getByText(/Die Daten konnten nicht geladen werden/)).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('recip:skipOnboarding', '1'));
+
+  await page.goto('./#/shopping');
+  await page.getByLabel('Artikel hinzufügen').fill('Milch');
+  await page.getByLabel('Artikel hinzufügen').press('Enter');
+  await expect(page.getByText('1 Eintrag ist noch nicht auf dem anderen Handy.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /Milch/ }).getByText('Noch nicht übertragen')).toHaveCount(1);
+});

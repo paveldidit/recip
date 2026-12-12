@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
-import { ListChecks, MoreVertical, ShoppingBasket, Trash2 } from 'lucide-react';
+import { CloudUpload, ListChecks, MoreVertical, ShoppingBasket, Trash2 } from 'lucide-react';
 import { formatQuantity, parseIngredientLine, type ShoppingRow } from '@recip/shared';
 import { fmt, plural, t } from '../../i18n';
 import { SyncBadge } from '../../app/SyncBadge';
 import { useCatalog } from '../../services/catalog';
+import { usePendingRecordIds, useSyncState } from '../../services/sync';
 import {
   addShoppingFromText,
   clearShopping,
@@ -34,6 +35,10 @@ export default function ShoppingPage() {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState<'checked' | 'all' | null>(null);
+  const syncOn = useSyncState().status !== 'disabled';
+  const pendingIds = usePendingRecordIds('shopping');
+  const isPending = (row: ShoppingRow) => syncOn && !!pendingIds && row.itemIds.some((id) => pendingIds.has(id));
+  const pendingRows = rows?.filter(isPending).length ?? 0;
 
   const open = rows?.filter((r) => !r.checked).length ?? 0;
   const done = rows?.filter((r) => r.checked).length ?? 0;
@@ -79,6 +84,12 @@ export default function ShoppingPage() {
       >
         <div className="h-full rounded-full bg-accent transition-all duration-300" style={{ width: total ? `${(done / total) * 100}%` : '0%' }} />
       </div>
+      {syncOn && total > 0 && (
+        <p className="meta -mt-2 mb-4 flex items-start gap-1.5" aria-live="polite">
+          {pendingRows > 0 && <CloudUpload size={16} aria-hidden className="mt-0.5 shrink-0" />}
+          {pendingRows > 0 ? plural(t.shopping.sharedPending, pendingRows) : t.shopping.sharedOk}
+        </p>
+      )}
 
       <SuggestInput
         value={text}
@@ -108,6 +119,7 @@ export default function ShoppingPage() {
                     revealed={openKey === row.key}
                     onReveal={(v) => setOpenKey(v ? row.key : null)}
                     onDelete={() => remove(row)}
+                    pending={isPending(row)}
                   />
                 </li>
               ))}
@@ -181,8 +193,10 @@ function ListRow({
   revealed,
   onReveal,
   onDelete,
+  pending,
 }: {
   row: ShoppingRow;
+  pending: boolean;
   subtitle: string | undefined;
   revealed: boolean;
   onReveal: (v: boolean) => void;
@@ -282,6 +296,12 @@ function ListRow({
           <p className={cx('truncate text-[1.02rem] font-bold', row.checked && 'text-muted line-through')}>{row.text}</p>
           {subtitle && <p className={cx('meta truncate', row.checked && 'line-through')}>{subtitle}</p>}
         </div>
+        {pending && (
+          <span className="shrink-0 text-muted" title={t.shopping.notSynced}>
+            <CloudUpload size={18} aria-hidden />
+            <span className="sr-only">{t.shopping.notSynced}</span>
+          </span>
+        )}
         {quantity && <span className={cx('shrink-0 pr-2 text-[0.95rem] font-semibold tabular-nums', row.checked ? 'text-muted line-through' : 'text-text')}>{quantity}</span>}
       </div>
     </div>
