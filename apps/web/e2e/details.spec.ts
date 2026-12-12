@@ -37,3 +37,18 @@ test('time filter has quick choices; active filters move to the front and can be
   await page.getByRole('button', { name: 'Alle Filter zurücksetzen' }).first().click();
   await expect(page.getByText('1 Filter aktiv')).toHaveCount(0);
 });
+
+test('shopping list: categories, and a ticked item stays in place for a moment (section 3)', async ({ page }) => {
+  await page.goto('./#/shopping');
+  const input = page.getByLabel('Artikel hinzufügen');
+  for (const x of ['Milch', 'Zwiebel', 'Spülmittel']) {
+    await input.fill(x);
+    await input.press('Enter');
+  }
+  const headings = page.locator('main h2');
+  await expect(headings).toHaveText(['Gemüse', 'Milchprodukte & Eier', 'Sonstiges']);
+  await page.getByRole('checkbox', { name: /Zwiebel/ }).click();
+  // still under "Gemüse" right after the tap, under "Erledigt" a moment later
+  await expect(headings).toHaveText(['Gemüse', 'Milchprodukte & Eier', 'Sonstiges']);
+  await expect(headings).toHaveText(['Milchprodukte & Eier', 'Sonstiges', 'Erledigt'], { timeout: 5000 });
+});

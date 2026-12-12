@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   IngredientCatalog,
   aggregateShopping,
+  groupShoppingRows,
   parseShoppingEntry,
   splitShoppingInput,
   pickRandom,
@@ -209,5 +210,32 @@ describe('pickRandom', () => {
     expect(pickRandom(pool, { preferLongNotCooked: true, now, random: () => 0.5 })!.id).toBe('never');
     expect(pickRandom(pool, { preferLongNotCooked: false, now, random: () => 0.6 })!.id).toBe('never');
     expect(pickRandom(pool, { preferLongNotCooked: false, now, random: () => 0.4 })!.id).toBe('recent');
+  });
+});
+
+describe('groupShoppingRows', () => {
+  const item = (id: string, text: string, ingredientId: string | undefined, checked = false) =>
+    ({ id, text, checked, updatedAt: '1', ...(ingredientId ? { ingredientId } : {}) }) as Parameters<typeof aggregateShopping>[0][number];
+  const cats: Record<string, string> = { onion: 'vegetables', milk: 'dairy', apple: 'fruit' };
+  const rows = aggregateShopping([
+    item('1', 'Milch', 'milk'),
+    item('2', 'Spülmittel', undefined),
+    item('3', 'Zwiebel', 'onion'),
+    item('4', 'Apfel', 'apple', true),
+  ]);
+
+  it('orders open rows by supermarket category, unknown ones under "other", checked ones last', () => {
+    const groups = groupShoppingRows(rows, (id) => cats[id]);
+    expect(groups.map((g) => [g.id, g.rows.map((r) => r.text)])).toEqual([
+      ['vegetables', ['Zwiebel']],
+      ['dairy', ['Milch']],
+      ['other', ['Spülmittel']],
+      ['done', ['Apfel']],
+    ]);
+  });
+
+  it('keeps a row that was just ticked in its category', () => {
+    const groups = groupShoppingRows(rows, (id) => cats[id], new Set(['4']));
+    expect(groups.map((g) => g.id)).toEqual(['vegetables', 'fruit', 'dairy', 'other']);
   });
 });

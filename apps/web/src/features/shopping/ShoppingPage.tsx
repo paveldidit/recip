@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
+import { useCurrentProfile, useProfiles } from '../../services/settings';
 import { CloudUpload, ListChecks, MoreVertical, ShoppingBasket, Trash2 } from 'lucide-react';
-import { formatQuantity, parseIngredientLine, type ShoppingRow } from '@recip/shared';
+import { formatQuantity, groupShoppingRows, ingredientCategories, parseIngredientLine, type ShoppingRow } from '@recip/shared';
 import { fmt, plural, t } from '../../i18n';
 import { SyncBadge } from '../../app/SyncBadge';
 import { useCatalog } from '../../services/catalog';
@@ -35,6 +36,25 @@ export default function ShoppingPage() {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState<'checked' | 'all' | null>(null);
+  /** Items ticked a moment ago stay in place for a short while (section 3: "is it gone now?"). */
+  const [keepInPlace, setKeepInPlace] = useState<ReadonlySet<string>>(new Set());
+  const profiles = useProfiles();
+  const me = useCurrentProfile();
+  const groups = useMemo(() => (rows ? groupShoppingRows(rows, (id) => catalog?.get(id)?.category, keepInPlace) : undefined), [rows, catalog, keepInPlace]);
+  const toggle = (row: ShoppingRow) => {
+    if (!row.checked) {
+      const ids = row.itemIds;
+      setKeepInPlace((s) => new Set([...s, ...ids]));
+      window.setTimeout(() => setKeepInPlace((s) => new Set([...s].filter((x) => !ids.includes(x)))), KEEP_IN_PLACE_MS);
+    }
+    void setChecked(row.itemIds, !row.checked);
+  };
+  const subtitleOf = (row: ShoppingRow) => {
+    const parts = [originText(row, titles)];
+    const by = row.addedBy && row.addedBy !== me?.id ? profiles?.find((p) => p.id === row.addedBy)?.name : undefined;
+    if (by) parts.push(fmt(t.shopping.addedBy, { name: by }));
+    return parts.filter(Boolean).join(' · ') || undefined;
+  };
   const syncOn = useSyncState().status !== 'disabled';
   const pendingIds = usePendingRecordIds('shopping');
   const isPending = (row: ShoppingRow) => syncOn && !!pendingIds && row.itemIds.some((id) => pendingIds.has(id));
@@ -110,20 +130,28 @@ export default function ShoppingPage() {
         ) : (
           <>
             {open === 0 && <p className="meta mb-2 px-1">{t.shopping.allDoneText}</p>}
-            <ul className="divide-y divide-divider">
-              {rows.map((row) => (
-                <li key={row.key}>
-                  <ListRow
-                    row={row}
-                    subtitle={originText(row, titles)}
-                    revealed={openKey === row.key}
-                    onReveal={(v) => setOpenKey(v ? row.key : null)}
-                    onDelete={() => remove(row)}
-                    pending={isPending(row)}
-                  />
-                </li>
-              ))}
-            </ul>
+            {(groups ?? []).map((g) => (
+              <section key={g.id} aria-labelledby={`shop-${g.id}`} className="mb-2">
+                <h2 id={`shop-${g.id}`} className="meta mt-3 mb-1 px-1 font-bold tracking-wide uppercase">
+                  {g.id === 'done' ? t.shopping.doneHeading : (CATEGORY_LABELS.get(g.id) ?? g.id)}
+                </h2>
+                <ul className="divide-y divide-divider">
+                  {g.rows.map((row) => (
+                    <li key={row.key}>
+                      <ListRow
+                        row={row}
+                        subtitle={subtitleOf(row)}
+                        revealed={openKey === row.key}
+                        onReveal={(v) => setOpenKey(v ? row.key : null)}
+                        onDelete={() => remove(row)}
+                        onToggle={() => toggle(row)}
+                        pending={isPending(row)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
             <p className="meta mt-3 px-1">{t.shopping.deleteHint}</p>
           </>
         )}
@@ -179,6 +207,9 @@ export default function ShoppingPage() {
   );
 }
 
+const KEEP_IN_PLACE_MS = 2500;
+const CATEGORY_LABELS = new Map(ingredientCategories.map((c) => [c.id, c.label]));
+
 function originText(row: ShoppingRow, titles: Map<string, string>): string | undefined {
   const names = row.recipeIds.map((id) => titles.get(id)).filter((x): x is string => !!x);
   return names.length ? fmt(t.shopping.fromRecipes, { titles: names.join(', ') }) : undefined;
@@ -194,9 +225,11 @@ function ListRow({
   revealed,
   onReveal,
   onDelete,
+  onToggle,
   pending,
 }: {
   row: ShoppingRow;
+  onToggle: () => void;
   pending: boolean;
   subtitle: string | undefined;
   revealed: boolean;
@@ -240,12 +273,12 @@ function ListRow({
             return;
           }
           if (revealed) onReveal(false);
-          else void setChecked(row.itemIds, !row.checked);
+          else onToggle();
         }}
         onKeyDown={(e) => {
           if (e.key === ' ' || e.key === 'Enter') {
             e.preventDefault();
-            void setChecked(row.itemIds, !row.checked);
+            onToggle();
           } else if (e.key === 'Delete' || e.key === 'Backspace') {
             e.preventDefault();
             onDelete();
