@@ -66,7 +66,7 @@ register<number>({
   label: t.filters.maxTime,
   type: 'range',
   order: 40,
-  range: { min: 10, max: 120, step: 5, unit: 'Min.' },
+  range: { min: 10, max: 120, step: 5, unit: 'Min.', presets: [15, 30, 45, 60] },
   isActive: (v) => typeof v === 'number' && v > 0,
   predicate: (v, value) => (v.recipe.totalTimeMin ?? v.recipe.prepTimeMin ?? Infinity) <= value,
   chipLabel: (value) => `≤ ${value} Min.`,

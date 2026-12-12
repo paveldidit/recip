@@ -50,7 +50,7 @@ export function SyncBadge({ className }: { className?: string }) {
       <button
         type="button"
         onClick={onTap}
-        className={cx('inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-semibold', tone, className)}
+        className={cx('inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold', tone, className)}
         aria-haspopup={s.status === 'error' ? 'dialog' : undefined}
       >
         <Icon size={14} className={s.status === 'syncing' ? 'animate-spin' : undefined} aria-hidden />

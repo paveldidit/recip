@@ -11,6 +11,7 @@ export const cook = {
   photoEnlarge: 'Foto ganz zeigen',
   photoShrink: 'Foto verkleinern',
   timers: 'Timer',
+  swipeHint: 'Zum nächsten Schritt nach links wischen oder unten auf „Weiter“ tippen.',
   timerStart: 'Timer {text} starten',
   timerPause: 'Pausieren',
   timerResume: 'Fortsetzen',

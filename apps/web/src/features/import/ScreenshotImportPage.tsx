@@ -11,7 +11,7 @@ import type { OcrProgress } from '../../services/ocr';
 import { assignPhotosToSteps } from '../../services/import-lib/photo-regions';
 import { findScreenshotPhotos, type ScreenshotPhoto } from '../../services/screenshot-photos';
 import { Select } from '../../ui/Select';
-import { Badge, Button, Chip, IconButton, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
+import { Badge, Button, Chip, ConfirmDialog, IconButton, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
 import { CropTool, type CropToolHandle, type PickedImage } from './components/CropTool';
@@ -45,6 +45,7 @@ interface FoundPhoto extends ScreenshotPhoto {
 export default function ScreenshotImportPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>('pick');
+  const [restartAsk, setRestartAsk] = useState(false);
   const [images, setImages] = useState<PickedImage[]>([]);
   const [progress, setProgress] = useState<OcrProgress>();
   const [error, setError] = useState<string>();
@@ -297,7 +298,7 @@ export default function ScreenshotImportPage() {
                   <p className="meta">{t.ai.fromImagesHint}</p>
                 </div>
               )}
-              <p className="meta">{t.import.screenshot.firstTimeHint}</p>
+              <p className="rounded-control bg-surface px-3 py-2 text-sm">{t.import.screenshot.firstTimeHint}</p>
               <Button size="lg" block variant={canAi ? 'secondary' : 'primary'} icon={ScanText} onClick={() => void recognize()}>
                 {t.import.screenshot.recognize}
               </Button>
@@ -447,19 +448,23 @@ export default function ScreenshotImportPage() {
             <Button size="lg" block disabled={saving} onClick={() => void create()}>
               {saving ? t.import.screenshot.creating : t.import.screenshot.create}
             </Button>
-            <Button
-              variant="ghost"
-              block
-              onClick={() => {
-                setAiRecipe(undefined);
-                setStep('pick');
-              }}
-            >
+            <Button variant="ghost" block className="mt-4" onClick={() => setRestartAsk(true)}>
               {t.import.screenshot.back}
             </Button>
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={restartAsk}
+        title={t.import.screenshot.restartTitle}
+        text={t.import.screenshot.restartText}
+        confirmLabel={t.import.screenshot.back}
+        onClose={() => setRestartAsk(false)}
+        onConfirm={() => {
+          setAiRecipe(undefined);
+          setStep('pick');
+        }}
+      />
     </Page>
   );
 }

@@ -51,6 +51,7 @@ export function SuggestInput({
         onSubmit={(e) => {
           e.preventDefault();
           if (hasText) onSubmit(value.trim());
+          else e.currentTarget.querySelector('input')?.focus(); // U43: no greyed-out "+" without a reason
         }}
       >
         <input
@@ -66,7 +67,7 @@ export function SuggestInput({
           onChange={(e) => onChange(e.target.value)}
           className="min-h-12 w-full min-w-0 flex-1 rounded-control bg-surface px-4 py-3 text-base text-text outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
         />
-        <IconButton icon={Plus} label={submitLabel} variant="primary" size={48} type="submit" disabled={!hasText} />
+        <IconButton icon={Plus} label={submitLabel} variant="primary" size={48} type="submit" />
       </form>
       {message && <p className="meta mt-2 px-1" role="status">{message}</p>}
       {hasText && suggestions.length > 0 && (

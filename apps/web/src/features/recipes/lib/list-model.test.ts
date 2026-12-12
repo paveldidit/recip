@@ -32,6 +32,12 @@ describe('search words (decisions 82, 83)', () => {
     expect(ids('vegan')).toEqual(['p', 'v']);
   });
 
+  it('ignores emojis in the search (section 3)', () => {
+    expect(ids('Kürbis🎃')).toEqual(['p']);
+    expect(ids('🎃 kürbis 😋')).toEqual(['p']);
+    expect(ids('🍝').length).toBe(4);
+  });
+
   it('shows similar recipes instead of silently matching any word', () => {
     const r = run('linsen kokos');
     expect(r.similar).toBe(true);

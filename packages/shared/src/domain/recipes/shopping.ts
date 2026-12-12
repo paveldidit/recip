@@ -3,6 +3,7 @@ import type { ShoppingItem } from '../../models/shopping';
 import { foldText } from '../ingredients/normalize';
 import type { IngredientCatalog } from '../ingredients/catalog';
 import { parseIngredientLine } from '../ingredients/parser';
+import { ingredientCategories } from '../../../config/ingredient-categories';
 import { convertAmount, getUnit, normalizeMetric, toMetric, unitsCompatible } from '../ingredients/units';
 
 /** One displayed shopping list row; may combine several records. */
@@ -16,6 +17,8 @@ export interface ShoppingRow {
   itemIds: string[];
   recipeIds: string[];
   checked: boolean;
+  /** Who added the first record of this row (profile id). */
+  addedBy?: string;
 }
 
 /**
@@ -47,6 +50,7 @@ export function aggregateShopping(items: ShoppingItem[]): ShoppingRow[] {
       if (item.amount !== undefined) r.amount = item.amount;
       if (item.amount !== undefined && item.amountMax !== undefined) r.amountMax = item.amountMax;
       if (item.unit) r.unit = item.unit;
+      if (item.addedBy) r.addedBy = item.addedBy;
       rows.push(r);
       continue;
     }
@@ -144,4 +148,43 @@ export function splitShoppingInput(input: string): string[] {
     .split(/(?<!\d),|,(?!\d)|;|\n|\s+und\s+|\s+&\s+/i)
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
+}
+
+export interface ShoppingGroup {
+  /** Category id, or 'done' for the checked rows at the end. */
+  id: string;
+  rows: ShoppingRow[];
+}
+
+/**
+ * Groups the open rows by ingredient category in supermarket order (config
+ * `ingredientCategories`); rows without a known category go to 'other'. Checked
+ * rows come last in one group 'done', except those in `keepInPlace` (ticked a moment
+ * ago): they stay in their category for a short while, so a tap does not make them jump.
+ */
+export function groupShoppingRows(
+  rows: ShoppingRow[],
+  categoryOf: (ingredientId: string) => string | undefined,
+  keepInPlace: ReadonlySet<string> = new Set(),
+): ShoppingGroup[] {
+  const order = new Map(ingredientCategories.map((c, i) => [c.id, i]));
+  const byCat = new Map<string, ShoppingRow[]>();
+  const done: ShoppingRow[] = [];
+  for (const r of rows) {
+    const pinned = r.itemIds.some((id) => keepInPlace.has(id));
+    if (r.checked && !pinned) {
+      done.push(r);
+      continue;
+    }
+    const raw = r.ingredientId ? categoryOf(r.ingredientId) : undefined;
+    const cat = raw && order.has(raw) ? raw : 'other';
+    const list = byCat.get(cat) ?? [];
+    list.push(r);
+    byCat.set(cat, list);
+  }
+  const groups: ShoppingGroup[] = [...byCat.entries()]
+    .sort(([a], [b]) => (order.get(a) ?? 999) - (order.get(b) ?? 999))
+    .map(([id, list]) => ({ id, rows: list }));
+  if (done.length) groups.push({ id: 'done', rows: done });
+  return groups;
 }

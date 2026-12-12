@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractLinks, isKptnCookUrl, parseCsv } from './links';
+import { extractLinks, isKptnCookUrl, isSocialVideoUrl, parseCsv } from './links';
 
 describe('extractLinks', () => {
   it('finds links in plain text mixed with other words', () => {
@@ -50,5 +50,17 @@ describe('isKptnCookUrl', () => {
     expect(isKptnCookUrl('https://www.kptncook.com/invented')).toBe(true);
     expect(isKptnCookUrl('https://notkptncook.com/x')).toBe(false);
     expect(isKptnCookUrl('nonsense')).toBe(false);
+  });
+});
+
+describe('isSocialVideoUrl', () => {
+  it('knows video platforms, also on sub-domains, and nothing else', () => {
+    expect(isSocialVideoUrl('https://www.tiktok.com/@someone/video/1')).toBe(true);
+    expect(isSocialVideoUrl('https://vm.tiktok.com/abc/')).toBe(true);
+    expect(isSocialVideoUrl('https://www.instagram.com/reel/abc/')).toBe(true);
+    expect(isSocialVideoUrl('https://youtu.be/abc')).toBe(true);
+    expect(isSocialVideoUrl('https://example.org/tiktok.com')).toBe(false);
+    expect(isSocialVideoUrl('https://nottiktok.com/x')).toBe(false);
+    expect(isSocialVideoUrl('kein link')).toBe(false);
   });
 });

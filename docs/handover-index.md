@@ -1,4 +1,4 @@
-# Übergabe: Gesamtüberblick (Stand 12.12.2026)
+# Übergabe: Gesamtüberblick (Stand 12.12.2026, abends)
 
 Diese Datei sagt, was live ist, was offen ist und wo die Einzelheiten stehen. Sie ist der Einstieg für
 einen neuen Chat. Die Einzelübergaben stehen daneben:
@@ -6,11 +6,11 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | Datei | Inhalt |
 |---|---|
 | [`handover-bugs.md`](handover-bugs.md) | Feedback-Runde 1 (`feedback.md`, Einträge 1–8): Stand je Punkt, Reste, Prüfliste fürs Handy. |
-| [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47): Stand je Punkt, Reihenfolge, Stolperstellen. Liegt mit PR #12 in `main`. |
+| [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 123. |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 166. |
 
 ## Was live ist
 
@@ -23,11 +23,19 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 - Rückmeldungen aus dem Sammel-Chat vom 12.12.2026: Startseite ohne die Kacheln „Überrasch mich“ und
   „Was muss weg?“, gleiche Knöpfe „Rezept erstellen“ (Stift) und „Rezept importieren“ (Plus), Löschen im
   Auswahlmodus, Zähler der Import-Warteschlange nur während des Imports (PR #17, Nr. 120–122).
+- KptnCook-Import (Paket A, PR #19, Nr. 130–139) und Schrittfotos (Paket B, PR #20, Nr. 140–145).
+
+## Fertig, aber noch nicht in `main`
+
+- **Usability-Test Paket 5** auf `claude/usability-paket5-1797075383` (Nr. 146–165): U34–U47, die kleineren
+  Verbesserungen aus Abschnitt 3, Hilfe-Seite unter **Mehr → Hilfe**, Hinweis „Zum Home-Bildschirm“ in den
+  Einstellungen, „du“ in `README.md` und `SETUP.md`. `pnpm check`, `pnpm e2e` und `pnpm check:privacy` grün.
+  Einzelheiten in `handover-changes.md`. PR nur auf Wunsch der Nutzer.
 
 ## Was offen ist
 
-1. **Usability-Test Paket 5:** U34–U47, danach die kleineren Verbesserungen (Abschnitt 3 der Befundliste),
-   Hilfe-Seite und Hinweis „Zum Home-Bildschirm“ in den Einstellungen (Nr. 79). Beginn mit U34.
+1. **Paket 5 mergen:** Branch `claude/usability-paket5-1797075383` prüfen und auf Wunsch als PR anlegen.
+   Danach den Knopf „Rezept auf Deutsch übersetzen“ mit KI bauen (gewünscht, Nr. 152).
 2. **Rest der Feedback-Runde (Texterkennung beim Foto- und Screenshot-Import).** Alle drei Punkte brauchen
    zuerst echte Bilder der Nutzer. Ohne sie nicht am Code weiterarbeiten.
    - **Kleine Brüche:** Kann die Erkennung ein klein gedrucktes ¼ oder ⅓ nicht lesen, setzt die App ½ ein und
@@ -42,13 +50,13 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
      echten Fotos sammeln (Prüfliste unten, Punkt 12), dann entscheiden.
 3. **Balkenfarbe unten:** Das Manifest kennt nur eine Farbe. Im Dunkelmodus und bei anderen Farbschemata
    bleibt die Leiste hell (Nr. 94).
-4. **`README.md` und `SETUP.md`:** Anrede („du“) noch nicht geprüft.
-5. **Aufräumen:** `handover-2026-12.md` überarbeiten, beantwortete Entscheidungen markieren.
+4. **`docs/secrets-and-privacy.md`:** spricht noch mit „ihr“ an (README und SETUP sind umgestellt).
+5. **Aufräumen:** `handover-2026-12.md` überarbeiten. Die offenen Fragen dort sind alle beantwortet (Nr. 152).
 6. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
    Einzelne KptnCook-Links gehen an den Import-Dienst (Nr. 131–133). Prüfwerkzeug unter Einstellungen →
    Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Die geteilte Seite enthält ein JSON-LD-Rezept
    mit Zutaten und Schritten samt Fotos, das der Import liest (Nr. 135). Die Seite zeigt nur die ersten
-   Schritte; solche Rezepte tragen im Posteingang den Hinweis „Schritte unvollständig“ (Nr. 136). Möglicher
+   Schritte; solche Rezepte tragen unter „Neu importiert“ den Hinweis „Schritte unvollständig“ (Nr. 136). Möglicher
    nächster Schritt: fehlende Schritte aus Screenshots an ein vorhandenes Rezept anhängen.
    Entscheidungsnummern 130–139 gehören zu Paket A.
 
@@ -98,13 +106,23 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 16. Mehrere Links importieren: Während des Imports steht „x von y fertig“, danach das Ergebnis
   („2 importiert · 1 zu prüfen“) mit „Zum Posteingang“. Ein einzelner Link zeigt keinen Zähler. (Nr. 122)
 
+**Paket 5 (Branch `claude/usability-paket5-1797075383`, erst nach dem Merge)**
+
+- [ ] 17. Rezeptseite: „Bearbeiten“ unter dem Titel, unter dem Einkaufskorb steht „Einkaufsliste“. (Nr. 146)
+- [ ] 18. iPhone mit Stummschalter: Klingelt ein abgelaufener Timer, und wiederholt er sich? (Nr. 153)
+- [ ] 19. iPhone: Langes Drücken auf ein Rezept startet die Auswahl, kein Safari-Menü. (Nr. 164)
+- [ ] 20. Einkaufsliste mit Sync: Wolken-Symbol bei neuen Einträgen, nach dem Sync weg; „von …“ bei Einträgen
+  vom anderen Handy; Überschriften nach Kategorie. (Nr. 149, 162)
+- [ ] 21. Einstellungen → Daten sichern → „Daten exportieren“: Wo liegt die Datei, klappt „Datei teilen“? (Nr. 160)
+- [ ] 22. Mehr → Hilfe: Stimmt alles, fehlt etwas? (Nr. 159)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, danach ab 123.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, danach ab 166.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

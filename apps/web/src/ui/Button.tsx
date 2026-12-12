@@ -39,7 +39,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         // less padding on narrow screens, for large text (U21)
         size === 'lg' && 'min-h-14 px-4 text-base min-[400px]:px-6',
         size === 'md' && 'min-h-11 px-4 text-[0.95rem]',
-        size === 'sm' && 'min-h-9 px-3 text-sm',
+        size === 'sm' && 'min-h-11 px-3 text-sm', // 44 px touch target also for small buttons (U44)
         block && 'w-full',
         variants[variant],
         className,
@@ -93,6 +93,42 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       {...rest}
     >
       <Icon size={Math.round(size * 0.48)} strokeWidth={2} aria-hidden />
+    </button>
+  );
+});
+
+export interface LabeledIconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  icon: LucideIcon;
+  /** Word shown under the icon; also the accessible name unless `aria-label` is given. */
+  label: string;
+  variant?: Variant;
+  /** Height of the coloured icon area in px. */
+  size?: number;
+}
+
+/**
+ * Icon with a short word underneath (U34), like the bottom navigation (decision 119).
+ * The word is in px so the header still fits with large system text.
+ */
+export const LabeledIconButton = forwardRef<HTMLButtonElement, LabeledIconButtonProps>(function LabeledIconButton(
+  { icon: Icon, label, variant = 'secondary', size = 44, className, type = 'button', ...rest },
+  ref,
+) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={cx('group inline-flex shrink-0 flex-col items-center gap-1 rounded-control disabled:opacity-40', className)}
+      {...rest}
+    >
+      <span
+        className={cx('flex items-center justify-center rounded-control transition', variants[variant])}
+        style={{ height: size, minWidth: size, paddingInline: 4 }}
+        aria-hidden
+      >
+        <Icon size={Math.round(Math.min(size, 48) * 0.48)} strokeWidth={2} />
+      </span>
+      <span className="text-[12px] leading-[14px] font-semibold whitespace-nowrap">{label}</span>
     </button>
   );
 });

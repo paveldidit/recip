@@ -66,10 +66,17 @@ export async function updateCollection(id: string, changes: { name?: string; emo
 }
 
 /** Deletes the collection and its assignments (recipes stay). */
-export async function deleteCollection(id: string): Promise<void> {
-  const entries = await repos.collectionEntries.where('collectionId', id);
+export async function deleteCollection(id: string): Promise<string[]> {
+  const entries = (await repos.collectionEntries.where('collectionId', id)).filter((e) => !e.deleted);
   await repos.collectionEntries.removeMany(entries.map((e) => e.id));
   await repos.collections.remove(id);
+  return entries.map((e) => e.id);
+}
+
+/** Undo of `deleteCollection` (U42): brings back the collection and the given assignments. */
+export async function restoreCollection(id: string, entryIds: string[]): Promise<void> {
+  await repos.collections.restoreMany([id]);
+  await repos.collectionEntries.restoreMany(entryIds);
 }
 
 export async function addToCollection(collectionId: string, recipeIds: string[]): Promise<void> {

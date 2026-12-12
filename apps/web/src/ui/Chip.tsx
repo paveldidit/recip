@@ -15,7 +15,7 @@ export function Chip({ active, removable, className, children, type = 'button', 
       type={type}
       aria-pressed={active}
       className={cx(
-        'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-chip border px-3 text-sm font-semibold whitespace-nowrap transition',
+        'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-chip border px-3 text-sm font-semibold whitespace-nowrap transition',
         active ? 'border-accent bg-accent-soft text-accent-strong' : 'border-border bg-bg text-text',
         className,
       )}

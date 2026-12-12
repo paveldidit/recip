@@ -68,8 +68,9 @@ test('AI leftover ideas and substitutions', async ({ page }) => {
 
 test('unsaved changes ask before leaving the editor', async ({ page }) => {
   await createRecipe(page, { title: 'Linsensuppe', ingredients: '200 g Linsen', steps: 'Kochen.' });
+  // the way through the ⋯ menu still works next to the visible button (U34)
   await page.getByRole('button', { name: 'Weitere Aktionen' }).click();
-  await page.getByRole('link', { name: 'Bearbeiten' }).click();
+  await page.getByRole('dialog', { name: 'Weitere Aktionen' }).getByRole('link', { name: 'Bearbeiten' }).click();
   await page.getByLabel('Titel').fill('Rote Linsensuppe');
   await page.getByRole('button', { name: 'Abbrechen' }).click();
   await expect(page.getByText('Änderungen verwerfen?')).toBeVisible();

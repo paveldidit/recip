@@ -1,7 +1,7 @@
 export const filters = {
   title: 'Filter',
   diet: 'Ernährung',
-  cuisine: 'Küche',
+  cuisine: 'Landesküche',
   temperature: 'Warm / kalt',
   favorites: 'Favoriten',
   maxTime: 'Max. Zeit',
@@ -10,6 +10,9 @@ export const filters = {
   all: 'Alle',
   any: 'Egal',
   rangeMax: 'Höchstens {n} {unit}',
+  rangePreset: 'bis {n} {unit}',
+  quickChoice: 'Schnellwahl',
+  activeCount: { one: '{n} Filter aktiv', many: '{n} Filter aktiv' },
   noOptions: 'Noch keine Auswahl möglich.',
   reset: 'Zurücksetzen',
   apply: 'Anwenden',

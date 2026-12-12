@@ -91,10 +91,10 @@ export default function OnboardingPage() {
       );
     case 'connect':
       return (
-        <Screen title={T.connectTitle} onBack={() => navigate(-1)}>
-          <div className="space-y-3">
+        <Screen title={<span className="select-none">{T.connectTitle}</span>} onBack={() => navigate(-1)}>
+          <p className="mb-4 text-muted select-none">{T.connectIntro}</p>
+          <div className="space-y-3 select-none">
             <Option icon={QrCode} title={T.options.join} hint={T.options.joinHint} onClick={() => setStep('join')} />
-            <Option icon={Cloud} title={T.options.setup} hint={T.options.setupHint} onClick={() => setStep('setup')} />
             <Option
               icon={Smartphone}
               title={T.options.local}
@@ -107,6 +107,7 @@ export default function OnboardingPage() {
                 });
               }}
             />
+            <Option icon={Cloud} title={T.options.setup} hint={T.options.setupHint} onClick={() => setStep('setup')} />
           </div>
         </Screen>
       );
@@ -158,6 +159,7 @@ export default function OnboardingPage() {
           <Button size="lg" block once className="mt-8" disabled={!current} onClick={() => void finish()}>
             {T.finish}
           </Button>
+          {!current && <p className="meta mt-2 text-center">{T.pickFirst}</p>}
         </Screen>
       );
   }

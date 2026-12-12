@@ -201,6 +201,25 @@ export class IngredientCatalog {
     return best && !tie ? this.byId.get(best.id) : undefined;
   }
 
+  /** Search fallback for typos ("zwibel"): every name or synonym within 1 edit (2 from 7 letters). */
+  private typoHits(q: string): { i: Ingredient; s: number }[] {
+    if (q.length < 4) return [];
+    const max = q.length >= 7 ? 2 : 1;
+    const hits = new Map<string, number>();
+    for (const [id, list] of this.candidates) {
+      for (const c of list) {
+        // the whole name counts more than one word of a longer name ("zwibel" → Zwiebel before Rote Zwiebel)
+        const words = c.loose.split(' ');
+        for (const [w, bonus] of [[c.loose, 10], ...words.map((x) => [x, 0] as const)] as const) {
+          if (Math.abs(w.length - q.length) > max) continue;
+          const d = editDistance(q, w, max);
+          if (d <= max) hits.set(id, Math.max(hits.get(id) ?? 0, 10 + bonus - d));
+        }
+      }
+    }
+    return [...hits].map(([id, s]) => ({ i: this.byId.get(id)!, s })).filter((x) => !!x.i);
+  }
+
   /** Autocomplete over names + synonyms (umlaut-tolerant, word-start aware, multi-word queries). */
   search(query: string, limit = 10): Ingredient[] {
     const q = foldText(query);
@@ -232,6 +251,7 @@ export class IngredientCatalog {
       });
       if (best) scored.push({ i, s: best });
     }
+    if (scored.length === 0) scored.push(...this.typoHits(ql));
     return scored
       .sort((a, b) => b.s - a.s || a.i.name.localeCompare(b.i.name, 'de'))
       .slice(0, limit)

@@ -233,13 +233,14 @@ function Cooking({ recipe }: { recipe: Recipe }) {
             <p className="text-[1.6rem] leading-snug font-semibold">
               <StepText text={text} matches={matches} />
             </p>
+            {step === 0 && total > 1 && <p className="meta mt-3">{t.cook.swipeHint}</p>}
             {matches.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2">
                 {matches.map((m, i) => {
                   const running = timerFor(m);
                   return (
-                    <Button key={i} variant="secondary" icon={TimerIcon} disabled={!!running} aria-label={fmt(t.cook.timerStart, { text: m.text })} onClick={() => start(m)}>
-                      {running ? formatClock(remainingMs(running, now)) : m.text}
+                    <Button key={i} variant={running ? 'secondary' : 'primary'} icon={TimerIcon} disabled={!!running} aria-label={fmt(t.cook.timerStart, { text: m.text })} onClick={() => start(m)}>
+                      {running ? formatClock(remainingMs(running, now)) : fmt(t.cook.timerStart, { text: m.text })}
                     </Button>
                   );
                 })}

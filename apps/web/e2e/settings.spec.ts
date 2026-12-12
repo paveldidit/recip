@@ -39,14 +39,14 @@ for (const granted of [false, true]) {
       });
     }, granted);
     await page.goto('./#/settings/storage');
-    await expect(page.getByText('Der Browser darf die Daten bei Platzmangel löschen.')).toBeVisible();
+    await expect(page.getByText('Wird der Speicher auf dem Handy sehr knapp', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Dauerhaft speichern' }).click();
     if (granted) {
       await expect(page.getByText('Der Browser löscht die Daten jetzt nicht mehr von selbst.', { exact: false })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Dauerhaft speichern' })).toHaveCount(0);
     } else {
       await expect(page.getByText('Der Browser hat das abgelehnt.', { exact: false })).toBeVisible();
-      await expect(page.getByText('Der Browser darf die Daten bei Platzmangel löschen.')).toHaveCount(0);
+      await expect(page.getByText('Wird der Speicher auf dem Handy sehr knapp', { exact: false })).toHaveCount(0);
     }
   });
 }
@@ -65,4 +65,22 @@ test('developer page shows the structure of pasted page source, without its text
   await expect(report).toHaveValue(/recipeIngredient: array\(1\) of text/);
   await expect(report).not.toHaveValue(/Erfundene|Wasser/);
   await expect(page.getByRole('button', { name: 'Teilen oder kopieren' })).toBeVisible();
+});
+
+test('settings explain the home screen; without sync "Mehr" reminds of a backup until one is made (U40)', async ({ page }) => {
+  await page.goto('./#/settings');
+  await expect(page.getByRole('heading', { name: 'reciP auf den Home-Bildschirm legen' })).toBeVisible();
+
+  await page.goto('./#/more');
+  await expect(page.getByText('reciP läuft ohne Sync.', { exact: false })).toHaveCount(0); // no recipes yet
+  await createRecipe(page, { title: 'Sicherungssuppe', ingredients: '1 Zwiebel', steps: 'Kochen.' });
+  await page.goto('./#/more');
+  await expect(page.getByText('Noch keine Sicherung.')).toBeVisible();
+  await page.getByRole('link', { name: 'Jetzt sichern' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Daten exportieren' }).click();
+  await download;
+  await page.goto('./#/more');
+  await expect(page.getByRole('heading', { name: 'Mehr' })).toBeVisible();
+  await expect(page.getByText('Noch keine Sicherung.')).toHaveCount(0);
 });
