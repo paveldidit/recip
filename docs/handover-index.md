@@ -18,8 +18,11 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 - Feedback-Runde 1: Kochmodus, Katalog (Mus, Pasten), „Menge geraten“, Titel im Screenshot-Import,
   Zuschnitt, Kamera-Knopf, Startseite mit direkten Knöpfen, Menüleiste bei offener Tastatur,
   Balkenfarbe (PR #10, #11).
-- Sobald PR #12 gemergt ist: U11–U19, U21–U28, U30–U33 (Reste-Seite, Import, Zutaten, Editor,
-  Layout für große Schrift, Sync-Fehlerblatt, untere Leiste mit Wörtern, „du“ in allen Texten).
+- U11–U19, U21–U28, U30–U33 (Reste-Seite, Import, Zutaten, Editor, Layout für große Schrift,
+  Sync-Fehlerblatt, untere Leiste mit Wörtern, „du“ in allen Texten) (PR #12).
+- Rückmeldungen aus dem Sammel-Chat vom 12.12.2026: Startseite ohne die Kacheln „Überrasch mich“ und
+  „Was muss weg?“, gleiche Knöpfe „Rezept erstellen“ (Stift) und „Rezept importieren“ (Plus), Löschen im
+  Auswahlmodus, Zähler der Import-Warteschlange nur während des Imports (PR #17, Nr. 120–122).
 
 ## Was offen ist
 
@@ -41,13 +44,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
    bleibt die Leiste hell (Nr. 94).
 4. **`README.md` und `SETUP.md`:** Anrede („du“) noch nicht geprüft.
 5. **Aufräumen:** `handover-2026-12.md` überarbeiten, beantwortete Entscheidungen markieren.
-6. **Rückmeldungen aus dem Sammel-Chat (12.12.2026):** umgesetzt auf dem Branch
-   `claude/feedback-home-import-1797063823`, als PR offen, noch nicht in `main`: Import-Zähler (Nr. 122),
-   Löschen im Auswahlmodus (Nr. 121), Startseite ohne Kacheln und mit gleichen Knöpfen „Rezept erstellen“ /
-   „Rezept importieren“ (Nr. 120). Wenn der PR gemergt ist, diesen Punkt entfernen und die neuen Punkte
-   unten in die Prüfliste fürs Handy übernehmen.
-
-7. **KptnCook-Import (Paket A, Branch `claude/kptncook-import-1797065299`, noch nicht in `main`):**
+6. **KptnCook-Import (Paket A, Branch `claude/kptncook-import-1797065299`, noch nicht in `main`):**
    Texterkennung repariert mehr Lesefehler (Nr. 130). Einzelne KptnCook-Links gehen an den Import-Dienst,
    der auch eingebettete Seitendaten liest (Nr. 131, 132). Regeln in Nr. 133. Neues Prüfwerkzeug unter
    Einstellungen → Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). **Offen:** Der echte Aufbau
@@ -91,6 +88,16 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   falsch gelesen oder zugeordnet werden. Keine Fotos ins Repository legen.
 - [ ] 13. „Dauerhaft speichern“ in Chrome und Safari: Was antwortet der Browser? (U28)
 
+**Startseite und Warteschlange (PR #17)**
+
+- [ ] 14. Startseite: Oben rechts stehen Ansicht, Stift („Rezept erstellen“) und Plus („Rezept importieren“),
+  die beiden letzten in derselben Farbe. Die Kacheln „Überrasch mich“ und „Was muss weg?“ sind weg. (Nr. 120)
+- [ ] 15. Auswahlmodus: Zwei Rezepte auswählen, auf den roten Mülleimer tippen. Kommt die Rückfrage, endet
+  danach die Auswahl, und holt „Rückgängig“ beide zurück? Passt die Leiste in eine Zeile, auch mit großer
+  Systemschrift? (Nr. 121)
+- [ ] 16. Mehrere Links importieren: Während des Imports steht „x von y fertig“, danach das Ergebnis
+  („2 importiert · 1 zu prüfen“) mit „Zum Posteingang“. Ein einzelner Link zeigt keinen Zähler. (Nr. 122)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
@@ -108,5 +115,5 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 Diese Branches sind erledigt und können auf GitHub gelöscht werden: `ccr-feca6903-3f734v`,
 `claude/docs-cleanup-1796789035`, `claude/focused-clarke-m5lqs9`, `claude/relaxed-sagan-c6rg09`,
 `claude/secrets-overview-1796789213`, `claude/setup-cloudflare-token-179678794730175`,
-`claude/worker-deploy-retry-179678860027685`. Nach dem Merge von PR #12 kommt
-`claude/usability-u11-u31-179684744431113` dazu.
+`claude/worker-deploy-retry-179678860027685`, `claude/usability-u11-u31-179684744431113` (PR #12),
+`claude/feedback-home-import-1797063823` (PR #17).
