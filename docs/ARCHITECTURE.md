@@ -63,7 +63,7 @@ Alle Typen: `packages/shared/src/models/`. Jeder synchronisierte Datensatz erwei
 
 | Sammlung | Datei im Daten-Repo | Inhalt / ID |
 |---|---|---|
-| `recipes` | `data/recipes.json` | `Recipe` (Zutaten als `RecipeIngredient[]` mit `raw`, `ingredientId`, Menge, Einheit …; `inbox: true` = im Import-Posteingang) |
+| `recipes` | `data/recipes.json` | `Recipe` (Zutaten als `RecipeIngredient[]` mit `raw`, `ingredientId`, Menge, Einheit …; Schritte als `string[]`, Fotos dazu in `stepImages`; `inbox: true` = im Import-Posteingang) |
 | `shopping` | `data/shopping.json` | `ShoppingItem`, ein Datensatz pro hinzugefügtem Eintrag |
 | `favorites` | `data/favorites.json` | `Favorite`, ID = Rezept-ID |
 | `ratings` | `data/ratings.json` | `Rating`, ID = `rezeptId:profilId` |
@@ -77,6 +77,12 @@ Alle Typen: `packages/shared/src/models/`. Jeder synchronisierte Datensatz erwei
 
 Bilder: `images/<rezeptId>-<hash>.webp` (max. 1200 px) und `images/<rezeptId>-<hash>-thumb.webp`
 (ca. 400 px). Bilddateien sind unveränderlich – ein neues Bild bekommt einen neuen Namen, das alte wird gelöscht.
+Fotos einzelner Schritte liegen genauso im Ordner `images/` und stehen im Rezept unter `stepImages`
+(`{ step, key, image, imageThumb }`, ein Foto pro Schritt). `step` ist der Index in `steps`, `key` ein
+kurzer Fingerabdruck des Schritt-Texts. Gelesen wird nur über `resolveStepImages()`; der Editor verschiebt die
+Fotos mit, wenn Schritte umsortiert, eingefügt oder gelöscht werden (`packages/shared/src/domain/recipes/step-images.ts`,
+`DECISIONS.md` Nr. 140–145). Schrittfotos werden nicht nach jedem Sync vorab geladen, sondern erst im Kochmodus
+oder in der Rezeptansicht (außer mit „Alle Bilder offline“).
 
 **Zutatenkatalog:** Basis-Katalog im Code (`packages/shared/data/ingredients.base.json`, de + en Synonyme, Dichten für Cup-Umrechnung) + eigene Ergänzungen (`ingredientsCustom`, gewinnen). `IngredientCatalog` vereint beides.
 
@@ -99,7 +105,11 @@ Jeder Import-Weg (Link, Massen-Import, Screenshot/OCR, manuell, Datei, KI) erzeu
 `ImportedRecipe` und läuft durch dieselbe Pipeline (`draftFromImported` in
 `packages/shared/src/domain/recipes/pipeline.ts`):
 
-Parser → metrische Umrechnung → Katalog-Zuordnung → Klassifizierung (Ernährung, Küche, warm/kalt, Mahlzeit) → Bild → Speichern im Posteingang (`inbox: true`) → Prüfen (`/recipes/:id/edit?review=1`).
+Parser → metrische Umrechnung → Katalog-Zuordnung → Klassifizierung (Ernährung, Küche, warm/kalt, Mahlzeit) → Bild und Schrittfotos → Speichern im Posteingang (`inbox: true`) → Prüfen (`/recipes/:id/edit?review=1`).
+
+Schrittfotos kommen beim Link-Import als `ImportedRecipe.stepImages` (`{ step, url }`) vom Worker, beim
+Screenshot-Import werden sie auf dem Gerät in den Screenshots gesucht und ausgeschnitten
+(`services/screenshot-photos.ts`, `services/import-lib/photo-regions.ts`).
 
 Der Worker probiert die Extraktoren in Registry-Reihenfolge: spezifische (z. B. KptnCook) → JSON-LD → Microdata → Heuristik.
 

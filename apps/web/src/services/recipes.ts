@@ -2,6 +2,7 @@ import {
   deriveDietInfo,
   draftIssues,
   isExpiredTombstone,
+  recipeImageNames,
   TOMBSTONE_TTL_DAYS,
   uuid,
   type CollectionEntry,
@@ -238,7 +239,7 @@ export async function purgeRecipe(id: string): Promise<void> {
   const r = await repos.recipes.getRaw(id);
   if (!r?.deleted) return;
   await repos.recipes.patchDeleted(id, { purged: true } as Partial<Recipe>);
-  await images().discardImages([r.image, r.imageThumb]);
+  await images().discardImages(recipeImageNames(r));
 }
 
 /** Deleted recipes whose 30 days are (almost) over lose their images before the record vanishes. Run at start-up. */

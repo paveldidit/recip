@@ -7,13 +7,21 @@ import { useEffect, useState } from 'react';
 export type ImageResolver = (name: string) => Promise<Blob | undefined>;
 
 let resolver: ImageResolver = async () => undefined;
+/** Looks only in the local cache, never downloads. */
+let localResolver: ImageResolver = async () => undefined;
 const urlCache = new Map<string, string>();
 const listeners = new Set<() => void>();
 
 /** Called by the image layer at start-up. */
-export function setImageResolver(r: ImageResolver) {
+export function setImageResolver(r: ImageResolver, local?: ImageResolver) {
   resolver = r;
+  if (local) localResolver = local;
   listeners.forEach((l) => l());
+}
+
+/** Loads images into the local cache ahead of time (e.g. the next step's photo while cooking). */
+export function prefetchImages(names: (string | undefined)[]): void {
+  for (const n of names) if (n && !urlCache.has(n)) void resolver(n).catch(() => undefined);
 }
 
 /** Invalidate after a download finished so hooks retry. */
@@ -22,8 +30,12 @@ export function notifyImageAvailable(name: string) {
   listeners.forEach((l) => l());
 }
 
-/** Object URL for a stored image file name (undefined while loading / not available). */
-export function useImageUrl(name: string | undefined): string | undefined {
+/**
+ * Object URL for a stored image file name (undefined while loading / not available).
+ * With `localOnly` the image is only taken from the local cache (no download, no mobile data).
+ */
+export function useImageUrl(name: string | undefined, opts: { localOnly?: boolean } = {}): string | undefined {
+  const localOnly = !!opts.localOnly;
   const [url, setUrl] = useState<string | undefined>(() => (name ? urlCache.get(name) : undefined));
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -44,7 +56,7 @@ export function useImageUrl(name: string | undefined): string | undefined {
       setUrl(cached);
       return;
     }
-    void resolver(name).then((blob) => {
+    void (localOnly ? localResolver : resolver)(name).then((blob) => {
       if (cancelled || !blob) return;
       const u = URL.createObjectURL(blob);
       urlCache.set(name, u);
@@ -53,7 +65,7 @@ export function useImageUrl(name: string | undefined): string | undefined {
     return () => {
       cancelled = true;
     };
-  }, [name, tick]);
+  }, [name, tick, localOnly]);
   return url;
 }
 

@@ -10,6 +10,17 @@ export interface ImportedIngredientLine {
   amountUncertain?: boolean;
 }
 
+/**
+ * Photo of a cooking step as delivered by an import source (decision 141).
+ * `step` is the index into `ImportedRecipe.steps` as delivered (empty steps that the pipeline
+ * drops later are accounted for by `importedStepImages()`). `url` is an absolute http(s) URL
+ * that the public recipe page itself shows; the app loads it through the worker (GET /image).
+ */
+export interface ImportedStepImage {
+  step: number;
+  url: string;
+}
+
 export interface ImportedRecipe {
   title: string;
   description?: string;
@@ -27,6 +38,8 @@ export interface ImportedRecipe {
   totalTimeMin?: number;
   ingredients: ImportedIngredientLine[];
   steps: string[];
+  /** Optional photos of single steps, at most one per step. Sources without step photos leave it out. */
+  stepImages?: ImportedStepImage[];
   /** Hints from the source, e.g. recipeCuisine, recipeCategory, keywords. */
   cuisineHints?: string[];
   categoryHints?: string[];

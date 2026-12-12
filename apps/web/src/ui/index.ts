@@ -13,3 +13,4 @@ export * from './RecipeImage';
 export * from './Toast';
 export * from './icons';
 export * from './cx';
+export * from './StepPhoto';

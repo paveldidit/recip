@@ -1,4 +1,4 @@
-import type { RecipeExtractor, ImportedRecipe, ImportedIngredientLine } from '@recip/shared';
+import type { RecipeExtractor, ImportedRecipe, ImportedIngredientLine, ImportedStepImage } from '@recip/shared';
 import { compact, finishRecipe, metaContent, parseHtml } from '../lib/html';
 import { absoluteUrl, cleanLines, cleanText, parseDuration, parseYield, toList } from '../lib/text';
 
@@ -58,17 +58,34 @@ function imageFrom(value: unknown, base: URL): string | undefined {
   return undefined;
 }
 
-/** recipeInstructions: string | HowToStep | HowToSection | arrays thereof → flat list of steps. */
-export function stepsFrom(value: unknown, depth = 0): string[] {
+export interface ExtractedStep {
+  text: string;
+  /** Absolute URL of the step photo (`HowToStep.image`), if the page has one. */
+  image?: string;
+}
+
+/**
+ * recipeInstructions: string | HowToStep | HowToSection | arrays thereof → flat list of steps,
+ * each with the photo of its HowToStep (`image`: URL, ImageObject or array).
+ * Sections (HowToSection.itemListElement) are flattened; a photo of a whole section is not used.
+ */
+export function stepsWithImagesFrom(value: unknown, base: URL, depth = 0): ExtractedStep[] {
   if (depth > 5 || value == null) return [];
-  if (typeof value === 'string') return cleanLines(value);
-  if (Array.isArray(value)) return value.flatMap((v) => stepsFrom(v, depth + 1));
+  if (typeof value === 'string') return cleanLines(value).map((text) => ({ text }));
+  if (Array.isArray(value)) return value.flatMap((v) => stepsWithImagesFrom(v, base, depth + 1));
   if (isObj(value)) {
-    if (Array.isArray(value['itemListElement'])) return stepsFrom(value['itemListElement'], depth + 1);
+    if (Array.isArray(value['itemListElement'])) return stepsWithImagesFrom(value['itemListElement'], base, depth + 1);
     const text = cleanText(value['text'] ?? value['description'] ?? value['name']);
-    return text ? [text] : [];
+    if (!text) return [];
+    const image = imageFrom(value['image'], base);
+    return [image && /^https?:/i.test(image) ? { text, image } : { text }];
   }
   return [];
+}
+
+/** Step photos in the import contract (index into `steps`). */
+export function stepImagesOf(steps: ExtractedStep[]): ImportedStepImage[] {
+  return steps.flatMap((s, step) => (s.image ? [{ step, url: s.image }] : []));
 }
 
 function ingredientsFrom(value: unknown): ImportedIngredientLine[] {
@@ -82,7 +99,8 @@ function ingredientsFrom(value: unknown): ImportedIngredientLine[] {
 export function recipeFromJsonLdNode(node: Json, root: ReturnType<typeof parseHtml>, url: URL, extractor: string): ImportedRecipe | null {
   const title = cleanText(node['name'] ?? node['headline']);
   const ingredients = ingredientsFrom(node['recipeIngredient'] ?? node['ingredients']);
-  const steps = stepsFrom(node['recipeInstructions']);
+  const extracted = stepsWithImagesFrom(node['recipeInstructions'], url);
+  const steps = extracted.map((s) => s.text);
   if (!title && !ingredients.length) return null;
 
   const prep = parseDuration(node['prepTime']);
@@ -101,6 +119,7 @@ export function recipeFromJsonLdNode(node: Json, root: ReturnType<typeof parseHt
       totalTimeMin: total,
       ingredients,
       steps,
+      stepImages: stepImagesOf(extracted),
       cuisineHints: toList(node['recipeCuisine']),
       categoryHints: toList(node['recipeCategory']),
       keywords: toList(node['keywords']),

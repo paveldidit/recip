@@ -27,6 +27,11 @@ Einen eigenen Extraktor brauchst du nur, wenn eine Seite die Daten anders einbet
    Das Ergebnis ist ein `ImportedRecipe` (`packages/shared/src/models/imported-recipe.ts`):
    Titel, Zutatenzeilen (roh, unverändert), Schritte, Portionen, Zeiten, Bild-URL, `sourceUrl`, `sourceName`, Hinweise zu Küche/Kategorie.
    Zutaten **nicht** selbst zerlegen – das macht die App-Pipeline.
+   Optional: Fotos einzelner Schritte als `stepImages: [{ step, url }]` (`step` = Index in `steps`,
+   `url` = absolute http(s)-Adresse eines Bildes, das die öffentliche Seite selbst zeigt; höchstens ein
+   Foto pro Schritt). Die App lädt sie über `GET /image` und legt sie wie das Titelbild im Daten-Repo ab
+   (`DECISIONS.md` Nr. 141). Der JSON-LD-Extraktor liest sie aus `HowToStep.image`
+   (`stepsWithImagesFrom`, `stepImagesOf` in `apps/worker/src/extractors/jsonld.ts`).
 
 2. **Registrieren:** in `apps/worker/src/extractors/index.ts` den Extraktor zur Registry hinzufügen.
 3. **Quellname:** ggf. den Host in der `sourceName`-Zuordnung ergänzen.

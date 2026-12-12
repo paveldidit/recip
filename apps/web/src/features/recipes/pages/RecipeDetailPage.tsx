@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Clock, ExternalLink, FolderPlus, Leaf, MoreHorizontal, Pencil, Share2, ShoppingBasket, Star, Trash2, UtensilsCrossed, ChefHat, Sparkles } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { normalizeTags } from '@recip/shared';
+import { normalizeTags, resolveStepImages } from '@recip/shared';
 import { fmt, formatMinutes, plural, t } from '../../../i18n';
 import { useCollections, useRecipeCollectionIds } from '../../../services/collections';
 import { deleteRecipe, restoreRecipe, setFavorite, useRecipeView } from '../../../services/recipes';
@@ -10,7 +10,7 @@ import { setLocal, useLocalSetting } from '../../../services/settings';
 import { formatRecipeShareText, shareText } from '../../../services/share';
 import { useCuisines } from '../../../services/settings';
 import { useWakeLock, wakeLockSupported } from '../../../services/wake-lock';
-import { Badge, Button, CheckCircle, ConfirmDialog, EmptyState, IconButton, Page, RecipeImage, Section, Sheet, Stepper, Toggle, cx, toast } from '../../../ui';
+import { Badge, Button, CheckCircle, ConfirmDialog, EmptyState, IconButton, Page, RecipeImage, Section, Sheet, StepPhoto, Stepper, Toggle, cx, toast } from '../../../ui';
 import { BottomBar } from '../../../ui/BottomBar';
 import { StatTile } from '../../../ui/Tiles';
 import { RecipeCollectionsSheet } from '../../collections/CollectionSheets';
@@ -60,6 +60,7 @@ export default function RecipeDetailPage() {
   const time = recipe.totalTimeMin ?? recipe.prepTimeMin;
   const cuisine = cuisines?.find((c) => c.id === recipe.cuisine)?.label;
   const groups = groupIngredients(recipe.ingredients);
+  const stepPhotos = resolveStepImages(recipe.steps, recipe.stepImages);
   const back = () => ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0 ? navigate(-1) : navigate('/');
   const myCollections = (collections ?? []).filter((c) => collectionIds.includes(c.id));
 
@@ -180,10 +181,13 @@ export default function RecipeDetailPage() {
                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent-strong" aria-hidden>
                   {i + 1}
                 </span>
-                <p className="min-w-0 flex-1 leading-relaxed">
-                  <span className="sr-only">{fmt('{n}.', { n: i + 1 })} </span>
-                  {displayStep(s, recipe.language)}
-                </p>
+                <div className="min-w-0 flex-1">
+                  <p className="leading-relaxed">
+                    <span className="sr-only">{fmt('{n}.', { n: i + 1 })} </span>
+                    {displayStep(s, recipe.language)}
+                  </p>
+                  {stepPhotos[i] && <StepPhoto photo={stepPhotos[i]} lazy className="mt-2 aspect-[4/3] w-full max-w-sm rounded-image" />}
+                </div>
               </li>
             ))}
           </ol>

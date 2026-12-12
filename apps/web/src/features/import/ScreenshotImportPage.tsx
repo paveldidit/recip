@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, ScanText, Sparkles, TriangleAlert, X } from 'lucide-react';
-import type { ImportedRecipe } from '@recip/shared';
+import { realignSteps, type ImportedRecipe } from '@recip/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../i18n';
 import { AI_ISSUE, ai, aiErrorCode, useAiCapability } from '../../services/ai';
@@ -8,6 +8,9 @@ import { assembleRecipe, recognizeScreenshots, saveScreenshotRecipe } from '../.
 import { reorder } from '../../services/import-lib/grouping';
 import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
 import type { OcrProgress } from '../../services/ocr';
+import { assignPhotosToSteps } from '../../services/import-lib/photo-regions';
+import { findScreenshotPhotos, type ScreenshotPhoto } from '../../services/screenshot-photos';
+import { Select } from '../../ui/Select';
 import { Badge, Button, Chip, IconButton, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
@@ -29,6 +32,16 @@ const kindStyle: Record<LineKind, string> = {
 
 let seq = 0;
 
+/** One step per line, as `create` reads the steps field. */
+const splitSteps = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean);
+
+/** A photo found inside the screenshots and the step it belongs to (index into `splitSteps`). */
+interface FoundPhoto extends ScreenshotPhoto {
+  id: string;
+  url: string;
+  step?: number;
+}
+
 export default function ScreenshotImportPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>('pick');
@@ -47,6 +60,11 @@ export default function ScreenshotImportPage() {
   const [guessedLines, setGuessedLines] = useState<string[]>([]);
   const [stepsText, setStepsText] = useState('');
   const [photo, setPhoto] = useState<Blob>();
+  const [found, setFound] = useState<FoundPhoto[]>([]);
+  /** True when the photos were matched to the steps automatically (their number fitted). */
+  const [foundAuto, setFoundAuto] = useState(false);
+  /** The steps `found[].step` points into; kept in line while the steps are edited. */
+  const foundSteps = useRef<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string>();
   const [aiRecipe, setAiRecipe] = useState<ImportedRecipe>();
@@ -107,7 +125,35 @@ export default function ScreenshotImportPage() {
     setUnsureTitle(asm.titleUncertain && asm.title ? asm.title : undefined);
     setIngredientsText(asm.ingredients.join('\n'));
     setGuessedLines(asm.uncertainIngredients);
-    setStepsText(asm.steps.join('\n'));
+    updateSteps(asm.steps.join('\n'));
+  }
+
+  /** Steps changed: photos stay with their steps (decision 140). */
+  function updateSteps(text: string) {
+    setStepsText(text);
+    const next = splitSteps(text);
+    const map = realignSteps(foundSteps.current, next);
+    foundSteps.current = next;
+    setFound((prev) => prev.map((p) => ({ ...p, step: p.step === undefined ? undefined : map[p.step] })));
+  }
+
+  /** Takes over the photos found in the screenshots and matches them to `steps` when their number fits. */
+  function takePhotos(photos: ScreenshotPhoto[], steps: string[]) {
+    const target = assignPhotosToSteps(photos.length, steps.length);
+    foundSteps.current = steps;
+    setFoundAuto(target.some((x) => x !== undefined));
+    setFound(
+      photos.map((p, i) => {
+        const url = URL.createObjectURL(p.blob);
+        urls.current.push(url);
+        return { ...p, id: `p${++seq}`, url, ...(target[i] !== undefined ? { step: target[i] } : {}) };
+      }),
+    );
+  }
+
+  function setPhotoStep(id: string, step: number | undefined) {
+    // one photo per step: a photo that had this step loses it
+    setFound((prev) => prev.map((p) => (p.id === id ? { ...p, step } : step !== undefined && p.step === step ? { ...p, step: undefined } : p)));
   }
 
   async function recognize() {
@@ -116,7 +162,8 @@ export default function ScreenshotImportPage() {
     setProgress(undefined);
     abort.current = new AbortController();
     try {
-      const result = await recognizeScreenshots(images.map((i) => i.file), setProgress, abort.current.signal);
+      const blobs = images.map((i) => i.file);
+      const [result, photos] = await Promise.all([recognizeScreenshots(blobs, setProgress, abort.current.signal), findScreenshotPhotos(blobs)]);
       if (result.lines.length === 0) {
         setError(t.import.screenshot.nothingRecognized);
         setStep('pick');
@@ -125,7 +172,10 @@ export default function ScreenshotImportPage() {
       setRecognizedServings(result.servings);
       setServings(result.servings ?? 2);
       setOpen(undefined);
+      foundSteps.current = [];
+      setFound([]);
       applyLines(result.lines);
+      takePhotos(photos, assembleRecipe(result.lines).steps);
       setStep('assign');
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setError(t.import.screenshot.ocrFailed);
@@ -137,7 +187,8 @@ export default function ScreenshotImportPage() {
     setError(undefined);
     setStep('ai');
     try {
-      const r = await ai.recipeFromImages(images.map((i) => i.file));
+      const blobs = images.map((i) => i.file);
+      const [r, photos] = await Promise.all([ai.recipeFromImages(blobs), findScreenshotPhotos(blobs)]);
       setAiRecipe(r);
       setLines([]);
       setTitle(r.title);
@@ -147,6 +198,7 @@ export default function ScreenshotImportPage() {
       setIngredientsText(r.ingredients.map((i) => i.text).join('\n'));
       setGuessedLines([]);
       setStepsText(r.steps.join('\n'));
+      takePhotos(photos, splitSteps(r.steps.join('\n')));
       setStep('assign');
     } catch (e) {
       setError(t.ai.errors[aiErrorCode(e)] ?? t.ai.errors.failed);
@@ -161,7 +213,7 @@ export default function ScreenshotImportPage() {
 
   async function create() {
     const ingredients = ingredientsText.split('\n').map((l) => l.trim()).filter(Boolean);
-    const steps = stepsText.split('\n').map((l) => l.trim()).filter(Boolean);
+    const steps = splitSteps(stepsText);
     if (!title.trim()) return setFormError(t.import.screenshot.needTitle);
     if (ingredients.length === 0 && steps.length === 0) return setFormError(t.import.screenshot.needContent);
     setFormError(undefined);
@@ -176,6 +228,7 @@ export default function ScreenshotImportPage() {
         steps,
         ...(image ? { image } : {}),
         ...(aiRecipe ? { base: aiRecipe, extraIssues: [AI_ISSUE] } : {}),
+        stepImages: found.flatMap((p) => (p.step !== undefined && p.step < steps.length ? [{ step: p.step, blob: p.blob }] : [])),
       });
       navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
     } catch {
@@ -349,9 +402,39 @@ export default function ScreenshotImportPage() {
 
           <section className="space-y-4">
             <TextArea label={t.import.screenshot.ingredientsLabel} hint={t.import.screenshot.ingredientsHint} rows={7} value={ingredientsText} onChange={(e) => setIngredientsText(e.target.value)} />
-            <TextArea label={t.import.screenshot.stepsLabel} hint={t.import.screenshot.stepsHint} rows={9} value={stepsText} onChange={(e) => setStepsText(e.target.value)} />
+            <TextArea label={t.import.screenshot.stepsLabel} hint={t.import.screenshot.stepsHint} rows={9} value={stepsText} onChange={(e) => updateSteps(e.target.value)} />
             <p className="meta">{t.import.screenshot.textsChanged}</p>
           </section>
+
+          {found.length > 0 && (
+            <section aria-labelledby="step-photos-title">
+              <h2 id="step-photos-title" className="section-title">
+                {t.import.screenshot.photosTitle}
+              </h2>
+              <p className="meta mb-3">{foundAuto ? t.import.screenshot.photosAuto : t.import.screenshot.photosManual}</p>
+              <ul className="space-y-3">
+                {found.map((p, i) => (
+                  <li key={p.id} className="flex items-center gap-3">
+                    <img src={p.url} alt="" className="aspect-[4/3] w-28 shrink-0 rounded-control bg-surface object-cover" />
+                    <div className="min-w-0 flex-1">
+                      <Select
+                        aria-label={fmt(t.import.screenshot.photoStep, { n: i + 1 })}
+                        value={p.step === undefined ? '' : String(p.step)}
+                        onChange={(e) => setPhotoStep(p.id, e.target.value === '' ? undefined : Number(e.target.value))}
+                      >
+                        <option value="">{t.import.screenshot.photoUnused}</option>
+                        {splitSteps(stepsText).map((text, j) => (
+                          <option key={j} value={j}>
+                            {fmt(t.import.screenshot.photoStepOption, { n: j + 1, text: text.length > 32 ? `${text.slice(0, 30).trimEnd()}…` : text })}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <CropTool ref={crop} images={images} value={photo} onChange={setPhoto} />
 

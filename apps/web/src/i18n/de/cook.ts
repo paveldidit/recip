@@ -6,6 +6,8 @@ export const cook = {
   close: 'Kochmodus beenden',
   ingredientsForStep: 'Dafür brauchst du',
   noSteps: 'Dieses Rezept hat keine Schritte.',
+  photoEnlarge: 'Foto ganz zeigen',
+  photoShrink: 'Foto verkleinern',
   timers: 'Timer',
   timerStart: 'Timer {text} starten',
   timerPause: 'Pausieren',
