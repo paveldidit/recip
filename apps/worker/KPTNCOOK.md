@@ -47,6 +47,7 @@ Final page `app.kptncook.com/<lang>/recipes/<slug>/<uid>`, server-rendered with 
 So the JSON-LD path of `kptncook.ts` imports it, including step photos (`stepImages`). The invented fixture
 `test/fixtures/kptncook-jsonld.html` has the same shape. The embedded-data path is not used for KptnCook.
 
-**Open:** whether the share page lists all steps or only a preview (3 steps in the checked recipe). To be
-compared once with the app. If it is only a preview, options: mark such imports for review, or keep
-offering the screenshot import for the missing steps.
+**Result (checked by the users against the app, 2026-12-12):** the share page lists only the first steps; the
+rest is only in the app. `kptncook.ts` therefore adds the warning `partial-steps`; the app turns it into the
+recipe issue `steps-incomplete` ("Schritte unvollständig"), and the users add the remaining steps in the
+editor (DECISIONS Nr. 136). Not done: appending steps from screenshots to an existing recipe.

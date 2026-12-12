@@ -7,6 +7,13 @@ import { microdataExtractor } from './microdata';
 const complete = (r: ImportedRecipe | null | undefined): r is ImportedRecipe => !!r && r.ingredients.length > 0 && r.steps.length > 0;
 
 /**
+ * Shared pages show only the first steps, the rest is in the app (checked by the users, DECISIONS Nr. 136).
+ * The import keeps what the page has and says so, the app marks the recipe for completion.
+ */
+export const PARTIAL_STEPS = 'partial-steps';
+const partial = (r: ImportedRecipe): ImportedRecipe => ({ ...r, warnings: [...new Set([...(r.warnings ?? []), PARTIAL_STEPS])] });
+
+/**
  * KptnCook: only the page a share link publicly delivers is read, once, when a person imports it
  * (no login, no app API, no crawling). Order of attempts:
  * 1. schema.org data (JSON-LD, Microdata),
@@ -22,9 +29,9 @@ export const kptncookExtractor: RecipeExtractor = {
   matches: (url) => /(^|\.)kptncook\.com$/i.test(url.hostname),
   async extract(html, url) {
     const schema = extractFromJsonLd(html, url, 'kptncook') ?? (await microdataExtractor.extract(html, url));
-    if (complete(schema)) return { ...schema, extractor: 'kptncook' };
+    if (complete(schema)) return partial({ ...schema, extractor: 'kptncook' });
     const embedded = recipeFromEmbeddedData(html, url, 'kptncook');
-    if (complete(embedded)) return embedded;
+    if (complete(embedded)) return partial(embedded);
     throw new ImportError('unsupported-source', 'KptnCook share pages do not contain the full recipe. Use the screenshot import.', 'screenshot');
   },
 };

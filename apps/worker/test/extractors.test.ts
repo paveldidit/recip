@@ -178,6 +178,8 @@ describe('KptnCook', () => {
     expect(r.imageUrl).toBe('https://images.example.org/cover.jpg');
     expect(r.ingredients.map((i) => i.text)).toEqual(['250 g Süßkartoffel', '100 g rote Linsen', '1 Zwiebel', '½ Gurke', '2 EL Olivenöl', 'Salz']);
     expect(r.steps).toHaveLength(3);
+    // the share page shows only the first steps (Nr. 136)
+    expect(r.warnings).toContain('partial-steps');
     expect(r.stepImages).toEqual([
       { step: 0, url: 'https://images.example.org/step-1.jpg' },
       { step: 1, url: 'https://images.example.org/step-2.jpg' },

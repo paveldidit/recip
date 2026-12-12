@@ -304,6 +304,13 @@ describe('importUrl with a KptnCook link (single import only)', () => {
     expect(r.kind).toBe('saved');
   });
 
+  it('marks the recipe when the page shows only the first steps', async () => {
+    importFromUrl.mockResolvedValueOnce({ ok: true, recipe: recipe('Ofenbowl', { warnings: ['partial-steps'] }) });
+    const r = await importUrl('https://mobile.kptncook.com/r/invented-3');
+    expect(r.kind === 'saved' && r.recipe.issues).toContain('steps-incomplete');
+    expect(r.kind === 'saved' && r.recipe.inbox).toBe(true);
+  });
+
   it('offers the screenshot import when the page is only a teaser', async () => {
     importFromUrl.mockResolvedValueOnce({ ok: false, error: 'unsupported-source', redirect: 'screenshot' });
     expect(await importUrl('https://mobile.kptncook.com/r/invented-2')).toEqual({ kind: 'redirect-screenshot' });

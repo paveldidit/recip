@@ -137,10 +137,47 @@ test('a single KptnCook link is tried once; a teaser page leads to the screensho
 
   await page.goto('./#/import/url');
   await page.getByLabel('Link zum Rezept').fill('https://mobile.kptncook.com/r/invented-1');
-  await expect(page.getByText('Bei KptnCook klappt der Link nur', { exact: false })).toBeVisible();
+  await expect(page.getByText('Über einen KptnCook-Link kommen Titel, Bild, Zutaten und die ersten Schritte', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Importieren', exact: true }).click();
   await expect(page.getByText('KptnCook-Rezept per Screenshot')).toBeVisible();
   expect(asked).toEqual(['https://mobile.kptncook.com/r/invented-1']);
   await page.getByRole('link', { name: 'Import über Fotos und Screenshots öffnen' }).click();
   await expect(page).toHaveURL(/import\/screenshot/);
+});
+
+test('a KptnCook link with only the first steps is imported and marked for completion', async ({ page }) => {
+  await page.route(`${WORKER}**`, async (route) => {
+    const url = new URL(route.request().url());
+    const body = (data: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
+    if (url.pathname === '/health') return body({ ok: true });
+    if (url.pathname === '/ai/capabilities') return body({ ok: true, capabilities: [] });
+    if (url.pathname === '/import') {
+      return body({
+        ok: true,
+        recipe: {
+          title: 'Erfundene Ofenbowl',
+          ingredients: [{ text: '250 g Süßkartoffel' }, { text: '1 Zwiebel' }],
+          steps: ['Ofen vorheizen.', 'Süßkartoffel würfeln.'],
+          sourceUrl: 'https://mobile.kptncook.com/r/invented-4',
+          sourceName: 'KptnCook',
+          extractor: 'kptncook',
+          warnings: ['partial-steps'],
+        },
+      });
+    }
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto('./#/settings/worker');
+  await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+  await page.getByLabel('Schlüssel').fill('test-key');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Import-Dienst gespeichert.')).toBeVisible();
+
+  await page.goto('./#/import/url');
+  await page.getByLabel('Link zum Rezept').fill('https://mobile.kptncook.com/r/invented-4');
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+  await expect(page).toHaveURL(/edit\?review=1/);
+  await expect(page.getByText('Die Quelle zeigt nur die ersten Schritte', { exact: false })).toBeVisible();
+  await page.goto('./#/import/inbox');
+  await expect(page.getByText('Schritte unvollständig')).toBeVisible();
 });
