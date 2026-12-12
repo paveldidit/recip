@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { initDevice } from '../data/device';
 import { db } from '../data/db';
 import { repos } from '../repositories';
-import { addNote, deleteRecipe, expireDeletedRecipes, getDeletedRecipes, purgeRecipe, restoreRecipe, saveRecipe, setFavorite } from './recipes';
+import { addNote, deleteRecipe, deleteRecipes, expireDeletedRecipes, getDeletedRecipes, purgeRecipe, restoreRecipe, restoreRecipes, saveRecipe, setFavorite } from './recipes';
 
 beforeAll(async () => {
   await initDevice();
@@ -44,5 +44,25 @@ describe('deleted recipes (U4)', () => {
     await db.collection('recipes').put({ ...tomb!, updatedAt: '2020-01-01T00:00:00.000Z' });
     expect(await expireDeletedRecipes()).toBeGreaterThanOrEqual(1);
     expect((await getDeletedRecipes()).map((d) => d.recipe.id)).not.toContain(b.id);
+  });
+
+  it('deletes several recipes at once and brings them back (multi-select)', async () => {
+    const a = await saveRecipe(draft('Auswahl A'));
+    const b = await saveRecipe(draft('Auswahl B'));
+    const keep = await saveRecipe(draft('Bleibt'));
+    await setFavorite(a.id, true);
+
+    await deleteRecipes([a.id, b.id]);
+    expect(await repos.recipes.get(a.id)).toBeUndefined();
+    expect(await repos.recipes.get(b.id)).toBeUndefined();
+    expect(await repos.recipes.get(keep.id)).toBeDefined();
+    expect(await repos.favorites.get(a.id)).toBeUndefined();
+    const trash = (await getDeletedRecipes()).map((d) => d.recipe.id);
+    expect(trash).toEqual(expect.arrayContaining([a.id, b.id]));
+
+    await restoreRecipes([a.id, b.id]);
+    expect((await repos.recipes.get(a.id))?.title).toBe('Auswahl A');
+    expect((await repos.recipes.get(b.id))?.title).toBe('Auswahl B');
+    expect(await repos.favorites.get(a.id)).toBeDefined();
   });
 });

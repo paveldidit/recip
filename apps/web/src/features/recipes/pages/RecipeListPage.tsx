@@ -1,12 +1,12 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { BookOpen, LayoutGrid, List, ListChecks, Plus, PencilLine, SearchX, X } from 'lucide-react';
+import { BookOpen, LayoutGrid, List, ListChecks, Plus, PencilLine, SearchX, Trash2, X } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../../i18n';
 import { setFilter, resetFilters, setQuery, useFilterContext, useFilterState } from '../../../services/filter-state';
-import { useRecipeViews } from '../../../services/recipes';
+import { deleteRecipes, restoreRecipes, useRecipeViews } from '../../../services/recipes';
 import { useSearchIndex } from '../../../services/search';
 import { setLocal, useCurrentProfile, useCuisines, useLocalSetting } from '../../../services/settings';
-import { Button, EmptyState, IconButton, Page, SearchField, Wordmark } from '../../../ui';
+import { Button, ConfirmDialog, EmptyState, IconButton, Page, SearchField, Wordmark, toast } from '../../../ui';
 import { BottomBar } from '../../../ui/BottomBar';
 import { VirtualList } from '../../../ui/VirtualList';
 import { AddToCollectionSheet } from '../../collections/CollectionSheets';
@@ -43,6 +43,8 @@ export default function RecipeListPage() {
   const index = useSearchIndex(recipes);
   const [selection, setSelection] = useState<Set<string> | null>(null);
   const [pickOpen, setPickOpen] = useState(false);
+  /** Recipes waiting for the delete confirmation (kept apart from the selection so the dialog text stays put while it closes). */
+  const [toDelete, setToDelete] = useState<string[] | null>(null);
 
   const listResult = useMemo(
     () => (views && ctx ? queryRecipes({ views, filters, ctx, query: deferredQuery, index, sortId }) : undefined),
@@ -182,10 +184,37 @@ export default function RecipeListPage() {
           <Button size="lg" block disabled={selection.size === 0} onClick={() => setPickOpen(true)}>
             {t.recipes.selectionAdd}
           </Button>
+          <Button size="lg" variant="danger" icon={Trash2} disabled={selection.size === 0} onClick={() => setToDelete([...selection])}>
+            {t.recipes.selectionDelete}
+          </Button>
         </BottomBar>
       )}
 
       <AddToCollectionSheet open={pickOpen} onClose={() => setPickOpen(false)} recipeIds={[...(selection ?? [])]} onDone={() => setSelection(null)} />
+
+      <ConfirmDialog
+        open={!!toDelete}
+        danger
+        title={plural(t.recipes.selectionDeleteTitle, toDelete?.length ?? 0)}
+        text={plural(t.recipes.selectionDeleteText, toDelete?.length ?? 0)}
+        confirmLabel={t.common.delete}
+        onClose={() => setToDelete(null)}
+        onConfirm={() => {
+          const ids = toDelete ?? [];
+          setSelection(null);
+          void (async () => {
+            await deleteRecipes(ids);
+            // Images stay until the recipes are deleted for good ("Zuletzt gelöscht", decision 69).
+            toast(plural(t.recipes.selectionDeleted, ids.length), {
+              durationMs: 8000,
+              action: {
+                label: t.common.undo,
+                onClick: () => void restoreRecipes(ids).then(() => toast(plural(t.recipes.selectionRestored, ids.length))),
+              },
+            });
+          })();
+        }}
+      />
 
     </Page>
   );
