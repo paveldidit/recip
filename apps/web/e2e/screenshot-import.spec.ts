@@ -45,6 +45,18 @@ async function settle(page: Page) {
   }
 }
 
+/**
+ * Taps the crop image in its upper middle and checks that a frame appears.
+ * `locator.tap` (not a raw touchscreen tap at measured coordinates) waits until the image is
+ * stable and that point really hits it; a CI run once tapped without placing a frame.
+ */
+async function tapCropArea(page: Page) {
+  const area = page.getByTestId('crop-area');
+  const b = (await area.boundingBox())!;
+  await area.tap({ position: { x: b.width / 2, y: Math.min(250, b.height / 4) } });
+  await expect(page.getByTestId('crop-frame')).toBeVisible();
+}
+
 async function toAssignStep(page: Page) {
   await skipOnboarding(page);
   await page.goto('./#/import/screenshot');
@@ -75,10 +87,7 @@ test('swiping on the crop image scrolls the page, the frame is applied explicitl
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(before - 100);
 
   // tap places a frame, but nothing is applied yet
-  await area.scrollIntoViewIfNeeded();
-  const b2 = (await area.boundingBox())!;
-  await page.touchscreen.tap(b2.x + b2.width / 2, b2.y + Math.min(250, b2.height / 4));
-  await expect(page.getByTestId('crop-frame')).toBeVisible();
+  await tapCropArea(page);
   await expect(page.getByText('Der Rahmen ist gesetzt, aber noch nicht übernommen.')).toBeVisible();
   await expect(page.getByText('Kein Rezeptbild übernommen.')).toBeVisible();
 
@@ -122,11 +131,7 @@ test('swiping on the crop image scrolls the page, the frame is applied explicitl
 
 test('a placed but not applied frame is not lost when creating the recipe', async ({ page }) => {
   await toAssignStep(page);
-  const area = page.getByTestId('crop-area');
-  await area.scrollIntoViewIfNeeded();
-  const b = (await area.boundingBox())!;
-  await page.touchscreen.tap(b.x + b.width / 2, b.y + Math.min(250, b.height / 4));
-  await expect(page.getByTestId('crop-frame')).toBeVisible();
+  await tapCropArea(page);
   await page.getByRole('button', { name: 'Rezept anlegen' }).click();
   await page.waitForURL(/#\/recipes\/[0-9a-f-]+\/edit\?review=1/);
   await expect(page.getByRole('button', { name: 'Foto entfernen' })).toBeVisible();
@@ -134,10 +139,7 @@ test('a placed but not applied frame is not lost when creating the recipe', asyn
 
 test('removing the applied photo creates the recipe without one', async ({ page }) => {
   await toAssignStep(page);
-  const area = page.getByTestId('crop-area');
-  await area.scrollIntoViewIfNeeded();
-  const b = (await area.boundingBox())!;
-  await page.touchscreen.tap(b.x + b.width / 2, b.y + Math.min(250, b.height / 4));
+  await tapCropArea(page);
   await page.getByRole('button', { name: 'Ausschnitt übernehmen' }).click();
   await page.getByTestId('crop-applied').getByRole('button', { name: 'Entfernen' }).click();
   await expect(page.getByText('Kein Rezeptbild übernommen.')).toBeVisible();
