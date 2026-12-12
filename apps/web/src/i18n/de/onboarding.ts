@@ -19,5 +19,6 @@ export const onboarding = {
   namePlaceholder: 'Name',
   whoTitle: 'Wer nutzt dieses Gerät?',
   finish: 'Fertig',
+  pickFirst: 'Tippe zuerst auf deinen Namen.',
   skip: 'Überspringen',
 };

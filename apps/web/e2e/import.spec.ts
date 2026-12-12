@@ -179,3 +179,23 @@ test('a video link without a recipe points to screenshots; the page explains how
   await page.getByRole('link', { name: 'Import über Fotos und Screenshots öffnen' }).click();
   await expect(page).toHaveURL(/import\/screenshot/);
 });
+
+test('buttons are not greyed out without a reason; they say what is missing (U43)', async ({ page }) => {
+  await page.route(`${WORKER}**`, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, capabilities: [] }) }));
+  await page.goto('./#/settings/worker');
+  await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+  await page.getByLabel('Schlüssel').fill('test-key');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Import-Dienst gespeichert.')).toBeVisible();
+  await page.goto('./#/import/url');
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+  await expect(page.getByText('Füge zuerst einen Link ein.')).toBeVisible();
+
+  await page.goto('./#/settings/sync');
+  await page.getByRole('button', { name: 'Verbindung testen' }).click();
+  await expect(page.getByText('Bitte Benutzername, Repository und Token ausfüllen.')).toBeVisible();
+
+  await page.goto('./#/shopping');
+  await page.getByRole('button', { name: 'Hinzufügen' }).click();
+  await expect(page.getByLabel('Artikel hinzufügen')).toBeFocused();
+});

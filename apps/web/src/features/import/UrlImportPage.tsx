@@ -106,13 +106,13 @@ export default function UrlImportPage() {
             setState({ phase: 'idle' });
           }}
           onBlur={() => setTouched(true)}
-          hint={touched && value && !valid ? <span className="text-danger">{t.import.url.invalid}</span> : undefined}
+          hint={touched && !valid ? <span className="text-danger">{value.trim() ? t.import.url.invalid : t.import.url.empty}</span> : undefined}
         />
         <div className="flex gap-2">
           <Button type="button" variant="secondary" icon={ClipboardPaste} onClick={() => void paste()}>
             {t.import.url.paste}
           </Button>
-          <Button type="submit" block disabled={!valid || loading || workerConfigured === false}>
+          <Button type="submit" block disabled={loading || workerConfigured === false}>
             {loading ? (
               <>
                 <Loader2 size={20} className="animate-spin" aria-hidden />

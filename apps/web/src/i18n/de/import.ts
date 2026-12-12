@@ -29,6 +29,7 @@ export const importTexts = {
     submit: 'Importieren',
     importing: 'Rezept wird geladen …',
     invalid: 'Darin ist kein Link zu finden. Ein Link beginnt mit https:// oder www.',
+    empty: 'Füge zuerst einen Link ein.',
     alreadyTitle: 'Schon vorhanden',
     alreadyText: '„{title}“ ist schon in deinen Rezepten.',
     alreadyInbox: 'Das Rezept wartet noch im Posteingang.',

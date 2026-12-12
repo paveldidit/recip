@@ -159,6 +159,7 @@ export default function OnboardingPage() {
           <Button size="lg" block once className="mt-8" disabled={!current} onClick={() => void finish()}>
             {T.finish}
           </Button>
+          {!current && <p className="meta mt-2 text-center">{T.pickFirst}</p>}
         </Screen>
       );
   }

@@ -46,6 +46,10 @@ export function SyncForm({ onSaved, saveLabel = T.save }: { onSaved?: () => void
   };
 
   async function test() {
+    if (!complete) {
+      setResult({ tone: 'error', text: T.missingFields });
+      return;
+    }
     setBusy('test');
     try {
       setResult(testMessage(await testSyncConnection(input)));
@@ -122,10 +126,10 @@ export function SyncForm({ onSaved, saveLabel = T.save }: { onSaved?: () => void
       {result && <Notice tone={result.tone}>{result.text}</Notice>}
       {result?.tone === 'error' && result.text === T.unauthorizedHelp && <RenewTokenLink />}
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" icon={PlugZap} onClick={() => void test()} disabled={!complete || !!busy}>
+        <Button variant="secondary" icon={PlugZap} onClick={() => void test()} disabled={!!busy}>
           {busy === 'test' ? T.testing : T.test}
         </Button>
-        <Button type="submit" disabled={!complete || !!busy}>
+        <Button type="submit" disabled={!!busy}>
           {busy === 'save' ? T.testing : saveLabel}
         </Button>
       </div>
