@@ -21,6 +21,8 @@ async function listImages(includeLarge: boolean): Promise<string[]> {
   for (const r of recipes) {
     if (r.imageThumb) names.push(r.imageThumb);
     if (includeLarge && r.image) names.push(r.image);
+    // Step photos load on demand (cooking mode, recipe page); only "all images offline" fetches them ahead.
+    if (includeLarge) for (const s of r.stepImages ?? []) names.push(s.imageThumb, s.image);
   }
   return names;
 }
