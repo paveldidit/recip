@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { skipOnboarding } from './helpers';
+import { createRecipe, skipOnboarding } from './helpers';
 
 test('start page header: view, create and import are direct buttons (no add sheet, no tiles)', async ({ page }) => {
   await skipOnboarding(page);
@@ -24,4 +24,20 @@ test('start page header: view, create and import are direct buttons (no add shee
   await page.goBack();
   await header.getByRole('button', { name: 'Rezept importieren' }).click();
   await page.waitForURL(/#\/import$/);
+});
+
+test('header icons and the basket on the recipe page carry a word; editing is one tap away (U34)', async ({ page }) => {
+  await skipOnboarding(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('./');
+  const header = page.locator('main header').first();
+  for (const word of [/^(Raster|Liste)$/, /^Erstellen$/, /^Importieren$/]) await expect(header.getByText(word)).toBeVisible();
+
+  await createRecipe(page, { title: 'Linsensuppe', ingredients: '200 g Linsen', steps: 'Kochen.' });
+  await expect(page.getByRole('button', { name: 'Zur Einkaufsliste' }).getByText('Einkaufsliste')).toBeVisible();
+  const edit = page.locator('main').getByRole('link', { name: 'Bearbeiten' });
+  await expect(edit).toBeVisible();
+  expect((await edit.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await edit.click();
+  await page.waitForURL(/\/edit$/);
 });

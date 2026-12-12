@@ -6,7 +6,7 @@ import { setFilter, resetFilters, setQuery, useFilterContext, useFilterState } f
 import { deleteRecipes, restoreRecipes, useRecipeViews } from '../../../services/recipes';
 import { useSearchIndex } from '../../../services/search';
 import { setLocal, useCurrentProfile, useCuisines, useLocalSetting } from '../../../services/settings';
-import { Button, ConfirmDialog, EmptyState, IconButton, Page, SearchField, Wordmark, toast } from '../../../ui';
+import { Button, ConfirmDialog, EmptyState, LabeledIconButton, Page, SearchField, Wordmark, toast } from '../../../ui';
 import { BottomBar } from '../../../ui/BottomBar';
 import { VirtualList } from '../../../ui/VirtualList';
 import { AddToCollectionSheet } from '../../collections/CollectionSheets';
@@ -72,14 +72,14 @@ export default function RecipeListPage() {
             <Wordmark />
           </h1>
         </div>
-        <IconButton
+        <LabeledIconButton
           icon={grid ? List : LayoutGrid}
-          label={grid ? t.recipes.viewList : t.recipes.viewGrid}
-          variant="secondary"
+          label={grid ? t.recipes.viewListShort : t.recipes.viewGridShort}
+          aria-label={grid ? t.recipes.viewList : t.recipes.viewGrid}
           onClick={() => void setLocal('listView', grid ? 'list' : 'grid')}
         />
-        <IconButton icon={PencilLine} label={t.recipes.createRecipe} variant="primary" onClick={() => navigate('/recipes/new')} />
-        <IconButton icon={Plus} label={t.recipes.importRecipeLabel} variant="primary" onClick={() => navigate('/import')} />
+        <LabeledIconButton icon={PencilLine} label={t.recipes.createShort} aria-label={t.recipes.createRecipe} variant="primary" onClick={() => navigate('/recipes/new')} />
+        <LabeledIconButton icon={Plus} label={t.recipes.importShort} aria-label={t.recipes.importRecipeLabel} variant="primary" onClick={() => navigate('/import')} />
       </header>
 
       <SearchField value={query} onChange={setQuery} placeholder={t.recipes.searchPlaceholder} label={t.recipes.searchLabel} />

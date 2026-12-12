@@ -17,3 +17,9 @@ export async function createRecipe(page: Page, opts: { title: string; ingredient
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.waitForURL(/#\/recipes\/[0-9a-f-]+$/);
 }
+
+/** Opens the editor from a recipe's detail page through the visible "Bearbeiten" button (U34). */
+export async function openEditor(page: Page) {
+  await page.locator('main').getByRole('link', { name: 'Bearbeiten' }).first().click();
+  await page.waitForURL(/#\/recipes\/[0-9a-f-]+\/edit$/);
+}
