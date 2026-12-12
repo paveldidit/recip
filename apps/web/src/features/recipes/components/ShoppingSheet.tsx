@@ -77,7 +77,7 @@ export function ShoppingSheet({ open, onClose, recipe, servings }: { open: boole
     >
       <p className="meta">{plural(t.recipes.shoppingServings, servings)}</p>
       <div className="flex items-center justify-between gap-2">
-        <Toggle checked={skipStaples} onChange={toggleStaples} label={t.recipes.shoppingSkipStaples} />
+        <Toggle checked={skipStaples} onChange={toggleStaples} label={t.recipes.shoppingSkipStaples} description={t.recipes.shoppingSkipStaplesHint} />
       </div>
       <div className="mb-2 flex gap-2">
         <Button size="sm" variant="secondary" onClick={() => setSelected(new Set(recipe.ingredients.map((_, i) => i)))}>

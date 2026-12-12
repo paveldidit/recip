@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { Download, Upload } from 'lucide-react';
-import { plural, t } from '../../../i18n';
+import { Download, Share2, Upload } from 'lucide-react';
+import { fmt, plural, t } from '../../../i18n';
 import { Button, Section, toast } from '../../../ui';
 import { Notice } from '../components/Notice';
-import { BackupError, exportBackup, importBackup, saveFile } from '../../../services/backup';
+import { BackupError, canShareFiles, exportBackup, importBackup, saveFile, shareFile } from '../../../services/backup';
 
 const T = t.settings.backup;
 
@@ -12,6 +12,7 @@ export default function BackupSection() {
   const [busy, setBusy] = useState(false);
   /** Result of the last import; replaced by the next one, so old errors do not stay (U27). */
   const [result, setResult] = useState<{ tone: 'ok' | 'error'; text: string }>();
+  const [lastExport, setLastExport] = useState<{ blob: Blob; filename: string }>();
 
   async function doExport() {
     setBusy(true);
@@ -19,7 +20,8 @@ export default function BackupSection() {
     try {
       const { blob, filename } = await exportBackup();
       saveFile(blob, filename);
-      toast(T.exported);
+      setLastExport({ blob, filename });
+      setResult({ tone: 'ok', text: fmt(T.exported, { file: filename }) });
     } finally {
       setBusy(false);
     }
@@ -65,6 +67,23 @@ export default function BackupSection() {
       {(busy || result) && (
         <div className="mt-4">
           <Notice tone={result?.tone ?? 'info'}>{result?.text ?? T.importing}</Notice>
+        </div>
+      )}
+      {lastExport && canShareFiles() && (
+        <div className="mt-3">
+          <Button
+            variant="secondary"
+            icon={Share2}
+            onClick={() =>
+              void shareFile(lastExport.blob, lastExport.filename).then((r) => {
+                if (r === 'shared') toast(T.shared);
+                if (r === 'failed') toast(T.shareFailed, { tone: 'error' });
+              })
+            }
+          >
+            {T.share}
+          </Button>
+          <p className="meta mt-1">{T.shareHint}</p>
         </div>
       )}
     </Section>

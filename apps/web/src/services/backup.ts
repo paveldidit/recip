@@ -46,6 +46,26 @@ export async function exportBackup(): Promise<{ filename: string; blob: Blob }> 
   return { filename: `recip-backup-${b.exportedAt.slice(0, 10)}.json`, blob };
 }
 
+/** true when the phone can hand a file to other apps (share sheet with files). */
+export function canShareFiles(): boolean {
+  try {
+    const probe = new File(['{}'], 'recip.json', { type: 'application/json' });
+    return typeof navigator.canShare === 'function' && navigator.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
+}
+
+/** Opens the share sheet with the file (e.g. to save it in "Dateien" or send it). */
+export async function shareFile(blob: Blob, filename: string): Promise<'shared' | 'cancelled' | 'failed'> {
+  try {
+    await navigator.share({ files: [new File([blob], filename, { type: blob.type })] });
+    return 'shared';
+  } catch (e) {
+    return e instanceof DOMException && e.name === 'AbortError' ? 'cancelled' : 'failed';
+  }
+}
+
 /** Triggers a browser download of a blob. */
 export function saveFile(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);

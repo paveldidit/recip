@@ -244,6 +244,8 @@ export const importTexts = {
     needContent: 'Bitte ordnet mindestens eine Zutat oder einen Schritt zu.',
     createFailed: 'Das Rezept konnte nicht angelegt werden.',
     back: 'Neu beginnen',
+    restartTitle: 'Neu beginnen?',
+    restartText: 'Die Zuordnung der Zeilen geht verloren. Die Bilder bleiben ausgewählt.',
   },
 
   batch: {
