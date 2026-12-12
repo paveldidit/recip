@@ -226,15 +226,16 @@ inoffiziellen Schnittstellen und **keine** KptnCook-Zugangsdaten. Es gibt drei e
 1. In der KptnCook-App das Rezept öffnen → oben rechts auf **Teilen** → **reciP** wählen
    (Android) oder **Link kopieren**.
 2. Mit kopiertem Link in reciP: **Rezept importieren → Per Link** → **Einfügen** → **Importieren**.
-3. Enthält die geteilte Seite das ganze Rezept, landet es im Posteingang. Sonst schlägt die App den
-   Screenshot-Import vor (Weg C).
+3. Das Rezept landet im Posteingang (siehe unten: es fehlen Schritte). Liefert der Link gar keine
+   Rezeptdaten, schlägt die App den Screenshot-Import vor (Weg C).
 
 KptnCook-Links lädt reciP nur einzeln, nicht im Stapel über **Mehrere Links / Datei** (siehe
 [Datenschutz-Übersicht](docs/secrets-and-privacy.md#rezepte-aus-kptncook)).
 
-Ob geteilte KptnCook-Seiten das ganze Rezept enthalten, ist noch nicht geprüft. Dafür gibt es das
-Prüfwerkzeug unter **Einstellungen → Import-Dienst → Aufbau einer Rezeptseite prüfen**
-([Anleitung](docs/extending/page-structure.md)).
+Die geteilte KptnCook-Seite enthält Titel, Bild, Portionen, Zeiten, alle Zutaten und nur die **ersten**
+Schritte mit Fotos. Der Rest steht nur in der App. reciP übernimmt, was die Seite zeigt, und markiert das
+Rezept im Posteingang mit **Schritte unvollständig**. Die übrigen Schritte trägst du im Editor unter
+„Zubereitung“ nach. Wer das nicht will, nimmt gleich Weg C.
 
 ### Weg B: Datenauskunft nach DSGVO
 

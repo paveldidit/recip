@@ -30,6 +30,8 @@ export type { LinkExtraction } from './import-lib/links';
 
 /** Review hint for recipes created from OCR text – they always need a human look. */
 export const OCR_ISSUE = 'ocr-unchecked';
+/** The source showed only part of the steps (worker warning `partial-steps`, e.g. KptnCook share pages). */
+export const PARTIAL_STEPS_ISSUE = 'steps-incomplete';
 
 /** `undefined` while loading. */
 export function useWorkerConfigured(): boolean | undefined {
@@ -121,8 +123,9 @@ export async function saveImportedRecipe(imported: ImportedRecipe, opts: SaveImp
   const stepImages = await saveStepImages(id, imported, opts.stepImageBlobs);
   if (stepImages.length) draft.stepImages = withStepKeys(stepImages, draft.steps);
   let rec = await saveRecipe({ ...draft, id }, { inbox: true });
-  if (opts.extraIssues?.length) {
-    rec = await repos.recipes.put({ ...rec, issues: [...new Set([...(rec.issues ?? []), ...opts.extraIssues])] });
+  const extra = [...(opts.extraIssues ?? []), ...(imported.warnings?.includes('partial-steps') ? [PARTIAL_STEPS_ISSUE] : [])];
+  if (extra.length) {
+    rec = await repos.recipes.put({ ...rec, issues: [...new Set([...(rec.issues ?? []), ...extra])] });
   }
   return rec;
 }
