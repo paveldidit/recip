@@ -34,7 +34,8 @@ export function FilterBar({
           <ArrowUpDown size={15} aria-hidden />
           {sort?.label}
         </Chip>
-        {defs().map((def) => {
+        {/* active filters first, so they stay in view instead of sitting off-screen to the right */}
+        {[...defs()].sort((a, b) => Number(b.isActive(state[b.id])) - Number(a.isActive(state[a.id]))).map((def) => {
           const value = state[def.id];
           const active = def.isActive(value);
           return (

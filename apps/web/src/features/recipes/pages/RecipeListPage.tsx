@@ -97,6 +97,14 @@ export default function RecipeListPage() {
           <div className="h-[3.25rem]" />
         )}
       </div>
+      {activeFilterCount(filters) > 0 && (
+        <div className="mt-1 flex items-center justify-between gap-2 px-1">
+          <span className="meta font-semibold">{plural(t.filters.activeCount, activeFilterCount(filters))}</span>
+          <Button size="sm" variant="ghost" onClick={resetFilters}>
+            {t.recipes.filterReset}
+          </Button>
+        </div>
+      )}
 
       {inboxCount > 0 && !selection && (
         <Link

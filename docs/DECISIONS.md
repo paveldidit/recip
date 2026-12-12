@@ -179,6 +179,7 @@ Die Antworten der Nutzer zu Paket 4 stehen in Nr. 108–110.
 ### Kleinere Verbesserungen (Abschnitt 3 der Befundliste)
 
 160. **Kleinigkeiten, ohne neue Bedienung:** Toasts ohne Knopf verschwinden beim Seitenwechsel (älter als 1 s); Toasts mit „Rückgängig“ bleiben ihre Zeit lang stehen. „Neu beginnen“ im Screenshot-Import fragt nach und steht mit Abstand unter „Rezept anlegen“. Auf der Zufall-Seite öffnet auch der Titel das Rezept. Im Einkaufs-Blatt erklärt ein Satz unter dem Schalter, warum Vorratszutaten nicht angehakt sind. Teilen ohne Teilen-Dialog sagt „Das Rezept ist kopiert. Füge es in eine Nachricht ein …“. Der Export nennt den Dateinamen und wo die Datei liegt; wo das Handy Dateien teilen kann, gibt es danach „Datei teilen“. Im Kochmodus steht beim ersten Schritt ein Satz zur Wischgeste. Ein Doppeltipp auf „Weiter“ beim ersten Start markiert keinen Text mehr (`select-none` nur auf dem Auswahl-Schritt, weil iOS Eingabefelder unter `user-select: none` nicht zuverlässig bedienen lässt). Die „Überrasch mich“-Kachel gibt es seit Nr. 120 nicht mehr.
+161. **Filter bleiben im Blick.** Aktive Filter-Chips rücken in der Leiste nach vorn (direkt hinter die Sortierung). Unter der Leiste steht „2 Filter aktiv“ mit „Alle Filter zurücksetzen“. „Max. Zeit“ hat über dem Schieberegler die Schnellwahl „bis 15 / 30 / 45 / 60 Min.“ (`range.presets` im Filtervertrag, gilt auch auf Zufall und Reste). – Filter-Chips umbrechen statt seitlich scrollen (die Leiste würde bei sieben Filtern drei Zeilen hoch).
 
 ## Feedback-Runde 2 (Sammel-Chat, Dezember 2026)
 
