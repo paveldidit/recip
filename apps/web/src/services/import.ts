@@ -223,6 +223,11 @@ export function useInboxRecipes(): Recipe[] | undefined {
   return useLive(async () => (await repos.recipes.all()).filter((r) => r.inbox).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), []);
 }
 
+/** Number of recipes waiting in the inbox (U35: shown on the start page). */
+export function useInboxCount(): number | undefined {
+  return useLive(async () => (await repos.recipes.all()).filter((r) => r.inbox && !r.deleted).length, []);
+}
+
 /** Number of unmatched (unknown) ingredients of a recipe. */
 export function unknownIngredientCount(r: Pick<Recipe, 'ingredients'>): number {
   return r.ingredients.filter((i) => !i.ingredientId && !i.optional).length;

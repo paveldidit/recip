@@ -1,9 +1,10 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { BookOpen, LayoutGrid, List, ListChecks, Plus, PencilLine, SearchX, Trash2, X } from 'lucide-react';
+import { BookOpen, ChevronRight, Inbox, LayoutGrid, List, ListChecks, Plus, PencilLine, SearchX, Trash2, X } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../../i18n';
 import { setFilter, resetFilters, setQuery, useFilterContext, useFilterState } from '../../../services/filter-state';
 import { deleteRecipes, restoreRecipes, useRecipeViews } from '../../../services/recipes';
+import { useInboxCount } from '../../../services/import';
 import { useSearchIndex } from '../../../services/search';
 import { setLocal, useCurrentProfile, useCuisines, useLocalSetting } from '../../../services/settings';
 import { Button, ConfirmDialog, EmptyState, LabeledIconButton, Page, SearchField, Wordmark, toast } from '../../../ui';
@@ -32,6 +33,7 @@ export default function RecipeListPage() {
     void import('../lib/demo-seed').then((m) => m.seedDemo({ extraRecipes: seed === 'many' ? 1000 : 0 }));
   }, [seed]);
   const views = useRecipeViews();
+  const inboxCount = useInboxCount() ?? 0;
   const ctx = useFilterContext();
   const { filters, query } = useFilterState();
   const deferredQuery = useDeferredValue(query);
@@ -96,11 +98,25 @@ export default function RecipeListPage() {
         )}
       </div>
 
+      {inboxCount > 0 && !selection && (
+        <Link
+          to="/import/inbox"
+          className="mt-3 flex min-h-12 items-center gap-3 rounded-card bg-accent-soft px-4 py-2 text-accent-strong"
+        >
+          <Inbox size={22} aria-hidden className="shrink-0" />
+          <span className="min-w-0 flex-1 font-semibold">{plural(t.recipes.inboxWaiting, inboxCount)}</span>
+          <span className="inline-flex shrink-0 items-center gap-1 font-semibold underline">
+            {t.recipes.inboxOpen}
+            <ChevronRight size={18} aria-hidden />
+          </span>
+        </Link>
+      )}
+
       {views && views.length === 0 ? (
         <EmptyState
           icon={BookOpen}
           title={t.recipes.emptyTitle}
-          text={t.recipes.emptyText}
+          text={inboxCount > 0 ? t.recipes.emptyTextInbox : t.recipes.emptyText}
           action={
             <div className="flex flex-col gap-2">
               <Link to="/import" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent px-4 font-semibold text-on-accent">

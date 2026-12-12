@@ -111,6 +111,10 @@ export const recipes = {
   cookNow: 'Jetzt kochen',
   shoppingButton: 'Zur Einkaufsliste',
   shoppingButtonShort: 'Einkaufsliste',
+  /** Start page hint while imported recipes wait in the inbox (U35). */
+  inboxWaiting: { one: '{n} importiertes Rezept wartet auf deine Prüfung.', many: '{n} importierte Rezepte warten auf deine Prüfung.' },
+  inboxOpen: 'Ansehen',
+  emptyTextInbox: 'Importierte Rezepte erscheinen hier, sobald du sie im Posteingang übernimmst.',
   shoppingTitle: 'Zur Einkaufsliste',
   shoppingServings: { one: 'Für {n} Portion', many: 'Für {n} Portionen' },
   shoppingAll: 'Alle',

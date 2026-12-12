@@ -74,6 +74,14 @@ test('leaving the link import while it loads does not pull you into the editor l
   await expect(page).not.toHaveURL(/edit/);
   await page.getByRole('button', { name: 'Rezept öffnen' }).click();
   await expect(page).toHaveURL(/edit\?review=1/);
+
+  // the start page says that a recipe waits in the inbox (U35)
+  await page.goto('./#/');
+  const hint = page.getByRole('link', { name: /1 importiertes Rezept wartet/ });
+  await expect(hint).toBeVisible();
+  await expect(page.getByText('Importierte Rezepte erscheinen hier', { exact: false })).toBeVisible();
+  await hint.click();
+  await expect(page).toHaveURL(/#\/import\/inbox$/);
 });
 
 test('the import queue counts only while it runs and names the outcome at the end', async ({ page }) => {
