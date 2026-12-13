@@ -14,12 +14,17 @@ export function sameLine(a: string, b: string): boolean {
   return titleSimilarity(na, nb) >= 0.85;
 }
 
-function overlapLength(acc: string[], next: string[], skip: number): number {
-  const max = Math.min(acc.length, next.length - skip);
+/**
+ * Number of lines at `next[skip…]` that repeat the lines of `acc` ending `tail` lines before its end
+ * (0 = no overlap). `tail` > 0: the previous screenshot has a few more lines after the repeated
+ * part, e.g. the ingredient labels under a step that the next screenshot shows again.
+ */
+function overlapLength(acc: string[], next: string[], skip: number, tail = 0): number {
+  const max = Math.min(acc.length - tail, next.length - skip);
   for (let k = max; k >= 1; k--) {
     let ok = true;
     for (let i = 0; i < k; i++) {
-      if (!sameLine(acc[acc.length - k + i]!, next[skip + i]!)) {
+      if (!sameLine(acc[acc.length - tail - k + i]!, next[skip + i]!)) {
         ok = false;
         break;
       }
@@ -32,11 +37,16 @@ function overlapLength(acc: string[], next: string[], skip: number): number {
   return 0;
 }
 
+/** Up to this many lines at the end of a screenshot may follow the part the next one repeats. */
+const MAX_TAIL = 6;
+
 /**
  * Merges the OCR lines of consecutive screenshots and removes the lines that are
- * visible twice because the screenshots overlap: the longest suffix of the text so
- * far that matches (fuzzy) the beginning of the next page is dropped from the next
- * page. Up to 3 leading lines of a page may be header noise before the overlap.
+ * visible twice because the screenshots overlap: the lines at the beginning of the next
+ * page that repeat the end of the text so far (fuzzy) are dropped from the next page.
+ * Up to 3 leading lines of a page may be header noise before the overlap, and up to
+ * MAX_TAIL lines (labels, buttons) may follow the repeated part on the previous page.
+ * Without such an overlap the whole page is kept (decision 192).
  */
 export function mergeOcrPages(pages: string[][]): string[] {
   const clean = pages.map((p) => p.map((l) => l.trim()).filter(Boolean));
@@ -47,14 +57,16 @@ export function mergeOcrPages(pages: string[][]): string[] {
       continue;
     }
     let consumed = 0;
-    for (let skip = 0; skip <= 3 && skip < page.length; skip++) {
-      const k = overlapLength(acc, page, skip);
-      // With skipped header lines we require a clearer overlap (>= 2 lines)
-      // …or one long, clearly identical sentence. Without any overlap nothing is skipped:
-      // the first lines of the page are new text (feedback 13.12.2026, decision 192).
-      if ((skip === 0 && k >= 1) || (skip > 0 && (k >= 2 || (k === 1 && norm(page[skip]!).length >= 25)))) {
-        consumed = skip + k;
-        break;
+    search: for (let tail = 0; tail <= MAX_TAIL && tail < acc.length; tail++) {
+      for (let skip = 0; skip <= 3 && skip < page.length; skip++) {
+        const k = overlapLength(acc, page, skip, tail);
+        // Skipped header lines or trailing lines need a clearer overlap: >= 2 lines
+        // or one long, clearly identical sentence.
+        const clear = k >= 2 || (k === 1 && norm(page[skip]!).length >= 25);
+        if ((skip === 0 && tail === 0 && k >= 1) || clear) {
+          consumed = skip + k;
+          break search;
+        }
       }
     }
     acc.push(...page.slice(consumed));
