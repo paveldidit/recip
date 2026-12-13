@@ -449,8 +449,7 @@ export async function recognizeScreenshotsWithPhotos(
 
 export { assembleRecipe, ingredientLines };
 
-/** Creates a recipe (inbox) from the assigned/edited screenshot texts. */
-export async function saveScreenshotRecipe(input: {
+export interface ScreenshotSaveInput {
   title: string;
   servings?: number;
   /** One line per ingredient; `amountUncertain` keeps the "Menge geraten" mark of OCR guesses. */
@@ -464,7 +463,10 @@ export async function saveScreenshotRecipe(input: {
   stepImages?: { step: number; blob: Blob }[];
   /** Overwrite this recipe (see {@link saveImportedRecipe}). */
   replaceId?: string;
-}): Promise<Recipe> {
+}
+
+/** Creates a recipe (inbox) from the assigned/edited screenshot texts. */
+export async function saveScreenshotRecipe(input: ScreenshotSaveInput): Promise<Recipe> {
   const imported: ImportedRecipe = {
     ...input.base,
     title: input.title.trim(),
