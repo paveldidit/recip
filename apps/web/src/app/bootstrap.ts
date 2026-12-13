@@ -3,6 +3,7 @@ import { startImportQueue } from '../services/import-queue';
 import { startSync } from '../adapters/sync/controller';
 import { initImageLayer } from '../adapters/images';
 import { expireDeletedRecipes, reclassifyDiets } from '../services/recipes';
+import { pruneImportDrafts } from '../services/import-draft';
 import { requestPersistentStorage } from '../services/storage';
 import { initTheme } from '../services/theme';
 
@@ -22,6 +23,8 @@ export async function bootstrap(): Promise<void> {
   void startImportQueue();
   // "Zuletzt gelöscht": images of recipes deleted ~30 days ago are removed.
   void expireDeletedRecipes().catch(() => undefined);
+  // Started imports are kept for 7 days, then removed without a notice (decision 185).
+  void pruneImportDrafts().catch(() => undefined);
   // Diet rules or the catalog may have changed since the last start (decision 78).
   void reclassifyDiets().catch(() => undefined);
 }

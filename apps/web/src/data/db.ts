@@ -66,6 +66,20 @@ export interface ProfileImageEntry {
   updatedAt: string;
 }
 
+/**
+ * A started link or screenshot import, only on this phone (decision 185).
+ * One per kind; never in the outbox, the sync or the backup. Removed after 7 days.
+ */
+export interface ImportDraftEntry {
+  kind: 'url' | 'screenshots';
+  url?: string;
+  /** Picked screenshots in their order. */
+  images: Blob[];
+  /** 'recognize': the text recognition ran or the assignment was open; it starts again on return. */
+  step: 'pick' | 'recognize';
+  updatedAt: string;
+}
+
 export interface SyncLogEntry {
   id?: number;
   at: string;
@@ -81,6 +95,7 @@ export class RecipDb extends Dexie {
   importJobs!: Table<ImportJob, string>;
   syncLog!: Table<SyncLogEntry, number>;
   profileImages!: Table<ProfileImageEntry, string>;
+  importDrafts!: Table<ImportDraftEntry, string>;
 
   constructor(name = 'recip') {
     super(name);
@@ -92,6 +107,7 @@ export class RecipDb extends Dexie {
       importJobs: 'id,batchId,status,createdAt',
       syncLog: '++id,at',
       profileImages: 'profileId',
+      importDrafts: 'kind',
     };
     for (const c of collections.list()) {
       stores[c.id] = ['id', c.indexes].filter(Boolean).join(',');
