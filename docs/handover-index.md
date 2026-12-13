@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 189 (189–193 sind für das Paket „KptnCook-Fotos“ reserviert, danach 194). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 194. |
 
 ## Was live ist
 
@@ -58,6 +58,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   bis zu 7 Tage auf dem Handy (lokale Tabelle `importDrafts`, kein Sync, keine Sicherung) und sind beim nächsten
   Öffnen wieder da („Angefangener Import“, „Verwerfen“). Lief die Texterkennung, startet sie dann neu. Zurück-Pfeil
   und Zurück-Taste fragen „Import verwerfen?“ mit „Behalten“ und „Verwerfen“.
+
+- **KptnCook-Fotos (F7, Feedback vom 13.12.2026)** auf `claude/kptn-photos-1797161140` (Nr. 189–193): Fotos aus Screenshots
+  gehören zu dem Schritt, dessen Text direkt darunter beginnt; dafür liefert die Texterkennung jetzt Positionen. Musterflächen
+  (Schritt ohne Foto) und unscharfe Bänder zählen nicht als Foto. Ohne sicheren Treffer bekommt ein Schritt kein Foto. Die
+  fehlende erste Zeile von Schritt 6 kam vom Zusammenfügen der beiden Screenshots und ist behoben. Mit den Screenshots der
+  Nutzer lokal geprüft: Schritte 4–9 vollständig, Fotos 4, 5, 7, 8, 9 richtig, Schritt 6 ohne Foto. Die Screenshots liegen nicht im Repository.
 
 ## Was offen ist
 
@@ -202,6 +208,15 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 38. Mit gewählten Screenshots die Zurück-Taste des Pixel 9 (oder die Wischgeste vom Rand) benutzen: Kommt
   „Import verwerfen?“? „Behalten“ geht zurück, beim nächsten Öffnen ist alles noch da; „Verwerfen“ löscht es. Nach dem
   Speichern eines Rezepts ist der Entwurf weg. (Nr. 187)
+
+**KptnCook-Fotos (erst nach dem Merge)**
+
+- [ ] 39. Dasselbe KptnCook-Rezept wie im Feedback vom 13.12.2026 löschen und neu importieren: Link und die beiden langen Screenshots. Nach dem
+  Speichern im Editor prüfen: Hat jeder Schritt 4–9 das Foto, das in KptnCook direkt über seiner Nummer steht, und Schritt 6 keins?
+  Fehlt keine Zeile, vor allem am Anfang von Schritt 6? Steht kein Schritt doppelt? Stimmen die Zutaten? Falsche oder
+  fehlende Fotos bitte mit der Schrittnummer notieren. (Nr. 189–193)
+- [ ] 40. Ein anderes Rezept nur über den Screenshot-Import: Unter „Fotos“ sollten nur echte Fotos stehen, jeweils beim Schritt
+  darunter; Flächen ohne Foto oder Ausschnitte mit Text dürfen nicht dabei sein. (Nr. 190, 191)
 
 ## So geht es weiter
 
