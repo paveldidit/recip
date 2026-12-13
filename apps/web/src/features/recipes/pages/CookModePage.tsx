@@ -269,7 +269,8 @@ function Cooking({ recipe }: { recipe: Recipe }) {
 
       {!finished && total > 0 && (
         <footer className="safe-bottom flex items-center gap-3 px-4 pt-2">
-          <IconButton icon={ArrowLeft} label={t.cook.prev} variant="secondary" size={64} disabled={step === 0} onClick={() => go(-1)} />
+          {/* in the first step the arrow leads back to the recipe (F18); arrow key and swipe stay without effect there */}
+          <IconButton icon={ArrowLeft} label={step === 0 ? t.cook.backToRecipe : t.cook.prev} variant="secondary" size={64} onClick={step === 0 ? leave : () => go(-1)} />
           <Button size="lg" block className="min-h-16 text-lg" onClick={() => go(1)}>
             {step === total - 1 ? t.common.done : t.cook.next}
             {step === total - 1 ? <Check size={22} aria-hidden /> : <ArrowRight size={22} aria-hidden />}

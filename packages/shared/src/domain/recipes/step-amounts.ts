@@ -4,6 +4,9 @@ import { NUMBER_PATTERN, RANGE_SEPARATOR_PATTERN, parseNumber } from '../ingredi
 import { roundAmount } from '../ingredients/scale';
 import { allUnitAliases, convertAmount, findUnit } from '../ingredients/units';
 import { ingredientsForStep } from './step-ingredients';
+import { foldText } from '../ingredients/normalize';
+import { measuredWaterFoods } from '../../../config/measured-water-foods';
+import { rinsePhrases, utilityIngredients, utilityPhrases, type UtilityKind } from '../../../config/step-utility-phrases';
 
 /** An amount as written in a step ("2 EL", "1–2 TL", "3" for "3 Eier"). `unit` is a unit id or undefined. */
 export interface StepQuantity {
@@ -27,14 +30,15 @@ export interface StepAmountSpan extends StepQuantity {
  * - `step`: the step names an amount next to the ingredient ("2 EL Öl")
  * - `half`: "die Hälfte der Butter" / "half of the butter"
  * - `rest`: "das restliche Öl": the list amount minus what earlier steps named
+ * - `utility`: water or salt used as a tool ("in Salzwasser kochen"): show the name only, no amount (F20)
  */
-export type StepAmountSource = 'list' | 'step' | 'half' | 'rest';
+export type StepAmountSource = 'list' | 'step' | 'half' | 'rest' | 'utility';
 
 export interface StepIngredientAmount {
   ingredient: RecipeIngredient;
   ingredientIndex: number;
   source: StepAmountSource;
-  /** What this step needs, in base servings. Undefined for `list` (use the ingredient itself). */
+  /** What this step needs, in base servings. Undefined for `list` (use the ingredient itself) and `utility` (no amount). */
   quantity?: StepQuantity;
 }
 
@@ -251,11 +255,31 @@ function partOf(ing: RecipeIngredient, index: number, uses: StepUses): { source:
 export function stepIngredientAmounts(steps: string[], stepIndex: number, ingredients: RecipeIngredient[], lookup: Lookup): StepAmounts {
   const step = steps[stepIndex] ?? '';
   const uses = usesOf(step, ingredients, lookup);
-  const named = new Set(ingredientsForStep(step, ingredients, lookup).map((ing) => ingredients.indexOf(ing)));
+  const tools = utilityUses(step);
+  const measured = measuredWaterFoods.some((re) => re.test(step));
+  const indexes = (text: string) => new Set(ingredientsForStep(text, ingredients, lookup).map((ing) => ingredients.indexOf(ing)));
+  const named = indexes(step);
+  // named outside the water phrases ("Mit Salz abschmecken" next to "in Salzwasser kochen")
+  const plain = tools.text === step ? named : indexes(tools.text);
   for (const s of uses.spans) named.add(s.ingredientIndex);
   let earlier: StepUses[] | undefined;
   const items: StepIngredientAmount[] = [];
   ingredients.forEach((ingredient, ingredientIndex) => {
+    const explicit = uses.spans.some((s) => s.ingredientIndex === ingredientIndex) || uses.half.includes(ingredientIndex) || uses.rest.includes(ingredientIndex);
+    // an amount in the step wins (decision 166); otherwise water and salt as a tool have no amount (F20)
+    if (!explicit && !plain.has(ingredientIndex)) {
+      const kind = utilityKindOf(ingredient, lookup);
+      if (kind && tools.kinds.has(kind)) {
+        // rice, couscous …: their water is measured, so it keeps the amount ("Reis in Salzwasser garen")
+        if (kind === 'water' && measured) named.add(ingredientIndex);
+        else {
+          items.push({ ingredient, ingredientIndex, source: 'utility' });
+          return;
+        }
+      }
+      // rinsing water is no ingredient of the step
+      if (kind === 'water' && tools.rinse) return;
+    }
     if (!named.has(ingredientIndex)) return;
     const part = partOf(ingredient, ingredientIndex, uses);
     if (part.source === 'rest') {
@@ -267,6 +291,42 @@ export function stepIngredientAmounts(steps: string[], stepIndex: number, ingred
     items.push({ ingredient, ingredientIndex, ...part });
   });
   return { items, spans: uses.spans };
+}
+
+/** Water or salt by catalog id or name (config `utilityIngredients`). */
+function utilityKindOf(ing: RecipeIngredient, lookup: Lookup): UtilityKind | undefined {
+  const cat = ing.ingredientId ? lookup(ing.ingredientId) : undefined;
+  const names = [ing.name, cat?.name].filter((n): n is string => !!n).map((n) => foldText(n).trim());
+  for (const [kind, { ids, names: known }] of Object.entries(utilityIngredients) as [UtilityKind, { ids: string[]; names: string[] }][]) {
+    if (ing.ingredientId && ids.includes(ing.ingredientId)) return kind;
+    if (names.some((n) => known.some((k) => foldText(k) === n))) return kind;
+  }
+  return undefined;
+}
+
+/** Water/salt used as a tool and rinsing water in one step; `text` is the step without these phrases. */
+function utilityUses(step: string): { kinds: Set<UtilityKind>; rinse: boolean; text: string } {
+  const kinds = new Set<UtilityKind>();
+  let text = step;
+  const blank = (m: RegExpMatchArray) => {
+    const i = m.index ?? 0;
+    text = text.slice(0, i) + ' '.repeat(m[0].length) + text.slice(i + m[0].length);
+  };
+  for (const { pattern, uses } of utilityPhrases) {
+    for (const m of step.matchAll(pattern)) {
+      for (const k of uses) kinds.add(k);
+      if (/salz|salt/i.test(m[0])) kinds.add('salt');
+      blank(m);
+    }
+  }
+  let rinse = false;
+  for (const pattern of rinsePhrases) {
+    for (const m of step.matchAll(pattern)) {
+      rinse = true;
+      blank(m);
+    }
+  }
+  return { kinds, rinse, text };
 }
 
 /** List amount minus what earlier steps named; undefined when that is unclear or nothing is left. */

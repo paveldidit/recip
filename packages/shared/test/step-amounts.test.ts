@@ -83,6 +83,79 @@ describe('stepIngredientAmounts', () => {
   });
 });
 
+describe('water and salt as a tool (F20)', () => {
+  const de = ['500 g Kartoffeln', '100 ml Wasser', '1 TL Salz', '200 g Pak Choi', '250 g Spaghetti'].map((l) => buildIngredient(l, catalog));
+  const id = (i: number) => de[i]!.ingredientId;
+  const r = (steps: string[]) => run(steps, steps.length - 1, de);
+
+  it('shows water and salt without an amount in typical phrases', () => {
+    expect(r(['Kartoffeln in Salzwasser kochen.'])).toEqual([`${id(0)} list`, `${id(1)} utility`, `${id(2)} utility`]);
+    expect(r(['Die Spaghetti in reichlich kochendem Salzwasser bissfest garen.'])).toEqual([`${id(1)} utility`, `${id(2)} utility`, `${id(4)} list`]);
+    expect(r(['Die Kartoffeln in kochendem Wasser 20 Minuten garen.'])).toEqual([`${id(0)} list`, `${id(1)} utility`]);
+    expect(r(['Kartoffeln in gesalzenem Wasser weich kochen.'])).toEqual([`${id(0)} list`, `${id(1)} utility`, `${id(2)} utility`]);
+    expect(r(['Pak Choi in Wasser kurz blanchieren.'])).toEqual([`${id(1)} utility`, `${id(3)} list`]);
+    expect(r(['Wasser in einem großen Topf zum Kochen bringen.'])).toEqual([`${id(1)} utility`]);
+    expect(r(['Wasser aufsetzen.'])).toEqual([`${id(1)} utility`]);
+    expect(r(['Etwas Nudelwasser zur Soße geben.'])).toEqual([`${id(1)} utility`]);
+    expect(r(['Das Kochwasser auffangen.'])).toEqual([`${id(1)} utility`]);
+  });
+
+  it('keeps salt named outside the water phrase', () => {
+    expect(r(['Kartoffeln in Salzwasser kochen und mit Salz abschmecken.'])).toEqual([`${id(0)} list`, `${id(1)} utility`, `${id(2)} list`]);
+  });
+
+  it('keeps an amount the step names', () => {
+    expect(r(['100 ml Wasser angießen.'])).toEqual([`${id(1)} list`]);
+    expect(r(['50 ml Wasser angießen.'])).toEqual([`${id(1)} step 50 ml`]);
+    expect(r(['Das Wasser angießen.'])).toEqual([`${id(1)} list`]);
+  });
+
+  it('leaves out water for rinsing', () => {
+    expect(r(['Pak Choi unter fließendem Wasser waschen.'])).toEqual([`${id(3)} list`]);
+    expect(r(['Die Spaghetti abgießen und mit kaltem Wasser abschrecken.'])).toEqual([`${id(4)} list`]);
+    expect(r(['Pak Choi in Eiswasser abschrecken.'])).toEqual([`${id(3)} list`]);
+    // a rinse next to a real use: the real use counts
+    expect(r(['Pak Choi kalt abspülen, dann das Wasser angießen.'])).toEqual([`${id(1)} list`, `${id(3)} list`]);
+  });
+
+  it('does not count a tool step as used for "das restliche Wasser"', () => {
+    expect(r(['Kartoffeln in Salzwasser kochen.', 'Das restliche Wasser angießen.'])).toEqual([`${id(1)} list`]);
+    expect(r(['40 ml Wasser angießen.', 'Kartoffeln in Salzwasser kochen.', 'Das restliche Wasser angießen.'])).toEqual([`${id(1)} rest 60 ml`]);
+  });
+
+  it('keeps the water amount for rice, couscous and other grains cooked in measured water', () => {
+    const grains = ['200 g Reis', '400 ml Wasser', '1 TL Salz', '150 g Couscous', '500 g Kartoffeln', '200 g Basmatireis'].map((l) => buildIngredient(l, catalog));
+    const g = (i: number) => grains[i]!.ingredientId;
+    const rg = (step: string) => run([step], 0, grains);
+    expect(rg('Reis in Wasser aufkochen und quellen lassen.')).toEqual([`${g(0)} list`, `${g(1)} list`]);
+    expect(rg('Reis in Salzwasser 15 Minuten garen.')).toEqual([`${g(0)} list`, `${g(1)} list`, `${g(2)} utility`]);
+    expect(rg('Den Basmatireis in kochendem Wasser garen.')).toEqual([`${g(1)} list`, `${g(5)} list`]);
+    expect(rg('Couscous mit kochendem Wasser übergießen.')).toEqual([`${g(1)} list`, `${g(3)} list`]);
+    expect(rg('Couscous in 300 ml kochendem Wasser quellen lassen.')).toEqual([`${g(1)} step 300 ml`, `${g(3)} list`]);
+    expect(rg('Kartoffeln in Salzwasser kochen.')).toEqual([`${g(1)} utility`, `${g(2)} utility`, `${g(4)} list`]);
+    // "Kreis" and "Preis" are no rice
+    expect(rg('Kartoffeln in Salzwasser kochen und im Kreis rühren.')).toEqual([`${g(1)} utility`, `${g(2)} utility`, `${g(4)} list`]);
+    const en = ['200 g rice', '400 ml water', '1 tsp salt', '200 g rice noodles'].map((l) => buildIngredient(l, catalog, { language: 'en' }));
+    const e = (i: number) => en[i]!.ingredientId;
+    expect(run(['Cook the rice in the water.'], 0, en)).toEqual([`${e(0)} list`, `${e(1)} list`]);
+    expect(run(['Cook the rice in boiling salted water.'], 0, en)).toEqual([`${e(0)} list`, `${e(1)} list`, `${e(2)} utility`]);
+    // rice noodles are noodles: their water stays a tool
+    expect(run(['Cook the rice noodles in boiling water.'], 0, en)).toEqual([`${e(1)} utility`, `${e(3)} list`]);
+    expect(rg('Die Reisnudeln in kochendem Wasser garen.').filter((x) => x.startsWith(g(1) ?? '-'))).toEqual([`${g(1)} utility`]);
+  });
+
+  it('reads English phrases', () => {
+    const en = ['500 g potatoes', '100 ml water', '1 tsp salt', '200 g pak choi'].map((l) => buildIngredient(l, catalog, { language: 'en' }));
+    const e = (i: number) => en[i]!.ingredientId;
+    const re = (step: string) => run([step], 0, en);
+    expect(re('Cook the potatoes in boiling salted water.')).toEqual([`${e(0)} list`, `${e(1)} utility`, `${e(2)} utility`]);
+    expect(re('Bring a large pot of salted water to a boil.')).toEqual([`${e(1)} utility`, `${e(2)} utility`]);
+    expect(re('Bring water to a boil.')).toEqual([`${e(1)} utility`]);
+    expect(re('Rinse the pak choi under cold running water.')).toEqual([`${e(3)} list`]);
+    expect(re('Add 50 ml water.')).toEqual([`${e(1)} step 50 ml`]);
+  });
+});
+
 describe('scaleStepText', () => {
   const scale = (step: string, factor: number) => {
     const { spans } = stepIngredientAmounts([step], 0, ings, lookup);

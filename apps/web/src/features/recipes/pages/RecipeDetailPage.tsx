@@ -254,8 +254,6 @@ export default function RecipeDetailPage() {
           )}
         </Section>
       </div>
-      <div className="h-24" aria-hidden />
-
       <BottomBar bare>
         <button
           type="button"

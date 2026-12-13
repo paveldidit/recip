@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 210 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 213 (199 frei). |
 
 ## Was live ist
 
@@ -48,7 +48,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 
 ## Fertig, aber noch nicht in `main`
 
-Derzeit nichts.
+- **Kochmodus, untere Leiste, Kochwasser (Paket 11, F18–F20 vom 13.12.2026)** auf `claude/cook-bottom-water-1797193537`
+  (Nr. 210–212): Im ersten Schritt des Kochmodus führt der Pfeil links zurück zum Rezept, Timer laufen weiter. Die feste Leiste
+  unten (Auswahlmodus, „Jetzt kochen“, Import) hält ihren Platz frei, das Ende der Seite lässt sich über die Leiste scrollen, auch
+  mit großer Schrift; die Zeilen der Startseite überlappen mit großer Schrift nicht mehr. Wasser und Salz in Wendungen wie „in
+  Salzwasser kochen“ stehen unter „Dafür brauchst du“ ohne Menge, Wasser zum Waschen und Abschrecken fehlt dort ganz; bei Reis, Couscous, Quinoa, Bulgur und Polenta behält das Wasser seine Menge. Mengen für
+  die Leiste (F17) sind zurückgestellt.
 
 ## Was offen ist
 
@@ -241,13 +246,28 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 47. Ein Rezept importieren und unter „Neu importiert“ liegen lassen, dann denselben Link noch einmal importieren: Keine
   Warnung, und danach steht es nur einmal unter „Neu importiert“. (Nr. 196)
 
+**Paket 11, F18–F20 vom 13.12.2026 (erst nach dem Merge)**
+
+- [ ] 48. Kochmodus öffnen, einen Timer starten, im ersten Schritt auf den Pfeil links tippen: Öffnet sich die Rezeptseite, und
+  läuft der Timer oben weiter? In späteren Schritten geht der Pfeil wie bisher einen Schritt zurück. (Nr. 210)
+- [ ] 49. Startseite mit vielen Rezepten, „Auswählen“, in allen vier Ansichten ganz nach unten scrollen, einmal mit normaler und
+  einmal mit größter Systemschrift: Steht das letzte Rezept ganz über der Leiste mit „Zu Sammlung hinzufügen“? Überlappen sich
+  Zeilen mit großer Schrift? Rezeptseite ganz nach unten: Ist alles über „Jetzt kochen“ lesbar? (Nr. 211)
+- [ ] 50. Ein KptnCook-Rezept mit Kochwasser im Kochmodus Schritt für Schritt durchgehen: Steht Wasser (und Salz bei
+  „Salzwasser“) unter „Dafür brauchst du“ ohne Menge, und fehlt Wasser bei „unter fließendem Wasser waschen“? Nennt ein Schritt
+  eine Menge („100 ml Wasser angießen“), steht die Menge da. Falsch erkannte Schritte bitte mit dem Text notieren. (Nr. 212)
+- [ ] 51. Ein Nudelrezept im Kochmodus: „Nudeln in Salzwasser kochen“ zeigt Nudeln mit Menge, Wasser und Salz ohne Menge;
+  „etwas Nudelwasser zugeben“ zeigt Wasser ohne Menge. (Nr. 212)
+- [ ] 52. Ein Reis- oder Couscous-Rezept im Kochmodus: Beim Schritt mit Reis und Wasser steht das Wasser mit Menge, Salz aus
+  „Salzwasser“ ohne Menge. (Nr. 212)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, danach ab 210.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, danach ab 213.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

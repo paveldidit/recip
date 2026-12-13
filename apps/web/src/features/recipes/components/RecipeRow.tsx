@@ -70,7 +70,7 @@ export interface RecipeRowProps {
   trailing?: ReactNode;
 }
 
-/** One recipe in one of the list views. Fixed height per layout (see rowHeightFor) so that it can be windowed. */
+/** One recipe in one of the list views. Fixed height per layout (see rowHeightFor) so that it can be windowed; taller content (large system text) is measured by VirtualList. */
 export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, selected, onToggleSelect, onLongPress, trailing }: RecipeRowProps) {
   const { recipe } = view;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -149,7 +149,8 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
   const rowCls = cx(
     'flex min-w-0 text-left',
     grid && 'flex-col',
-    layout === 'list' && 'h-[104px] items-start gap-3.5',
+    // min-height: with large system text the text column is taller; VirtualList measures it (F19)
+    layout === 'list' && 'min-h-[104px] items-start gap-3.5',
     compact && 'h-16 items-center gap-3 pr-11',
     text && 'h-12 items-center gap-3 pr-11 pl-1',
   );
@@ -166,7 +167,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
   return (
     <div
       className={cx(
-        'relative', layout === 'list' ? 'h-[104px]' : 'h-full',
+        'relative', layout === 'list' ? 'min-h-[104px]' : 'h-full',
         text && 'border-b border-divider',
         selecting && selected && (text ? 'bg-accent-soft' : 'rounded-image ring-2 ring-accent ring-offset-2 ring-offset-bg'),
       )}

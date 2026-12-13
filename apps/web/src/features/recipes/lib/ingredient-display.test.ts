@@ -46,3 +46,24 @@ describe('step amounts in the cooking mode (decision 166)', () => {
     expect(displayScaledStep(steps[0]!, 'de', list, 1, none)).toBe(steps[0]);
   });
 });
+
+describe('water and salt as a tool (F20)', () => {
+  const list: RecipeIngredient[] = [
+    { raw: '500 g Kartoffeln', name: 'Kartoffeln', amount: 500, unit: 'g' },
+    { raw: '100 ml Wasser', name: 'Wasser', amount: 100, unit: 'ml', amountUncertain: true },
+    { raw: '1 TL Salz', name: 'Salz', amount: 1, unit: 'TL' },
+  ];
+  const none = () => undefined;
+  it('shows only the name, without amount and "von …"', () => {
+    const d = displayStepIngredients(['Kartoffeln in Salzwasser kochen.'], 0, 'de', list, 2, none);
+    expect(d.map((x) => [x.name, x.quantity, x.total, x.guessed])).toEqual([
+      ['Kartoffeln', '1 kg', undefined, false],
+      ['Wasser', '', undefined, false],
+      ['Salz', '', undefined, false],
+    ]);
+  });
+  it('leaves rinsing water out', () => {
+    const d = displayStepIngredients(['Kartoffeln unter fließendem Wasser waschen.'], 0, 'de', list, 1, none);
+    expect(d.map((x) => x.name)).toEqual(['Kartoffeln']);
+  });
+});

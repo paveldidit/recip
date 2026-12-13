@@ -196,8 +196,6 @@ export default function ScreenshotImportPage() {
                   {t.import.screenshot.recognize}
                 </Button>
               </BottomBar>
-              {/* two buttons may need two rows in the bar: room so the last picture stays reachable */}
-              {canAi && <div aria-hidden className="h-16" />}
             </>
           )}
         </div>
