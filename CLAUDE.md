@@ -32,7 +32,7 @@ program – keep the German docs (`README.md`, `SETUP.md`) understandable for no
 ```
 packages/shared/        Shared by web + worker. No UI, no browser storage.
   config/brand.ts       ONLY place for name, colours, fonts, icon (design tokens)
-  config/*.ts           cuisines, units, ingredient categories, diets (config, not code)
+  config/*.ts           cuisines, units, ingredient categories, diets, step utility phrases (config, not code)
   data/ingredients.base.json  base ingredient catalog (self-written, de + en synonyms, densities)
   src/models/           data models (Recipe, ShoppingItem, ... ImportedRecipe)
   src/contracts/        interfaces: SyncAdapter, RecipeExtractor, FilterDefinition, AiService, ImageStore, Repository, Classifier, ImportProvider
