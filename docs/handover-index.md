@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 194. |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 204 (199 frei). |
 
 ## Was live ist
 
@@ -25,6 +25,13 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Auswahlmodus, Zähler der Import-Warteschlange nur während des Imports (PR #17, Nr. 120–122).
 - KptnCook-Import (Paket A, PR #19, Nr. 130–139) und Schrittfotos (Paket B, PR #20, Nr. 140–145).
 - Usability-Test Paket 5 (PR #23, Nr. 146–165).
+- Auswahlmodus, F11 und F12 vom 13.12.2026 (Paket 7, PR #31, Nr. 194–195): Auswahlkreis als eigene Spalte links, im Raster
+  rund auf dem Foto; gesperrte Knöpfe deckend grau, Leiste unten mit deckendem Hintergrund.
+- Zutaten zuordnen und erkennen, F14–F16 vom 13.12.2026 (Paket 9, PR #32, Nr. 200–203):
+  Eine neue Zutat aus „Zutat zuordnen“ heißt wie das Suchwort, der Zeilenname wird ihr Synonym („Currypaste“ mit „rote
+  Currypaste“). Nach dem Zuordnen oder Anlegen öffnet „Im Katalog bearbeiten“ im Hinweis den Bearbeiten-Dialog des
+  Zutatenkatalogs. Namen mit Bindestrich („Shiitake-Pilze“) werden im Katalog, in der Suche und im Kochmodus erkannt. Neu im
+  Katalog: Currypaste und Portobello (eigene Zutat, nicht Champignon). „1 kl. Bund Koriander“ ergibt 1 Bund, Notiz „klein“.
 
 ## Fertig, aber noch nicht in `main`
 
@@ -225,14 +232,35 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 40. Ein anderes Rezept nur über den Screenshot-Import: Unter „Fotos“ sollten nur echte Fotos stehen, jeweils beim Schritt
   darunter; Flächen ohne Foto oder Ausschnitte mit Text dürfen nicht dabei sein. (Nr. 190, 191)
 
+**Auswahlmodus, Paket 7 vom 13.12.2026 (PR #31)**
+
+- [ ] 41. Startseite, „Auswählen“, alle vier Ansichten durchgehen, einmal mit normaler und einmal mit größter Systemschrift:
+  Sind die Kreise rund? In Liste, Kompakt und Nur Text stehen sie links vor der Zeile, im Raster auf dem Foto. Ausgewählt
+  ist der Kreis gefüllt. (Nr. 194)
+- [ ] 42. Auswahlmodus ohne Auswahl, in Himbeere dunkel und einem hellen Schema: „Zu Sammlung hinzufügen“ und der Mülleimer
+  sind grau und deckend, nichts von der Liste scheint durch. Im Editor ein Rezept speichern: Ist „Speichern“ während des
+  Speicherns ebenso grau und lesbar? (Nr. 195)
+
+**Zutaten zuordnen und erkennen, F14–F16 (PR #32)**
+
+- [ ] 43. Im Editor eine Zeile mit einer unbekannten Zutat eintippen (etwa „1 Glas rote Fantasiepaste“), „Zuordnen“, im Suchfeld nur
+  „Fantasiepaste“ eingeben, „„Fantasiepaste“ als neue Zutat anlegen“, speichern. Nennt der Hinweis beide Namen, und steht in der
+  Liste „→ Fantasiepaste“? Im Hinweis „Im Katalog bearbeiten“ tippen: Steht „rote Fantasiepaste“ unter Synonyme? Kategorie oder
+  Ernährungsform ändern, speichern, das Rezept speichern und neu öffnen: Ist die Zutat zugeordnet? (Nr. 200, 202)
+- [ ] 44. Ein Rezept mit „200 g Shiitake-Pilze“ und „250 g Champignons“ im Editor speichern: Beide Zeilen zugeordnet, Shiitake nicht
+  als Champignon? Im Kochmodus nennt ein Schritt „Die Shiitake-Pilze schneiden“ nur die Shiitake. „Portobellos“ landet bei Portobello,
+  „rote Currypaste“ bei Currypaste. (Nr. 200, 201)
+- [ ] 45. Ein Rezept mit „1 kl. Bund Koriander“ neu importieren (Link oder Screenshot): Menge 1, Einheit Bund, Name Koriander, Notiz
+  „klein“? (Nr. 203)
+
 **Doppelter Import, F13 (erst nach dem Merge)**
 
-- [ ] 41. Dasselbe KptnCook-Rezept zweimal aus KptnCook teilen (zwei verschiedene Kurzlinks). Das erste Mal importieren und im
+- [ ] 46. Dasselbe KptnCook-Rezept zweimal aus KptnCook teilen (zwei verschiedene Kurzlinks). Das erste Mal importieren und im
   Editor „Übernehmen“, dann als Favorit markieren, bewerten und in eine Sammlung legen. Das zweite Mal: Steht „Schon in deinen
   Rezepten“ oben direkt unter dem Link-Feld, bevor die Texterkennung startet? „Verwerfen“: nichts ändert sich. Noch einmal teilen,
   „Überschreiben“: Öffnet sich der Editor mit den neuen Schritten, und ist das Rezept danach nur einmal da, weiter Favorit, bewertet
   und in der Sammlung? (Nr. 196–198)
-- [ ] 42. Ein Rezept importieren und unter „Neu importiert“ liegen lassen, dann denselben Link noch einmal importieren: Keine
+- [ ] 47. Ein Rezept importieren und unter „Neu importiert“ liegen lassen, dann denselben Link noch einmal importieren: Keine
   Warnung, und danach steht es nur einmal unter „Neu importiert“. (Nr. 196)
 
 ## So geht es weiter
@@ -241,7 +269,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Doppelter Import (F13) 196–198 (199 frei), danach ab 194.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, danach ab 204.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

@@ -55,6 +55,24 @@ const MOD_RE = new RegExp(`^(${Object.keys(SIZE_MODS).map(escapeRe).join('|')})\
 
 const unitRe = new RegExp(`^(${allUnitAliases().map(escapeRe).join('|')})(?=[\\s,.)(/]|$)\\.?\\s*`, 'i');
 
+/**
+ * Abbreviated size words: "kl." always; "gr." only directly before a unit word ("1 gr. Dose"),
+ * because "200 gr. Mehl" means grams.
+ */
+const ABBR_MOD_RE = /^(kl\.?|mittelgr\.)\s+/i;
+const ABBR_BIG_RE = /^gr\.\s*(?=\S)/i;
+function abbreviatedMod(rest: string): { mod: string; length: number } | undefined {
+  const small = ABBR_MOD_RE.exec(rest);
+  if (small) return { mod: small[1]!.toLowerCase().startsWith('kl') ? 'klein' : 'mittelgroß', length: small[0].length };
+  const big = ABBR_BIG_RE.exec(rest);
+  if (big) {
+    const um = unitRe.exec(rest.slice(big[0].length));
+    const u = um ? findUnit(um[1]!) : undefined;
+    if (u && u.kind !== 'mass' && u.kind !== 'volume') return { mod: 'groß', length: big[0].length };
+  }
+  return undefined;
+}
+
 const NO_AMOUNT_PHRASES = new RegExp(
   String.raw`(?:^|[\s,;(])(?:(?:nach\s+(?:belieben|geschmack|bedarf|wunsch)|n\.\s?b\.|n\.\s?g\.|bei\s+bedarf|to\s+taste|as\s+needed|if\s+needed|as\s+desired)\)?)(?=$|[\s,;.)])`,
   'i',
@@ -196,9 +214,18 @@ export function parseIngredientLine(line: string, opts: { language?: 'de' | 'en'
     rest = rest.slice(lead[0].length);
   }
   const mods: string[] = [];
-  for (let m = MOD_RE.exec(rest); m; m = MOD_RE.exec(rest)) {
-    mods.push(SIZE_MODS[m[1]!.toLowerCase()]!);
-    rest = rest.slice(m[0].length);
+  for (;;) {
+    const m = MOD_RE.exec(rest);
+    if (m) {
+      mods.push(SIZE_MODS[m[1]!.toLowerCase()]!);
+      rest = rest.slice(m[0].length);
+      continue;
+    }
+    // "1 kl. Bund Koriander", "1 gr. Dose Tomaten"
+    const a = out.amount !== undefined || leadWordAmount ? abbreviatedMod(rest) : undefined;
+    if (!a) break;
+    mods.push(a.mod);
+    rest = rest.slice(a.length);
   }
   let unitToken: string | undefined;
   if (out.amount !== undefined || leadWordAmount) {
