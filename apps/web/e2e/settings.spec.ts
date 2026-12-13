@@ -72,15 +72,18 @@ test('settings explain the home screen; without sync "Mehr" reminds of a backup 
   await expect(page.getByRole('heading', { name: 'reciP auf den Home-Bildschirm legen' })).toBeVisible();
 
   await page.goto('./#/more');
-  await expect(page.getByText('reciP läuft ohne Sync.', { exact: false })).toHaveCount(0); // no recipes yet
+  // no recipes yet: the line at the bottom is no reminder (decision 176)
+  await expect(page.getByTestId('more-backup')).toContainText('Noch keine Sicherung');
+  await expect(page.getByTestId('more-backup')).not.toHaveAttribute('data-due', 'true');
   await createRecipe(page, { title: 'Sicherungssuppe', ingredients: '1 Zwiebel', steps: 'Kochen.' });
   await page.goto('./#/more');
-  await expect(page.getByText('Noch keine Sicherung.')).toBeVisible();
-  await page.getByRole('link', { name: 'Jetzt sichern' }).click();
+  await expect(page.getByText('Ohne Sync liegen die Rezepte nur auf diesem Handy.', { exact: false })).toBeVisible();
+  await page.getByRole('link', { name: /Jetzt sichern/ }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Daten exportieren' }).click();
   await download;
   await page.goto('./#/more');
   await expect(page.getByRole('heading', { name: 'Mehr' })).toBeVisible();
-  await expect(page.getByText('Noch keine Sicherung.')).toHaveCount(0);
+  await expect(page.getByText('Ohne Sync liegen die Rezepte', { exact: false })).toHaveCount(0);
+  await expect(page.getByTestId('more-backup')).toContainText('Zuletzt gesichert am');
 });

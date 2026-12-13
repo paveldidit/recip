@@ -16,7 +16,7 @@ import {
   useRecipeTitles,
   useShoppingRows,
 } from '../../services/shopping';
-import { Button, CheckCircle, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, Sheet, cx, toast } from '../../ui';
+import { Avatar, Button, CheckCircle, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, Sheet, cx, toast } from '../../ui';
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
 
 const REVEAL = 88;
@@ -49,11 +49,11 @@ export default function ShoppingPage() {
     }
     void setChecked(row.itemIds, !row.checked);
   };
-  const subtitleOf = (row: ShoppingRow) => {
-    const parts = [originText(row, titles)];
-    const by = row.addedBy && row.addedBy !== me?.id ? profiles?.find((p) => p.id === row.addedBy)?.name : undefined;
-    if (by) parts.push(fmt(t.shopping.addedBy, { name: by }));
-    return parts.filter(Boolean).join(' · ') || undefined;
+  /** Origin and "von …" (only for entries from the other person, with the profile picture). */
+  const subtitleOf = (row: ShoppingRow): Subtitle | undefined => {
+    const origin = originText(row, titles);
+    const by = row.addedBy && row.addedBy !== me?.id ? profiles?.find((p) => p.id === row.addedBy) : undefined;
+    return origin || by ? { origin, by } : undefined;
   };
   const syncOn = useSyncState().status !== 'disabled';
   const pendingIds = usePendingRecordIds('shopping');
@@ -215,6 +215,11 @@ function originText(row: ShoppingRow, titles: Map<string, string>): string | und
   return names.length ? fmt(t.shopping.fromRecipes, { titles: names.join(', ') }) : undefined;
 }
 
+interface Subtitle {
+  origin?: string;
+  by?: { id: string; name: string };
+}
+
 /**
  * One list row. Tap = check/uncheck all records of the row.
  * Swipe left or long-press reveals the delete button (Delete/Backspace works too).
@@ -231,7 +236,7 @@ function ListRow({
   row: ShoppingRow;
   onToggle: () => void;
   pending: boolean;
-  subtitle: string | undefined;
+  subtitle: Subtitle | undefined;
   revealed: boolean;
   onReveal: (v: boolean) => void;
   onDelete: () => void;
@@ -328,7 +333,18 @@ function ListRow({
         <CheckCircle checked={row.checked} size={30} />
         <div className="min-w-0 flex-1">
           <p className={cx('truncate text-[1.02rem] font-bold', row.checked && 'text-muted line-through')}>{row.text}</p>
-          {subtitle && <p className={cx('meta truncate', row.checked && 'line-through')}>{subtitle}</p>}
+          {subtitle && (
+            <p className={cx('meta flex min-w-0 items-center gap-1', row.checked && 'line-through')}>
+              {subtitle.origin && <span className="truncate">{subtitle.origin}</span>}
+              {subtitle.origin && subtitle.by && <span aria-hidden>·</span>}
+              {subtitle.by && (
+                <span className="inline-flex shrink-0 items-center gap-1">
+                  <Avatar profileId={subtitle.by.id} size={18} />
+                  {fmt(t.shopping.addedBy, { name: subtitle.by.name })}
+                </span>
+              )}
+            </p>
+          )}
         </div>
         {pending && (
           <span className="shrink-0 text-muted" title={t.shopping.notSynced}>

@@ -5,6 +5,6 @@ import { t } from '../../i18n';
 
 export const helpFeature: FeatureManifest = {
   id: 'help',
-  nav: [{ label: t.nav.help, icon: CircleHelp, path: '/help', order: 95, placement: 'more' }],
+  nav: [{ label: t.nav.help, icon: CircleHelp, path: '/help', order: 95, placement: 'more', compact: true }],
   routes: [{ path: '/help', component: lazy(() => import('./HelpPage')) }],
 };

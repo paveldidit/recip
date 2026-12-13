@@ -23,8 +23,11 @@ export const collections = new Registry<CollectionDescriptor>('collections').reg
   { id: 'pantry', path: 'data/pantry.json', schemaVersion: 1, indexes: 'ingredientId', order: 50 },
 ]);
 
-/** Increase whenever a collection is added or its indexes change. */
-export const DB_VERSION = 1;
+/**
+ * Increase whenever a collection or a local table (data/db.ts) is added or its indexes change.
+ * 2: local table `profileImages`.
+ */
+export const DB_VERSION = 2;
 
 export type CollectionId =
   | 'shopping'

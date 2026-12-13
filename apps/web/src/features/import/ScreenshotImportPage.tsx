@@ -13,7 +13,7 @@ import { Select } from '../../ui/Select';
 import { Button, ConfirmDialog, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
-import { CropTool, type CropToolHandle } from './components/CropTool';
+import { CropTool, type CropToolHandle } from '../../ui/CropTool';
 import { LineAssignment } from './components/LineAssignment';
 import { ScreenshotPicker, usePickedImages } from './components/ScreenshotPicker';
 import { usePastedImages } from '../../services/clipboard';

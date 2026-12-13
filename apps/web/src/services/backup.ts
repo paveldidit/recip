@@ -122,10 +122,11 @@ export async function importBackup(text: string): Promise<number> {
 export const BACKUP_REMINDER_DAYS = 30;
 
 /**
- * Without sync the recipes live only on this phone. Returns the date of the last backup
- * ('never' when there was none) when a reminder is due, otherwise undefined.
+ * Date of the last exported backup (undefined: never) and whether a reminder is due:
+ * without sync the recipes live only on this phone, so after BACKUP_REMINDER_DAYS (or when
+ * there was none) the app reminds to export one. undefined while loading.
  */
-export function useBackupReminder(now = Date.now()): { last: string | 'never' } | undefined {
+export function useBackupStatus(now = Date.now()): { last?: string; due: boolean } | undefined {
   const sync = useSyncState();
   // one live query, so a missing date is not mistaken for "still loading"
   const data = useLive(async () => {
@@ -134,7 +135,8 @@ export function useBackupReminder(now = Date.now()): { last: string | 'never' } 
     const recipes = (await repos.recipes.all()).filter((r) => !r.inbox).length;
     return { last, recipes };
   }, []);
-  if (!data || sync.status !== 'disabled' || data.recipes === 0) return undefined;
-  if (data.last && now - Date.parse(data.last) < BACKUP_REMINDER_DAYS * 86_400_000) return undefined;
-  return { last: data.last ?? 'never' };
+  if (!data) return undefined;
+  const recent = !!data.last && now - Date.parse(data.last) < BACKUP_REMINDER_DAYS * 86_400_000;
+  const due = sync.status === 'disabled' && data.recipes > 0 && !recent;
+  return data.last ? { last: data.last, due } : { due };
 }

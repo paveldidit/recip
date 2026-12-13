@@ -7,7 +7,7 @@ import { deleteRecipes, restoreRecipes, useRecipeViews } from '../../../services
 import { useInboxCount } from '../../../services/import';
 import { useSearchIndex } from '../../../services/search';
 import { setLocal, useCurrentProfile, useCuisines, useLocalSetting } from '../../../services/settings';
-import { Button, ConfirmDialog, EmptyState, IconButton, Page, SearchField, Wordmark, toast } from '../../../ui';
+import { Avatar, Button, ConfirmDialog, EmptyState, IconButton, Page, SearchField, Wordmark, toast } from '../../../ui';
 import { BottomBar } from '../../../ui/BottomBar';
 import { VirtualList } from '../../../ui/VirtualList';
 import { AddToCollectionSheet } from '../../collections/CollectionSheets';
@@ -77,7 +77,10 @@ export default function RecipeListPage() {
     <Page>
       <header className="flex items-center gap-1.5 pt-5 pb-4">
         <div className="min-w-0 flex-1">
-          <p className="meta truncate">{greeting(profile?.name)}</p>
+          <p className="meta flex min-w-0 items-center gap-1.5" data-testid="home-greeting">
+            {profile && <Avatar profileId={profile.id} size={22} />}
+            <span className="truncate">{greeting(profile?.name)}</span>
+          </p>
           <h1 className="page-title text-[2rem]">
             <Wordmark />
           </h1>

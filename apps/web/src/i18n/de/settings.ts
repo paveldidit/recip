@@ -166,6 +166,23 @@ export const settings = {
     deleteProfile: 'Profil {name} löschen',
     deleteConfirmTitle: 'Profil „{name}“ löschen?',
     deleteConfirmText: 'Bewertungen dieses Profils werden nicht mehr angezeigt.',
+    pictures: 'Profilbilder',
+    picturesHint: 'Das Bild bleibt auf diesem Handy und wird nicht synchronisiert.',
+    pictureOf: 'Profilbild von {name}',
+    pictureChoose: 'Bild wählen',
+    pictureChooseFor: 'Bild für {name} wählen',
+    pictureCamera: 'Foto aufnehmen',
+    pictureCameraFor: 'Foto für {name} aufnehmen',
+    pictureRemove: 'Entfernen',
+    pictureRemoveFor: 'Bild von {name} entfernen',
+    pictureCropTitle: 'Ausschnitt wählen',
+    pictureCropHint: 'Den Rahmen kannst du verschieben und an den Ecken größer oder kleiner ziehen.',
+    pictureCropArea: 'Ausschnitt für das Profilbild',
+    pictureSheetTitle: 'Profilbild von {name}',
+    pictureSave: 'Bild übernehmen',
+    pictureSaved: 'Profilbild gespeichert.',
+    pictureRemoved: 'Profilbild entfernt.',
+    pictureFailed: 'Das Bild konnte nicht gespeichert werden. Bitte ein anderes Bild versuchen.',
   },
 
   catalog: {
@@ -238,13 +255,6 @@ export const settings = {
   },
 
   /** Reminder on the "Mehr" page when there is no sync (U40). */
-  backupReminder: {
-    text: 'reciP läuft ohne Sync. Deine Rezepte liegen nur auf diesem Handy. Sichere sie ab und zu als Datei.',
-    never: 'Noch keine Sicherung.',
-    last: 'Letzte Sicherung am {date}.',
-    action: 'Jetzt sichern',
-  },
-
   storage: {
     usage: 'Belegt',
     usageValue: '{used} von etwa {quota}',

@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ImagePlus, X } from 'lucide-react';
 import { fmt, t } from '../../../i18n';
 import { reorder } from '../../../services/import-lib/grouping';
 import { Button, IconButton } from '../../../ui';
-import type { PickedImage } from './CropTool';
+import type { PickedImage } from '../../../ui/CropTool';
 import { CameraButton } from './CameraButton';
 import { PasteImagesButton } from './PasteImagesButton';
 
