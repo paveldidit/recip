@@ -86,7 +86,7 @@ oder in der Rezeptansicht (außer mit „Alle Bilder offline“).
 
 **Zutatenkatalog:** Basis-Katalog im Code (`packages/shared/data/ingredients.base.json`, de + en Synonyme, Dichten für Cup-Umrechnung) + eigene Ergänzungen (`ingredientsCustom`, gewinnen). `IngredientCatalog` vereint beides.
 
-**Nur lokal (nie synchronisiert):** `kv` (Geräte-ID, gewähltes Profil, Token, Worker-Schlüssel, UI-Einstellungen), `outbox`, `imageBlobs`, `imageQueue`, `importJobs`, `syncLog`, `profileImages` (Profilbilder, nur auf diesem Handy, Nr. 172).
+**Nur lokal (nie synchronisiert):** `kv` (Geräte-ID, gewähltes Profil, Token, Worker-Schlüssel, UI-Einstellungen), `outbox`, `imageBlobs`, `imageQueue`, `importJobs`, `syncLog`, `profileImages` (Profilbilder, nur auf diesem Handy, Nr. 172), `importDrafts` (angefangene Imports per Link mit Screenshots und aus Screenshots, höchstens 7 Tage, Nr. 185).
 
 ## Sync
 

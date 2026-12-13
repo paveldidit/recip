@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 182. |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 189 (182–183 sind für andere Pakete reserviert). |
 
 ## Was live ist
 
@@ -48,6 +48,13 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   „Mehr“, in der Begrüßung, bei „von …“ in der Einkaufsliste und bei den Bewertungen. „Mehr“ nach Entwurf D:
   Kopf mit Sync-Stand („vor 5 Min.“) und Profilbild, Zahlenleiste, Karten mit farbigen Symbolen, Plakette bei
   „Neu importiert“, Einstellungen und Hilfe als halbe Karten, unten „Zuletzt gesichert am …“.
+
+- **Angefangene Imports (F10, Feedback vom 13.12.2026)** auf `claude/import-drafts-1797159295` (Nr. 184–188): Sobald
+  auf der Link-Seite oder im Screenshot-Import ein Bild gewählt ist, steht der Knopf in einer festen Leiste unten
+  („Link und 2 Screenshots importieren“ bzw. „Text erkennen“), und die Menüleiste ist weg. Link und Bilder bleiben
+  bis zu 7 Tage auf dem Handy (lokale Tabelle `importDrafts`, kein Sync, keine Sicherung) und sind beim nächsten
+  Öffnen wieder da („Angefangener Import“, „Verwerfen“). Lief die Texterkennung, startet sie dann neu. Zurück-Pfeil
+  und Zurück-Taste fragen „Import verwerfen?“ mit „Behalten“ und „Verwerfen“.
 
 ## Was offen ist
 
@@ -172,13 +179,24 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 33. Farben der runden Symbole in allen Farbschemata hell und dunkel ansehen: Wirkt etwas zu blass oder
   zu grell? (Nr. 175)
 
+**Angefangene Imports (erst nach dem Merge)**
+
+- [ ] 34. Link-Seite und Screenshot-Import: 2–3 Screenshots hinzufügen. Steht der Knopf unten fest im Bild, ohne
+  hochzuscrollen, und ist die Menüleiste weg? Mit größter Systemschrift: Passt der Text auf den Knopf? (Nr. 184)
+- [ ] 35. Danach in eine andere App wechseln (gern länger, oder die App ganz schließen) und zurückkommen: Sind Link und
+  Screenshots in der richtigen Reihenfolge wieder da, mit „Angefangener Import“? „Verwerfen“ leert die Seite. Während
+  der Texterkennung wechseln: Startet die Erkennung beim Zurückkommen neu? (Nr. 185, 186)
+- [ ] 36. Mit gewählten Screenshots die Zurück-Taste des Pixel 9 (oder die Wischgeste vom Rand) benutzen: Kommt
+  „Import verwerfen?“? „Behalten“ geht zurück, beim nächsten Öffnen ist alles noch da; „Verwerfen“ löscht es. Nach dem
+  Speichern eines Rezepts ist der Entwurf weg. (Nr. 187)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, danach ab 182.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Angefangene Imports (F10) 184–188, danach ab 189.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

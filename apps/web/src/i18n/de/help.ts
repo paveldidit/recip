@@ -29,6 +29,7 @@ export const help = {
       text: [
         'reciP liest den Text auf den Bildern direkt auf dem Handy. Beim ersten Mal lädt die Texterkennung Daten aus dem Internet, danach geht es auch ohne.',
         'Danach ordnest du jede Zeile zu: Titel, Zutat, Schritt oder weglassen. Zeilen, bei denen reciP eine Menge raten musste, sind mit „Menge geraten“ markiert.',
+        'Gewählte Bilder bleiben auf dem Handy, auch wenn du die App wechselst oder schließt. Öffnest du den Import wieder, sind sie noch da („Angefangener Import“). Nach 7 Tagen werden sie gelöscht.',
       ],
     },
     {
