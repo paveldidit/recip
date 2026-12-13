@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, ScanText, Sparkles, TriangleAlert } from 'lucide-react';
 import { realignSteps, type ImportedRecipe } from '@recip/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -18,6 +18,10 @@ import { LineAssignment } from './components/LineAssignment';
 import { ScreenshotPicker, usePickedImages } from './components/ScreenshotPicker';
 import { usePastedImages } from '../../services/clipboard';
 import { takeSharedFiles } from '../../services/shared-files';
+import { draftFiles, useImportDraft } from '../../services/import-draft';
+import { useHideBottomNav } from '../../app/chrome';
+import { BottomBar } from '../../ui/BottomBar';
+import { DraftNotice, useDraftLeaveGuard } from './components/ImportDraft';
 
 type Step = 'pick' | 'ocr' | 'ai' | 'assign';
 
@@ -82,6 +86,42 @@ export default function ScreenshotImportPage() {
   // Images shared from another app ("Teilen → reciP" on Android).
   const [params, setParams] = useSearchParams();
   const shared = params.has('shared');
+
+  /** A restored draft whose recognition ran: start it again (the assignment is not stored, decision 186). */
+  const [rerun, setRerun] = useState(false);
+  const draftImages = useMemo(() => images.map((i) => i.file), [images]);
+  // the AI is not started again by itself (it costs money and needs the internet): such a draft returns to the pictures
+  const draftStep = step === 'ocr' || (step === 'assign' && !aiRecipe) ? 'recognize' : 'pick';
+  const draft = useImportDraft(
+    'screenshots',
+    { images: draftImages, step: draftStep },
+    {
+      // shared pictures start something new: an older draft is dropped
+      accept: () => !shared,
+      onRestore: (d) => {
+        addFiles(draftFiles(d));
+        if (d.step === 'recognize') setRerun(true);
+      },
+    },
+  );
+  const hasDraft = images.length > 0;
+  useHideBottomNav(hasDraft);
+  const guard = useDraftLeaveGuard(hasDraft, '/import', draft.discard);
+  useEffect(() => {
+    if (!rerun || images.length === 0) return;
+    setRerun(false);
+    void recognize();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once after the restore
+  }, [rerun, images.length]);
+
+  async function discardDraft() {
+    await draft.discard();
+    abort.current?.abort();
+    setImages([]);
+    setAiRecipe(undefined);
+    setError(undefined);
+    setStep('pick');
+  }
   const sharedTaken = useRef(false);
   useEffect(() => {
     if (!shared || sharedTaken.current) return;
@@ -201,6 +241,8 @@ export default function ScreenshotImportPage() {
         ...(aiRecipe ? { base: aiRecipe, extraIssues: [AI_ISSUE] } : {}),
         stepImages: found.flatMap((p) => (p.step !== undefined && p.step < steps.length ? [{ step: p.step, blob: p.blob }] : [])),
       });
+      await draft.discard();
+      guard.leaving.current = true;
       navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
     } catch {
       setFormError(t.import.screenshot.createFailed);
@@ -211,6 +253,7 @@ export default function ScreenshotImportPage() {
   return (
     <Page>
       <PageHeader title={t.import.screenshot.title} back="/import" />
+      {draft.restored && <DraftNotice draft={draft.restored} onDiscard={() => void discardDraft()} />}
 
       {step === 'pick' && (
         <div className="space-y-4">
@@ -224,18 +267,21 @@ export default function ScreenshotImportPage() {
           <ScreenshotPicker large images={images} onAdd={addFiles} onChange={setImages} />
           {images.length > 0 && (
             <>
-              {canAi && (
-                <div className="space-y-2 rounded-card bg-accent-soft p-4">
+              {canAi && <p className="meta rounded-control bg-accent-soft p-3 text-accent-strong">{t.ai.fromImagesHint}</p>}
+              <p className="rounded-control bg-surface px-3 py-2 text-sm">{t.import.screenshot.firstTimeHint}</p>
+              {/* the buttons sit in the bar at the bottom, no scrolling up after adding pictures (decision 184) */}
+              <BottomBar bare>
+                {canAi && (
                   <Button size="lg" block icon={Sparkles} onClick={() => void recognizeWithAi()}>
                     {t.ai.fromImages}
                   </Button>
-                  <p className="meta">{t.ai.fromImagesHint}</p>
-                </div>
-              )}
-              <p className="rounded-control bg-surface px-3 py-2 text-sm">{t.import.screenshot.firstTimeHint}</p>
-              <Button size="lg" block variant={canAi ? 'secondary' : 'primary'} icon={ScanText} onClick={() => void recognize()}>
-                {t.import.screenshot.recognize}
-              </Button>
+                )}
+                <Button size="lg" block variant={canAi ? 'secondary' : 'primary'} icon={ScanText} onClick={() => void recognize()}>
+                  {t.import.screenshot.recognize}
+                </Button>
+              </BottomBar>
+              {/* two buttons may need two rows in the bar: room so the last picture stays reachable */}
+              {canAi && <div aria-hidden className="h-16" />}
             </>
           )}
         </div>
@@ -363,6 +409,7 @@ export default function ScreenshotImportPage() {
           setStep('pick');
         }}
       />
+      {guard.dialog}
     </Page>
   );
 }

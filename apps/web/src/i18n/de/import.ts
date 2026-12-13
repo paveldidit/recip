@@ -91,6 +91,8 @@ export const importTexts = {
       saving: 'Wird gespeichert …',
       back: 'Zurück zum Link',
       saveFailed: 'Das Rezept konnte nicht gespeichert werden.',
+      /** Action bar at the bottom once a screenshot is picked (decision 184). */
+      importBar: { one: 'Link und {n} Screenshot importieren', many: 'Link und {n} Screenshots importieren' },
     },
   },
 
@@ -201,6 +203,19 @@ export const importTexts = {
     paste: 'Aus Zwischenablage einfügen',
     empty: 'In der Zwischenablage ist kein Bild.',
     denied: 'reciP darf die Zwischenablage nicht lesen. Erlaube den Zugriff in den Browser-Einstellungen oder wähle das Bild als Datei.',
+  },
+
+  /** A started import kept on this phone (decisions 185–187). */
+  draft: {
+    title: 'Angefangener Import',
+    restoredUrl: 'Link und Screenshots vom {when} sind wieder da.',
+    restoredShots: 'Die Bilder vom {when} sind wieder da.',
+    restarted: 'Die Texterkennung startet noch einmal.',
+    discard: 'Verwerfen',
+    discardLabel: 'Angefangenen Import verwerfen',
+    askTitle: 'Import verwerfen?',
+    askText: 'Mit „Behalten“ bleiben die Bilder auf diesem Handy, und du findest den Import hier wieder. Nach 7 Tagen werden sie gelöscht.',
+    keep: 'Behalten',
   },
 
   screenshot: {

@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 184. |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 189 (189–193 sind für das Paket „KptnCook-Fotos“ reserviert, danach 194). |
 
 ## Was live ist
 
@@ -52,6 +52,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 - **Darstellung, Feedback vom 13.12.2026 (F8, F9)** auf `claude/header-hero-1797159341` (Nr. 182–183): Der Seitentitel
   steht mittig neben dem Zurück-Pfeil, auch mit großer Systemschrift. Das Rezeptfoto geht von Kante zu Kante und oben bis
   unter die Statusleiste, unten abgerundet; die Knöpfe darauf haben einen leichten dunklen Verlauf, Schatten und Rand.
+- **Angefangene Imports (F10, Feedback vom 13.12.2026)** auf `claude/import-drafts-1797159295` (Nr. 184–188): Sobald
+  auf der Link-Seite oder im Screenshot-Import ein Bild gewählt ist, steht der Knopf in einer festen Leiste unten
+  („Link und 2 Screenshots importieren“ bzw. „Text erkennen“), und die Menüleiste ist weg. Link und Bilder bleiben
+  bis zu 7 Tage auf dem Handy (lokale Tabelle `importDrafts`, kein Sync, keine Sicherung) und sind beim nächsten
+  Öffnen wieder da („Angefangener Import“, „Verwerfen“). Lief die Texterkennung, startet sie dann neu. Zurück-Pfeil
+  und Zurück-Taste fragen „Import verwerfen?“ mit „Behalten“ und „Verwerfen“.
 
 ## Was offen ist
 
@@ -186,13 +192,24 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   von der Statusleiste, gut zu sehen und zu treffen, auf hellen und dunklen Fotos und im hellen und dunklen Modus?
   Mit laufendem Timer: Beginnt das Foto unter der Timer-Leiste, und sind die Knöpfe frei? (Nr. 183)
 
+**Angefangene Imports (erst nach dem Merge)**
+
+- [ ] 36. Link-Seite und Screenshot-Import: 2–3 Screenshots hinzufügen. Steht der Knopf unten fest im Bild, ohne
+  hochzuscrollen, und ist die Menüleiste weg? Mit größter Systemschrift: Passt der Text auf den Knopf? (Nr. 184)
+- [ ] 37. Danach in eine andere App wechseln (gern länger, oder die App ganz schließen) und zurückkommen: Sind Link und
+  Screenshots in der richtigen Reihenfolge wieder da, mit „Angefangener Import“? „Verwerfen“ leert die Seite. Während
+  der Texterkennung wechseln: Startet die Erkennung beim Zurückkommen neu? (Nr. 185, 186)
+- [ ] 38. Mit gewählten Screenshots die Zurück-Taste des Pixel 9 (oder die Wischgeste vom Rand) benutzen: Kommt
+  „Import verwerfen?“? „Behalten“ geht zurück, beim nächsten Öffnen ist alles noch da; „Verwerfen“ löscht es. Nach dem
+  Speichern eines Rezepts ist der Entwurf weg. (Nr. 187)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, danach ab 184.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, danach ab 194.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

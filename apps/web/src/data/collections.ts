@@ -26,8 +26,9 @@ export const collections = new Registry<CollectionDescriptor>('collections').reg
 /**
  * Increase whenever a collection or a local table (data/db.ts) is added or its indexes change.
  * 2: local table `profileImages`.
+ * 3: local table `importDrafts`.
  */
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 export type CollectionId =
   | 'shopping'

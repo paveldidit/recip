@@ -19,9 +19,13 @@ import type { ClassifiedLine, LineKind } from '../../services/import-lib/classif
 import type { OcrProgress } from '../../services/ocr';
 import { findScreenshotPhotos } from '../../services/screenshot-photos';
 import { usePastedImages } from '../../services/clipboard';
+import { draftFiles, useImportDraft } from '../../services/import-draft';
+import { useHideBottomNav } from '../../app/chrome';
 import { Button, Page, PageHeader, TextField, toast } from '../../ui';
+import { BottomBar } from '../../ui/BottomBar';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
+import { DraftNotice, useDraftLeaveGuard } from './components/ImportDraft';
 import { LineAssignment } from './components/LineAssignment';
 import { ScreenshotPicker, usePickedImages } from './components/ScreenshotPicker';
 
@@ -61,6 +65,29 @@ export default function UrlImportPage() {
   const [shotError, setShotError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const abort = useRef<AbortController | undefined>(undefined);
+  const field = useRef<HTMLInputElement>(null);
+  /** A restored draft whose recognition ran: start it again once the import service is known (decision 186). */
+  const [rerun, setRerun] = useState(false);
+
+  // another shared link starts something new: the older draft is dropped (the same link keeps it, e.g. after Android closed the app)
+  const sharedUrl = cleanInput(params.get('url') ?? '');
+  const draftImages = useMemo(() => images.map((i) => i.file), [images]);
+  const draft = useImportDraft(
+    'url',
+    { url: value, images: draftImages, step: state.phase === 'idle' || state.phase === 'done' ? 'pick' : 'recognize' },
+    {
+      accept: (d) => !sharedUrl || d.url === sharedUrl,
+      onRestore: (d) => {
+        if (d.url) setValue(d.url);
+        addFiles(draftFiles(d));
+        setShotsOpen(true);
+        if (d.step === 'recognize' && d.url) setRerun(true);
+      },
+    },
+  );
+  const hasDraft = images.length > 0;
+  useHideBottomNav(hasDraft);
+  const guard = useDraftLeaveGuard(hasDraft, '/import', draft.discard);
 
   const url = cleanInput(value);
   const valid = isHttpUrl(url);
@@ -148,6 +175,8 @@ export default function UrlImportPage() {
     setSaving(true);
     try {
       const rec = await saveLinkWithScreenshots(assign.recipe, assembleRecipe(assign.lines).steps, assign.photos);
+      await draft.discard();
+      guard.leaving.current = true;
       navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
     } catch {
       setSaving(false);
@@ -170,6 +199,34 @@ export default function UrlImportPage() {
       void run(initial);
     }
   }, [params, run, workerConfigured]);
+
+  // restored after the recognition had started: run it again (the assignment is not stored)
+  useEffect(() => {
+    if (!rerun || workerConfigured === undefined || images.length === 0) return;
+    setRerun(false);
+    if (workerConfigured && isHttpUrl(cleanInput(value))) void run(cleanInput(value));
+  }, [rerun, workerConfigured, images.length, value, run]);
+
+  async function discardDraft() {
+    await draft.discard();
+    abort.current?.abort();
+    setImages([]);
+    setValue('');
+    setTouched(false);
+    setShotError(undefined);
+    setState({ phase: 'idle' });
+  }
+
+  /** The bar at the bottom: link plus the picked screenshots. */
+  function importFromBar() {
+    setTouched(true);
+    if (!valid) {
+      field.current?.focus();
+      field.current?.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (!loading) void run(url);
+  }
 
   async function paste() {
     try {
@@ -224,6 +281,7 @@ export default function UrlImportPage() {
             </Button>
           </div>
         </div>
+        {guard.dialog}
       </Page>
     );
   }
@@ -231,6 +289,7 @@ export default function UrlImportPage() {
   return (
     <Page>
       <PageHeader title={t.import.url.title} back="/import" />
+      {draft.restored && <DraftNotice draft={draft.restored} onDiscard={() => void discardDraft()} />}
 
       <form
         noValidate
@@ -242,6 +301,7 @@ export default function UrlImportPage() {
         }}
       >
         <TextField
+          ref={field}
           label={t.import.url.label}
           type="text"
           inputMode="url"
@@ -390,6 +450,15 @@ export default function UrlImportPage() {
           </div>
         </div>
       )}
+
+      {hasDraft && state.phase !== 'ocr' && state.phase !== 'loading' && (
+        <BottomBar bare>
+          <Button size="lg" block disabled={workerConfigured === false} onClick={importFromBar}>
+            {plural(t.import.url.shots.importBar, images.length)}
+          </Button>
+        </BottomBar>
+      )}
+      {guard.dialog}
     </Page>
   );
 }
