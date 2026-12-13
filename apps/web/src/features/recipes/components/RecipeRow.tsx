@@ -5,11 +5,37 @@ import type { RecipeView } from '@recip/shared';
 import { fmt, formatMinutes, t } from '../../../i18n';
 import { setFavorite } from '../../../services/recipes';
 import { CheckCircle, DietBadge, RecipeImage, cx } from '../../../ui';
+import type { ListView } from '../../../domain/list-views';
 
 export const LIST_ROW_HEIGHT = 104;
 export const LIST_ROW_GAP = 16;
+/** Compact: 56 px image, one-line title (decision 170). */
+export const COMPACT_ROW_HEIGHT = 64;
+/** Text only: still a 44 px+ touch target with large system text. */
+export const TEXT_ROW_HEIGHT = 48;
 /** Grid cell: square image + title/meta block. */
 export const gridRowHeight = (cellWidth: number) => Math.round(cellWidth + 64);
+/** Gap between the two grid columns (VirtualList default). */
+const GRID_COLUMN_GAP = 12;
+
+/** Fixed row height per layout for VirtualList (the grid depends on the list width). */
+export function rowHeightFor(layout: ListView): number | ((width: number) => number) {
+  switch (layout) {
+    case 'grid':
+      return (w) => gridRowHeight((w - GRID_COLUMN_GAP) / 2);
+    case 'compact':
+      return COMPACT_ROW_HEIGHT;
+    case 'text':
+      return TEXT_ROW_HEIGHT;
+    default:
+      return LIST_ROW_HEIGHT;
+  }
+}
+
+/** Vertical gap between rows per layout; text rows sit on dividing lines instead. */
+export function rowGapFor(layout: ListView): number {
+  return layout === 'grid' ? 16 : layout === 'compact' ? 8 : layout === 'text' ? 0 : LIST_ROW_GAP;
+}
 
 export const formatRating = (v: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(v);
 
@@ -33,7 +59,7 @@ function Meta({ view, cuisineLabel }: { view: RecipeView; cuisineLabel?: string 
 export interface RecipeRowProps {
   view: RecipeView;
   cuisineLabel?: string | undefined;
-  layout?: 'list' | 'grid';
+  layout?: ListView;
   /** Multi-select mode: the whole row toggles instead of navigating. */
   selecting?: boolean;
   selected?: boolean;
@@ -44,12 +70,15 @@ export interface RecipeRowProps {
   trailing?: ReactNode;
 }
 
-/** One recipe in list / grid. Fixed height (see LIST_ROW_HEIGHT) so that it can be windowed. */
+/** One recipe in one of the list views. Fixed height per layout (see rowHeightFor) so that it can be windowed. */
 export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, selected, onToggleSelect, onLongPress, trailing }: RecipeRowProps) {
   const { recipe } = view;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const longPressed = useRef(false);
   const grid = layout === 'grid';
+  const compact = layout === 'compact';
+  const text = layout === 'text';
+  const time = recipe.totalTimeMin ?? recipe.prepTimeMin;
 
   const startPress = () => {
     if (!onLongPress || selecting) return;
@@ -62,15 +91,30 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
   };
   const cancelPress = () => clearTimeout(timer.current);
 
-  const body = (
+  const check = selecting && <CheckCircle checked={!!selected} size={text ? 22 : compact ? 20 : 24} />;
+
+  const body = text ? (
+    <>
+      {check}
+      <h3 className="min-w-0 flex-1 truncate text-[0.95rem] leading-tight font-semibold">{recipe.title}</h3>
+      {time ? <span className="meta shrink-0 whitespace-nowrap">{formatMinutes(time)}</span> : null}
+    </>
+  ) : compact ? (
+    <>
+      <div className="relative h-14 w-14 shrink-0">
+        <RecipeImage recipe={recipe} className="h-14 w-14" />
+        {selecting && <span className="absolute top-0.5 left-0.5 rounded-full bg-bg/80 p-0.5">{check}</span>}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+        <h3 className="truncate text-[0.95rem] leading-snug font-bold">{recipe.title}</h3>
+        {time ? <p className="meta truncate">{formatMinutes(time)}</p> : null}
+      </div>
+    </>
+  ) : (
     <>
       <div className={cx('relative shrink-0', grid ? 'w-full' : 'h-[104px] w-[104px]')}>
         <RecipeImage recipe={recipe} className={grid ? 'aspect-square w-full' : 'h-[104px] w-[104px]'} />
-        {selecting && (
-          <span className="absolute top-1.5 left-1.5 rounded-full bg-bg/80 p-0.5">
-            <CheckCircle checked={!!selected} size={24} />
-          </span>
-        )}
+        {selecting && <span className="absolute top-1.5 left-1.5 rounded-full bg-bg/80 p-0.5">{check}</span>}
       </div>
       <div className={cx('flex min-w-0 flex-1 flex-col', grid ? 'mt-2 h-14' : 'gap-1 py-1 pr-11')}>
         <h3 className={cx('line-clamp-2 leading-snug font-bold', grid ? 'text-sm' : 'text-[0.95rem]')}>{recipe.title}</h3>
@@ -89,7 +133,13 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
     </>
   );
 
-  const rowCls = cx('flex min-w-0 text-left', grid ? 'flex-col' : 'h-[104px] items-start gap-3.5');
+  const rowCls = cx(
+    'flex min-w-0 text-left',
+    grid && 'flex-col',
+    layout === 'list' && 'h-[104px] items-start gap-3.5',
+    compact && 'h-16 items-center gap-3 pr-11',
+    text && 'h-12 items-center gap-3 pr-11 pl-1',
+  );
   const pressProps = {
     onPointerDown: startPress,
     onPointerUp: cancelPress,
@@ -101,7 +151,13 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
   };
 
   return (
-    <div className={cx('relative', grid ? 'h-full' : 'h-[104px]', selecting && selected && 'rounded-image ring-2 ring-accent ring-offset-2 ring-offset-bg')}>
+    <div
+      className={cx(
+        'relative', layout === 'list' ? 'h-[104px]' : 'h-full',
+        text && 'border-b border-divider',
+        selecting && selected && (text ? 'bg-accent-soft' : 'rounded-image ring-2 ring-accent ring-offset-2 ring-offset-bg'),
+      )}
+    >
       {selecting ? (
         <button type="button" role="checkbox" aria-checked={!!selected} aria-label={fmt(t.recipes.selectRecipe, { title: recipe.title })} className={cx(rowCls, 'w-full')} onClick={onToggleSelect}>
           {body}
@@ -130,7 +186,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
             aria-pressed={view.isFavorite}
             className={cx(
               'absolute flex h-11 w-11 items-center justify-center rounded-full',
-              grid ? 'top-1 right-1 bg-bg/80 backdrop-blur' : 'top-0 right-0',
+              grid ? 'top-1 right-1 bg-bg/80 backdrop-blur' : layout === 'list' ? 'top-0 right-0' : 'top-1/2 right-0 -translate-y-1/2',
               view.isFavorite ? 'text-accent' : 'text-muted',
             )}
             onClick={() => void setFavorite(recipe.id, !view.isFavorite)}

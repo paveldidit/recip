@@ -1,4 +1,5 @@
 import { db } from './db';
+import { normalizeListView, type ListView } from '../domain/list-views';
 
 /**
  * Local-only device settings (device id, chosen profile, sync config, UI prefs).
@@ -20,7 +21,7 @@ export interface LocalSettings {
   onboardingDone: boolean;
   keepAwake: boolean;
   randomPreferLongNotCooked: boolean;
-  listView: 'list' | 'grid';
+  listView: ListView;
   sortId: string;
   offlineAllImages: boolean;
   /** Show German catalog names for ingredients of non-German recipes (display + shopping list). */
@@ -42,7 +43,9 @@ export const localDefaults: Omit<LocalSettings, 'deviceId'> = {
 
 export async function getLocal<K extends keyof LocalSettings>(key: K): Promise<LocalSettings[K] | undefined> {
   const e = await db.kv.get(key);
-  return (e?.value as LocalSettings[K] | undefined) ?? (localDefaults as Partial<LocalSettings>)[key];
+  const value = (e?.value as LocalSettings[K] | undefined) ?? (localDefaults as Partial<LocalSettings>)[key];
+  // a stored view this version does not know (older or newer app) shows the list
+  return (key === 'listView' ? normalizeListView(value) : value) as LocalSettings[K] | undefined;
 }
 
 export async function setLocal<K extends keyof LocalSettings>(key: K, value: LocalSettings[K] | undefined): Promise<void> {
