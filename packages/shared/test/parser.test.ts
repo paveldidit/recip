@@ -67,6 +67,14 @@ const de: [string, Expected][] = [
   ['1 Dose (400 g) Kichererbsen', { amount: 1, unit: 'Dose', name: 'Kichererbsen', note: '400 g' }],
   ['1 Dose Kichererbsen (400 g)', { amount: 1, unit: 'Dose', name: 'Kichererbsen', note: '400 g' }],
   ['1 große Dose Mais', { amount: 1, unit: 'Dose', name: 'Mais', note: 'groß' }],
+  // F16: abbreviated size words before a unit; "2 kleine Zwiebeln" (no unit) keeps size as note, no unit
+  ['1 kl. Bund Koriander', { amount: 1, unit: 'Bund', name: 'Koriander', note: 'klein' }],
+  ['1 gr. Dose Tomaten', { amount: 1, unit: 'Dose', name: 'Tomaten', note: 'groß' }],
+  ['½ kleines Bund Petersilie', { amount: 0.5, unit: 'Bund', name: 'Petersilie', note: 'klein' }],
+  ['2 kleine Zwiebeln', { amount: 2, name: 'Zwiebeln', note: 'klein' }],
+  ['1 kl. Zwiebel', { amount: 1, name: 'Zwiebel', note: 'klein' }],
+  // "gr." before a name (not a unit) stays grams
+  ['200 gr. Mehl', { amount: 200, unit: 'g', name: 'Mehl' }],
   ['2 gehäufte EL Mehl', { amount: 2, unit: 'EL', name: 'Mehl', note: 'gehäuft' }],
   ['200 g Mehl (Type 405)', { amount: 200, unit: 'g', name: 'Mehl', note: 'Type 405' }],
   ['1 Zitrone, Saft und Schale', { amount: 1, name: 'Zitrone', note: 'Saft und Schale' }],

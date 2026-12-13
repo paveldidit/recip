@@ -162,6 +162,33 @@ describe('IngredientCatalog.match', () => {
   });
 });
 
+describe('IngredientCatalog.match: hyphens, mushrooms, curry paste (F14, F15)', () => {
+  it.each([
+    ['Shiitake-Pilze', 'shiitake'],
+    ['Austern-Pilze', 'oyster-mushroom'],
+    ['Kirsch-Tomaten', 'cherry-tomato'],
+    ['Pilze', 'mushroom'],
+    ['braune Champignons', 'mushroom'],
+    ['Portobellos', 'portobello'],
+    ['Portobello-Pilze', 'portobello'],
+    ['Riesenchampignons', 'portobello'],
+    ['Steinpilzpilze', 'porcini'],
+    ['rote Currypaste', 'curry-paste'],
+    ['grüne Curry-Paste', 'curry-paste'],
+    ['Thai-Currypaste', 'curry-paste'],
+    ['Currypaste', 'curry-paste'],
+    ['Curry', 'curry-powder'],
+    ['Spaghettinudeln', 'spaghetti'],
+  ])('%s → %s', (input, expected) => {
+    expect(catalog.match(input)?.ingredient.id).toBe(expected);
+  });
+
+  it('finds hyphenated names in the search', () => {
+    expect(catalog.search('Shiitake-Pilze')[0]?.id).toBe('shiitake');
+    expect(catalog.search('Curry-Paste')[0]?.id).toBe('curry-paste');
+  });
+});
+
 describe('IngredientCatalog.search', () => {
   it('finds by prefix, synonym and umlaut-less input', () => {
     expect(catalog.search('zwieb')[0]?.id).toBe('onion');

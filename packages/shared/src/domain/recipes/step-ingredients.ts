@@ -60,8 +60,10 @@ function variantsOf(names: string[]): NameVariant[] {
   const out: NameVariant[] = [];
   const seen = new Set<string>();
   for (const n of names) {
-    const folded = foldText(n);
-    for (const key of [folded, normalizeIngredientName(n)]) {
+    // hyphens as spaces, like the step text ("Shiitake-Pilze")
+    const spaced = n.replace(/(\p{L})-(?=\p{L})/gu, '$1 ');
+    const folded = foldText(spaced);
+    for (const key of [folded, normalizeIngredientName(spaced)]) {
       if (key.length < 3 || seen.has(key)) continue;
       seen.add(key);
       const words = key.split(' ');
@@ -90,6 +92,30 @@ function wordScore(stepWord: string, name: string, staple = false): number {
   // compound tail ("Cherrytomaten"); never for staples: "Puderzucker" is not "Zucker" (as in the catalog, decision 46)
   if (!staple && name.length >= 6 && stepWord.length - name.length >= 3 && stepWord.endsWith(name)) return 1.5;
   return 0;
+}
+
+const PHRASE_OWNER_SCORE = 4;
+
+/** Marks the step words of every occurrence of a multi-word name as owned by that ingredient. */
+function claimPhrase(stepWords: string[], words: string[], best: { score: number; len: number; owners: Set<number> }[], idx: number): void {
+  const n = words.length;
+  for (let i = 0; i + n <= stepWords.length; i++) {
+    const fits = words.every((w, k) => {
+      const sw = stepWords[i + k]!;
+      return sw === w || (k === n - 1 && ['n', 'en', 'e'].some((e) => sw === w + e));
+    });
+    if (!fits) continue;
+    for (let k = 0; k < n; k++) {
+      const b = best[i + k]!;
+      if (b.score > PHRASE_OWNER_SCORE) continue;
+      if (b.score < PHRASE_OWNER_SCORE) {
+        b.score = PHRASE_OWNER_SCORE;
+        b.len = 0;
+        b.owners = new Set();
+      }
+      b.owners.add(idx);
+    }
+  }
 }
 
 /**
@@ -123,7 +149,11 @@ export function ingredientsForStep(
     for (const v of variants) {
       if (v.words.length > 1) {
         const phrase = ` ${v.words.join(' ')}`;
-        if (padded.includes(`${phrase} `) || padded.includes(`${phrase}n `) || padded.includes(`${phrase}en `) || padded.includes(`${phrase}e `)) hit.add(idx);
+        if (padded.includes(`${phrase} `) || padded.includes(`${phrase}n `) || padded.includes(`${phrase}en `) || padded.includes(`${phrase}e `)) {
+          hit.add(idx);
+          // the phrase owns its words: "pilze" in "Shiitake-Pilze" is not also Champignon
+          claimPhrase(stepWords, v.words, best, idx);
+        }
         continue;
       }
       const name = v.words[0]!;

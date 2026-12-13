@@ -211,6 +211,14 @@ describe('ingredientsForStep', () => {
     expect(onions).toContain('red-onion');
   });
 
+  it('reads hyphenated names as one phrase (F15)', () => {
+    const list = ['200 g Shiitake-Pilze', '250 g Champignons'].map((l) => buildIngredient(l, catalog));
+    expect(names('Die Shiitake-Pilze in Streifen schneiden.', list)).toEqual(['shiitake']);
+    expect(names('Die Pilze putzen.', list)).toEqual(['mushroom']);
+    const unknown = [buildIngredient('2 Mini-Gurkchen', catalog)];
+    expect(ingredientsForStep('Die Mini-Gurkchen halbieren.', unknown, (id) => catalog.get(id))).toHaveLength(1);
+  });
+
   it('does not invent matches', () => {
     expect(names('Alles gut vermischen und 10 Minuten ruhen lassen.')).toEqual([]);
     expect(names('')).toEqual([]);
