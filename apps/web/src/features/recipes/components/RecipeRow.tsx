@@ -91,7 +91,19 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
   };
   const cancelPress = () => clearTimeout(timer.current);
 
-  const check = selecting && <CheckCircle checked={!!selected} size={text ? 22 : compact ? 20 : 24} />;
+  // Decision 194: list, compact and text show the circle as its own column left of the row (mail pattern);
+  // the grid keeps it on the photo in a square, opaque holder of fixed size (no oval, nothing shining through).
+  const check =
+    selecting &&
+    (grid ? (
+      <span data-select-circle className="absolute top-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-bg">
+        <CheckCircle checked={!!selected} size={24} />
+      </span>
+    ) : (
+      <span data-select-circle className="flex h-6 w-6 shrink-0 items-center justify-center self-center">
+        <CheckCircle checked={!!selected} size={24} />
+      </span>
+    ));
 
   const body = text ? (
     <>
@@ -101,9 +113,9 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
     </>
   ) : compact ? (
     <>
+      {check}
       <div className="relative h-14 w-14 shrink-0">
         <RecipeImage recipe={recipe} className="h-14 w-14" />
-        {selecting && <span className="absolute top-0.5 left-0.5 rounded-full bg-bg/80 p-0.5">{check}</span>}
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
         <h3 className="truncate text-[0.95rem] leading-snug font-bold">{recipe.title}</h3>
@@ -112,9 +124,10 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
     </>
   ) : (
     <>
+      {!grid && check}
       <div className={cx('relative shrink-0', grid ? 'w-full' : 'h-[104px] w-[104px]')}>
         <RecipeImage recipe={recipe} className={grid ? 'aspect-square w-full' : 'h-[104px] w-[104px]'} />
-        {selecting && <span className="absolute top-1.5 left-1.5 rounded-full bg-bg/80 p-0.5">{check}</span>}
+        {grid && check}
       </div>
       <div className={cx('flex min-w-0 flex-1 flex-col', grid ? 'mt-2 h-14' : 'gap-1 py-1 pr-11')}>
         <h3 className={cx('line-clamp-2 leading-snug font-bold', grid ? 'text-sm' : 'text-[0.95rem]')}>{recipe.title}</h3>

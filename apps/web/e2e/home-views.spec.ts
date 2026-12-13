@@ -71,3 +71,61 @@ test('one button cycles grid → list → compact → text; each view renders an
   await expect(header.getByRole('button', { name: 'Ansicht: Nur Text, wechseln zu Raster' })).toBeVisible();
   expect(await height()).toBe(48);
 });
+
+for (const fontSize of ['100%', '150%']) {
+  test(`select circle is round in every view and sits left of the row outside the grid, font ${fontSize} (F11, decision 194)`, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await createRecipe(page, { title: 'Kreis Eintopf', ingredients: '1 Kartoffel', steps: 'Kochen.' });
+    await page.addInitScript((size) => {
+      document.addEventListener('DOMContentLoaded', () => {
+        document.documentElement.style.fontSize = size;
+      });
+    }, fontSize);
+    await page.goto('./#/');
+    const header = page.locator('main header').first();
+    await page.getByRole('button', { name: 'Auswählen', exact: true }).click();
+    const row = page.getByRole('checkbox', { name: 'Kreis Eintopf auswählen' });
+    const circle = row.locator('[data-select-circle]');
+
+    for (const view of ['Liste', 'Kompakt', 'Nur Text', 'Raster']) {
+      await expect(header.getByRole('button', { name: new RegExp(`^Ansicht: ${view},`) })).toBeVisible();
+      for (const checked of [false, true]) {
+        const c = (await circle.boundingBox())!;
+        const inner = (await circle.locator('span').first().boundingBox())!;
+        expect(Math.abs(c.width - c.height), `${view} holder ${JSON.stringify(c)}`).toBeLessThanOrEqual(1);
+        expect(Math.abs(inner.width - inner.height), `${view} circle ${JSON.stringify(inner)}`).toBeLessThanOrEqual(1);
+        const bg = await circle.evaluate((el) => getComputedStyle(el.querySelector('span')!).backgroundColor);
+        expect(bg, `${view}: opaque circle`).not.toMatch(/rgba\(.*, 0(\.\d+)?\)$|transparent/);
+        if (view !== 'Raster') {
+          // own column: the photo/title starts right of the circle
+          const r = (await row.boundingBox())!;
+          expect(c.x - r.x).toBeLessThan(8);
+          const next = (await row.locator('[data-select-circle] + *').boundingBox())!;
+          expect(next.x).toBeGreaterThanOrEqual(c.x + c.width);
+        }
+        await row.click();
+        await expect(row).toHaveAttribute('aria-checked', String(!checked));
+      }
+      await header.getByRole('button', { name: /^Ansicht: / }).click();
+    }
+  });
+}
+
+test('disabled buttons in the selection bar are opaque, the bar has a solid background (F12, decision 195)', async ({ page }) => {
+  await createRecipe(page, { title: 'Leiste Suppe', ingredients: '1 Zwiebel', steps: 'Kochen.' });
+  await page.goto('./#/');
+  await page.getByRole('button', { name: 'Auswählen', exact: true }).click();
+  for (const name of ['Zu Sammlung hinzufügen', 'Löschen']) {
+    const button = page.getByRole('button', { name, exact: true });
+    await expect(button).toBeDisabled();
+    const style = await button.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const bar = getComputedStyle(el.parentElement!);
+      return { opacity: s.opacity, bg: s.backgroundColor, color: s.color, barBg: bar.backgroundColor };
+    });
+    expect(style.opacity, name).toBe('1');
+    expect(style.bg, name).toMatch(/^rgb\(/);
+    expect(style.barBg, name).toMatch(/^rgb\(/);
+    expect(style.color, name).not.toBe(style.bg);
+  }
+});
