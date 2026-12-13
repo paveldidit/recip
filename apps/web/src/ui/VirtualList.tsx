@@ -24,8 +24,12 @@ export function VirtualList<T>({ items, columns = 1, rowHeight, gap = 0, columnG
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [range, setRange] = useState({ start: 0, end: 20 });
-  const rh = typeof rowHeight === 'function' ? rowHeight(width || 320) : rowHeight;
+  const given = typeof rowHeight === 'function' ? rowHeight(width || 320) : rowHeight;
+  // Large system text makes rows taller than the given height (U21): measured content height, per given height.
+  const [measured, setMeasured] = useState<{ given: number; height: number }>({ given, height: 0 });
+  const rh = measured.given === given ? Math.max(given, measured.height) : given;
   const step = rh + gap;
+  const body = useRef<HTMLDivElement>(null);
   const rowCount = Math.ceil(items.length / columns);
 
   const update = useCallback(() => {
@@ -42,6 +46,15 @@ export function VirtualList<T>({ items, columns = 1, rowHeight, gap = 0, columnG
   useLayoutEffect(() => {
     if (ref.current) setWidth(ref.current.clientWidth);
   }, []);
+
+  // the tallest rendered item; scrollHeight is the content height when it overflows the fixed row height
+  useLayoutEffect(() => {
+    const cells = body.current?.querySelectorAll<HTMLElement>(':scope > div > div > *');
+    if (!cells?.length) return;
+    let max = 0;
+    for (const c of cells) max = Math.max(max, Math.ceil(c.scrollHeight));
+    setMeasured((m) => (m.given === given && m.height >= max ? m : { given, height: m.given === given ? Math.max(m.height, max) : max }));
+  });
 
   useEffect(() => {
     update();
@@ -83,7 +96,7 @@ export function VirtualList<T>({ items, columns = 1, rowHeight, gap = 0, columnG
 
   return (
     <div ref={ref} className={className} style={{ height: Math.max(0, rowCount * step - gap), position: 'relative' }}>
-      <div style={{ position: 'absolute', top: range.start * step, left: 0, right: 0 }}>{rows}</div>
+      <div ref={body} style={{ position: 'absolute', top: range.start * step, left: 0, right: 0 }}>{rows}</div>
     </div>
   );
 }

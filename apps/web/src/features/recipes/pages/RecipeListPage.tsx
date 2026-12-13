@@ -32,9 +32,9 @@ export default function RecipeListPage() {
   const navigate = useNavigate();
   const seed = params.get('seed');
   useEffect(() => {
-    // Demo data for screenshots – only in dev or in a build made with VITE_RECIP_DEMO=1 (dead code otherwise).
+    // Demo data for screenshots (`?seed=1`, `?seed=many`, `?seed=14` = 14 extra recipes) – only in dev or in a build made with VITE_RECIP_DEMO=1 (dead code otherwise).
     if (!(import.meta.env.DEV || import.meta.env.VITE_RECIP_DEMO) || !seed) return;
-    void import('../lib/demo-seed').then((m) => m.seedDemo({ extraRecipes: seed === 'many' ? 1000 : 0 }));
+    void import('../lib/demo-seed').then((m) => m.seedDemo({ extraRecipes: seed === 'many' ? 1000 : Number(seed) || 0 }));
   }, [seed]);
   const views = useRecipeViews();
   const inboxCount = useInboxCount() ?? 0;
