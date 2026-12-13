@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 182. |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 184. |
 
 ## Was live ist
 
@@ -48,6 +48,10 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   „Mehr“, in der Begrüßung, bei „von …“ in der Einkaufsliste und bei den Bewertungen. „Mehr“ nach Entwurf D:
   Kopf mit Sync-Stand („vor 5 Min.“) und Profilbild, Zahlenleiste, Karten mit farbigen Symbolen, Plakette bei
   „Neu importiert“, Einstellungen und Hilfe als halbe Karten, unten „Zuletzt gesichert am …“.
+
+- **Darstellung, Feedback vom 13.12.2026 (F8, F9)** auf `claude/header-hero-1797159341` (Nr. 182–183): Der Seitentitel
+  steht mittig neben dem Zurück-Pfeil, auch mit großer Systemschrift. Das Rezeptfoto geht von Kante zu Kante und oben bis
+  unter die Statusleiste, unten abgerundet; die Knöpfe darauf haben einen leichten dunklen Verlauf, Schatten und Rand.
 
 ## Was offen ist
 
@@ -172,13 +176,23 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 33. Farben der runden Symbole in allen Farbschemata hell und dunkel ansehen: Wirkt etwas zu blass oder
   zu grell? (Nr. 175)
 
+**Darstellung, F8 und F9 vom 13.12.2026 (erst nach dem Merge)**
+
+- [ ] 34. Größte Systemschrift: „Per Link importieren“, Einstellungen, eine Einstellungs-Unterseite und „Zuletzt gelöscht“
+  öffnen. Steht die erste Titelzeile mittig neben dem Zurück-Pfeil, und laufen lange Titel sauber in die nächste
+  Zeile? (Nr. 182)
+- [ ] 35. Rezept mit Foto und eins ohne Foto öffnen, einmal in der installierten App und einmal im Browser-Tab: Geht das
+  Foto bis an die Ränder und oben bis unter die Statusleiste? Sind Zurück, Stern, Teilen und „Weitere Aktionen“ frei
+  von der Statusleiste, gut zu sehen und zu treffen, auf hellen und dunklen Fotos und im hellen und dunklen Modus?
+  Mit laufendem Timer: Beginnt das Foto unter der Timer-Leiste, und sind die Knöpfe frei? (Nr. 183)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, danach ab 182.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, danach ab 184.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
