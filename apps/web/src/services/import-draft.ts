@@ -60,20 +60,22 @@ const SAVE_DELAY_MS = 300;
 
 /**
  * Keeps the draft of one import page in step with the page:
- * - once on mount, a stored draft is handed to `onRestore` (unless `skipRestore` says the page starts
- *   with something new, e.g. a shared link; then the old draft is removed);
+ * - once on mount, a stored draft is handed to `onRestore`, unless `accept` turns it down because the page
+ *   starts with something new (e.g. another shared link); then the old draft is removed;
  * - afterwards each change is stored shortly after, and right away when the page is hidden or closed;
  * - `discard()` removes it and stops writing until the page picks new pictures.
  */
 export function useImportDraft(
   kind: ImportDraftKind,
   content: DraftContent,
-  { onRestore, skipRestore }: { onRestore: (d: ImportDraft) => void; skipRestore?: boolean },
+  { onRestore, accept }: { onRestore: (d: ImportDraft) => void; accept?: (d: ImportDraft) => boolean },
 ): { ready: boolean; restored?: ImportDraft; discard: () => Promise<void>; dismiss: () => void } {
   const [ready, setReady] = useState(false);
   const [restored, setRestored] = useState<ImportDraft>();
   const restore = useRef(onRestore);
   restore.current = onRestore;
+  const accepts = useRef(accept);
+  accepts.current = accept;
   const latest = useRef(content);
   latest.current = content;
   const frozen = useRef(false);
@@ -84,8 +86,11 @@ export function useImportDraft(
   useEffect(() => {
     let live = true;
     void (async () => {
-      if (skipRestore) await discardImportDraft(kind);
-      const d = skipRestore ? undefined : await loadImportDraft(kind).catch(() => undefined);
+      let d = await loadImportDraft(kind).catch(() => undefined);
+      if (d && accepts.current && !accepts.current(d)) {
+        await discardImportDraft(kind).catch(() => undefined);
+        d = undefined;
+      }
       if (!live) return;
       if (d) {
         skipFirst.current = true;
@@ -97,7 +102,7 @@ export function useImportDraft(
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per page
+    // once per page (callbacks are read through refs)
   }, [kind]);
 
   const flush = useCallback(() => {

@@ -97,7 +97,7 @@ export default function ScreenshotImportPage() {
     { images: draftImages, step: draftStep },
     {
       // shared pictures start something new: an older draft is dropped
-      skipRestore: shared,
+      accept: () => !shared,
       onRestore: (d) => {
         addFiles(draftFiles(d));
         if (d.step === 'recognize') setRerun(true);

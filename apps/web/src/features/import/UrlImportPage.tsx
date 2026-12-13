@@ -69,14 +69,14 @@ export default function UrlImportPage() {
   /** A restored draft whose recognition ran: start it again once the import service is known (decision 186). */
   const [rerun, setRerun] = useState(false);
 
-  // a shared link starts something new: an older draft is dropped
+  // another shared link starts something new: the older draft is dropped (the same link keeps it, e.g. after Android closed the app)
   const sharedUrl = cleanInput(params.get('url') ?? '');
   const draftImages = useMemo(() => images.map((i) => i.file), [images]);
   const draft = useImportDraft(
     'url',
     { url: value, images: draftImages, step: state.phase === 'idle' || state.phase === 'done' ? 'pick' : 'recognize' },
     {
-      skipRestore: sharedUrl !== '',
+      accept: (d) => !sharedUrl || d.url === sharedUrl,
       onRestore: (d) => {
         if (d.url) setValue(d.url);
         addFiles(draftFiles(d));

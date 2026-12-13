@@ -159,3 +159,31 @@ test('the notice discards a restored draft right on the page', async ({ page }) 
   await page.getByRole('button', { name: 'Zurück' }).click();
   await expect(page).toHaveURL(/#\/import$/);
 });
+
+test('a shared link keeps the draft of the same link and drops the one of another link', async ({ page }) => {
+  await page.route(`${WORKER}**`, async (route) => {
+    const url = new URL(route.request().url());
+    const body = (data: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
+    if (url.pathname === '/health') return body({ ok: true });
+    if (url.pathname === '/ai/capabilities') return body({ ok: true, capabilities: [] });
+    return route.fulfill({ status: 404 });
+  });
+  await configureWorker(page);
+  // KptnCook links wait for screenshots instead of starting by themselves (decision 177)
+  const shared = 'https://mobile.kptncook.com/r/invented-7';
+  await page.goto(`./?s=1#/import/url?url=${encodeURIComponent(shared)}`);
+  await page.locator('input[type=file][multiple]').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: await smallPng(page) });
+  await expect.poll(() => draftStored(page, 'url')).toBe(true);
+
+  // Android closed the app while taking screenshots: it opens again with the same shared link
+  await page.goto(`./?s=2#/import/url?url=${encodeURIComponent(shared)}`);
+  await expect(page.getByText('Angefangener Import')).toBeVisible();
+  await expect(page.getByText('Bild 1')).toBeVisible();
+
+  // another shared link starts a new import
+  await page.goto(`./?s=3#/import/url?url=${encodeURIComponent('https://mobile.kptncook.com/r/invented-8')}`);
+  await expect(page.getByLabel('Link zum Rezept')).toHaveValue('https://mobile.kptncook.com/r/invented-8');
+  await expect.poll(() => draftStored(page, 'url')).toBe(false);
+  await expect(page.getByText('Bild 1')).toHaveCount(0);
+  await expect(page.getByText('Angefangener Import')).toHaveCount(0);
+});
