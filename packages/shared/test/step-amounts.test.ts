@@ -141,7 +141,7 @@ describe('water and salt as a tool (F20)', () => {
     expect(run(['Cook the rice in boiling salted water.'], 0, en)).toEqual([`${e(0)} list`, `${e(1)} list`, `${e(2)} utility`]);
     // rice noodles are noodles: their water stays a tool
     expect(run(['Cook the rice noodles in boiling water.'], 0, en)).toEqual([`${e(1)} utility`, `${e(3)} list`]);
-    expect(rg('Die Reisnudeln in kochendem Wasser garen.').filter((x) => x.startsWith(g(1)))).toEqual([`${g(1)} utility`]);
+    expect(rg('Die Reisnudeln in kochendem Wasser garen.').filter((x) => x.startsWith(g(1) ?? '-'))).toEqual([`${g(1)} utility`]);
   });
 
   it('reads English phrases', () => {
