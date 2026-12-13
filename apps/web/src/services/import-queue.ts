@@ -3,11 +3,12 @@ import { db, type ImportJob, type ImportJobStatus } from '../data/db';
 import { nowStamp } from '../data/device';
 import { importFromUrl } from '../adapters/import/worker-client';
 import { t } from '../i18n';
-import { findExistingRecipe, planUrls, saveImportedRecipe, OCR_ISSUE, type UrlPlan } from './import';
-import { recognizeImages } from './ocr';
+import { findExistingRecipe, ocrLayout, planUrls, saveImportedRecipe, OCR_ISSUE, type UrlPlan } from './import';
+import { recognizeImageLines } from './ocr';
 import { assembleRecipe, classifyLines } from './import-lib/classify-lines';
 import { stepPhotosFromScreenshots } from './screenshot-photos';
 import { mergeOcrPages } from './import-lib/ocr-merge';
+import type { TextBox } from './import-lib/photo-regions';
 import { isKptnCookUrl } from './import-lib/links';
 import { useLive } from './live';
 import { AI_ISSUE, ai } from './ai';
@@ -165,18 +166,20 @@ async function runUrl(job: ImportJob): Promise<void> {
   await finish(job.id, rec.issues?.length ? 'review' : 'imported', { attempts, recipeId: rec.id, title: rec.title }, ['error', 'errorCode']);
 }
 
-async function recognizeOnDevice(job: ImportJob, blobs: Blob[]): Promise<ImportedRecipe> {
-  const pages = await recognizeImages(blobs);
-  const lines = mergeOcrPages(pages);
+async function recognizeOnDevice(job: ImportJob, blobs: Blob[]): Promise<{ imported: ImportedRecipe; layout?: TextBox[][] }> {
+  const ocr = await recognizeImageLines(blobs);
+  const layout = ocrLayout(ocr);
+  const lines = mergeOcrPages(ocr.map((p) => p.map((l) => l.text)));
   const result = classifyLines(lines);
   const asm = assembleRecipe(result.lines);
-  return {
+  const imported: ImportedRecipe = {
     title: job.title?.trim() || asm.title || lines[0] || t.import.untitledOcr,
     ingredients: asm.ingredients.map((text) => ({ text, ...(asm.uncertainIngredients.includes(text) ? { amountUncertain: true } : {}) })),
     steps: asm.steps,
     extractor: 'ocr',
     ...(result.servings ? { servings: result.servings } : {}),
   };
+  return { imported, ...(layout ? { layout } : {}) };
 }
 
 async function runScreenshots(job: ImportJob): Promise<void> {
@@ -197,9 +200,10 @@ async function runScreenshots(job: ImportJob): Promise<void> {
       // AI unavailable, offline or no recipe found → on-device OCR as fallback
     }
   }
-  imported ??= await recognizeOnDevice(job, blobs);
-  // photos inside the screenshots go to their steps when their number fits the steps (decision 142)
-  const stepImageBlobs = await stepPhotosFromScreenshots(blobs, imported.steps);
+  let layout: TextBox[][] | undefined;
+  if (!imported) ({ imported, layout } = await recognizeOnDevice(job, blobs));
+  // photos inside the screenshots go to the step below them, or by number when that fits (decisions 142, 189)
+  const stepImageBlobs = await stepPhotosFromScreenshots(blobs, imported.steps, layout);
   const rec = await saveImportedRecipe(imported, {
     extraIssues: [issue],
     ...(job.photo ? { imageBlob: job.photo } : {}),
