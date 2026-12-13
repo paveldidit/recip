@@ -13,8 +13,8 @@ deinen Passwort-Manager.
 
 | Was | Wofür | Wo gespeichert | Wer kann es sehen | Läuft ab? |
 |---|---|---|---|---|
-| **GitHub-Token** `reciP Handys` (beginnt mit `github_pat_…`) | Die App liest und schreibt eure Daten im privaten Repository `recip-data` | In der App auf beiden Handys; im QR-Code / Verbindungstext (Schritt 7); dein Passwort-Manager | Nur ihr beide. GitHub zeigt ihn nach dem Erstellen nie wieder an | Ja, nach dem gewählten Datum (ca. 1 Jahr) |
-| **Import-Schlüssel** `RECIP_KEY` | Nur eure App darf den Import-Dienst benutzen | GitHub-Secret im Code-Repository `recip`; im Import-Dienst bei Cloudflare; in der App auf beiden Handys; im QR-Code; dein Passwort-Manager | Ihr beide. GitHub und Cloudflare zeigen ihn nach dem Speichern nicht mehr an | Nein |
+| **GitHub-Token** `reciP Handys` (beginnt mit `github_pat_…`) | Die App liest und schreibt deine Daten im privaten Repository `recip-data` | In der App auf beiden Handys; im QR-Code / Verbindungstext (Schritt 7); dein Passwort-Manager | Nur du und die zweite Person, die die App nutzt. GitHub zeigt ihn nach dem Erstellen nie wieder an | Ja, nach dem gewählten Datum (ca. 1 Jahr) |
+| **Import-Schlüssel** `RECIP_KEY` | Nur deine App darf den Import-Dienst benutzen | GitHub-Secret im Code-Repository `recip`; im Import-Dienst bei Cloudflare; in der App auf beiden Handys; im QR-Code; dein Passwort-Manager | Du und die zweite Person. GitHub und Cloudflare zeigen ihn nach dem Speichern nicht mehr an | Nein |
 | **Cloudflare-API-Token** `CLOUDFLARE_API_TOKEN` | GitHub darf damit neue Versionen des Import-Dienstes veröffentlichen | Nur als GitHub-Secret im Code-Repository `recip` | Niemand (auch du nicht mehr). In Cloudflare unter **API Tokens** siehst du nur, *dass* es ihn gibt | Je nach Wahl in Schritt 6.2: nie oder nach 1 Jahr |
 | **Cloudflare Account ID** `CLOUDFLARE_ACCOUNT_ID` | Sagt GitHub, in welches Cloudflare-Konto veröffentlicht wird | GitHub-Secret | Kein echtes Geheimnis, aber trotzdem nicht veröffentlichen | Nein |
 | **KI-Schlüssel** `AI_API_KEY` (optional, nur nach Schritt 6.5) | Der Import-Dienst darf Claude benutzen – **kostet Geld** | GitHub-Secret; im Import-Dienst bei Cloudflare. **Nicht** in der App | Niemand. In der Anthropic-Konsole siehst du nur den Namen | Nein (in der Anthropic-Konsole löschbar) |
@@ -28,36 +28,36 @@ Cloudflare-Passwort hat, kommt sonst an alles oben heran.
 
 ### Was davon wäre schlimm, wenn es jemand Fremdes bekommt?
 
-- **GitHub-Token:** Die Person könnte eure Rezepte, Bilder, Einkaufsliste und Notizen lesen und
+- **GitHub-Token:** Die Person könnte deine Rezepte, Bilder, Einkaufsliste und Notizen lesen und
   ändern – aber **nur** in `recip-data`, nicht in anderen Repositories und nicht in deinem Konto.
-- **Import-Schlüssel:** Die Person könnte euren Import-Dienst benutzen (Rezepte von Webseiten
-  laden, ggf. KI-Anfragen auf deine Kosten). An eure Daten kommt sie damit **nicht**.
+- **Import-Schlüssel:** Die Person könnte deinen Import-Dienst benutzen (Rezepte von Webseiten
+  laden, ggf. KI-Anfragen auf deine Kosten). An deine Daten kommt sie damit **nicht**.
 - **Cloudflare-API-Token:** Die Person könnte Worker in deinem Cloudflare-Konto ändern.
 - **KI-Schlüssel:** Die Person könnte auf deine Kosten die KI benutzen (begrenzt durch dein
   Ausgabenlimit bei Anthropic).
 
 ---
 
-## 2. Wo liegen eure Daten?
+## 2. Wo liegen deine Daten?
 
 | Ort | Was liegt dort | Wer kann es sehen |
 |---|---|---|
-| **Eure Handys** (in der App) | Alle Rezepte, Bilder, Einkaufsliste, Bewertungen, Notizen, Profilnamen; dazu GitHub-Token und Import-Schlüssel | Wer euer entsperrtes Handy in der Hand hat |
+| **Deine Handys** (in der App) | Alle Rezepte, Bilder, Einkaufsliste, Bewertungen, Notizen, Profilnamen; dazu GitHub-Token und Import-Schlüssel | Wer ein entsperrtes Handy in der Hand hat |
 | **Privates Daten-Repository** `recip-data` auf GitHub | Rezepte, Bilder, Einkaufsliste, Bewertungen, Notizen, Profilnamen, „Heute gekocht“-Verlauf – mit kompletter Versionsgeschichte | Nur du (und wen du dort ausdrücklich einlädst) – solange es **Private** ist |
 | **Öffentliches Code-Repository** `recip` | Nur der App-Code. Keine Rezepte, Bilder, Namen oder Schlüssel – das prüft eine automatische Kontrolle bei jeder Änderung | Alle im Internet |
-| **App-Adresse** auf GitHub Pages | Nur die (leere) App. Eure Daten sind dort nicht | Alle im Internet |
-| **Import-Dienst** bei Cloudflare | Speichert **nichts**. Er lädt nur die Rezeptseite, die ihr importieren wollt, und gibt das Ergebnis an die App zurück. Beim Prüfwerkzeug (Einstellungen → Entwickler) gibt er nur den Aufbau der Seite zurück, keinen Inhalt | – |
+| **App-Adresse** auf GitHub Pages | Nur die (leere) App. Deine Daten sind dort nicht | Alle im Internet |
+| **Import-Dienst** bei Cloudflare | Speichert **nichts**. Er lädt nur die Rezeptseite, die du importieren willst, und gibt das Ergebnis an die App zurück. Beim Prüfwerkzeug (Einstellungen → Entwickler) gibt er nur den Aufbau der Seite zurück, keinen Inhalt | – |
 | **Sicherungsdatei** (Einstellungen → Daten sichern → Exportieren) | Alle Rezepte und Daten wie im Daten-Repository – aber **keine** Schlüssel und keinen Token | Wer die Datei hat. Gut aufbewahren, nicht ins Code-Repository legen |
 | **Anthropic** (nur mit KI, nur beim Antippen eines KI-Knopfs) | Was für diese eine Anfrage nötig ist: Screenshots, Rezepttext oder Zutaten | Anthropic verarbeitet es, um zu antworten |
 | **KptnCook-Datenauskunft** (falls angefordert, Schritt 8 B) | Deine Favoritenliste bei KptnCook | Nur du – nach dem Import löschen oder privat ablegen, nie ins Code-Repository |
 
 **Gut zu wissen:**
 
-- Die **Adresse eures Import-Dienstes** (`https://recip-import.<deine-subdomain>.workers.dev`)
+- Die **Adresse deines Import-Dienstes** (`https://recip-import.<deine-subdomain>.workers.dev`)
   enthält deine Cloudflare-Subdomain – oft ein Name. Sie ist kein Geheimnis im engeren Sinn
   (ohne Import-Schlüssel kann niemand den Dienst benutzen), aber du musst sie auch nirgends veröffentlichen.
 - Die **App-Adresse** enthält deinen GitHub-Benutzernamen. Der ist auf GitHub ohnehin öffentlich.
-- Beim Import per Link sieht die Rezeptseite nur Cloudflare als Besucher, nicht euer Handy.
+- Beim Import per Link sieht die Rezeptseite nur Cloudflare als Besucher, nicht dein Handy.
 
 ### Rezepte aus KptnCook
 
@@ -67,8 +67,8 @@ Für KptnCook gelten diese Regeln (`DECISIONS.md` Nr. 131–134):
   nutzt keine inoffizielle Schnittstelle der App und umgeht keine Bezahlschranke.
 - Nur einzelne Rezepte, die du selbst importierst. Kein Abruf vieler Rezepte auf einmal. Im Import mit
   mehreren Links werden KptnCook-Links deshalb nur aufgelistet, nicht geladen.
-- Nur für euch privat. Importierte Rezepte liegen wie alle anderen im privaten Daten-Repository
-  `recip-data`. Gebt sie nicht weiter und veröffentlicht sie nicht.
+- Nur für dich privat. Importierte Rezepte liegen wie alle anderen im privaten Daten-Repository
+  `recip-data`. Gib sie nicht weiter und veröffentliche sie nicht.
 - Im öffentlichen Code-Repository `recip` steht nichts von KptnCook: keine Rezepttexte, Schritte, Bilder,
   Seiten, Rezeptlinks oder Bildadressen. Testdaten sind erfunden. Die automatische Kontrolle
   (`pnpm check:privacy`) meldet KptnCook-Adressen in Testdaten.
@@ -81,7 +81,7 @@ Für KptnCook gelten diese Regeln (`DECISIONS.md` Nr. 131–134):
 
 Der QR-Code bzw. Verbindungstext aus Schritt 7 enthält **GitHub-Token und Import-Schlüssel**.
 
-- Nur auf euren eigenen Handys anzeigen.
+- Nur auf deinen eigenen Handys anzeigen.
 - Hast du den Verbindungstext per Nachricht an dich selbst geschickt: die Nachricht danach löschen.
 - Nicht fotografieren und nicht als Screenshot aufheben.
 
@@ -99,7 +99,7 @@ Der QR-Code bzw. Verbindungstext aus Schritt 7 enthält **GitHub-Token und Impor
 3. Auf dem verbliebenen Handy beides neu eintragen (Einstellungen → Sync einrichten bzw. Import-Dienst)
    und das neue Handy per QR-Code verbinden.
 
-Eure Daten gehen dabei nicht verloren – sie liegen im Daten-Repository.
+Deine Daten gehen dabei nicht verloren – sie liegen im Daten-Repository.
 
 ### … ein Schlüssel oder Token versehentlich öffentlich wurde
 
