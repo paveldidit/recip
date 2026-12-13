@@ -55,7 +55,7 @@ describe('cause of F13 (third import found nothing)', () => {
 });
 
 describe('findImportMatch: finished recipe or unfinished import', () => {
-  const finished = { id: 'done', title: 'Linsen-Ofenbowl', sourceUrl: PAGE_DE };
+  const finished = { id: 'done', title: 'Linsen-Ofenbowl', sourceUrl: PAGE_DE, inbox: false };
   const inbox = { id: 'inbox', title: 'Linsen-Ofenbowl', sourceUrl: PAGE_DE, inbox: true };
   const partial = { id: 'partial', title: 'Linsen-Ofenbowl', issues: ['steps-incomplete'] };
 
