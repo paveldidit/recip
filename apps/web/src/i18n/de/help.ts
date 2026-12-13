@@ -11,7 +11,7 @@ export const help = {
         'Zufall: schlägt ein Rezept vor, wenn du nicht weißt, was du kochen sollst.',
         'Reste: Tippe ein, was weg muss, zum Beispiel „Reis, Paprika“. reciP zeigt Rezepte, die dazu passen, und was noch fehlt.',
         'Einkauf: die Einkaufsliste.',
-        'Mehr: Sammlungen, Import, „Neu importiert“, „Zuletzt gelöscht“, Einstellungen und diese Hilfe.',
+        'Mehr: oben die Zahl der Rezepte, Sammlungen und der importierten Rezepte, die noch zu prüfen sind; darunter Sammlungen, Import, „Neu importiert“, „Zuletzt gelöscht“, Einstellungen und diese Hilfe. Ganz unten steht, wann zuletzt gesichert wurde.',
       ],
     },
     {
@@ -80,14 +80,15 @@ export const help = {
       text: [
         'Mit Sync sehen beide Handys dieselben Rezepte, Bewertungen und dieselbe Einkaufsliste. Die Daten liegen in einem privaten Speicher bei GitHub.',
         'Eingerichtet wird der Sync einmal auf dem ersten Handy, Schritt für Schritt in der Anleitung SETUP.md. Das zweite Handy verbindet sich per QR-Code: auf dem ersten Handy Mehr → Einstellungen → Zweites Gerät verbinden.',
-        'Die Plakette oben auf der Einkaufsliste und unter „Mehr“ zeigt, ob alles übertragen ist. Ein Tipp darauf erklärt einen Fehler.',
+        'Die Plakette oben auf der Einkaufsliste zeigt, ob alles übertragen ist; unter „Mehr“ steht oben rechts, wann zuletzt synchronisiert wurde. Ein Tipp darauf erklärt einen Fehler.',
+        'Profilbilder (Mehr → Einstellungen → Profil) bleiben auf dem Handy, auf dem sie gewählt wurden. Jedes Handy kann eigene Bilder für beide Personen haben.',
       ],
     },
     {
       id: 'backup',
       title: 'Daten sichern',
       text: [
-        'Ohne Sync liegen die Rezepte nur auf diesem Handy. Unter Mehr → Einstellungen → Daten sichern speichert „Daten exportieren“ alles in eine Datei. Bilder sind darin nicht enthalten.',
+        'Ohne Sync liegen die Rezepte nur auf diesem Handy. Unter Mehr → Einstellungen → Daten sichern speichert „Daten exportieren“ alles in eine Datei. Bilder sind darin nicht enthalten, auch keine Profilbilder.',
         'Mit „Datei importieren“ kommt eine Sicherung zurück. Was neuer ist, wird dabei nicht überschrieben.',
       ],
     },
