@@ -42,8 +42,10 @@ packages/shared/        Shared by web + worker. No UI, no browser storage.
 apps/web/               Vite + React + TS + Tailwind v4 PWA
   src/app/              shell, router (hash routing), bottom nav, feature manifest type, bootstrap
   src/features/<name>/  feature modules; each has manifest.ts; registered in features/index.ts
+  src/features/<name>/lib/  pure form logic with unit tests (e.g. recipes/lib/recipe-form.ts, import/lib/screenshot-form.ts)
   src/ui/               design-system components (Button, Chip, Sheet, RecipeImage, ...)
   src/services/         hooks + actions used by the UI (the only thing UI may import besides ui/, i18n/, domain/)
+  src/services/import-lib/  exception: pure import logic used only by the app, browser-free (not in packages/shared, see DECISIONS 209)
   src/repositories/     DexieRepository per synced collection
   src/data/             Dexie db, collection registry (collections.ts), local settings (kv), device clock
   src/adapters/         sync (GitHub, mock, local-only), images, import (worker client), ai
