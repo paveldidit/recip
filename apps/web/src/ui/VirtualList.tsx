@@ -54,7 +54,7 @@ export function VirtualList<T>({ items, columns = 1, rowHeight, gap = 0, columnG
     let max = 0;
     for (const c of cells) max = Math.max(max, Math.ceil(c.scrollHeight));
     setMeasured((m) => (m.given === given && m.height >= max ? m : { given, height: m.given === given ? Math.max(m.height, max) : max }));
-  });
+  }, [given, items, range, columns]);
 
   useEffect(() => {
     update();
