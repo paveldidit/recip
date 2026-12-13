@@ -1,15 +1,51 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ClipboardPaste, Loader2, ScanText, Settings } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ClipboardPaste, ImagePlus, Loader2, ScanText, Settings } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { findUrl } from '@recip/shared';
-import { fmt, t } from '../../i18n';
-import { importUrl, isHttpUrl, isKptnCookUrl, isSocialVideoUrl, useWorkerConfigured, type UrlImportOutcome } from '../../services/import';
+import { findUrl, mergeLinkAndScreenshotSteps, type ImportedRecipe } from '@recip/shared';
+import { fmt, plural, t } from '../../i18n';
+import {
+  assembleRecipe,
+  fetchUrlRecipe,
+  importUrl,
+  isHttpUrl,
+  isKptnCookUrl,
+  isSocialVideoUrl,
+  recognizeScreenshots,
+  saveLinkWithScreenshots,
+  useWorkerConfigured,
+  type UrlImportOutcome,
+} from '../../services/import';
+import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
+import type { OcrProgress } from '../../services/ocr';
+import { findScreenshotPhotos } from '../../services/screenshot-photos';
+import { usePastedImages } from '../../services/clipboard';
 import { Button, Page, PageHeader, TextField, toast } from '../../ui';
+import { ProgressBar } from '../../ui/ProgressBar';
+import { cx } from '../../ui/cx';
+import { LineAssignment } from './components/LineAssignment';
+import { ScreenshotPicker, usePickedImages } from './components/ScreenshotPicker';
 
 /** Accepts pasted text / "www.…" and returns a clean https link when there is one. */
 const cleanInput = (raw: string): string => findUrl(raw) ?? raw.trim();
 
-type State = { phase: 'idle' } | { phase: 'loading' } | { phase: 'done'; outcome: Exclude<UrlImportOutcome, { kind: 'saved' }> };
+type State =
+  | { phase: 'idle' }
+  | { phase: 'loading' }
+  | { phase: 'ocr' }
+  | { phase: 'assign'; recipe: ImportedRecipe; lines: ClassifiedLine[]; photos: Blob[] }
+  | { phase: 'done'; outcome: Exclude<UrlImportOutcome, { kind: 'saved' }> };
+
+/** Link import with screenshots: a line can only be a step or be ignored (ingredients come from the link). */
+const LINK_KINDS: LineKind[] = ['step', 'ignore'];
+
+/** Screenshot lines for the link import: ingredient and title lines start as "ignore" (decision 178). */
+function forLink(lines: ClassifiedLine[]): ClassifiedLine[] {
+  return lines.map((l) => {
+    if (l.kind === 'step' || l.kind === 'ignore') return l;
+    const { uncertain: _u, textUncertain: _t, ...rest } = l;
+    return { ...rest, kind: 'ignore' };
+  });
+}
 
 export default function UrlImportPage() {
   const [params] = useSearchParams();
@@ -19,13 +55,26 @@ export default function UrlImportPage() {
   const [state, setState] = useState<State>({ phase: 'idle' });
   const [touched, setTouched] = useState(false);
   const autoStarted = useRef(false);
+  const { images, setImages, addFiles } = usePickedImages();
+  const [shotsOpen, setShotsOpen] = useState(false);
+  const [progress, setProgress] = useState<OcrProgress>();
+  const [shotError, setShotError] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const abort = useRef<AbortController | undefined>(undefined);
 
   const url = cleanInput(value);
   const valid = isHttpUrl(url);
   const kptn = valid && isKptnCookUrl(url);
   const social = valid && isSocialVideoUrl(url);
-  const loading = state.phase === 'loading';
+  const loading = state.phase === 'loading' || state.phase === 'ocr';
   const outcome = state.phase === 'done' ? state.outcome : undefined;
+  // KptnCook links deliver only the first steps: the screenshot section is open right away (decision 177)
+  useEffect(() => {
+    if (kptn) setShotsOpen(true);
+  }, [kptn]);
+  const assign = state.phase === 'assign' ? state : undefined;
+  const merge = useMemo(() => (assign ? mergeLinkAndScreenshotSteps(assign.recipe.steps, assembleRecipe(assign.lines).steps) : undefined), [assign]);
+  usePastedImages((files) => addFiles(files), state.phase === 'idle' || state.phase === 'done');
 
   /** false once the user has left the page: then a finished import only shows a toast (U16). */
   const here = useRef(true);
@@ -33,11 +82,46 @@ export default function UrlImportPage() {
     here.current = true;
     return () => {
       here.current = false;
+      abort.current?.abort();
     };
   }, []);
 
+  /** Link + screenshots: load the link without saving, read the screenshots, then the assignment (decision 178). */
+  const runWithShots = useCallback(
+    async (target: string, force: boolean) => {
+      setShotError(undefined);
+      setState({ phase: 'loading' });
+      const fetched = await fetchUrlRecipe(target, { force });
+      if (!here.current) return;
+      if (fetched.kind !== 'fetched') {
+        setState({ phase: 'done', outcome: fetched });
+        return;
+      }
+      setProgress(undefined);
+      setState({ phase: 'ocr' });
+      abort.current = new AbortController();
+      try {
+        const blobs = images.map((i) => i.file);
+        const [result, photos] = await Promise.all([recognizeScreenshots(blobs, setProgress, abort.current.signal), findScreenshotPhotos(blobs)]);
+        if (!here.current) return;
+        if (result.lines.length === 0) {
+          setShotError(t.import.screenshot.nothingRecognized);
+          setState({ phase: 'idle' });
+          return;
+        }
+        setState({ phase: 'assign', recipe: fetched.recipe, lines: forLink(result.lines), photos: photos.map((p) => p.blob) });
+      } catch (e) {
+        if (!here.current) return;
+        if ((e as Error).name !== 'AbortError') setShotError(t.import.screenshot.ocrFailed);
+        setState({ phase: 'idle' });
+      }
+    },
+    [images],
+  );
+
   const run = useCallback(
     async (target: string, force = false) => {
+      if (images.length > 0) return runWithShots(target, force);
       setState({ phase: 'loading' });
       const outcome = await importUrl(target, { force });
       if (!here.current) {
@@ -56,14 +140,32 @@ export default function UrlImportPage() {
       }
       setState({ phase: 'done', outcome });
     },
-    [navigate],
+    [navigate, images.length, runWithShots],
   );
+
+  async function saveWithShots() {
+    if (!assign) return;
+    setSaving(true);
+    try {
+      const rec = await saveLinkWithScreenshots(assign.recipe, assembleRecipe(assign.lines).steps, assign.photos);
+      navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
+    } catch {
+      setSaving(false);
+      setShotError(t.import.url.shots.saveFailed);
+    }
+  }
+
+  function setLineKind(index: number, kind: LineKind) {
+    if (!assign) return;
+    setState({ ...assign, lines: assign.lines.map((l, i) => (i === index ? { ...l, kind } : l)) });
+  }
 
   // Shared links arrive prefilled (Android share target): start right away.
   useEffect(() => {
     if (autoStarted.current || workerConfigured === undefined) return;
     const initial = cleanInput(params.get('url') ?? '');
-    if (initial && isHttpUrl(initial) && workerConfigured) {
+    // a shared KptnCook link waits: screenshots of the missing steps can be added first (decision 177)
+    if (initial && isHttpUrl(initial) && workerConfigured && !isKptnCookUrl(initial)) {
       autoStarted.current = true;
       void run(initial);
     }
@@ -77,6 +179,53 @@ export default function UrlImportPage() {
     } catch {
       toast(t.import.url.pasteFailed, { tone: 'error' });
     }
+  }
+
+  if (assign && merge) {
+    const linkSteps = assign.recipe.steps.filter((x) => x.trim());
+    const repeats = merge.repeatOf.filter((x) => x !== undefined).length;
+    return (
+      <Page>
+        <PageHeader title={t.import.url.title} back="/import" />
+        <div className="space-y-6">
+          <p className="font-semibold">{plural(t.import.url.shots.fetched, linkSteps.length, { title: assign.recipe.title })}</p>
+          <LineAssignment lines={assign.lines} onKind={setLineKind} kinds={LINK_KINDS} hint={t.import.url.shots.assignHint} lockedSteps={linkSteps} />
+          <section aria-labelledby="new-steps-title">
+            <h2 id="new-steps-title" className="section-title">
+              {t.import.url.shots.newTitle}
+            </h2>
+            {merge.appended > 0 ? (
+              <>
+                <p className="meta mb-2">{t.import.url.shots.newHint}</p>
+                <ol start={linkSteps.length + 1} className="list-decimal space-y-1.5 pl-6 text-[0.95rem]" data-testid="new-steps">
+                  {merge.steps.slice(merge.linkCount).map((text, i) => (
+                    <li key={i}>{text}</li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <p role="note" className="rounded-control bg-warning-soft p-3 text-sm text-warning">
+                {t.import.url.shots.noneNew}
+              </p>
+            )}
+            {repeats > 0 && <p className="meta mt-2">{plural(t.import.url.shots.repeats, repeats)}</p>}
+          </section>
+          {shotError && (
+            <p role="alert" className="rounded-control bg-danger-soft p-3 text-danger">
+              {shotError}
+            </p>
+          )}
+          <div className="space-y-2">
+            <Button size="lg" block disabled={saving} onClick={() => void saveWithShots()}>
+              {saving ? t.import.url.shots.saving : t.import.url.shots.save}
+            </Button>
+            <Button variant="ghost" block className="mt-4" disabled={saving} onClick={() => setState({ phase: 'idle' })}>
+              {t.import.url.shots.back}
+            </Button>
+          </div>
+        </div>
+      </Page>
+    );
   }
 
   return (
@@ -123,9 +272,52 @@ export default function UrlImportPage() {
             )}
           </Button>
         </div>
-        {kptn && !outcome && <p className="meta">{t.import.url.kptncookTry}</p>}
         {social && !outcome && <p className="meta">{t.import.url.socialTry}</p>}
       </form>
+
+      {state.phase === 'ocr' && (
+        <div className="mt-4 space-y-3" role="status">
+          <p className="flex items-center gap-2 font-bold">
+            <Loader2 size={20} className="animate-spin" aria-hidden />
+            {t.import.screenshot.recognizing}
+          </p>
+          <ProgressBar value={progress?.ratio ?? 0} label={t.import.screenshot.recognizing} />
+          <p className="meta">
+            {progress && progress.status !== 'loading' ? fmt(t.import.screenshot.progress, { i: progress.index + 1, n: progress.total }) : t.import.screenshot.progressLoading}
+          </p>
+          <Button variant="ghost" onClick={() => abort.current?.abort()}>
+            {t.common.cancel}
+          </Button>
+        </div>
+      )}
+
+      {workerConfigured !== false && state.phase !== 'ocr' && (
+        <section className="mt-4 rounded-card bg-surface px-4">
+          <button
+            type="button"
+            aria-expanded={shotsOpen}
+            onClick={() => setShotsOpen((o) => !o)}
+            className="flex min-h-12 w-full items-center gap-2 text-left font-semibold"
+          >
+            <ImagePlus size={20} aria-hidden />
+            <span className="flex-1">{t.import.url.shots.toggle}</span>
+            <ChevronDown size={20} aria-hidden className={cx('transition-transform', shotsOpen && 'rotate-180')} />
+          </button>
+          {!shotsOpen && images.length > 0 && <p className="meta pb-3">{plural(t.import.url.shots.count, images.length)}</p>}
+          {shotsOpen && (
+            <div className="space-y-4 pb-4">
+              <p className="text-[0.95rem]">{kptn ? t.import.url.kptncookTry : t.import.url.shots.intro}</p>
+              {shotError && (
+                <p role="alert" className="rounded-control bg-danger-soft p-3 text-danger">
+                  {shotError}
+                </p>
+              )}
+              <ScreenshotPicker images={images} onAdd={addFiles} onChange={setImages} />
+              {images.length > 0 && <p className="rounded-control bg-bg px-3 py-2 text-sm">{t.import.screenshot.firstTimeHint}</p>}
+            </div>
+          )}
+        </section>
+      )}
 
       {!outcome && !loading && (
         <details className="mt-4 rounded-card bg-surface px-4">

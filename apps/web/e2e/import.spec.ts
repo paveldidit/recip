@@ -236,3 +236,88 @@ test('a KptnCook link with only the first steps is imported and marked for compl
   await page.goto('./#/import/inbox');
   await expect(page.getByText('Schritte unvollständig')).toBeVisible();
 });
+
+test('a KptnCook link plus screenshots of the missing steps becomes one recipe with all steps', async ({ page }) => {
+  const asked: string[] = [];
+  await page.route(`${WORKER}**`, async (route) => {
+    const url = new URL(route.request().url());
+    const body = (data: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
+    if (url.pathname === '/health') return body({ ok: true });
+    if (url.pathname === '/ai/capabilities') return body({ ok: true, capabilities: [] });
+    if (url.pathname === '/import') {
+      asked.push((route.request().postDataJSON() as { url: string }).url);
+      // what the worker reads from a JSON-LD page with two steps (invented recipe)
+      return body({
+        ok: true,
+        recipe: {
+          title: 'Erfundene Ofenbowl',
+          ingredients: [{ text: '250 g Süßkartoffel' }, { text: '1 Zwiebel' }],
+          steps: ['Den Ofen auf 200 °C vorheizen.', 'Die Süßkartoffel schälen und in Würfel schneiden.'],
+          sourceUrl: 'https://mobile.kptncook.com/r/invented-6',
+          sourceName: 'KptnCook',
+          extractor: 'kptncook',
+          warnings: ['partial-steps'],
+        },
+      });
+    }
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto('./#/settings/worker');
+  await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+  await page.getByLabel('Schlüssel').fill('test-key');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Import-Dienst gespeichert.')).toBeVisible();
+
+  await page.goto('./#/import/url');
+  await page.getByLabel('Link zum Rezept').fill('https://mobile.kptncook.com/r/invented-6');
+  // KptnCook: the screenshot section is open right away and says why
+  await expect(page.getByRole('button', { name: 'Screenshots hinzufügen' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('Über einen KptnCook-Link kommen Titel, Bild, Zutaten und die ersten Schritte', { exact: false })).toBeVisible();
+
+  const png = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 60;
+    c.height = 120;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 60, 120);
+    return c.toDataURL('image/png').split(',')[1]!;
+  });
+  await page.locator('input[type=file][multiple]').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await expect(page.getByText('Bild 1')).toBeVisible();
+  await page.evaluate(() =>
+    (window as unknown as { __recipFakeOcr: (p: string[][]) => void }).__recipFakeOcr([
+      [
+        '250 g Süßkartoffel',
+        '2. Die Susskartoffel schalen und in Wurfel schneiden.',
+        '3. Die Zwiebel in Ringe schneiden und mit den Würfeln mischen.',
+        '4. Alles 25 Minuten im Ofen backen.',
+      ],
+    ]),
+  );
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+
+  // assignment before saving: link steps locked on top, the ingredient line from the screenshot ignored
+  await expect(page.getByText('„Erfundene Ofenbowl“: Zutaten und 2 Schritte kommen aus dem Link.')).toBeVisible();
+  const locked = page.getByRole('list', { name: 'Schritte aus dem Link' });
+  await expect(locked.getByRole('listitem')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /Ignorieren\s*250 g Süßkartoffel/ })).toBeVisible();
+  const added = page.getByTestId('new-steps').getByRole('listitem');
+  await expect(added).toHaveCount(2);
+  await expect(added.first()).toContainText('Zwiebel in Ringe');
+  await expect(page.getByText('1 Schritt aus den Screenshots steht schon im Link', { exact: false })).toBeVisible();
+  expect(asked).toEqual(['https://mobile.kptncook.com/r/invented-6']);
+
+  await page.getByRole('button', { name: 'Rezept speichern' }).click();
+  await expect(page).toHaveURL(/edit\?review=1/);
+  const steps = await page.getByRole('textbox', { name: 'Zubereitung' }).inputValue();
+  const lines = steps.split('\n').filter(Boolean);
+  expect(lines).toHaveLength(4);
+  expect(lines[0]).toContain('Ofen auf 200');
+  expect(lines[2]).toContain('Zwiebel in Ringe');
+  expect(lines[3]).toContain('25 Minuten');
+  await expect(page.getByText('Die Quelle zeigt nur die ersten Schritte', { exact: false })).toHaveCount(0);
+  await page.goto('./#/import/inbox');
+  await expect(page.getByText('Aus Bildern erkannt – Text prüfen')).toBeVisible();
+  await expect(page.getByText('Schritte unvollständig')).toHaveCount(0);
+});
