@@ -22,6 +22,9 @@ import { displayIngredient, displayScaledStep, groupIngredients, scaleFactor } f
 import { GuessedMark } from '../components/GuessedMark';
 import { formatRating } from '../components/RecipeRow';
 
+/** Overlay buttons on the photo: shadow plus a thin ring in the text colour, visible on bright and dark photos (F9). */
+const heroButton = 'shadow-md ring-1 ring-text/15';
+
 export default function RecipeDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -73,25 +76,26 @@ export default function RecipeDetailPage() {
   };
 
   return (
-    <Page padded={false} className="pt-3">
-      <div className="px-4">
-        <div className="relative overflow-hidden rounded-[28px]">
-          <RecipeImage recipe={recipe} variant="full" rounded={false} className="aspect-[4/3] w-full" />
-          <div className="absolute inset-x-3 top-3 flex items-center justify-between">
-            <IconButton icon={ArrowLeft} label={t.common.back} variant="overlay" onClick={back} />
-            <div className="flex gap-2">
-              <IconButton
-                icon={Star}
-                label={view.isFavorite ? t.recipes.favoriteRemove : t.recipes.favoriteAdd}
-                variant="overlay"
-                active={view.isFavorite}
-                aria-pressed={view.isFavorite}
-                className={cx(view.isFavorite && '[&_svg]:fill-accent')}
-                onClick={() => void setFavorite(recipe.id, !view.isFavorite)}
-              />
-              <IconButton icon={Share2} label={t.recipes.share} variant="overlay" onClick={() => setShareOpen(true)} />
-              <IconButton icon={MoreHorizontal} label={t.recipes.more} variant="overlay" onClick={() => setMoreOpen(true)} />
-            </div>
+    // the photo runs under the status bar; only an open timer bar pushes it down (F9)
+    <Page padded={false} className="pt-[var(--recip-timer-bar,0px)]!">
+      <div data-testid="recipe-hero" className="relative overflow-hidden rounded-b-[28px]">
+        <RecipeImage recipe={recipe} variant="full" rounded={false} className="aspect-[4/3] w-full" />
+        {/* darkens the top a little so the buttons and the status bar stay readable on bright photos */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[calc(env(safe-area-inset-top)+6rem)] bg-linear-to-b from-black/35 to-transparent" />
+        <div className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex items-center justify-between">
+          <IconButton icon={ArrowLeft} label={t.common.back} variant="overlay" className={heroButton} onClick={back} />
+          <div className="flex gap-2">
+            <IconButton
+              icon={Star}
+              label={view.isFavorite ? t.recipes.favoriteRemove : t.recipes.favoriteAdd}
+              variant="overlay"
+              active={view.isFavorite}
+              aria-pressed={view.isFavorite}
+              className={cx(heroButton, view.isFavorite && '[&_svg]:fill-accent')}
+              onClick={() => void setFavorite(recipe.id, !view.isFavorite)}
+            />
+            <IconButton icon={Share2} label={t.recipes.share} variant="overlay" className={heroButton} onClick={() => setShareOpen(true)} />
+            <IconButton icon={MoreHorizontal} label={t.recipes.more} variant="overlay" className={heroButton} onClick={() => setMoreOpen(true)} />
           </div>
         </div>
       </div>
