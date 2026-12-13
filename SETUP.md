@@ -225,17 +225,28 @@ inoffiziellen Schnittstellen und **keine** KptnCook-Zugangsdaten. Es gibt drei e
 
 1. In der KptnCook-App das Rezept öffnen → oben rechts auf **Teilen** → **reciP** wählen
    (Android) oder **Link kopieren**.
-2. Mit kopiertem Link in reciP: **Rezept importieren → Per Link** → **Einfügen** → **Importieren**.
-3. Das Rezept landet unter **Neu importiert** (siehe unten: es fehlen Schritte). Liefert der Link gar keine
-   Rezeptdaten, schlägt die App den Screenshot-Import vor (Weg C).
+2. Mit kopiertem Link in reciP: **Rezept importieren → Per Link** → **Einfügen**.
+3. Bei einem KptnCook-Link ist der Bereich **Screenshots hinzufügen** schon offen. Mach in der KptnCook-App
+   Screenshots von den Schritten, die auf der geteilten Seite fehlen (siehe unten), und füge sie dort hinzu.
+   Ein geteilter Link startet bei KptnCook deshalb nicht von selbst, du tippst auf **Importieren**.
+4. Mit Screenshots lädt reciP den Link, erkennt den Text der Screenshots und zeigt **Zeilen zuordnen**: oben
+   grau die Schritte aus dem Link, darunter die Zeilen aus den Screenshots. Zutaten kommen aus dem Link,
+   Zutatenzeilen aus den Screenshots stehen auf **Ignorieren**. Unter **Neue Schritte** steht, was angehängt
+   wird. Schritte, die schon im Link stehen, werden nicht doppelt übernommen, auch wenn der Screenshot sie
+   leicht anders liest. Dann **Rezept speichern**.
+5. Das Rezept landet unter **Neu importiert**, mit Screenshots markiert mit **Aus Bildern erkannt – Text prüfen**,
+   ohne Screenshots mit **Schritte unvollständig**. Liefert der Link gar keine Rezeptdaten, schlägt die App den
+   Screenshot-Import vor (Weg C).
 
 KptnCook-Links lädt reciP nur einzeln, nicht im Stapel über **Mehrere Links / Datei** (siehe
 [Datenschutz-Übersicht](docs/secrets-and-privacy.md#rezepte-aus-kptncook)).
 
 Die geteilte KptnCook-Seite enthält Titel, Bild, Portionen, Zeiten, alle Zutaten und nur die **ersten**
-Schritte mit Fotos. Der Rest steht nur in der App. reciP übernimmt, was die Seite zeigt, und markiert das
-Rezept unter **Neu importiert** mit **Schritte unvollständig**. Die übrigen Schritte trägst du im Editor unter
-„Zubereitung“ nach. Wer das nicht will, nimmt gleich Weg C.
+Schritte mit Fotos. Der Rest steht nur in der App. Ohne Screenshots übernimmt reciP, was die Seite zeigt, und
+markiert das Rezept unter **Neu importiert** mit **Schritte unvollständig**. Die übrigen Schritte trägst du dann im
+Editor unter „Zubereitung“ nach. Es reicht, ab dem letzten Schritt der Seite zu fotografieren; ein doppelt
+fotografierter Schritt am Übergang stört nicht. Fotos zu den neuen Schritten übernimmt reciP aus den Screenshots
+nur, wenn auf den Screenshots genau ein Foto pro Schritt erkannt wird, sonst fügst du sie im Editor hinzu.
 
 ### Weg B: Datenauskunft nach DSGVO
 

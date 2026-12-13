@@ -1,0 +1,92 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { resolveStepImages, type ImportedRecipe } from '@recip/shared';
+import { initDevice } from '../data/device';
+import { resetDb } from '../data/db';
+import { linkWithScreenshots, OCR_ISSUE, PARTIAL_STEPS_ISSUE, saveLinkWithScreenshots } from './import';
+import { setImageService, type ImageService } from './images';
+
+let n = 0;
+let fromUrl: string[] = [];
+const fake: ImageService = {
+  async saveRecipeImage(id) {
+    const h = `b${++n}`;
+    return { image: `${id}-${h}.webp`, imageThumb: `${id}-${h}-thumb.webp`, imagePlaceholder: '' };
+  },
+  async saveRecipeImageFromUrl(id, url) {
+    fromUrl.push(url);
+    const h = `u${++n}`;
+    return { image: `${id}-${h}.webp`, imageThumb: `${id}-${h}-thumb.webp`, imagePlaceholder: '' };
+  },
+  async discardImages() {},
+};
+
+// Invented recipe, shaped like a share page that shows only the first steps.
+const link: ImportedRecipe = {
+  title: 'Erfundene Ofenbowl',
+  extractor: 'kptncook',
+  sourceUrl: 'https://example.org/r/invented-5',
+  ingredients: [{ text: '250 g Süßkartoffel' }, { text: '1 Zwiebel' }],
+  steps: ['Den Backofen auf 200 °C vorheizen.', 'Die Süßkartoffel schälen und würfeln.'],
+  stepImages: [{ step: 1, url: 'https://example.org/img/step-2.jpg' }],
+  warnings: ['partial-steps', 'other-warning'],
+};
+
+const shots = ['2. Die Susskartoffel schalen und wurfeln.', '3. Die Zwiebel in Ringe schneiden.', '4. Alles 25 Minuten im Ofen backen.'];
+
+beforeEach(async () => {
+  resetDb();
+  await initDevice();
+  n = 0;
+  fromUrl = [];
+  setImageService(fake);
+});
+
+describe('linkWithScreenshots', () => {
+  it('appends the new steps, drops partial-steps and asks for an OCR check', () => {
+    const plan = linkWithScreenshots(link, shots);
+    expect(plan.appended).toBe(2);
+    expect(plan.imported.steps).toEqual([...link.steps, 'Die Zwiebel in Ringe schneiden.', 'Alles 25 Minuten im Ofen backen.']);
+    expect(plan.imported.warnings).toEqual(['other-warning']);
+    expect(plan.imported.ingredients).toBe(link.ingredients);
+    expect(plan.imported.stepImages).toEqual(link.stepImages);
+    expect(plan.options.extraIssues).toEqual([OCR_ISSUE]);
+  });
+
+  it('is the plain link import when no step is new', () => {
+    const plan = linkWithScreenshots(link, ['Die Süßkartoffel schälen und würfeln.']);
+    expect(plan.appended).toBe(0);
+    expect(plan.imported).toBe(link);
+    expect(plan.options).toEqual({});
+  });
+
+  it('gives screenshot photos to appended steps only, when their number fits', () => {
+    const photos = [new Blob(['a']), new Blob(['b']), new Blob(['c'])];
+    const plan = linkWithScreenshots(link, shots, photos);
+    // photo 1 belongs to the repeated step 2 (the link has its own photo there)
+    expect(plan.options.stepImageBlobs).toEqual([
+      { step: 2, blob: photos[1] },
+      { step: 3, blob: photos[2] },
+    ]);
+    expect(linkWithScreenshots(link, shots, photos.slice(0, 2)).options.stepImageBlobs).toBeUndefined();
+  });
+});
+
+describe('saveLinkWithScreenshots', () => {
+  it('saves one recipe with all steps, the link photo and the OCR hint instead of "steps incomplete"', async () => {
+    const photos = [new Blob(['a']), new Blob(['b']), new Blob(['c'])];
+    const rec = await saveLinkWithScreenshots(link, shots, photos);
+    expect(rec.inbox).toBe(true);
+    expect(rec.steps).toEqual([...link.steps, 'Die Zwiebel in Ringe schneiden.', 'Alles 25 Minuten im Ofen backen.']);
+    expect(rec.issues).toContain(OCR_ISSUE);
+    expect(rec.issues).not.toContain(PARTIAL_STEPS_ISSUE);
+    expect(fromUrl).toEqual(['https://example.org/img/step-2.jpg']);
+    expect(resolveStepImages(rec.steps, rec.stepImages).map((s) => !!s)).toEqual([false, true, true, true]);
+  });
+
+  it('keeps "steps incomplete" when the screenshots brought nothing new', async () => {
+    const rec = await saveLinkWithScreenshots(link, []);
+    expect(rec.steps).toEqual(link.steps);
+    expect(rec.issues).toContain(PARTIAL_STEPS_ISSUE);
+    expect(rec.issues ?? []).not.toContain(OCR_ISSUE);
+  });
+});

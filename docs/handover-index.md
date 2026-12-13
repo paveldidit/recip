@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 177. |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 182. |
 
 ## Was live ist
 
@@ -37,7 +37,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   reine Symbol-Knöpfe ohne Wörter. Im Auswahlmodus gibt es „Alle auswählen“ (wählt die sichtbaren Rezepte
   nach Suche und Filtern) und „Auswahl beenden“ als X links vom Zähler. Der Ansicht-Knopf wechselt reihum
   zwischen Raster, Liste, Kompakt und Nur Text; die Wahl bleibt gespeichert.
-
+- **Link und Screenshots als ein Import** (Paket 3, Feedback vom 13.12.2026) auf `claude/link-screenshots-1797155883`
+  (Nr. 177–181): Auf der Link-Seite gibt es „Screenshots hinzufügen“, bei KptnCook-Links gleich offen. Mit
+  Screenshots wird der Link geladen, ohne zu speichern, der Text der Screenshots erkannt und vor dem Speichern
+  „Zeilen zuordnen“ gezeigt (Link-Schritte grau und gesperrt). Neue Schritte werden angehängt, schon vorhandene
+  übersprungen. Statt „Schritte unvollständig“ steht dann „Aus Bildern erkannt – Text prüfen“. Geteilte
+  KptnCook-Links starten nicht mehr von selbst. Offen: mit echten Screenshots prüfen (Prüfliste Punkt 28).
 - **Profilbilder und „Mehr“, Paket 2 vom 13.12.2026** auf `claude/more-avatars-1797157004` (Nr. 172–176):
   Profilbilder nur auf diesem Handy (Einstellungen → Profil → „Profilbilder“, Zuschnitt 1:1), angezeigt in
   „Mehr“, in der Begrüßung, bei „von …“ in der Einkaufsliste und bei den Bewertungen. „Mehr“ nach Entwurf D:
@@ -67,8 +72,8 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
    Einzelne KptnCook-Links gehen an den Import-Dienst (Nr. 131–133). Prüfwerkzeug unter Einstellungen →
    Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Die geteilte Seite enthält ein JSON-LD-Rezept
    mit Zutaten und Schritten samt Fotos, das der Import liest (Nr. 135). Die Seite zeigt nur die ersten
-   Schritte; solche Rezepte tragen unter „Neu importiert“ den Hinweis „Schritte unvollständig“ (Nr. 136). Möglicher
-   nächster Schritt: fehlende Schritte aus Screenshots an ein vorhandenes Rezept anhängen.
+   Schritte; solche Rezepte tragen unter „Neu importiert“ den Hinweis „Schritte unvollständig“ (Nr. 136). Die
+   fehlenden Schritte lassen sich jetzt gleich beim Link-Import aus Screenshots anhängen (Nr. 177–181, noch nicht in `main`).
    Entscheidungsnummern 130–139 gehören zu Paket A.
 
 ## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
@@ -143,18 +148,28 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 27. Auswahlmodus mit größter Systemschrift: X, Zähler und „Alle auswählen“ ohne Überlappung (darf zweizeilig
   werden). Suche eingeben, „Alle auswählen“: Werden nur die gefundenen Rezepte ausgewählt? (Nr. 169, 171)
 
+**Link und Screenshots (erst nach dem Merge)**
+
+- [ ] 28. Echten KptnCook-Link teilen oder einfügen. Der Bereich „Screenshots hinzufügen“ ist offen, der Import
+  startet nicht von selbst. 2–3 Screenshots der fehlenden Schritte hinzufügen (ruhig mit dem letzten Schritt
+  der Seite am Anfang), „Importieren“. Unter „Zeilen zuordnen“ stehen die Link-Schritte grau oben, Zutatenzeilen
+  auf „Ignorieren“. Unter „Neue Schritte“: Ist die Reihenfolge richtig, und steht kein Schritt doppelt? Nach dem
+  Speichern im Editor prüfen: alle Schritte da, Fotos der ersten Schritte noch an ihrem Platz, Hinweis
+  „Aus Bildern erkannt – Text prüfen“ statt „Schritte unvollständig“. Doppelte oder fehlende Schritte bitte mit
+  dem Text notieren. (Nr. 177–181)
+
 **Profilbilder und „Mehr“, Paket 2 vom 13.12.2026 (erst nach dem Merge)**
 
-- [ ] 28. Installierte App: Einstellungen → Profil → „Foto aufnehmen“ öffnet die Frontkamera, „Bild wählen“ die
+- [ ] 29. Installierte App: Einstellungen → Profil → „Foto aufnehmen“ öffnet die Frontkamera, „Bild wählen“ die
   Galerie (auf dem iPhone bietet die Auswahl auch die Kamera an). Rahmen verschieben, „Bild übernehmen“: Ist das
   Bild in „Mehr“ oben rechts und in der Begrüßung der Startseite? (Nr. 172)
-- [ ] 29. Zweites Handy nach dem Sync: Das Bild vom ersten Handy erscheint dort nicht, auch nicht nach
+- [ ] 30. Zweites Handy nach dem Sync: Das Bild vom ersten Handy erscheint dort nicht, auch nicht nach
   „Daten importieren“ einer Sicherung. Dort kann man eigene Bilder setzen. (Nr. 172)
-- [ ] 30. „Mehr“ auf dem Pixel 9 und dem iPhone: Alles ohne Scrollen sichtbar, auch „Zuletzt gesichert am …“
+- [ ] 31. „Mehr“ auf dem Pixel 9 und dem iPhone: Alles ohne Scrollen sichtbar, auch „Zuletzt gesichert am …“
   über der Leiste? Plakette bei „Neu importiert“, wenn ein Rezept wartet? (Nr. 174–176)
-- [ ] 31. „Mehr“ mit größter Systemschrift: Brechen die halben Karten Einstellungen und Hilfe sauber um, und
+- [ ] 32. „Mehr“ mit größter Systemschrift: Brechen die halben Karten Einstellungen und Hilfe sauber um, und
   stehen Sync-Stand und Profilbild lesbar unter dem Titel? (Nr. 173, 175)
-- [ ] 32. Farben der runden Symbole in allen Farbschemata hell und dunkel ansehen: Wirkt etwas zu blass oder
+- [ ] 33. Farben der runden Symbole in allen Farbschemata hell und dunkel ansehen: Wirkt etwas zu blass oder
   zu grell? (Nr. 175)
 
 ## So geht es weiter
@@ -163,7 +178,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, danach ab 177.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, danach ab 182.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
