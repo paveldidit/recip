@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { t } from '../i18n';
 import { cx } from '../ui';
+import { useBottomNavHidden } from './chrome';
 import { useKeyboardOpen } from './keyboard';
 import { isNavActive, navItems } from './nav';
 
@@ -8,12 +9,15 @@ import { isNavActive, navItems } from './nav';
  * Floating dark navigation bar, icon with a short word below (U33). Generated from feature manifests.
  * Sizes are in pixels, so all five items fit on 360 px even with large system text (U21).
  * Hidden while the on-screen keyboard is open, so it does not sit on top of the form (`visibility` only:
- * the page keeps its bottom padding and nothing else moves).
+ * the page keeps its bottom padding and nothing else moves). Not shown while a page hides it for its own
+ * action bar (`useHideBottomNav`, decision 184).
  */
 export function BottomNav() {
   const { pathname } = useLocation();
   const items = navItems('main');
   const keyboard = useKeyboardOpen();
+  const hidden = useBottomNavHidden();
+  if (hidden) return null;
   return (
     <nav
       aria-label={t.nav.mainNavigation}

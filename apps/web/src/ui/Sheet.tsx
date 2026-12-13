@@ -48,6 +48,7 @@ export function ConfirmDialog({
   cancelLabel = t.common.cancel,
   danger,
   onConfirm,
+  onCancel,
   onClose,
 }: {
   open: boolean;
@@ -57,6 +58,8 @@ export function ConfirmDialog({
   cancelLabel?: string;
   danger?: boolean;
   onConfirm: () => void;
+  /** The cancel button, when it should do more than closing (closing by swipe or Escape only calls `onClose`). */
+  onCancel?: () => void;
   onClose: () => void;
 }) {
   return (
@@ -66,7 +69,14 @@ export function ConfirmDialog({
       title={title}
       footer={
         <div className="flex gap-2">
-          <Button variant="secondary" block onClick={onClose}>
+          <Button
+            variant="secondary"
+            block
+            onClick={() => {
+              onCancel?.();
+              onClose();
+            }}
+          >
             {cancelLabel}
           </Button>
           <Button
