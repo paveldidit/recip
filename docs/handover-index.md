@@ -33,6 +33,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   klein „von 5 EL“. „Die Hälfte der …“ und „das restliche …“ werden ausgerechnet, wenn es eindeutig ist.
   Die Mengen im Schritt-Text gehen jetzt mit den Portionen mit (Kochmodus und Rezeptansicht).
   Offen: Zahlwörter („zwei Eier“), „ein Drittel“, „Öl, 2 EL“ ohne Klammer. PR nur auf Wunsch der Nutzer.
+- **Link und Screenshots als ein Import** (Paket 3, Feedback vom 13.12.2026) auf `claude/link-screenshots-1797155883`
+  (Nr. 177–181): Auf der Link-Seite gibt es „Screenshots hinzufügen“, bei KptnCook-Links gleich offen. Mit
+  Screenshots wird der Link geladen, ohne zu speichern, der Text der Screenshots erkannt und vor dem Speichern
+  „Zeilen zuordnen“ gezeigt (Link-Schritte grau und gesperrt). Neue Schritte werden angehängt, schon vorhandene
+  übersprungen. Statt „Schritte unvollständig“ steht dann „Aus Bildern erkannt – Text prüfen“. Geteilte
+  KptnCook-Links starten nicht mehr von selbst. Offen: mit echten Screenshots prüfen (Prüfliste Punkt 24).
 
 ## Was offen ist
 
@@ -57,8 +63,8 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
    Einzelne KptnCook-Links gehen an den Import-Dienst (Nr. 131–133). Prüfwerkzeug unter Einstellungen →
    Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Die geteilte Seite enthält ein JSON-LD-Rezept
    mit Zutaten und Schritten samt Fotos, das der Import liest (Nr. 135). Die Seite zeigt nur die ersten
-   Schritte; solche Rezepte tragen unter „Neu importiert“ den Hinweis „Schritte unvollständig“ (Nr. 136). Möglicher
-   nächster Schritt: fehlende Schritte aus Screenshots an ein vorhandenes Rezept anhängen.
+   Schritte; solche Rezepte tragen unter „Neu importiert“ den Hinweis „Schritte unvollständig“ (Nr. 136). Die
+   fehlenden Schritte lassen sich jetzt gleich beim Link-Import aus Screenshots anhängen (Nr. 177–181, noch nicht in `main`).
    Entscheidungsnummern 130–139 gehören zu Paket A.
 
 ## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
@@ -123,13 +129,23 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   Steht unter „Dafür brauchst du“ die Menge aus dem Schritt mit „von …“? Portionen ändern: Gehen Text und
   Anzeige gemeinsam mit? Falsch erkannte Zahlen bitte mit dem Schritt-Text notieren. (Nr. 166, 167)
 
+**Link und Screenshots (erst nach dem Merge)**
+
+- [ ] 24. Echten KptnCook-Link teilen oder einfügen. Der Bereich „Screenshots hinzufügen“ ist offen, der Import
+  startet nicht von selbst. 2–3 Screenshots der fehlenden Schritte hinzufügen (ruhig mit dem letzten Schritt
+  der Seite am Anfang), „Importieren“. Unter „Zeilen zuordnen“ stehen die Link-Schritte grau oben, Zutatenzeilen
+  auf „Ignorieren“. Unter „Neue Schritte“: Ist die Reihenfolge richtig, und steht kein Schritt doppelt? Nach dem
+  Speichern im Editor prüfen: alle Schritte da, Fotos der ersten Schritte noch an ihrem Platz, Hinweis
+  „Aus Bildern erkannt – Text prüfen“ statt „Schritte unvollständig“. Doppelte oder fehlende Schritte bitte mit
+  dem Text notieren. (Nr. 177–181)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, danach ab 168.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Link und Screenshots (Paket 3) 177–181, sonst ab 168.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
