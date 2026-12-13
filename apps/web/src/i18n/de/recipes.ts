@@ -29,6 +29,9 @@ export const recipes = {
   selectionDeleted: { one: '{n} Rezept gelöscht', many: '{n} Rezepte gelöscht' },
   selectionRestored: { one: '{n} Rezept wiederhergestellt', many: '{n} Rezepte wiederhergestellt' },
   selectionCancel: 'Auswahl beenden',
+  /** Selects the recipes shown (after search and filters). */
+  selectAll: 'Alle auswählen',
+  selectNone: 'Keine auswählen',
   selectRecipe: '{title} auswählen',
   favoriteAdd: 'Als Favorit markieren',
   favoriteRemove: 'Favorit entfernen',

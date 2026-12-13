@@ -57,6 +57,9 @@ export default function RecipeListPage() {
   const grid = layout === 'grid';
   const hasFilter = activeFilterCount(filters) > 0 || query.trim().length > 0;
 
+  /** "Alle auswählen" means the visible recipes (after search and filters), decision 169. */
+  const allSelected = !!selection && result.length > 0 && result.every((v) => selection.has(v.recipe.id));
+
   const toggle = (id: string) =>
     setSelection((s) => {
       const next = new Set(s);
@@ -140,14 +143,20 @@ export default function RecipeListPage() {
         />
       ) : (
         <>
-          <div className="mt-5 mb-3 flex min-h-11 items-center justify-between" aria-live="polite">
+          {/* wraps with large system text: the counter stays left, the buttons move to the next line */}
+          <div className="mt-5 mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-1" aria-live="polite">
             <span className="meta font-semibold">
               {selection ? plural(t.recipes.selectionCount, selection.size) : views ? plural(t.recipes.resultCount, result.length) : t.recipes.loadingList}
             </span>
             {selection ? (
-              <Button size="sm" variant="ghost" icon={X} onClick={() => setSelection(null)}>
-                {t.recipes.selectionCancel}
-              </Button>
+              <div className="ml-auto flex flex-wrap justify-end">
+                <Button size="sm" variant="ghost" onClick={() => setSelection(allSelected ? new Set() : new Set(result.map((v) => v.recipe.id)))}>
+                  {allSelected ? t.recipes.selectNone : t.recipes.selectAll}
+                </Button>
+                <Button size="sm" variant="ghost" icon={X} onClick={() => setSelection(null)}>
+                  {t.recipes.selectionCancel}
+                </Button>
+              </div>
             ) : (
               <Button size="sm" variant="ghost" icon={ListChecks} onClick={() => setSelection(new Set())} disabled={result.length === 0}>
                 {t.recipes.select}
