@@ -7,7 +7,7 @@ import { deleteRecipes, restoreRecipes, useRecipeViews } from '../../../services
 import { useInboxCount } from '../../../services/import';
 import { useSearchIndex } from '../../../services/search';
 import { setLocal, useCurrentProfile, useCuisines, useLocalSetting } from '../../../services/settings';
-import { Button, ConfirmDialog, EmptyState, LabeledIconButton, Page, SearchField, Wordmark, toast } from '../../../ui';
+import { Button, ConfirmDialog, EmptyState, IconButton, Page, SearchField, Wordmark, toast } from '../../../ui';
 import { BottomBar } from '../../../ui/BottomBar';
 import { VirtualList } from '../../../ui/VirtualList';
 import { AddToCollectionSheet } from '../../collections/CollectionSheets';
@@ -67,21 +67,21 @@ export default function RecipeListPage() {
 
   return (
     <Page>
-      <header className="flex items-start gap-1.5 pt-5 pb-4">
+      <header className="flex items-center gap-1.5 pt-5 pb-4">
         <div className="min-w-0 flex-1">
           <p className="meta truncate">{greeting(profile?.name)}</p>
           <h1 className="page-title text-[2rem]">
             <Wordmark />
           </h1>
         </div>
-        <LabeledIconButton
+        <IconButton
           icon={grid ? List : LayoutGrid}
-          label={grid ? t.recipes.viewListShort : t.recipes.viewGridShort}
-          aria-label={grid ? t.recipes.viewList : t.recipes.viewGrid}
+          label={grid ? t.recipes.viewList : t.recipes.viewGrid}
+          variant="secondary"
           onClick={() => void setLocal('listView', grid ? 'list' : 'grid')}
         />
-        <LabeledIconButton icon={PencilLine} label={t.recipes.createShort} aria-label={t.recipes.createRecipe} variant="primary" onClick={() => navigate('/recipes/new')} />
-        <LabeledIconButton icon={Plus} label={t.recipes.importShort} aria-label={t.recipes.importRecipeLabel} variant="primary" onClick={() => navigate('/import')} />
+        <IconButton icon={PencilLine} label={t.recipes.createRecipe} variant="primary" onClick={() => navigate('/recipes/new')} />
+        <IconButton icon={Plus} label={t.recipes.importRecipeLabel} variant="primary" onClick={() => navigate('/import')} />
       </header>
 
       <SearchField value={query} onChange={setQuery} placeholder={t.recipes.searchPlaceholder} label={t.recipes.searchLabel} />

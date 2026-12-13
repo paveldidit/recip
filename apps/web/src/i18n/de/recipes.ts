@@ -17,11 +17,6 @@ export const recipes = {
   emptyText: 'Importiere dein erstes Rezept über einen Link oder aus Fotos, oder tippe es selbst ein.',
   viewList: 'Listenansicht',
   viewGrid: 'Rasteransicht',
-  /** Short words under the header icons (U34). */
-  viewListShort: 'Liste',
-  viewGridShort: 'Raster',
-  createShort: 'Erstellen',
-  importShort: 'Importieren',
   select: 'Auswählen',
   selectionCount: { one: '{n} ausgewählt', many: '{n} ausgewählt' },
   selectionAdd: 'Zu Sammlung hinzufügen',
