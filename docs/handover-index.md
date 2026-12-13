@@ -65,6 +65,13 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   fehlende erste Zeile von Schritt 6 kam vom Zusammenfügen der beiden Screenshots und ist behoben. Mit den Screenshots der
   Nutzer lokal geprüft: Schritte 4–9 vollständig, Fotos 4, 5, 7, 8, 9 richtig, Schritt 6 ohne Foto. Die Screenshots liegen nicht im Repository.
 
+- **Doppelter Import (F13, Feedback vom 13.12.2026)** auf `claude/import-duplicates-1797180889` (Nr. 196–198): Gewarnt wird nur,
+  wenn das Rezept schon fertig in den Rezepten ist. Die Warnung „Schon in deinen Rezepten“ steht oben unter dem Link-Feld, vor der
+  Texterkennung, mit „Überschreiben“ und „Verwerfen“. Überschreiben behält die Rezept-ID (Bewertungen, Favorit, Sammlungen bleiben)
+  und legt das Rezept wieder unter „Neu importiert“. Einen Entwurf (unter „Neu importiert“ oder „Schritte unvollständig“) ersetzt
+  der neue Import ohne Frage. Bei KptnCook vergleicht die App die Rezept-ID der geladenen Seite statt des Kurzlinks. Gilt auch für
+  den Screenshot-Import (Titel) und die Warteschlange für Links.
+
 ## Was offen ist
 
 1. **Paket 5 ist gemergt (PR #23).** Als Nächstes den Knopf „Rezept auf Deutsch übersetzen“ mit KI bauen (gewünscht, Nr. 152).
@@ -218,13 +225,23 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 40. Ein anderes Rezept nur über den Screenshot-Import: Unter „Fotos“ sollten nur echte Fotos stehen, jeweils beim Schritt
   darunter; Flächen ohne Foto oder Ausschnitte mit Text dürfen nicht dabei sein. (Nr. 190, 191)
 
+**Doppelter Import, F13 (erst nach dem Merge)**
+
+- [ ] 41. Dasselbe KptnCook-Rezept zweimal aus KptnCook teilen (zwei verschiedene Kurzlinks). Das erste Mal importieren und im
+  Editor „Übernehmen“, dann als Favorit markieren, bewerten und in eine Sammlung legen. Das zweite Mal: Steht „Schon in deinen
+  Rezepten“ oben direkt unter dem Link-Feld, bevor die Texterkennung startet? „Verwerfen“: nichts ändert sich. Noch einmal teilen,
+  „Überschreiben“: Öffnet sich der Editor mit den neuen Schritten, und ist das Rezept danach nur einmal da, weiter Favorit, bewertet
+  und in der Sammlung? (Nr. 196–198)
+- [ ] 42. Ein Rezept importieren und unter „Neu importiert“ liegen lassen, dann denselben Link noch einmal importieren: Keine
+  Warnung, und danach steht es nur einmal unter „Neu importiert“. (Nr. 196)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, danach ab 194.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Doppelter Import (F13) 196–198 (199 frei), danach ab 194.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
