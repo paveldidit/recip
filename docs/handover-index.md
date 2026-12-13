@@ -82,6 +82,9 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 - **Umbau-Paket A** auf `claude/fix-u16-settings-1797187023` (Nr. 204–205): Verlässt man den Link-Import, während er lädt,
   springt die App beim Ende nicht mehr in den Editor, auch wenn die nächste Seite noch lädt (U16, Ursache belegt). Profile und
   Küchen behalten beim Speichern Felder, die eine neuere Version der App ergänzt hat.
+- **Umbau Rezept-Editor (Paket C, R4)** auf `claude/recipe-form-lib-1797187023` (Nr. 208): Die Formular-Logik des Editors
+  (Startwerte, Prüfen, Entwurf beim Speichern, Schrittfotos, Eingabe für „Mit KI aufräumen“) liegt jetzt mit Tests in
+  `features/recipes/lib/recipe-form.ts`. Für die Nutzer ändert sich nichts.
 
 ## Was offen ist
 

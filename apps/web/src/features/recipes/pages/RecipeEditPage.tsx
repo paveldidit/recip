@@ -6,16 +6,11 @@ import {
   deriveDietInfo,
   diets,
   mealTypes,
-  moveStepImages,
   recipeImageNames,
-  resolveStepImages,
   uuid,
-  withStepKeys,
   type Diet,
   type IngredientCatalog,
   type Recipe,
-  type ImportedRecipe,
-  type RecipeDraft,
   type StepImage,
 } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
@@ -29,67 +24,8 @@ import { Select } from '../../../ui/Select';
 import { Button, Chip, ConfirmDialog, EmptyState, Page, PageHeader, RecipeImage, Section, TextArea, TextField, toast } from '../../../ui';
 import { IngredientPreview } from '../components/IngredientEditor';
 import { StepPhotosEditor } from '../components/StepPhotosEditor';
-import { importedToText, ingredientsToText, isValidUrl, parseIngredientText, parseMinutesText, parseServingsText, parseSteps, parseTags, textToImportedLines } from '../lib/recipe-text';
-
-interface FormState {
-  title: string;
-  description: string;
-  servings: string;
-  prepTime: string;
-  totalTime: string;
-  ingredientsText: string;
-  stepsText: string;
-  dietManual: boolean;
-  diet: Diet;
-  cuisine: string;
-  temperature: 'hot' | 'cold';
-  mealType: string[];
-  tagsText: string;
-  sourceName: string;
-  sourceUrl: string;
-  language: 'de' | 'en';
-}
-
-function initialForm(r: Recipe | null): FormState {
-  return {
-    title: r?.title ?? '',
-    description: r?.description ?? '',
-    servings: String(r?.servings ?? 2),
-    prepTime: r?.prepTimeMin !== undefined ? String(r.prepTimeMin) : '',
-    totalTime: r?.totalTimeMin !== undefined ? String(r.totalTimeMin) : '',
-    ingredientsText: r ? ingredientsToText(r.ingredients) : '',
-    stepsText: r ? r.steps.join('\n\n') : '',
-    dietManual: !!r?.dietManual,
-    diet: r?.diet ?? 'vegan',
-    cuisine: r?.cuisine ?? '',
-    temperature: r?.temperature ?? 'hot',
-    mealType: r?.mealType ?? [],
-    tagsText: r ? r.tags.join(', ') : '',
-    sourceName: r?.sourceName ?? '',
-    sourceUrl: r?.sourceUrl ?? '',
-    language: r?.language ?? 'de',
-  };
-}
-
-const parseMinutes = parseMinutesText;
-
-/** Step photos while editing: `list` points into `steps` (the steps they were last aligned to). */
-interface StepPhotoState {
-  steps: string[];
-  list: StepImage[];
-  /** Photos whose step was deleted or rewritten; dropped on save unless assigned again. */
-  orphans: StepImage[];
-}
-
-function initialStepPhotos(r: Recipe | null): StepPhotoState {
-  if (!r) return { steps: [], list: [], orphans: [] };
-  const list = resolveStepImages(r.steps, r.stepImages).flatMap((p, i) => (p ? [{ ...p, step: i }] : []));
-  const used = new Set(list.map((p) => p.image));
-  const orphans = (r.stepImages ?? []).filter((p) => p.image && p.imageThumb && !used.has(p.image));
-  return { steps: r.steps, list, orphans };
-}
-
-const sameSteps = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+import { applyFixedImport, buildDraft, fixImportInput, initialForm, initialStepPhotos, realignStepPhotos as realignedStepPhotos, validateForm, type FormState } from '../lib/recipe-form';
+import { importedToText, parseIngredientText } from '../lib/recipe-text';
 
 export default function RecipeEditPage() {
   const { id } = useParams();
@@ -170,14 +106,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   const dietLabel = (d: Diet) => t.diet[d];
 
   /** Steps changed in the text field: photos move along with their steps (decision 140). */
-  const realignStepPhotos = (text: string) => {
-    const next = parseSteps(text);
-    setStepPhotos((cur) => {
-      if (sameSteps(cur.steps, next)) return cur;
-      const { kept, orphaned } = moveStepImages(cur.list, cur.steps, next);
-      return { steps: next, list: kept, orphans: [...cur.orphans, ...orphaned] };
-    });
-  };
+  const realignStepPhotos = (text: string) => setStepPhotos((cur) => realignedStepPhotos(cur, text));
   const setStepsText = (text: string) => {
     set('stepsText', text);
     realignStepPhotos(text);
@@ -225,33 +154,12 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
 
   const fixWithAi = async () => {
     const before = form;
-    const input: ImportedRecipe = {
-      title: form.title.trim() || '?',
-      language: form.language,
-      ingredients: textToImportedLines(form.ingredientsText),
-      steps: parseSteps(form.stepsText),
-      extractor: existing?.sourceUrl ? 'url' : 'ocr',
-      ...(form.description.trim() ? { description: form.description.trim() } : {}),
-      ...((parseServingsText(form.servings) ?? 0) > 0 ? { servings: parseServingsText(form.servings)! } : {}),
-      ...(parseMinutes(form.prepTime) ? { prepTimeMin: parseMinutes(form.prepTime)! } : {}),
-      ...(parseMinutes(form.totalTime) ? { totalTimeMin: parseMinutes(form.totalTime)! } : {}),
-    };
+    const input = fixImportInput(form, existing);
     setAiBusy(true);
     try {
       const fixed = await ai.fixImport(input);
-      const text = importedToText(fixed);
-      setForm((f) => ({
-        ...f,
-        title: fixed.title,
-        description: fixed.description ?? f.description,
-        servings: fixed.servings ? String(fixed.servings) : f.servings,
-        prepTime: fixed.prepTimeMin ? String(fixed.prepTimeMin) : f.prepTime,
-        totalTime: fixed.totalTimeMin ? String(fixed.totalTimeMin) : f.totalTime,
-        ingredientsText: text.ingredientsText,
-        stepsText: text.stepsText,
-        ...(fixed.language ? { language: fixed.language } : {}),
-      }));
-      realignStepPhotos(text.stepsText);
+      setForm((f) => applyFixedImport(f, fixed));
+      realignStepPhotos(importedToText(fixed).stepsText);
       setErrors({});
       toast(t.ai.fixImportDone, {
         action: {
@@ -270,57 +178,6 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     }
   };
 
-  const validate = (): Record<string, string> => {
-    const e: Record<string, string> = {};
-    if (!form.title.trim()) e.title = t.recipes.errTitle;
-    const servings = parseServingsText(form.servings);
-    if (servings == null) e.servings = t.recipes.errServings;
-    else if (servings < 1) e.servings = t.recipes.errServingsMin;
-    if (parseMinutes(form.prepTime) === null) e.prepTime = t.recipes.errTime;
-    if (parseMinutes(form.totalTime) === null) e.totalTime = t.recipes.errTime;
-    if (ingredients.length === 0) e.ingredientsText = t.recipes.errIngredients;
-    if (parseSteps(form.stepsText).length === 0) e.stepsText = t.recipes.errSteps;
-    if (form.sourceUrl.trim() && !isValidUrl(form.sourceUrl.trim())) e.sourceUrl = t.recipes.errUrl;
-    return e;
-  };
-
-  const buildDraft = (): RecipeDraft & { id: string } => {
-    const prep = parseMinutes(form.prepTime);
-    const total = parseMinutes(form.totalTime);
-    const draft: RecipeDraft & { id: string } = {
-      id: recipeId,
-      title: form.title.trim(),
-      language: form.language,
-      servings: Math.round(parseServingsText(form.servings) ?? 1),
-      ingredients,
-      steps: parseSteps(form.stepsText),
-      diet: form.dietManual ? form.diet : derivedDiet,
-      temperature: form.temperature,
-      tags: parseTags(form.tagsText),
-    };
-    const groups = [...new Set(ingredients.map((i) => i.group).filter((g): g is string => !!g))];
-    // Optional fields: set when filled; explicitly cleared (undefined) when they existed before.
-    const opt = draft as unknown as Record<string, unknown>;
-    const setOpt = (key: string, value: unknown) => {
-      if (value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0)) opt[key] = value;
-      else if (existing && (existing as unknown as Record<string, unknown>)[key] !== undefined) opt[key] = undefined;
-    };
-    setOpt('description', form.description.trim());
-    setOpt('prepTimeMin', prep ?? undefined);
-    setOpt('totalTimeMin', total ?? undefined);
-    setOpt('ingredientGroups', groups);
-    setOpt('dietManual', form.dietManual ? true : undefined);
-    setOpt('cuisine', form.cuisine);
-    setOpt('mealType', form.mealType);
-    setOpt('sourceName', form.sourceName.trim());
-    setOpt('sourceUrl', form.sourceUrl.trim());
-    setOpt('image', img?.image);
-    setOpt('imageThumb', img?.imageThumb);
-    setOpt('imagePlaceholder', img?.imagePlaceholder);
-    setOpt('stepImages', withStepKeys(stepPhotos.list, draft.steps));
-    return draft;
-  };
-
   const originalNames = existing ? recipeImageNames(existing) : [];
   const discardUnused = async (keep: (string | undefined)[]) => {
     const names = [...originalNames, ...created.current].filter((n): n is string => !!n && !keep.includes(n));
@@ -328,7 +185,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   };
 
   const submit = async (inbox?: boolean) => {
-    const e = validate();
+    const e = validateForm(form, ingredients);
     setErrors(e);
     const first = Object.keys(e)[0];
     if (first) {
@@ -339,7 +196,8 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     }
     setBusy(true);
     try {
-      const saved = await saveRecipe(buildDraft(), inbox === undefined ? {} : { inbox });
+      const draft = buildDraft({ id: recipeId, form, ingredients, derivedDiet, image: img, stepPhotos, existing });
+      const saved = await saveRecipe(draft, inbox === undefined ? {} : { inbox });
       await discardUnused(recipeImageNames(saved));
       toast(review ? t.recipes.reviewAccepted : t.recipes.saved);
       leaving.current = true;
