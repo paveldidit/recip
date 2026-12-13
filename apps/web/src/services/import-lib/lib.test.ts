@@ -235,3 +235,34 @@ describe('classifyLines: step after a step with ingredient labels', () => {
     expect(assembleRecipe(c.lines).steps[1]).toBe('Für die Soße Joghurt, Dill, Zitrone und Salz verrühren. Über die Gurke geben.');
   });
 });
+
+describe('classifyLines: recipe name after the last step', () => {
+  it('ignores the title when a later screenshot repeats it after the steps', () => {
+    const c = classifyLines([
+      'Gurkensalat mit Dill',
+      'Zutaten',
+      '1 Gurke',
+      '150 g Joghurt',
+      'Die Gurke waschen und in feine Scheiben hobeln.',
+      'Joghurt mit Dill verrühren und über die Gurke geben.',
+      'Gurkensalat mit Dill',
+      'Guten Appetit!',
+    ]);
+    expect(assembleRecipe(c.lines).steps).toEqual([
+      'Die Gurke waschen und in feine Scheiben hobeln.',
+      'Joghurt mit Dill verrühren und über die Gurke geben.',
+    ]);
+  });
+
+  it('keeps a last step that starts with the name of the dish', () => {
+    const c = classifyLines([
+      'Gurkensalat mit Dill',
+      'Zutaten',
+      '1 Gurke',
+      'Die Gurke waschen und in feine Scheiben hobeln.',
+      'Gurkensalat mit Dill und Brot',
+      'servieren.',
+    ]);
+    expect(assembleRecipe(c.lines).steps[1]).toBe('Gurkensalat mit Dill und Brot servieren.');
+  });
+});
