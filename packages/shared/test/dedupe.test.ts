@@ -4,14 +4,14 @@ import { findDuplicate, findImportMatch, isUnfinishedImport, normalizeUrl, sourc
 // Only invented addresses and titles (CLAUDE.md, KPTNCOOK.md).
 const SHORT_1 = 'https://mobile.kptncook.com/r/invented-1';
 const SHORT_2 = 'https://mobile.kptncook.com/r/invented-2';
-const PAGE_DE = 'https://app.kptncook.com/de/recipes/linsen-ofenbowl/abc123';
+const PAGE_DE = 'https://app.kptncook.com/de/recipes/invented-bowl/invented-uid';
 
 describe('sourceKey', () => {
   it('gives the KptnCook recipe id, whatever language, slug or share parameters', () => {
-    expect(sourceKey(PAGE_DE)).toBe('kptncook:abc123');
-    expect(sourceKey('https://app.kptncook.com/en/recipes/lentil-bowl/abc123?_branch_match_id=1')).toBe('kptncook:abc123');
-    expect(sourceKey('https://mobile.kptncook.com/recipe/linsen-ofenbowl/ABC123/')).toBe('kptncook:abc123');
-    expect(sourceKey('https://share.kptncook.com/x?recipe_uid=abc123')).toBe('kptncook:abc123');
+    expect(sourceKey(PAGE_DE)).toBe('kptncook:invented-uid');
+    expect(sourceKey('https://app.kptncook.com/en/recipes/invented-bowl-en/invented-uid?_branch_match_id=1')).toBe('kptncook:invented-uid');
+    expect(sourceKey('https://mobile.kptncook.com/recipe/invented-bowl/INVENTED-UID/')).toBe('kptncook:invented-uid');
+    expect(sourceKey('https://share.kptncook.com/x?recipe_uid=invented-uid')).toBe('kptncook:invented-uid');
   });
 
   it('falls back to the normalised URL (short links carry no recipe id)', () => {
