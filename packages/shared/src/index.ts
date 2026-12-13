@@ -29,3 +29,4 @@ export * from '../config';
 export { brand, brandCss } from '../config/brand';
 export * from './domain/page/structure';
 export * from './domain/recipes/step-amounts';
+export * from './domain/import/merge-steps';
