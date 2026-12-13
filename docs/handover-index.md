@@ -85,6 +85,9 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 - **Umbau Rezept-Editor (Paket C, R4)** auf `claude/recipe-form-lib-1797187023` (Nr. 208): Die Formular-Logik des Editors
   (Startwerte, Prüfen, Entwurf beim Speichern, Schrittfotos, Eingabe für „Mit KI aufräumen“) liegt jetzt mit Tests in
   `features/recipes/lib/recipe-form.ts`. Für die Nutzer ändert sich nichts.
+- **Umbau-Paket B (R2, R3)** auf `claude/import-refactor-1797192100` (Nr. 206–207): Screenshot-Import und Link mit Screenshots
+  nutzen einen gemeinsamen Ablauf für die Texterkennung und dieselbe Fortschrittsanzeige. Die Formular-Logik des Screenshot-Imports
+  liegt mit Tests in `features/import/lib/screenshot-form.ts`, die Duplikatprüfung in `saveScreenshotRecipe`. Für die Nutzer ändert sich nichts.
 
 ## Was offen ist
 
