@@ -29,7 +29,7 @@ Dieses Dokument beschreibt den Aufbau von reciP für künftige Entwickler- bzw. 
 
 1. **UI** (`features/<name>/`, `ui/`): Seiten und Komponenten. Darf nur `services/`, `ui/`, `i18n/`, `domain/` und `@recip/shared` importieren – nie Dexie, `data/`, `repositories/` oder `adapters/` (ESLint-Regel).
 2. **Services** (`services/`): React-Hooks (`useRecipeViews`, `useShoppingItems` …) und Aktionen (`saveRecipe`, `addToShopping` …). Live-Abfragen über `useLive` (Dexie liveQuery).
-3. **Domain** (`packages/shared/src/domain`, `apps/web/src/domain`): reine Funktionen ohne Browser-Abhängigkeit – Zutaten-Parser, Einheiten, Katalog-Zuordnung, Portionen, Timer-Erkennung, Klassifizierer, Resteverwertung, Einkaufslisten-Zusammenfassung, Duplikaterkennung, Import-Pipeline, Sync-Merge; in der App die Filter- und Sortier-Registries.
+3. **Domain** (`packages/shared/src/domain`, `apps/web/src/domain`): reine Funktionen ohne Browser-Abhängigkeit – Zutaten-Parser, Einheiten, Katalog-Zuordnung, Portionen, Timer-Erkennung, Klassifizierer, Resteverwertung, Einkaufslisten-Zusammenfassung, Duplikaterkennung, Import-Pipeline, Sync-Merge; in der App die Filter- und Sortier-Registries. Ausnahme: Reine Import-Logik, die nur die App braucht, liegt browserfrei in `apps/web/src/services/import-lib` (Nr. 209). Die Formular-Logik einzelner Seiten liegt mit Tests in `features/<name>/lib` (z. B. `recipes/lib/recipe-form.ts`).
 4. **Repositories** (`repositories/`): `DexieRepository<T>` pro Sammlung. Jede Schreiboperation setzt `updatedAt` (hybride Uhr) und `updatedBy` (Geräte-ID) und trägt die Änderung in die **Outbox** für den Sync ein.
 5. **Adapter** (`adapters/`): `SyncAdapter` (GitHub, Mock, nur lokal), Bildverarbeitung + `ImageStore`, Worker-Client, `AiService`.
 
@@ -63,7 +63,7 @@ Alle Typen: `packages/shared/src/models/`. Jeder synchronisierte Datensatz erwei
 
 | Sammlung | Datei im Daten-Repo | Inhalt / ID |
 |---|---|---|
-| `recipes` | `data/recipes.json` | `Recipe` (Zutaten als `RecipeIngredient[]` mit `raw`, `ingredientId`, Menge, Einheit …; Schritte als `string[]`, Fotos dazu in `stepImages`; `inbox: true` = im Import-Posteingang) |
+| `recipes` | `data/recipes.json` | `Recipe` (Zutaten als `RecipeIngredient[]` mit `raw`, `ingredientId`, Menge, Einheit …; Schritte als `string[]`, Fotos dazu in `stepImages`; `inbox: true` = unter „Neu importiert“) |
 | `shopping` | `data/shopping.json` | `ShoppingItem`, ein Datensatz pro hinzugefügtem Eintrag |
 | `favorites` | `data/favorites.json` | `Favorite`, ID = Rezept-ID |
 | `ratings` | `data/ratings.json` | `Rating`, ID = `rezeptId:profilId` |
@@ -105,7 +105,7 @@ Jeder Import-Weg (Link, Massen-Import, Screenshot/OCR, manuell, Datei, KI) erzeu
 `ImportedRecipe` und läuft durch dieselbe Pipeline (`draftFromImported` in
 `packages/shared/src/domain/recipes/pipeline.ts`):
 
-Parser → metrische Umrechnung → Katalog-Zuordnung → Klassifizierung (Ernährung, Küche, warm/kalt, Mahlzeit) → Bild und Schrittfotos → Speichern im Posteingang (`inbox: true`) → Prüfen (`/recipes/:id/edit?review=1`).
+Parser → metrische Umrechnung → Katalog-Zuordnung → Klassifizierung (Ernährung, Küche, warm/kalt, Mahlzeit) → Bild und Schrittfotos → Speichern unter „Neu importiert“ (`inbox: true`; vorher Prüfung auf ein schon fertiges Rezept gleichen Titels bzw. gleicher KptnCook-Rezept-ID, Nr. 196) → Prüfen (`/recipes/:id/edit?review=1`).
 
 Schrittfotos kommen beim Link-Import als `ImportedRecipe.stepImages` (`{ step, url }`) vom Worker, beim
 Screenshot-Import werden sie auf dem Gerät in den Screenshots gesucht und ausgeschnitten
