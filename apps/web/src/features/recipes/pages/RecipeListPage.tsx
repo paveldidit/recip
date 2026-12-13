@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { BookOpen, ChevronRight, Inbox, LayoutGrid, List, ListChecks, Plus, PencilLine, SearchX, Trash2, X } from 'lucide-react';
+import { AlignJustify, BookOpen, ChevronRight, Inbox, LayoutGrid, List, ListChecks, Plus, PencilLine, Rows3, SearchX, Trash2, X, type LucideIcon } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../../i18n';
 import { setFilter, resetFilters, setQuery, useFilterContext, useFilterState } from '../../../services/filter-state';
@@ -13,9 +13,13 @@ import { VirtualList } from '../../../ui/VirtualList';
 import { AddToCollectionSheet } from '../../collections/CollectionSheets';
 import { Notice } from '../../settings/components/Notice';
 import { FilterBar } from '../components/FilterBar';
-import { LIST_ROW_GAP, LIST_ROW_HEIGHT, RecipeRow, gridRowHeight } from '../components/RecipeRow';
+import { RecipeRow, rowGapFor, rowHeightFor } from '../components/RecipeRow';
 import { queryRecipes } from '../lib/list-model';
 import { activeFilterCount } from '../../../domain/filters';
+import { nextListView, type ListView } from '../../../domain/list-views';
+
+/** The view button shows the current view (decision 170). */
+const viewIcons: Record<ListView, LucideIcon> = { grid: LayoutGrid, list: List, compact: Rows3, text: AlignJustify };
 
 function greeting(name: string | undefined): string {
   const h = new Date().getHours();
@@ -55,6 +59,7 @@ export default function RecipeListPage() {
   const result = listResult?.views ?? [];
   const cuisineLabels = useMemo(() => new Map(cuisines?.map((c) => [c.id, c.label])), [cuisines]);
   const grid = layout === 'grid';
+  const nextLayout = nextListView(layout);
   const hasFilter = activeFilterCount(filters) > 0 || query.trim().length > 0;
 
   /** "Alle auswählen" means the visible recipes (after search and filters), decision 169. */
@@ -78,10 +83,10 @@ export default function RecipeListPage() {
           </h1>
         </div>
         <IconButton
-          icon={grid ? List : LayoutGrid}
-          label={grid ? t.recipes.viewList : t.recipes.viewGrid}
+          icon={viewIcons[layout]}
+          label={fmt(t.recipes.viewSwitch, { current: t.recipes.viewNames[layout], next: t.recipes.viewNames[nextLayout] })}
           variant="secondary"
-          onClick={() => void setLocal('listView', grid ? 'list' : 'grid')}
+          onClick={() => void setLocal('listView', nextLayout)}
         />
         <IconButton icon={PencilLine} label={t.recipes.createRecipe} variant="primary" onClick={() => navigate('/recipes/new')} />
         <IconButton icon={Plus} label={t.recipes.importRecipeLabel} variant="primary" onClick={() => navigate('/import')} />
@@ -143,20 +148,17 @@ export default function RecipeListPage() {
         />
       ) : (
         <>
-          {/* wraps with large system text: the counter stays left, the buttons move to the next line */}
-          <div className="mt-5 mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-1" aria-live="polite">
-            <span className="meta font-semibold">
+          {/* wraps with large system text: "Alle auswählen" moves to the next line */}
+          <div className="mt-5 mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-2" aria-live="polite">
+            <span className="meta flex items-center gap-2 font-semibold">
+              {/* icon only, so counter and "Alle auswählen" fit in one line on 360 px (decision 169) */}
+              {selection && <IconButton icon={X} label={t.recipes.selectionCancel} variant="secondary" onClick={() => setSelection(null)} />}
               {selection ? plural(t.recipes.selectionCount, selection.size) : views ? plural(t.recipes.resultCount, result.length) : t.recipes.loadingList}
             </span>
             {selection ? (
-              <div className="ml-auto flex flex-wrap justify-end">
-                <Button size="sm" variant="ghost" onClick={() => setSelection(allSelected ? new Set() : new Set(result.map((v) => v.recipe.id)))}>
-                  {allSelected ? t.recipes.selectNone : t.recipes.selectAll}
-                </Button>
-                <Button size="sm" variant="ghost" icon={X} onClick={() => setSelection(null)}>
-                  {t.recipes.selectionCancel}
-                </Button>
-              </div>
+              <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setSelection(allSelected ? new Set() : new Set(result.map((v) => v.recipe.id)))}>
+                {allSelected ? t.recipes.selectNone : t.recipes.selectAll}
+              </Button>
             ) : (
               <Button size="sm" variant="ghost" icon={ListChecks} onClick={() => setSelection(new Set())} disabled={result.length === 0}>
                 {t.recipes.select}
@@ -193,8 +195,8 @@ export default function RecipeListPage() {
             <VirtualList
               items={result}
               columns={grid ? 2 : 1}
-              rowHeight={grid ? (w) => gridRowHeight((w - 12) / 2) : LIST_ROW_HEIGHT}
-              gap={grid ? 16 : LIST_ROW_GAP}
+              rowHeight={rowHeightFor(layout)}
+              gap={rowGapFor(layout)}
               getKey={(v) => v.recipe.id}
               renderItem={(v) => (
                 <RecipeRow
