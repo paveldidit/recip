@@ -338,6 +338,18 @@ export const colorSchemes = [
   },
 ] as const satisfies readonly ColorScheme[];
 
+/**
+ * Round, fully coloured symbols on "Mehr" (decision 175): background and symbol colour per tone.
+ * `highlight` is inverted (dark circle in light mode, light circle in dark mode) so that it is as
+ * strong as the other two. Used by apps/web/src/features/more (Tailwind classes there must match);
+ * the contrast of every pair is tested in all schemes (test/brand.test.ts).
+ */
+export const navToneTokens = {
+  accent: { bg: 'accent', fg: 'onAccent' },
+  highlight: { bg: 'onHighlight', fg: 'highlight' },
+  warning: { bg: 'warning', fg: 'warningSoft' },
+} as const satisfies Record<string, { bg: keyof BrandColors; fg: keyof BrandColors }>;
+
 export type ColorSchemeId = (typeof colorSchemes)[number]['id'];
 
 /** Scheme the app starts with until the user picks one. */

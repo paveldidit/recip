@@ -255,13 +255,6 @@ export const settings = {
   },
 
   /** Reminder on the "Mehr" page when there is no sync (U40). */
-  backupReminder: {
-    text: 'reciP läuft ohne Sync. Deine Rezepte liegen nur auf diesem Handy. Sichere sie ab und zu als Datei.',
-    never: 'Noch keine Sicherung.',
-    last: 'Letzte Sicherung am {date}.',
-    action: 'Jetzt sichern',
-  },
-
   storage: {
     usage: 'Belegt',
     usageValue: '{used} von etwa {quota}',

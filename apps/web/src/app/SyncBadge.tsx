@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Cloud, CloudOff, RefreshCw, TriangleAlert, Smartphone } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Cloud, CloudCheck, CloudOff, RefreshCw, TriangleAlert, Smartphone } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { plural, t } from '../i18n';
+import { fmt, formatAgo, plural, t } from '../i18n';
 import { requestSync, useSyncState } from '../services/sync';
 import { Button, Sheet, cx } from '../ui';
 
@@ -9,13 +9,17 @@ import { Button, Sheet, cx } from '../ui';
  * Small sync status pill. Tap = sync now; on an error it shows the cause with
  * "Erneut versuchen" and a way to the settings (U24: phones have no tooltips).
  * "Nur auf diesem Gerät" leads to the sync settings.
+ * `ago` (page "Mehr", decision 173): when everything is synced it shows how long ago ("vor 5 Min.")
+ * as plain text instead of a pill; the taps stay the same.
  */
-export function SyncBadge({ className }: { className?: string }) {
+export function SyncBadge({ className, ago }: { className?: string; ago?: boolean }) {
   const s = useSyncState();
   const navigate = useNavigate();
   const [details, setDetails] = useState(false);
+  const now = useMinuteClock(!!ago);
   let Icon = Cloud;
   let text: string = t.sync.synced;
+  let label: string | undefined;
   let tone = 'bg-accent-soft text-accent-strong';
   switch (s.status) {
     case 'disabled':
@@ -39,7 +43,13 @@ export function SyncBadge({ className }: { className?: string }) {
       break;
     case 'idle':
       if (s.pending) text = plural(t.sync.pending, s.pending);
+      else if (ago && s.lastSyncAt) {
+        Icon = CloudCheck;
+        text = formatAgo(s.lastSyncAt, now);
+        label = fmt(t.sync.syncedAgo, { when: text });
+      }
   }
+  if (ago) tone = s.status === 'error' ? 'text-danger' : 'text-accent-strong';
   const onTap = () => {
     if (s.status === 'error') setDetails(true);
     else if (s.status === 'disabled') navigate('/settings/sync');
@@ -50,8 +60,10 @@ export function SyncBadge({ className }: { className?: string }) {
       <button
         type="button"
         onClick={onTap}
-        className={cx('inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold', tone, className)}
+        className={cx('inline-flex min-h-11 items-center gap-1.5 rounded-full text-sm font-semibold', ago ? 'px-1' : 'px-3', tone, className)}
         aria-haspopup={s.status === 'error' ? 'dialog' : undefined}
+        aria-label={label}
+        data-testid="sync-badge"
       >
         <Icon size={14} className={s.status === 'syncing' ? 'animate-spin' : undefined} aria-hidden />
         {text}
@@ -90,4 +102,16 @@ export function SyncBadge({ className }: { className?: string }) {
       )}
     </>
   );
+}
+
+/** Current time, refreshed every minute while `on` (for "vor 5 Min."). */
+function useMinuteClock(on: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!on) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, [on]);
+  return now;
 }

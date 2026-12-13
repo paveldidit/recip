@@ -11,6 +11,12 @@ export interface FeatureRoute {
   fullscreen?: boolean;
 }
 
+/**
+ * Colour of the round symbol on "Mehr" (decision 175). The token pairs are in `navToneTokens`
+ * (packages/shared/config/brand.ts), their contrast is tested in every scheme.
+ */
+export type NavTone = 'accent' | 'highlight' | 'warning';
+
 export interface FeatureNav {
   label: string;
   icon: LucideIcon;
@@ -21,6 +27,12 @@ export interface FeatureNav {
   placement: 'main' | 'more';
   /** Additional path prefixes that mark this nav item active. */
   activePrefixes?: string[];
+  /** "Mehr": colour of the round symbol (default accent). */
+  tone?: NavTone;
+  /** "Mehr": hook with the number shown as a badge (nothing at 0 or while loading). */
+  useBadge?: () => number | undefined;
+  /** "Mehr": half-width card without the round symbol, next to the other compact items. */
+  compact?: boolean;
 }
 
 /**

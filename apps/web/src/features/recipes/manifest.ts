@@ -8,7 +8,7 @@ export const recipesFeature: FeatureManifest = {
   collections: ['recipes', 'favorites', 'ratings', 'notes', 'cookLog'],
   nav: [
     { label: t.nav.recipes, icon: House, path: '/', order: 10, placement: 'main', activePrefixes: ['/recipes'] },
-    { label: t.nav.trash, icon: History, path: '/trash', order: 80, placement: 'more' },
+    { label: t.nav.trash, icon: History, path: '/trash', order: 80, placement: 'more', tone: 'warning' },
   ],
   routes: [
     { path: '/', component: lazy(() => import('./pages/RecipeListPage')) },

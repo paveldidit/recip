@@ -63,6 +63,8 @@ export const temperature = { hot: 'Warm', cold: 'Kalt' };
 
 export const sync = {
   synced: 'Synchronisiert',
+  syncedAgo: 'Synchronisiert {when}',
+  ago: { justNow: 'gerade eben', minutes: 'vor {n} Min.', hours: 'vor {n} Std.', date: 'am {date}' },
   syncing: 'Synchronisiere …',
   offlinePending: { one: 'Offline · {n} Änderung ausstehend', many: 'Offline · {n} Änderungen ausstehend' },
   pending: { one: '{n} Änderung ausstehend', many: '{n} Änderungen ausstehend' },
