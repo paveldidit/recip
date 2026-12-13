@@ -27,6 +27,9 @@ Ein Feature (z. B. später „Wochenplan“ oder „Vorrat“) ist ein Ordner un
    ```
 
    - `placement: 'main'` = untere Leiste (dort sind schon 5 Einträge – lieber `'more'`).
+   - Nur für `'more'`, alles optional (Nr. 175): `tone` (`'accent'`, `'highlight'` oder `'warning'`) ist die
+     Farbe des runden Symbols, `useBadge` ein Hook, der eine Zahl für die Plakette liefert (bei 0 keine
+     Plakette), `compact: true` macht eine halbe Karte ohne rundes Symbol (wie Einstellungen und Hilfe).
    - `fullscreen: true` an einer Route blendet die Navigation aus.
    - `settingsSection` fügt optional einen Abschnitt in den Einstellungen hinzu.
 5. **Eintragen** in `apps/web/src/features/index.ts`.

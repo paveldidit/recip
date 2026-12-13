@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 172. |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 177. |
 
 ## Was live ist
 
@@ -37,6 +37,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   reine Symbol-Knöpfe ohne Wörter. Im Auswahlmodus gibt es „Alle auswählen“ (wählt die sichtbaren Rezepte
   nach Suche und Filtern) und „Auswahl beenden“ als X links vom Zähler. Der Ansicht-Knopf wechselt reihum
   zwischen Raster, Liste, Kompakt und Nur Text; die Wahl bleibt gespeichert.
+
+- **Profilbilder und „Mehr“, Paket 2 vom 13.12.2026** auf `claude/more-avatars-1797157004` (Nr. 172–176):
+  Profilbilder nur auf diesem Handy (Einstellungen → Profil → „Profilbilder“, Zuschnitt 1:1), angezeigt in
+  „Mehr“, in der Begrüßung, bei „von …“ in der Einkaufsliste und bei den Bewertungen. „Mehr“ nach Entwurf D:
+  Kopf mit Sync-Stand („vor 5 Min.“) und Profilbild, Zahlenleiste, Karten mit farbigen Symbolen, Plakette bei
+  „Neu importiert“, Einstellungen und Hilfe als halbe Karten, unten „Zuletzt gesichert am …“.
 
 ## Was offen ist
 
@@ -137,13 +143,27 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 27. Auswahlmodus mit größter Systemschrift: X, Zähler und „Alle auswählen“ ohne Überlappung (darf zweizeilig
   werden). Suche eingeben, „Alle auswählen“: Werden nur die gefundenen Rezepte ausgewählt? (Nr. 169, 171)
 
+**Profilbilder und „Mehr“, Paket 2 vom 13.12.2026 (erst nach dem Merge)**
+
+- [ ] 28. Installierte App: Einstellungen → Profil → „Foto aufnehmen“ öffnet die Frontkamera, „Bild wählen“ die
+  Galerie (auf dem iPhone bietet die Auswahl auch die Kamera an). Rahmen verschieben, „Bild übernehmen“: Ist das
+  Bild in „Mehr“ oben rechts und in der Begrüßung der Startseite? (Nr. 172)
+- [ ] 29. Zweites Handy nach dem Sync: Das Bild vom ersten Handy erscheint dort nicht, auch nicht nach
+  „Daten importieren“ einer Sicherung. Dort kann man eigene Bilder setzen. (Nr. 172)
+- [ ] 30. „Mehr“ auf dem Pixel 9 und dem iPhone: Alles ohne Scrollen sichtbar, auch „Zuletzt gesichert am …“
+  über der Leiste? Plakette bei „Neu importiert“, wenn ein Rezept wartet? (Nr. 174–176)
+- [ ] 31. „Mehr“ mit größter Systemschrift: Brechen die halben Karten Einstellungen und Hilfe sauber um, und
+  stehen Sync-Stand und Profilbild lesbar unter dem Titel? (Nr. 173, 175)
+- [ ] 32. Farben der runden Symbole in allen Farbschemata hell und dunkel ansehen: Wirkt etwas zu blass oder
+  zu grell? (Nr. 175)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, danach ab 172.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, danach ab 177.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
