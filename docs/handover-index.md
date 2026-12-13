@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 194. |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 194 (200–203 vergeben). |
 
 ## Was live ist
 
@@ -64,6 +64,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   (Schritt ohne Foto) und unscharfe Bänder zählen nicht als Foto. Ohne sicheren Treffer bekommt ein Schritt kein Foto. Die
   fehlende erste Zeile von Schritt 6 kam vom Zusammenfügen der beiden Screenshots und ist behoben. Mit den Screenshots der
   Nutzer lokal geprüft: Schritte 4–9 vollständig, Fotos 4, 5, 7, 8, 9 richtig, Schritt 6 ohne Foto. Die Screenshots liegen nicht im Repository.
+
+- **Zutaten zuordnen und erkennen (F14–F16, Feedback vom 13.12.2026)** auf `claude/ingredient-matching-1797180889` (Nr. 200–203):
+  Eine neue Zutat aus „Zutat zuordnen“ heißt wie das Suchwort, der Zeilenname wird ihr Synonym („Currypaste“ mit „rote
+  Currypaste“). Nach dem Zuordnen oder Anlegen öffnet „Im Katalog bearbeiten“ im Hinweis den Bearbeiten-Dialog des
+  Zutatenkatalogs. Namen mit Bindestrich („Shiitake-Pilze“) werden im Katalog, in der Suche und im Kochmodus erkannt. Neu im
+  Katalog: Currypaste und Portobello (eigene Zutat, nicht Champignon). „1 kl. Bund Koriander“ ergibt 1 Bund, Notiz „klein“.
 
 ## Was offen ist
 
@@ -218,13 +224,25 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 40. Ein anderes Rezept nur über den Screenshot-Import: Unter „Fotos“ sollten nur echte Fotos stehen, jeweils beim Schritt
   darunter; Flächen ohne Foto oder Ausschnitte mit Text dürfen nicht dabei sein. (Nr. 190, 191)
 
+**Zutaten zuordnen und erkennen, F14–F16 (erst nach dem Merge)**
+
+- [ ] 41. Im Editor eine Zeile mit einer unbekannten Zutat eintippen (etwa „1 Glas rote Fantasiepaste“), „Zuordnen“, im Suchfeld nur
+  „Fantasiepaste“ eingeben, „„Fantasiepaste“ als neue Zutat anlegen“, speichern. Nennt der Hinweis beide Namen, und steht in der
+  Liste „→ Fantasiepaste“? Im Hinweis „Im Katalog bearbeiten“ tippen: Steht „rote Fantasiepaste“ unter Synonyme? Kategorie oder
+  Ernährungsform ändern, speichern, das Rezept speichern und neu öffnen: Ist die Zutat zugeordnet? (Nr. 200, 202)
+- [ ] 42. Ein Rezept mit „200 g Shiitake-Pilze“ und „250 g Champignons“ im Editor speichern: Beide Zeilen zugeordnet, Shiitake nicht
+  als Champignon? Im Kochmodus nennt ein Schritt „Die Shiitake-Pilze schneiden“ nur die Shiitake. „Portobellos“ landet bei Portobello,
+  „rote Currypaste“ bei Currypaste. (Nr. 200, 201)
+- [ ] 43. Ein Rezept mit „1 kl. Bund Koriander“ neu importieren (Link oder Screenshot): Menge 1, Einheit Bund, Name Koriander, Notiz
+  „klein“? (Nr. 203)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, danach ab 194.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Zutaten zuordnen (F14–F16) 200–203, danach ab 194.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
