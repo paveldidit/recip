@@ -25,8 +25,18 @@ export function useProfiles(): Profile[] | undefined {
   return useLive(() => getProfiles(), []);
 }
 
+/**
+ * Writes a shared setting and keeps fields of the stored `value` this version does not know
+ * (the repository merges only the top level; decision 205). A deleted record starts fresh.
+ */
+async function putSettingValue(id: string, type: string, changes: Record<string, unknown>): Promise<void> {
+  const prev = await repos.settingsShared.get(id);
+  const prevValue = prev?.value && typeof prev.value === 'object' ? (prev.value as Record<string, unknown>) : {};
+  await repos.settingsShared.put({ id, type, value: { ...prevValue, ...changes } } as SharedSetting);
+}
+
 export async function saveProfile(name: string, id: string = uuid()): Promise<Profile> {
-  await repos.settingsShared.put({ id: `profile:${id}`, type: 'profile', value: { name: name.trim() } } as SharedSetting);
+  await putSettingValue(`profile:${id}`, 'profile', { name: name.trim() });
   return { id, name: name.trim() };
 }
 
@@ -98,7 +108,7 @@ export function useCuisines(includeHidden = false): CuisineSetting[] | undefined
 }
 
 export async function saveCuisine(c: { id: string; label: string; hidden?: boolean }): Promise<void> {
-  await repos.settingsShared.put({ id: `cuisine:${c.id}`, type: 'cuisine', value: { label: c.label, hidden: !!c.hidden } } as SharedSetting);
+  await putSettingValue(`cuisine:${c.id}`, 'cuisine', { label: c.label, hidden: !!c.hidden });
 }
 
 export function cuisineOptions(list: CuisineSetting[]): CuisineOption[] {

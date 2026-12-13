@@ -84,6 +84,54 @@ test('leaving the link import while it loads does not pull you into the editor l
   await expect(page).toHaveURL(/#\/import\/inbox$/);
 });
 
+test.describe('U16 while the next page is still loading', () => {
+  // page.route does not see requests the service worker answers from its cache
+  test.use({ serviceWorkers: 'block' });
+
+  test('leaving the link import counts even before the next page has loaded (U16)', async ({ page }) => {
+    let release: () => void = () => undefined;
+    const slow = new Promise<void>((r) => (release = r));
+    let releaseChunk: () => void = () => undefined;
+    const chunkHeld = new Promise<void>((r) => (releaseChunk = r));
+    let chunkRequested = false;
+    await page.route(`${WORKER}**`, async (route) => {
+      const url = new URL(route.request().url());
+      const body = (data: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
+      if (url.pathname === '/health') return body({ ok: true });
+      if (url.pathname === '/ai/capabilities') return body({ ok: true, capabilities: [] });
+      if (url.pathname === '/import') {
+        await slow;
+        return body({ ok: true, recipe: { title: 'Langsame Suppe', ingredients: [{ text: '1 Zwiebel' }], steps: ['Kochen.'], sourceUrl: 'https://example.org/suppe', extractor: 'test' } });
+      }
+      return route.fulfill({ status: 404 });
+    });
+    // the code of the shopping page arrives only after the import is done: until then the router keeps the old page
+    await page.route('**/assets/ShoppingPage-*.js', async (route) => {
+      chunkRequested = true;
+      await chunkHeld;
+      await route.continue();
+    });
+    await page.goto('./#/settings/worker');
+    await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+    await page.getByLabel('Schlüssel').fill('test-key');
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByText('Import-Dienst gespeichert.')).toBeVisible();
+
+    await page.goto('./#/import/url');
+    await page.getByLabel('Link zum Rezept').fill('https://example.org/suppe');
+    await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+    await expect(page.getByText('Rezept wird geladen …')).toBeVisible();
+    await page.getByRole('link', { name: 'Einkauf', exact: true }).click();
+    await expect.poll(() => chunkRequested).toBe(true);
+    await expect(page).toHaveURL(/#\/shopping/);
+    release();
+    await expect(page.getByText('„Langsame Suppe“ ist importiert und wartet unter „Neu importiert“.')).toBeVisible();
+    releaseChunk();
+    await expect(page.getByRole('heading', { name: 'Einkaufsliste' })).toBeVisible();
+    await expect(page).not.toHaveURL(/edit/);
+  });
+});
+
 test('the import queue counts only while it runs and names the outcome at the end', async ({ page }) => {
   await page.route(`${WORKER}**`, async (route) => {
     const url = new URL(route.request().url());
