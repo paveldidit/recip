@@ -49,9 +49,10 @@ export function mergeOcrPages(pages: string[][]): string[] {
     let consumed = 0;
     for (let skip = 0; skip <= 3 && skip < page.length; skip++) {
       const k = overlapLength(acc, page, skip);
-      // With skipped header lines we require a clearer overlap (>= 2 lines).
-      // …or one long, clearly identical sentence.
-      if ((skip === 0 && k >= 1) || (skip > 0 && (k >= 2 || norm(page[skip]!).length >= 25))) {
+      // With skipped header lines we require a clearer overlap (>= 2 lines)
+      // …or one long, clearly identical sentence. Without any overlap nothing is skipped:
+      // the first lines of the page are new text (feedback 13.12.2026, decision 192).
+      if ((skip === 0 && k >= 1) || (skip > 0 && (k >= 2 || (k === 1 && norm(page[skip]!).length >= 25)))) {
         consumed = skip + k;
         break;
       }

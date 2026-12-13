@@ -48,6 +48,21 @@ describe('mergeOcrPages', () => {
     ]);
     expect(merged).toEqual(['Erster Schritt hier lang', 'Zweiter Schritt hier lang', 'Dritter Schritt hier lang', 'Vierter Schritt hier lang']);
   });
+
+  it('keeps the first line of a page that does not overlap (decision 192)', () => {
+    // second screenshot starts with a new step; its second line is long, but nothing repeats
+    const merged = mergeOcrPages([
+      ['Die Möhren schälen und fein reiben.', '80 g Möhren'],
+      ['Für die Soße Joghurt, Zitrone, Dill und', 'Knoblauch verrühren. Mit Salz abschmecken.', '150 g Joghurt'],
+    ]);
+    expect(merged).toEqual([
+      'Die Möhren schälen und fein reiben.',
+      '80 g Möhren',
+      'Für die Soße Joghurt, Zitrone, Dill und',
+      'Knoblauch verrühren. Mit Salz abschmecken.',
+      '150 g Joghurt',
+    ]);
+  });
 });
 
 const SCREEN = [
@@ -187,5 +202,36 @@ describe('screenshot grouping', () => {
     expect(mergeWithPrevious(groups, 1).map((g) => g.map((x) => x.id))).toEqual([['a', 'b', 'c']]);
     expect(splitGroup(groups, 0, 1).map((g) => g.map((x) => x.id))).toEqual([['a'], ['b'], ['c']]);
     expect(reorder(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b']);
+  });
+});
+
+describe('classifyLines: step after a step with ingredient labels', () => {
+  it('keeps a first step line that lists ingredient names without amounts and ends with "und"', () => {
+    const c = classifyLines([
+      '½ Gurke',
+      '1 Bund Dill',
+      '150 g Joghurt',
+      'Zitrone',
+      'Die Gurke waschen und in feine Scheiben hobeln.',
+      '½ Gurke',
+      '06',
+      'Joghurt Dill Zitrone und',
+      'Salz verrühren. Über die Gurke geben.',
+      '150 g Joghurt 1 Bund Dill',
+    ]);
+    const steps = assembleRecipe(c.lines).steps;
+    expect(steps).toEqual(['Die Gurke waschen und in feine Scheiben hobeln.', 'Joghurt Dill Zitrone und Salz verrühren. Über die Gurke geben.']);
+  });
+
+  it('keeps it when the line has commas', () => {
+    const c = classifyLines([
+      'Gurkensalat',
+      '150 g Joghurt',
+      '1 Bund Dill',
+      'Die Gurke waschen und in feine Scheiben hobeln.',
+      'Für die Soße Joghurt, Dill, Zitrone und',
+      'Salz verrühren. Über die Gurke geben.',
+    ]);
+    expect(assembleRecipe(c.lines).steps[1]).toBe('Für die Soße Joghurt, Dill, Zitrone und Salz verrühren. Über die Gurke geben.');
   });
 });
