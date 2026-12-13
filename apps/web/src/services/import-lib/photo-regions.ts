@@ -26,6 +26,18 @@ export interface Region {
 export interface PhotoRegion extends Region {
   /** 64-bit average hash (16 hex digits) of the region, to spot the same photo on two screenshots. */
   hash: string;
+  /**
+   * First text line directly below the photo (decision 189). The photo belongs to the step that
+   * starts with this line. Only set when the OCR delivered line positions.
+   */
+  anchor?: string;
+}
+
+/** An OCR text line with its position, as fractions of the image size (like Region). */
+export interface TextBox extends Region {
+  text: string;
+  /** 0..100; lines below MIN_TEXT_CONFIDENCE are not used as text (letter salad from photos). */
+  confidence?: number;
 }
 
 const CELL = 8;
@@ -202,8 +214,8 @@ function refineEdges(
   return { x0, x1, y0, y1 };
 }
 
-/** Photos on one screenshot, top to bottom. */
-export function findPhotoRegions(p: Pixels): PhotoRegion[] {
+/** Photos found by the flat-background search (decision 142), split at hard edges and text lines (decision 190). */
+function flatBackgroundRegions(p: Pixels, text: TextRows | undefined): PhotoRegion[] {
   if (p.width < CELL * 8 || p.height < CELL * 8) return [];
   const bg = backgroundColour(p);
   const { cols, rows, covered } = coveredCells(p, bg);
@@ -244,16 +256,213 @@ export function findPhotoRegions(p: Pixels): PhotoRegion[] {
       y0: top * CELL,
       y1: Math.min(p.height, (bottom + 1) * CELL),
     });
-    if (distinctColours(p, x0, y0, x1, y1) < MIN_COLOURS) continue;
-    out.push({
-      x: x0 / p.width,
-      y: y0 / p.height,
-      w: (x1 - x0) / p.width,
-      h: (y1 - y0) / p.height,
-      hash: averageHash(p, x0, y0, x1, y1),
-    });
+    for (const band of splitBand(p, text, x0, x1, y0, y1)) {
+      const edgeTouch = band.y0 <= 0 || band.y1 >= p.height;
+      if (band.y1 - band.y0 < p.width * (edgeTouch ? MIN_EDGE_HEIGHT : MIN_HEIGHT)) continue;
+      if (distinctColours(p, x0, band.y0, x1, band.y1) < MIN_COLOURS) continue;
+      if (isPatternOrFlat(p, x0, band.y0, x1, band.y1)) continue;
+      // with OCR positions the search is stricter: a photo has a hard edge at its top and bottom
+      if (text && (!(band.y0 <= 0 || edgeShare(p, band.y0, x0, x1) >= SIDE_EDGE_SHARE) || !(band.y1 >= p.height || edgeShare(p, band.y1, x0, x1) >= SIDE_EDGE_SHARE))) continue;
+      out.push({
+        x: x0 / p.width,
+        y: band.y0 / p.height,
+        w: (x1 - x0) / p.width,
+        h: (band.y1 - band.y0) / p.height,
+        hash: averageHash(p, x0, band.y0, x1, band.y1),
+      });
+    }
   }
   return out;
+}
+
+
+// ---------------------------------------------------------------- edges, detail, text (decisions 189–191)
+
+/** Brightness step (0..255) between two neighbouring rows that counts as an edge in one column. */
+const EDGE_STEP = 12;
+/** Bottom edge of a photo: share of the columns with an edge in the same row. */
+const BOTTOM_EDGE_SHARE = 0.8;
+/** Top edge of a photo (often weaker: dark photo top on a dark blurred band). */
+const TOP_EDGE_SHARE = 0.7;
+/** Edge at the top or bottom of a flat-background photo when OCR positions are known. */
+const SIDE_EDGE_SHARE = 0.6;
+/** Hard edge inside a flat-background region where it is split (next to a blurred band). */
+const SPLIT_EDGE_SHARE = 0.85;
+/** Mean brightness difference of neighbouring pixels: below this a band is blurred or flat. */
+const BLURRED_DETAIL = 2.5;
+/** A photo has at least this much detail on average. */
+const MIN_PHOTO_DETAIL = 3;
+/** A pattern or flat area: its 4 most frequent colours cover this share of the pixels. */
+const PATTERN_COLOUR_SHARE = 0.75;
+/** The step text starts at most this far below the photo (relative to the width). */
+const MAX_ANCHOR_GAP = 0.3;
+/** OCR lines below this confidence are not used as text. */
+const MIN_TEXT_CONFIDENCE = 70;
+
+function lum(p: Pixels, x: number, y: number): number {
+  const i = (y * p.width + x) * 4;
+  return 0.299 * p.data[i]! + 0.587 * p.data[i + 1]! + 0.114 * p.data[i + 2]!;
+}
+
+/** Share of the columns x0..x1 in which the brightness jumps between row y-1 and row y. */
+function edgeShare(p: Pixels, y: number, x0 = 0, x1 = p.width): number {
+  if (y <= 0 || y >= p.height || x1 <= x0) return 0;
+  let n = 0;
+  for (let x = x0; x < x1; x++) if (Math.abs(lum(p, x, y) - lum(p, x, y - 1)) > EDGE_STEP) n++;
+  return n / (x1 - x0);
+}
+
+/** Mean brightness difference of horizontally neighbouring pixels in rows y0..y1 (sharp photo: high, blur: low). */
+function detail(p: Pixels, y0: number, y1: number, x0 = 0, x1 = p.width): number {
+  const a = Math.max(0, y0);
+  const b = Math.min(p.height, y1);
+  if (b <= a || x1 - x0 < 2) return 0;
+  let sum = 0;
+  for (let y = a; y < b; y++) for (let x = x0 + 1; x < x1; x++) sum += Math.abs(lum(p, x, y) - lum(p, x - 1, y));
+  return sum / ((b - a) * (x1 - x0 - 1));
+}
+
+/**
+ * Decision 191: an area with hardly any detail (blurred band) or made of a few colours repeated
+ * (a pattern of icons instead of a photo, as KptnCook shows for steps without a photo) is no photo.
+ */
+export function isPatternOrFlat(p: Pixels, x0: number, y0: number, x1: number, y1: number): boolean {
+  if (detail(p, y0, y1, x0, x1) < MIN_PHOTO_DETAIL) return true;
+  const counts = new Map<number, number>();
+  let total = 0;
+  for (let y = y0; y < y1; y += 2) {
+    for (let x = x0; x < x1; x += 2) {
+      const i = (y * p.width + x) * 4;
+      const key = ((p.data[i]! >> 4) << 8) | ((p.data[i + 1]! >> 4) << 4) | (p.data[i + 2]! >> 4);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+      total++;
+    }
+  }
+  const top = [...counts.values()].sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b, 0);
+  return total > 0 && top / total >= PATTERN_COLOUR_SHARE;
+}
+
+/** Reliable OCR lines of one screenshot in pixel rows, top to bottom. */
+interface TextRow {
+  text: string;
+  top: number;
+  bottom: number;
+  /** Has words (≥ 3 letters): can start a step. */
+  words: boolean;
+}
+type TextRows = TextRow[];
+
+function textRows(p: Pixels, lines: readonly TextBox[] | undefined): TextRows | undefined {
+  if (!lines) return undefined;
+  return lines
+    .filter((l) => (l.confidence ?? 100) >= MIN_TEXT_CONFIDENCE && l.text.trim() && !/^\s*\d{1,2}\s*$/.test(l.text))
+    .map((l) => ({
+      text: l.text.trim(),
+      top: Math.max(0, Math.round(l.y * p.height)),
+      bottom: Math.min(p.height, Math.round((l.y + l.h) * p.height)),
+      words: ((l.text.match(/\p{L}/gu) ?? []).length >= 3),
+    }))
+    .sort((a, b) => a.top - b.top);
+}
+
+/**
+ * Splits a flat-background region at hard edges next to a blurred band (KptnCook shows blurred
+ * photos behind text and ingredient bars, decision 190) and leaves out rows with OCR text.
+ */
+function splitBand(p: Pixels, text: TextRows | undefined, x0: number, x1: number, y0: number, y1: number): { y0: number; y1: number }[] {
+  const cuts: number[] = [];
+  for (let y = y0 + 2; y < y1 - 2; y++) {
+    if (edgeShare(p, y, x0, x1) < SPLIT_EDGE_SHARE) continue;
+    if (detail(p, y - 6, y, x0, x1) < BLURRED_DETAIL || detail(p, y, y + 6, x0, x1) < BLURRED_DETAIL) {
+      cuts.push(y);
+      y += 2;
+    }
+  }
+  let bands: { y0: number; y1: number }[] = [];
+  let from = y0;
+  for (const c of cuts) {
+    bands.push({ y0: from, y1: c });
+    from = c;
+  }
+  bands.push({ y0: from, y1 });
+  for (const t of text ?? []) {
+    bands = bands.flatMap((b) => {
+      if (t.bottom <= b.y0 || t.top >= b.y1) return [b];
+      return [
+        { y0: b.y0, y1: t.top },
+        { y0: t.bottom, y1: b.y1 },
+      ].filter((x) => x.y1 - x.y0 > 0);
+    });
+  }
+  return bands;
+}
+
+/**
+ * Decision 189: photos placed by the text below them. For each text line that starts a block, the
+ * photo is the band ending at the last hard edge (across the whole width) at most MAX_ANCHOR_GAP above
+ * the line and starting at the topmost hard edge below the previous text with a blurred or flat
+ * band above it. Nothing is returned for a line when that is unclear.
+ */
+function anchoredPhotos(p: Pixels, rows: TextRows): PhotoRegion[] {
+  const out: PhotoRegion[] = [];
+  const shares = new Float32Array(p.height);
+  for (let y = 1; y < p.height; y++) shares[y] = edgeShare(p, y);
+  rows.forEach((line, i) => {
+    if (!line.words) return;
+    const prev = rows.slice(0, i).filter((r) => r.bottom <= line.top).pop();
+    const upper = prev ? prev.bottom : 0;
+    const lo = Math.max(upper + 1, Math.floor(line.top - p.width * MAX_ANCHOR_GAP));
+    // the last hard edge above the text (an edge inside the photo can be just as hard)
+    let bottom = -1;
+    for (let y = Math.min(line.top, p.height - 1); y >= lo; y--) {
+      if (shares[y]! >= BOTTOM_EDGE_SHARE) {
+        bottom = y;
+        // the transition may span two rows: take the stronger one
+        if (y - 1 >= lo && shares[y - 1]! > shares[y]!) bottom = y - 1;
+        break;
+      }
+    }
+    if (bottom < 0) return;
+    let top = -1;
+    for (let y = upper + 1; y <= bottom - p.width * MIN_HEIGHT; y++) {
+      if (shares[y]! >= TOP_EDGE_SHARE && detail(p, y - 8, y) < BLURRED_DETAIL) {
+        top = y;
+        break;
+      }
+    }
+    // a photo cut off at the top of the screenshot, with no text above it
+    if (top < 0 && !prev && bottom >= p.width * MIN_EDGE_HEIGHT) top = 0;
+    if (top < 0 || bottom - top < p.width * MIN_HEIGHT) return;
+    if (isPatternOrFlat(p, 0, top, p.width, bottom)) return;
+    out.push({ x: 0, y: top / p.height, w: 1, h: (bottom - top) / p.height, hash: averageHash(p, 0, top, p.width, bottom), anchor: line.text });
+  });
+  return out;
+}
+
+/** The first text line starting directly below a region (within MAX_ANCHOR_GAP), if any. */
+function lineBelow(p: Pixels, rows: TextRows, r: Region): string | undefined {
+  const bottom = (r.y + r.h) * p.height;
+  const next = rows.find((t) => t.top >= bottom - 2);
+  return next && next.words && next.top - bottom <= p.width * MAX_ANCHOR_GAP ? next.text : undefined;
+}
+
+const overlap = (a: Region, b: Region) => Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+/**
+ * Photos on one screenshot, top to bottom. With the OCR lines of the screenshot (positions as
+ * fractions) photos are also found by the text below them and carry that line as `anchor`.
+ */
+export function findPhotoRegions(p: Pixels, lines?: readonly TextBox[]): PhotoRegion[] {
+  if (p.width < CELL * 8 || p.height < CELL * 8) return [];
+  const rows = textRows(p, lines);
+  const anchored = rows ? anchoredPhotos(p, rows) : [];
+  const flat = flatBackgroundRegions(p, rows)
+    .filter((f) => !anchored.some((a) => overlap(a, f) > 0.3 * Math.min(a.h, f.h)))
+    .map((f) => {
+      const anchor = rows ? lineBelow(p, rows, f) : undefined;
+      return anchor ? { ...f, anchor } : f;
+    });
+  return [...anchored, ...flat].sort((a, b) => a.y - b.y);
 }
 
 export interface FoundPhoto extends PhotoRegion {
@@ -269,10 +478,70 @@ export function collectPhotos(pages: PhotoRegion[][]): FoundPhoto[] {
       const dup = out.findIndex((o) => o.page !== page && hashDistance(o.hash, reg.hash) <= 8);
       if (dup < 0) out.push({ ...reg, page });
       // keep the more complete view of the same photo
-      else if (reg.h > out[dup]!.h * 1.05) out[dup] = { ...reg, page };
+      else if (reg.h > out[dup]!.h * 1.05) {
+        const anchor = reg.anchor ?? out[dup]!.anchor;
+        out[dup] = { ...reg, page, ...(anchor ? { anchor } : {}) };
+      }
     }
   });
   return out;
+}
+
+/** Folded text without punctuation, for comparing a line with a step. */
+function plain(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+function bigramSet(s: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < s.length - 1; i++) out.push(s.slice(i, i + 2));
+  return out;
+}
+
+/** Does `step` start with (or contain) the OCR line `line`? Tolerates a few misread characters. */
+export function stepHasLine(step: string, line: string): boolean {
+  const a = plain(line);
+  const b = plain(step);
+  if (a.length < 8 || !b) return false;
+  if (b.includes(a)) return true;
+  // the beginning of the step, as long as the line, compared on character pairs (Dice)
+  const head = b.slice(0, a.length + 4);
+  const A = bigramSet(a);
+  const B = bigramSet(head);
+  const rest = [...B];
+  let common = 0;
+  for (const g of A) {
+    const k = rest.indexOf(g);
+    if (k >= 0) {
+      common++;
+      rest.splice(k, 1);
+    }
+  }
+  return (2 * common) / (A.length + B.length) >= 0.8;
+}
+
+/**
+ * Decision 189: photos with an anchor (the text line below them) go to the step that contains
+ * that line; a step gets at most one photo. When any photo has an anchor, photos without a
+ * matching step get none (decision 193: no photo is better than a wrong one). Without anchors
+ * the old rule applies (`assignPhotosToSteps`, by order when the numbers fit).
+ */
+export function assignPhotos(photos: readonly { anchor?: string }[], steps: readonly string[]): (number | undefined)[] {
+  if (!photos.some((p) => p.anchor)) return assignPhotosToSteps(photos.length, steps.length);
+  const taken = new Set<number>();
+  return photos.map((p) => {
+    if (!p.anchor) return undefined;
+    const matches = steps.flatMap((s, i) => (stepHasLine(s, p.anchor!) ? [i] : []));
+    // a line found in two steps is no clear anchor
+    if (matches.length !== 1 || taken.has(matches[0]!)) return undefined;
+    taken.add(matches[0]!);
+    return matches[0];
+  });
 }
 
 /**
