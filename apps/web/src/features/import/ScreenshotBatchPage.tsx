@@ -6,7 +6,7 @@ import { DEFAULT_GROUP_GAP_MS, groupScreenshots, mergeWithPrevious, moveImage, s
 import { useAiCapability } from '../../services/ai';
 import { Button, IconButton, Page, PageHeader, Sheet, toast } from '../../ui';
 import { Toggle } from '../../ui/Field';
-import { CropTool, type CropToolHandle } from './components/CropTool';
+import { CropTool, type CropToolHandle } from '../../ui/CropTool';
 import { JobList } from './components/JobList';
 import { CameraButton } from './components/CameraButton';
 import { PasteImagesButton } from './components/PasteImagesButton';

@@ -14,7 +14,7 @@ import {
   useRatings,
 } from '../../../services/recipes';
 import { useCurrentProfile, useProfiles } from '../../../services/settings';
-import { Button, IconButton, Section, Stars, TextArea, toast } from '../../../ui';
+import { Avatar, Button, IconButton, Section, Stars, TextArea, toast } from '../../../ui';
 
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -40,7 +40,8 @@ export function RatingsSection({ recipeId }: { recipeId: string }) {
           const stars = byProfile.get(p.id) ?? 0;
           return (
             <li key={p.id} className="flex min-h-11 items-center justify-between gap-3">
-              <span className="font-semibold">
+              <span className="flex min-w-0 items-center gap-2 font-semibold">
+                <Avatar profileId={p.id} size={32} />
                 {p.name}
                 {isMe && <span className="meta ml-1.5 font-normal">({t.recipes.ratingYou})</span>}
               </span>

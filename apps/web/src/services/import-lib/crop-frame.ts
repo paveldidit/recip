@@ -16,17 +16,21 @@ export function fit(r: CropRect): CropRect {
   return { x: clamp(r.x, 0, 1 - w), y: clamp(r.y, 0, 1 - h), w, h };
 }
 
-/** Frame centred on a point: 80 % of the image width, 4:3 or square-ish (free). */
-export function frameAround(px: number, py: number, imgW: number, imgH: number, fixedRatio: boolean): CropRect {
-  const wPx = imgW * 0.8;
-  const hPx = Math.min(imgH, fixedRatio ? wPx / RATIO : wPx * 0.8);
+/**
+ * Frame centred on a point: 80 % of the image width, in the fixed ratio (4:3 unless given) or
+ * square-ish (free). A fixed-ratio frame that would be taller than the image is made narrower.
+ */
+export function frameAround(px: number, py: number, imgW: number, imgH: number, fixedRatio: boolean, ratio = RATIO): CropRect {
+  let wPx = imgW * 0.8;
+  if (fixedRatio && wPx / ratio > imgH) wPx = imgH * ratio;
+  const hPx = Math.min(imgH, fixedRatio ? wPx / ratio : wPx * 0.8);
   const w = wPx / imgW;
   const h = hPx / imgH;
   return fit({ x: px - w / 2, y: py - h / 2, w, h });
 }
 
 /** New rect after dragging a corner by (dx, dy) in fractions of the image. */
-export function resizeFrom(corner: Corner, r: CropRect, dx: number, dy: number, imgW: number, imgH: number, fixedRatio: boolean): CropRect {
+export function resizeFrom(corner: Corner, r: CropRect, dx: number, dy: number, imgW: number, imgH: number, fixedRatio: boolean, ratio = RATIO): CropRect {
   const minW = MIN_PX / imgW;
   const minH = MIN_PX / imgH;
   let left = r.x;
@@ -40,11 +44,11 @@ export function resizeFrom(corner: Corner, r: CropRect, dx: number, dy: number, 
   if (fixedRatio) {
     // height follows width (in pixels); shrink width again if the height runs out of the image
     const wPx = (right - left) * imgW;
-    let hFrac = wPx / RATIO / imgH;
+    let hFrac = wPx / ratio / imgH;
     const room = corner.includes('n') ? bottom : 1 - top;
     if (hFrac > room) {
       hFrac = room;
-      const wFrac = (hFrac * imgH * RATIO) / imgW;
+      const wFrac = (hFrac * imgH * ratio) / imgW;
       if (corner.includes('w')) left = right - wFrac;
       else right = left + wFrac;
     }

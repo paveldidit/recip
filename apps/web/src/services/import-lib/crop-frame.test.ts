@@ -13,6 +13,16 @@ describe('crop frame', () => {
     expect(edge.y).toBe(0);
   });
 
+  it('places a square frame for profile pictures, narrower on a wide photo', () => {
+    const tall = frameAround(0.5, 0.5, 300, 400, true, 1);
+    expect(tall.w * 300).toBeCloseTo(tall.h * 400);
+    const wide = frameAround(0.5, 0.5, 800, 400, true, 1);
+    expect(wide.h).toBeCloseTo(1);
+    expect(wide.w * 800).toBeCloseTo(400);
+    const r = resizeFrom('se', wide, -0.1, 0, 800, 400, true, 1);
+    expect(r.w * 800).toBeCloseTo(r.h * 400);
+  });
+
   it('keeps a moved frame inside the image', () => {
     expect(fit({ x: 0.9, y: -0.2, w: 0.5, h: 0.3 })).toEqual({ x: 0.5, y: 0, w: 0.5, h: 0.3 });
   });

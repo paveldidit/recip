@@ -14,3 +14,4 @@ export * from './Toast';
 export * from './icons';
 export * from './cx';
 export * from './StepPhoto';
+export * from './Avatar';

@@ -55,6 +55,17 @@ export interface ImportJob {
   title?: string;
 }
 
+/**
+ * Profile picture of one profile, only on this phone (decision 172).
+ * Never in the outbox, the sync or the backup; each phone may hold its own pictures.
+ */
+export interface ProfileImageEntry {
+  profileId: string;
+  /** Square, 256 px, WebP (JPEG where the browser can't encode WebP). */
+  blob: Blob;
+  updatedAt: string;
+}
+
 export interface SyncLogEntry {
   id?: number;
   at: string;
@@ -69,6 +80,7 @@ export class RecipDb extends Dexie {
   imageQueue!: Table<ImageQueueEntry, string>;
   importJobs!: Table<ImportJob, string>;
   syncLog!: Table<SyncLogEntry, number>;
+  profileImages!: Table<ProfileImageEntry, string>;
 
   constructor(name = 'recip') {
     super(name);
@@ -79,6 +91,7 @@ export class RecipDb extends Dexie {
       imageQueue: 'name,queuedAt',
       importJobs: 'id,batchId,status,createdAt',
       syncLog: '++id,at',
+      profileImages: 'profileId',
     };
     for (const c of collections.list()) {
       stores[c.id] = ['id', c.indexes].filter(Boolean).join(',');

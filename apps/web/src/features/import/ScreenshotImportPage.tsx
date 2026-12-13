@@ -14,7 +14,7 @@ import { Select } from '../../ui/Select';
 import { Badge, Button, Chip, ConfirmDialog, IconButton, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
-import { CropTool, type CropToolHandle, type PickedImage } from './components/CropTool';
+import { CropTool, type CropToolHandle, type PickedImage } from '../../ui/CropTool';
 import { CameraButton } from './components/CameraButton';
 import { PasteImagesButton } from './components/PasteImagesButton';
 import { usePastedImages } from '../../services/clipboard';
