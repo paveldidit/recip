@@ -3,6 +3,7 @@ import {
   draftStepIndexes,
   findDuplicate,
   importedStepImages,
+  mergeLinkAndScreenshotSteps,
   withStepKeys,
   normalizeUrl,
   uuid,
@@ -23,6 +24,7 @@ import { useLive } from './live';
 import { isKptnCookUrl } from './import-lib/links';
 import { assembleRecipe, classifyLines, type ClassifiedLine } from './import-lib/classify-lines';
 import { mergeOcrPages } from './import-lib/ocr-merge';
+import { assignPhotosToSteps } from './import-lib/photo-regions';
 import { recognizeImages, type OcrProgress } from './ocr';
 
 export { extractLinks, isKptnCookUrl, isSocialVideoUrl } from './import-lib/links';
@@ -136,8 +138,15 @@ export type UrlImportOutcome =
   | { kind: 'redirect-screenshot' }
   | { kind: 'error'; code: ImportErrorCode | 'worker-not-configured' | 'network' | 'unknown'; message?: string };
 
-/** Imports one URL end to end (single import screen). */
-export async function importUrl(url: string, opts: { force?: boolean } = {}): Promise<UrlImportOutcome> {
+export type UrlFetchOutcome =
+  | { kind: 'fetched'; recipe: ImportedRecipe }
+  | Exclude<UrlImportOutcome, { kind: 'saved' }>;
+
+/**
+ * Loads one URL through the worker without saving it (link + screenshots, decision 178).
+ * Checks for an existing recipe first (URL, then title) unless `force`.
+ */
+export async function fetchUrlRecipe(url: string, opts: { force?: boolean } = {}): Promise<UrlFetchOutcome> {
   // KptnCook links go to the worker as well: it reads the shared page once and answers
   // `redirect: 'screenshot'` when the page does not contain the whole recipe (DECISIONS Nr. 131).
   if (!opts.force) {
@@ -151,16 +160,60 @@ export async function importUrl(url: string, opts: { force?: boolean } = {}): Pr
     if (res.error === 'fetch-failed' && res.message === 'network') return { kind: 'error', code: 'network' };
     return { kind: 'error', code: res.error, ...(res.message ? { message: res.message } : {}) };
   }
-  const imported = { ...res.recipe, sourceUrl: res.recipe.sourceUrl ?? url };
+  const recipe = { ...res.recipe, sourceUrl: res.recipe.sourceUrl ?? url };
   if (!opts.force) {
-    const existing = await findExistingRecipe({ title: imported.title, sourceUrl: imported.sourceUrl });
+    const existing = await findExistingRecipe({ title: recipe.title, sourceUrl: recipe.sourceUrl });
     if (existing) return { kind: 'duplicate', existing };
   }
+  return { kind: 'fetched', recipe };
+}
+
+/** Imports one URL end to end (single import screen). */
+export async function importUrl(url: string, opts: { force?: boolean } = {}): Promise<UrlImportOutcome> {
+  const fetched = await fetchUrlRecipe(url, opts);
+  if (fetched.kind !== 'fetched') return fetched;
   try {
-    return { kind: 'saved', recipe: await saveImportedRecipe(imported) };
+    return { kind: 'saved', recipe: await saveImportedRecipe(fetched.recipe) };
   } catch (e) {
     return { kind: 'error', code: 'unknown', message: e instanceof Error ? e.message : String(e) };
   }
+}
+
+/**
+ * The recipe a link + screenshots import will save (decisions 179–181), pure:
+ * link steps (with their photos) first, new screenshot steps appended. Ingredients, title, image
+ * and times come from the link. When steps were appended, the `partial-steps` warning is dropped
+ * and the recipe gets the OCR review hint instead; without new steps it is the plain link import.
+ * Photos cut out of the screenshots go to appended steps only, and only when their number fits
+ * the screenshot steps (`assignPhotosToSteps`).
+ */
+export function linkWithScreenshots(
+  imported: ImportedRecipe,
+  shotSteps: readonly string[],
+  photos: readonly Blob[] = [],
+): { imported: ImportedRecipe; options: SaveImportedOptions; appended: number } {
+  const merge = mergeLinkAndScreenshotSteps(imported.steps, shotSteps);
+  if (merge.appended === 0) return { imported, options: {}, appended: 0 };
+  const target = assignPhotosToSteps(photos.length, shotSteps.length);
+  const stepImageBlobs: { step: number; blob: Blob }[] = [];
+  photos.forEach((blob, i) => {
+    const shot = target[i];
+    const step = shot === undefined ? undefined : merge.shotIndex[shot];
+    if (step !== undefined) stepImageBlobs.push({ step, blob });
+  });
+  const warnings = imported.warnings?.filter((w) => w !== 'partial-steps');
+  const { warnings: _drop, ...rest } = imported;
+  return {
+    imported: { ...rest, steps: merge.steps, ...(warnings?.length ? { warnings } : {}) },
+    options: { extraIssues: [OCR_ISSUE], ...(stepImageBlobs.length ? { stepImageBlobs } : {}) },
+    appended: merge.appended,
+  };
+}
+
+/** Saves a link recipe completed with the steps read from screenshots (into the inbox). */
+export async function saveLinkWithScreenshots(imported: ImportedRecipe, shotSteps: readonly string[], photos: readonly Blob[] = []): Promise<Recipe> {
+  const plan = linkWithScreenshots(imported, shotSteps, photos);
+  return saveImportedRecipe(plan.imported, plan.options);
 }
 
 // ---------------------------------------------------------------- bulk preview

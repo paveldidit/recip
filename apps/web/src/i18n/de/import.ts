@@ -48,7 +48,7 @@ export const importTexts = {
       'Auf Android geht es auch direkt: Teilen → reciP.',
     ],
     kptncookTry:
-      'Über einen KptnCook-Link kommen Titel, Bild, Zutaten und die ersten Schritte. Die übrigen Schritte zeigt nur die App. Du ergänzt sie danach im Editor, oder du nimmst gleich Screenshots.',
+      'Über einen KptnCook-Link kommen Titel, Bild, Zutaten und die ersten Schritte. Die übrigen Schritte zeigt nur die App. Mach davon Screenshots und füge sie unten hinzu, dann kommt alles in ein Rezept. Ohne Screenshots ergänzt du die Schritte später im Editor.',
     kptncookTitle: 'KptnCook-Rezept per Screenshot',
     kptncookText:
       'Die geteilte KptnCook-Seite enthält nicht das ganze Rezept. Mach stattdessen Screenshots vom Rezept in der App. reciP liest den Text aus, und du kannst ihn in Ruhe zuordnen.',
@@ -69,6 +69,29 @@ export const importTexts = {
     },
     toSettings: 'Zu den Einstellungen',
     manual: 'Von Hand eingeben',
+    /** Link plus screenshots of the missing steps (decisions 177–181). */
+    shots: {
+      toggle: 'Screenshots hinzufügen',
+      intro:
+        'Fehlen auf der Seite Schritte, kannst du Screenshots davon mitgeben. reciP erkennt den Text auf deinem Handy und hängt die Schritte an die Schritte aus dem Link an. Was schon im Link steht, wird nicht doppelt übernommen.',
+      count: { one: '{n} Screenshot wird mitgenommen.', many: '{n} Screenshots werden mitgenommen.' },
+      fetched: { one: '„{title}“: Zutaten und {n} Schritt kommen aus dem Link.', many: '„{title}“: Zutaten und {n} Schritte kommen aus dem Link.' },
+      assignHint:
+        'Oben stehen die Schritte aus dem Link, sie bleiben, wie sie sind. Darunter die Zeilen aus den Screenshots. Zutaten kommen aus dem Link, Zutatenzeilen stehen deshalb auf „Ignorieren“. Tipp auf eine Zeile, um sie zu ändern.',
+      lockedLabel: 'Schritte aus dem Link',
+      fromLink: 'Link',
+      newTitle: 'Neue Schritte',
+      newHint: 'Diese Schritte werden an die Schritte aus dem Link angehängt, in dieser Reihenfolge.',
+      repeats: {
+        one: '{n} Schritt aus den Screenshots steht schon im Link und wird nicht doppelt übernommen.',
+        many: '{n} Schritte aus den Screenshots stehen schon im Link und werden nicht doppelt übernommen.',
+      },
+      noneNew: 'Auf den Screenshots ist kein neuer Schritt. Gespeichert werden nur die Schritte aus dem Link.',
+      save: 'Rezept speichern',
+      saving: 'Wird gespeichert …',
+      back: 'Zurück zum Link',
+      saveFailed: 'Das Rezept konnte nicht gespeichert werden.',
+    },
   },
 
   bulk: {
@@ -201,7 +224,7 @@ export const importTexts = {
     ocrFailed: 'Die Texterkennung hat nicht geklappt. Prüf die Internetverbindung (beim ersten Mal nötig) und versuch es noch einmal.',
     nothingRecognized: 'Es wurde kein Text erkannt. Sind die Bilder scharf und gut lesbar?',
     assignTitle: 'Zeilen zuordnen',
-    assignHint: 'Tippt auf eine Zeile, um zwischen Titel, Zutat, Zubereitung und Ignorieren zu wechseln.',
+    assignHint: 'Tipp auf eine Zeile, um zwischen Titel, Zutat, Zubereitung und Ignorieren zu wechseln.',
     kind: { title: 'Titel', ingredient: 'Zutat', step: 'Zubereitung', ignore: 'Ignorieren' },
     setKind: 'Zuordnung ändern: {kind}',
     servingsLabel: 'Portionen',
