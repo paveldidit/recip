@@ -149,12 +149,48 @@ describe('replaceRecipeFromImport (decision 197)', () => {
     expect(await repos.cookLog.get('log1')).toBeTruthy();
   });
 
-  it('a screenshot import can overwrite too (title comparison happens on the page)', async () => {
+  it('a screenshot import can overwrite too', async () => {
     const done = await finishedRecipe();
-    const rec = await saveScreenshotRecipe({ title: 'Erfundene Ofenbowl', ingredients: ['1 Zwiebel'], steps: ['Kochen.'], replaceId: done.id });
+    const r = await saveScreenshotRecipe({ title: 'Erfundene Ofenbowl', ingredients: ['1 Zwiebel'], steps: ['Kochen.'], replaceId: done.id });
+    if (r.kind !== 'saved') throw new Error(r.kind);
+    const rec = r.recipe;
     expect(rec.id).toBe(done.id);
     expect(rec.ingredients).toHaveLength(1);
     expect(rec.image).toBeUndefined();
     expect(await repos.recipes.count()).toBe(1);
+  });
+});
+
+describe('saveScreenshotRecipe: the same rule as the link import (decision 196)', () => {
+  it('stops at a finished recipe with this title, before the cover photo is taken', async () => {
+    const done = await finishedRecipe();
+    let asked = false;
+    const r = await saveScreenshotRecipe({
+      title: '  Erfundene Ofenbowl ',
+      ingredients: ['1 Zwiebel'],
+      steps: ['Kochen.'],
+      image: async () => {
+        asked = true;
+        return new Blob(['cover']);
+      },
+    });
+    expect(r).toMatchObject({ kind: 'duplicate', existing: { id: done.id, title: 'Erfundene Ofenbowl', draft: false, reason: 'title' } });
+    expect(asked).toBe(false);
+    expect(await repos.recipes.count()).toBe(1);
+  });
+
+  it('replaces an unfinished import with this title without asking: same id', async () => {
+    const draft = await saveImportedRecipe(page());
+    const r = await saveScreenshotRecipe({ title: 'Erfundene Ofenbowl', ingredients: ['1 Zwiebel'], steps: ['Kochen.'], image: async () => new Blob(['cover']) });
+    expect(r.kind === 'saved' && r.recipe.id).toBe(draft.id);
+    expect(r.kind === 'saved' && r.recipe.image).toBeTruthy();
+    expect(await repos.recipes.count()).toBe(1);
+  });
+
+  it('saves a new recipe when the title is new', async () => {
+    await finishedRecipe();
+    const r = await saveScreenshotRecipe({ title: 'Ganz anderes Gericht', ingredients: ['1 Zwiebel'], steps: ['Kochen.'] });
+    expect(r.kind).toBe('saved');
+    expect(await repos.recipes.count()).toBe(2);
   });
 });

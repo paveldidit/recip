@@ -455,18 +455,35 @@ export interface ScreenshotSaveInput {
   /** One line per ingredient; `amountUncertain` keeps the "Menge geraten" mark of OCR guesses. */
   ingredients: (string | ImportedIngredientLine)[];
   steps: string[];
-  image?: Blob;
+  /**
+   * Cover photo. A function is called only after the duplicate check, so a pending crop frame is
+   * taken over only when the recipe is really saved.
+   */
+  image?: Blob | (() => Promise<Blob | undefined>);
   /** AI transcription the texts were edited from (keeps times, language …). */
   base?: ImportedRecipe;
   extraIssues?: string[];
   /** Photos cut out of the screenshots, `step` indexes `steps`. */
   stepImages?: { step: number; blob: Blob }[];
-  /** Overwrite this recipe (see {@link saveImportedRecipe}). */
+  /** "Überschreiben" was chosen for this recipe: no check, the save replaces it (decision 197). */
   replaceId?: string;
 }
 
-/** Creates a recipe (inbox) from the assigned/edited screenshot texts. */
-export async function saveScreenshotRecipe(input: ScreenshotSaveInput): Promise<Recipe> {
+export type ScreenshotSaveOutcome = { kind: 'saved'; recipe: Recipe } | { kind: 'duplicate'; existing: ExistingMatch };
+
+/**
+ * Creates a recipe (inbox) from the assigned/edited screenshot texts. Without `replaceId` the title is
+ * compared first, with the same rule as the link import (decision 196): a finished recipe stops with
+ * `duplicate`, an unfinished import of it is replaced.
+ */
+export async function saveScreenshotRecipe(input: ScreenshotSaveInput): Promise<ScreenshotSaveOutcome> {
+  let replaceId = input.replaceId;
+  if (!replaceId) {
+    const existing = await findExistingRecipe({ title: input.title.trim() });
+    if (existing && !existing.draft) return { kind: 'duplicate', existing };
+    replaceId = existing?.id;
+  }
+  const image = typeof input.image === 'function' ? await input.image() : input.image;
   const imported: ImportedRecipe = {
     ...input.base,
     title: input.title.trim(),
@@ -477,10 +494,11 @@ export async function saveScreenshotRecipe(input: ScreenshotSaveInput): Promise<
     extractor: input.base?.extractor ?? 'ocr',
     ...(input.servings ? { servings: input.servings } : {}),
   };
-  return saveImportedRecipe(imported, {
-    ...(input.image ? { imageBlob: input.image } : {}),
+  const recipe = await saveImportedRecipe(imported, {
+    ...(image ? { imageBlob: image } : {}),
     ...(input.extraIssues?.length ? { extraIssues: input.extraIssues } : {}),
     ...(input.stepImages?.length ? { stepImageBlobs: input.stepImages } : {}),
-    ...(input.replaceId ? { replaceId: input.replaceId } : {}),
+    ...(replaceId ? { replaceId } : {}),
   });
+  return { kind: 'saved', recipe };
 }

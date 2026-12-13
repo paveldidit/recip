@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, ScanText, Sparkles, TriangleAlert } from 'lucide-react';
-import { realignSteps, type ImportedRecipe } from '@recip/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../i18n';
-import { AI_ISSUE, ai, aiErrorCode, useAiCapability } from '../../services/ai';
-import { assembleRecipe, findExistingRecipe, ingredientLines, recognizeScreenshotsWithPhotos, saveScreenshotRecipe, type ExistingMatch } from '../../services/import';
-import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
+import { ai, aiErrorCode, useAiCapability } from '../../services/ai';
+import { recognizeScreenshotsWithPhotos, saveScreenshotRecipe, type ExistingMatch } from '../../services/import';
 import type { OcrProgress as OcrStatus } from '../../services/ocr';
-import { assignPhotos } from '../../services/import-lib/photo-regions';
-import { findScreenshotPhotos, type ScreenshotPhoto } from '../../services/screenshot-photos';
+import { findScreenshotPhotos } from '../../services/screenshot-photos';
 import { Select } from '../../ui/Select';
 import { Button, ConfirmDialog, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
 import { cx } from '../../ui/cx';
@@ -23,20 +20,10 @@ import { BottomBar } from '../../ui/BottomBar';
 import { DraftNotice, useDraftLeaveGuard } from './components/ImportDraft';
 import { DuplicateWarning } from './components/DuplicateWarning';
 import { OcrProgress, ocrErrorText } from './components/OcrProgress';
+import { screenshotSaveInput, splitSteps } from './lib/screenshot-form';
+import { useScreenshotForm } from './lib/use-screenshot-form';
 
 type Step = 'pick' | 'ocr' | 'ai' | 'assign';
-
-let seq = 0;
-
-/** One step per line, as `create` reads the steps field. */
-const splitSteps = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean);
-
-/** A photo found inside the screenshots and the step it belongs to (index into `splitSteps`). */
-interface FoundPhoto extends ScreenshotPhoto {
-  id: string;
-  url: string;
-  step?: number;
-}
 
 export default function ScreenshotImportPage() {
   const navigate = useNavigate();
@@ -45,44 +32,26 @@ export default function ScreenshotImportPage() {
   const { images, setImages, addFiles } = usePickedImages();
   const [progress, setProgress] = useState<OcrStatus>();
   const [error, setError] = useState<string>();
-  const [lines, setLines] = useState<ClassifiedLine[]>([]);
-  const [title, setTitle] = useState('');
-  /** Title as assembled from the lines, while a title line looked misread (cleared once edited). */
-  const [unsureTitle, setUnsureTitle] = useState<string>();
-  const [servings, setServings] = useState(2);
-  const [recognizedServings, setRecognizedServings] = useState<number>();
-  const [ingredientsText, setIngredientsText] = useState('');
-  /** Ingredient lines whose amount the OCR repair guessed; they keep "Menge geraten" while unchanged. */
-  const [guessedLines, setGuessedLines] = useState<string[]>([]);
-  const [stepsText, setStepsText] = useState('');
+  /** Title, servings, texts and step photos after "Zeilen zuordnen" (decision 206). */
+  const screenshotForm = useScreenshotForm();
+  const { form } = screenshotForm;
+  const { lines, title, unsureTitle, servings, recognizedServings, ingredientsText, stepsText, found, foundAuto, aiRecipe } = form;
+  /** The cover photo cut out with the crop tool. */
   const [photo, setPhoto] = useState<Blob>();
-  const [found, setFound] = useState<FoundPhoto[]>([]);
-  /** True when the photos were matched to the steps automatically (their number fitted). */
-  const [foundAuto, setFoundAuto] = useState(false);
-  /** The steps `found[].step` points into; kept in line while the steps are edited. */
-  const foundSteps = useRef<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string>();
-  const [aiRecipe, setAiRecipe] = useState<ImportedRecipe>();
   /** A finished recipe with this title exists: the warning at the top waits for "Überschreiben" or "Verwerfen" (decision 196). */
   const [duplicate, setDuplicate] = useState<ExistingMatch>();
   const canAi = useAiCapability('recipe-from-images');
   const abort = useRef<AbortController | undefined>(undefined);
   const crop = useRef<CropToolHandle>(null);
-  const urls = useRef<string[]>([]);
   const errorRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (error) errorRef.current?.scrollIntoView({ block: 'center' });
   }, [error]);
 
-  useEffect(
-    () => () => {
-      abort.current?.abort();
-      urls.current.forEach((u) => URL.revokeObjectURL(u));
-    },
-    [],
-  );
+  useEffect(() => () => abort.current?.abort(), []);
 
   usePastedImages((files) => addFiles(files), step === 'pick');
 
@@ -121,7 +90,7 @@ export default function ScreenshotImportPage() {
     await draft.discard();
     abort.current?.abort();
     setImages([]);
-    setAiRecipe(undefined);
+    screenshotForm.clearAi();
     setError(undefined);
     setStep('pick');
   }
@@ -133,44 +102,6 @@ export default function ScreenshotImportPage() {
     void takeSharedFiles().then((files) => addFiles(files));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per share
   }, [shared]);
-
-  function applyLines(next: ClassifiedLine[]) {
-    setLines(next);
-    const asm = assembleRecipe(next);
-    setTitle((prev) => asm.title || prev);
-    setUnsureTitle(asm.titleUncertain && asm.title ? asm.title : undefined);
-    setIngredientsText(asm.ingredients.join('\n'));
-    setGuessedLines(asm.uncertainIngredients);
-    updateSteps(asm.steps.join('\n'));
-  }
-
-  /** Steps changed: photos stay with their steps (decision 140). */
-  function updateSteps(text: string) {
-    setStepsText(text);
-    const next = splitSteps(text);
-    const map = realignSteps(foundSteps.current, next);
-    foundSteps.current = next;
-    setFound((prev) => prev.map((p) => ({ ...p, step: p.step === undefined ? undefined : map[p.step] })));
-  }
-
-  /** Takes over the photos found in the screenshots and matches them to `steps` when their number fits. */
-  function takePhotos(photos: ScreenshotPhoto[], steps: string[]) {
-    const target = assignPhotos(photos, steps);
-    foundSteps.current = steps;
-    setFoundAuto(target.some((x) => x !== undefined));
-    setFound(
-      photos.map((p, i) => {
-        const url = URL.createObjectURL(p.blob);
-        urls.current.push(url);
-        return { ...p, id: `p${++seq}`, url, ...(target[i] !== undefined ? { step: target[i] } : {}) };
-      }),
-    );
-  }
-
-  function setPhotoStep(id: string, step: number | undefined) {
-    // one photo per step: a photo that had this step loses it
-    setFound((prev) => prev.map((p) => (p.id === id ? { ...p, step } : step !== undefined && p.step === step ? { ...p, step: undefined } : p)));
-  }
 
   async function recognize() {
     setError(undefined);
@@ -188,12 +119,7 @@ export default function ScreenshotImportPage() {
       setStep('pick');
       return;
     }
-    setRecognizedServings(result.servings);
-    setServings(result.servings ?? 2);
-    foundSteps.current = [];
-    setFound([]);
-    applyLines(result.lines);
-    takePhotos(result.photos, assembleRecipe(result.lines).steps);
+    screenshotForm.recognized(result, result.photos);
     setStep('assign');
   }
 
@@ -203,16 +129,7 @@ export default function ScreenshotImportPage() {
     try {
       const blobs = images.map((i) => i.file);
       const [r, photos] = await Promise.all([ai.recipeFromImages(blobs), findScreenshotPhotos(blobs)]);
-      setAiRecipe(r);
-      setLines([]);
-      setTitle(r.title);
-      setUnsureTitle(undefined);
-      setRecognizedServings(r.servings);
-      setServings(r.servings ?? 2);
-      setIngredientsText(r.ingredients.map((i) => i.text).join('\n'));
-      setGuessedLines([]);
-      setStepsText(r.steps.join('\n'));
-      takePhotos(photos, splitSteps(r.steps.join('\n')));
+      screenshotForm.fromAi(r, photos);
       setStep('assign');
     } catch (e) {
       setError(t.ai.errors[aiErrorCode(e)] ?? t.ai.errors.failed);
@@ -220,45 +137,29 @@ export default function ScreenshotImportPage() {
     }
   }
 
-  function setKind(index: number, kind: LineKind) {
-    applyLines(lines.map((l, i) => (i === index ? { ...l, kind } : l)));
-  }
-
-  /** `overwrite`: the id the user chose to replace; otherwise the title is compared first (decision 196). */
+  /** `overwrite`: the id the user chose to replace; otherwise the service compares the title first (decision 196). */
   async function create(overwrite?: string) {
-    const ingredients = ingredientsText.split('\n').map((l) => l.trim()).filter(Boolean);
-    const steps = splitSteps(stepsText);
-    if (!title.trim()) return setFormError(t.import.screenshot.needTitle);
-    if (ingredients.length === 0 && steps.length === 0) return setFormError(t.import.screenshot.needContent);
+    const check = screenshotSaveInput(form);
+    if (check.error) return setFormError(t.import.screenshot[check.error]);
     setFormError(undefined);
     setSaving(true);
+    // only set while the warning is open, i.e. when "Überschreiben" was chosen
+    setDuplicate(undefined);
     try {
-      let replaceId = overwrite;
-      if (!replaceId) {
-        const existing = await findExistingRecipe({ title: title.trim() });
-        if (existing && !existing.draft) {
-          setDuplicate(existing);
-          setSaving(false);
-          return;
-        }
-        replaceId = existing?.id;
-      }
-      setDuplicate(undefined);
-      // a frame that was placed but not applied is taken over, not dropped
-      const image = (await crop.current?.applyPending()) ?? photo;
-      const rec = await saveScreenshotRecipe({
-        title,
-        servings,
-        ingredients: ingredientLines(ingredients, guessedLines),
-        steps,
-        ...(image ? { image } : {}),
-        ...(aiRecipe ? { base: aiRecipe, extraIssues: [AI_ISSUE] } : {}),
-        stepImages: found.flatMap((p) => (p.step !== undefined && p.step < steps.length ? [{ step: p.step, blob: p.blob }] : [])),
-        ...(replaceId ? { replaceId } : {}),
+      const result = await saveScreenshotRecipe({
+        ...check.input,
+        // a frame that was placed but not applied is taken over, not dropped
+        image: async () => (await crop.current?.applyPending()) ?? photo,
+        ...(overwrite ? { replaceId: overwrite } : {}),
       });
+      if (result.kind === 'duplicate') {
+        setDuplicate(result.existing);
+        setSaving(false);
+        return;
+      }
       await draft.discard();
       guard.leaving.current = true;
-      navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
+      navigate(`/recipes/${result.recipe.id}/edit?review=1`, { replace: true });
     } catch {
       setFormError(t.import.screenshot.createFailed);
       setSaving(false);
@@ -333,7 +234,7 @@ export default function ScreenshotImportPage() {
             label={t.import.screenshot.titleLabel}
             value={title}
             onChange={(e) => {
-              setTitle(e.target.value);
+              screenshotForm.setTitle(e.target.value);
               setDuplicate(undefined);
             }}
             aria-invalid={unsureTitle === title ? true : undefined}
@@ -350,16 +251,16 @@ export default function ScreenshotImportPage() {
 
           <div className="flex items-center gap-3">
             <span className="font-semibold">{t.import.screenshot.servingsLabel}</span>
-            <Stepper value={servings} onChange={setServings} label={t.import.screenshot.servingsLabel} />
+            <Stepper value={servings} onChange={screenshotForm.setServings} label={t.import.screenshot.servingsLabel} />
             {recognizedServings && <span className="meta">{plural(t.import.screenshot.servingsRecognized, recognizedServings)}</span>}
           </div>
 
-          {lines.length > 0 && <LineAssignment lines={lines} onKind={setKind} />}
+          {lines.length > 0 && <LineAssignment lines={lines} onKind={screenshotForm.setLineKind} />}
           {aiRecipe && <p className="meta rounded-control bg-accent-soft p-3 text-accent-strong">{t.ai.hint}</p>}
 
           <section className="space-y-4">
-            <TextArea label={t.import.screenshot.ingredientsLabel} hint={t.import.screenshot.ingredientsHint} rows={7} value={ingredientsText} onChange={(e) => setIngredientsText(e.target.value)} />
-            <TextArea label={t.import.screenshot.stepsLabel} hint={t.import.screenshot.stepsHint} rows={9} value={stepsText} onChange={(e) => updateSteps(e.target.value)} />
+            <TextArea label={t.import.screenshot.ingredientsLabel} hint={t.import.screenshot.ingredientsHint} rows={7} value={ingredientsText} onChange={(e) => screenshotForm.setIngredientsText(e.target.value)} />
+            <TextArea label={t.import.screenshot.stepsLabel} hint={t.import.screenshot.stepsHint} rows={9} value={stepsText} onChange={(e) => screenshotForm.setStepsText(e.target.value)} />
             <p className="meta">{t.import.screenshot.textsChanged}</p>
           </section>
 
@@ -377,7 +278,7 @@ export default function ScreenshotImportPage() {
                       <Select
                         aria-label={fmt(t.import.screenshot.photoStep, { n: i + 1 })}
                         value={p.step === undefined ? '' : String(p.step)}
-                        onChange={(e) => setPhotoStep(p.id, e.target.value === '' ? undefined : Number(e.target.value))}
+                        onChange={(e) => screenshotForm.setPhotoStep(p.id, e.target.value === '' ? undefined : Number(e.target.value))}
                       >
                         <option value="">{t.import.screenshot.photoUnused}</option>
                         {splitSteps(stepsText).map((text, j) => (
@@ -417,7 +318,7 @@ export default function ScreenshotImportPage() {
         confirmLabel={t.import.screenshot.back}
         onClose={() => setRestartAsk(false)}
         onConfirm={() => {
-          setAiRecipe(undefined);
+          screenshotForm.clearAi();
           setStep('pick');
         }}
       />
