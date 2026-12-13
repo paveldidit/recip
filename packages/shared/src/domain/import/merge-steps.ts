@@ -4,7 +4,7 @@ import { foldText } from '../ingredients/normalize';
  * Link + screenshots as one import (decision 179): a shared page (e.g. KptnCook) delivers only the
  * first steps, screenshots of the app deliver the rest – usually starting with a step the page
  * already has. The link steps stay exactly as they are (their photos point at them by index);
- * screenshot steps are appended in their order, except those that repeat a link step or an
+ * screenshot steps are appended in their order (without their own step numbers), except those that repeat a link step or an
  * already appended step. "Repeat" is decided on normalised text, so OCR errors and a step cut off
  * at the edge of a screenshot still count as the same step.
  */
@@ -22,6 +22,11 @@ export function normalizeStepText(text: string): string {
     .replace(/^\s*(?:(?:schritt|step)\s*)?\d{1,2}\s*(?:[.):]|von\s+\d+|of\s+\d+)?\s+/, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
+}
+
+/** Removes a leading step number ("3.", "3)", "Schritt 3:") – the numbers of the screenshots do not fit the merged list. */
+export function stripStepNumber(text: string): string {
+  return text.replace(/^\s*(?:(?:schritt|step)\s*\d{1,2}\s*[.):]?|\d{1,2}\s*[.)])\s+/i, '').trim();
 }
 
 function bigrams(s: string): Map<string, number> {
@@ -80,7 +85,7 @@ export function mergeLinkAndScreenshotSteps(linkSteps: readonly string[], shotSt
   const shotIndex: (number | undefined)[] = [];
   const repeatOf: (number | undefined)[] = [];
   for (const raw of shotSteps) {
-    const text = raw.trim();
+    const text = stripStepNumber(raw);
     if (!normalizeStepText(text)) {
       shotIndex.push(undefined);
       repeatOf.push(undefined);

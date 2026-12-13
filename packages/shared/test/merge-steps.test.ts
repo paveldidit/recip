@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isRepeatedStep, mergeLinkAndScreenshotSteps, normalizeStepText } from '../src/domain/import/merge-steps';
+import { isRepeatedStep, mergeLinkAndScreenshotSteps, normalizeStepText, stripStepNumber } from '../src/domain/import/merge-steps';
 
 // Invented example steps (no third-party recipe texts).
 const link = [
@@ -17,6 +17,15 @@ describe('normalizeStepText', () => {
 
   it('keeps amounts that only look like a number at the start', () => {
     expect(normalizeStepText('200 g Mehl sieben')).toBe('200 g mehl sieben');
+  });
+});
+
+describe('stripStepNumber', () => {
+  it('removes step numbers but not amounts', () => {
+    expect(stripStepNumber('3. Öl erhitzen.')).toBe('Öl erhitzen.');
+    expect(stripStepNumber('Schritt 4: Servieren.')).toBe('Servieren.');
+    expect(stripStepNumber('2 Eier verquirlen.')).toBe('2 Eier verquirlen.');
+    expect(stripStepNumber('200 g Mehl sieben.')).toBe('200 g Mehl sieben.');
   });
 });
 
@@ -48,7 +57,7 @@ describe('mergeLinkAndScreenshotSteps', () => {
       '5. Die Würfel mit dem Dip servieren.',
     ];
     const r = mergeLinkAndScreenshotSteps(link, shots);
-    expect(r.steps).toEqual([...link, shots[1], shots[2]]);
+    expect(r.steps).toEqual([...link, 'Für den Dip Joghurt mit Zitrone und Salz verrühren.', 'Die Würfel mit dem Dip servieren.']);
     expect(r.linkCount).toBe(3);
     expect(r.appended).toBe(2);
     expect(r.shotIndex).toEqual([undefined, 3, 4]);

@@ -292,7 +292,7 @@ export default function UrlImportPage() {
       )}
 
       {workerConfigured !== false && state.phase !== 'ocr' && (
-        <section className="mt-4 rounded-card bg-surface px-4">
+        <section className="mt-4 rounded-card border border-border px-4">
           <button
             type="button"
             aria-expanded={shotsOpen}

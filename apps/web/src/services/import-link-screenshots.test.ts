@@ -45,7 +45,7 @@ describe('linkWithScreenshots', () => {
   it('appends the new steps, drops partial-steps and asks for an OCR check', () => {
     const plan = linkWithScreenshots(link, shots);
     expect(plan.appended).toBe(2);
-    expect(plan.imported.steps).toEqual([...link.steps, shots[1], shots[2]]);
+    expect(plan.imported.steps).toEqual([...link.steps, 'Die Zwiebel in Ringe schneiden.', 'Alles 25 Minuten im Ofen backen.']);
     expect(plan.imported.warnings).toEqual(['other-warning']);
     expect(plan.imported.ingredients).toBe(link.ingredients);
     expect(plan.imported.stepImages).toEqual(link.stepImages);
@@ -76,7 +76,7 @@ describe('saveLinkWithScreenshots', () => {
     const photos = [new Blob(['a']), new Blob(['b']), new Blob(['c'])];
     const rec = await saveLinkWithScreenshots(link, shots, photos);
     expect(rec.inbox).toBe(true);
-    expect(rec.steps).toEqual([...link.steps, shots[1], shots[2]]);
+    expect(rec.steps).toEqual([...link.steps, 'Die Zwiebel in Ringe schneiden.', 'Alles 25 Minuten im Ofen backen.']);
     expect(rec.issues).toContain(OCR_ISSUE);
     expect(rec.issues).not.toContain(PARTIAL_STEPS_ISSUE);
     expect(fromUrl).toEqual(['https://example.org/img/step-2.jpg']);
