@@ -79,6 +79,10 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   der neue Import ohne Frage. Bei KptnCook vergleicht die App die Rezept-ID der geladenen Seite statt des Kurzlinks. Gilt auch für
   den Screenshot-Import (Titel) und die Warteschlange für Links.
 
+- **Umbau-Paket A** auf `claude/fix-u16-settings-1797187023` (Nr. 204–205): Verlässt man den Link-Import, während er lädt,
+  springt die App beim Ende nicht mehr in den Editor, auch wenn die nächste Seite noch lädt (U16, Ursache belegt). Profile und
+  Küchen behalten beim Speichern Felder, die eine neuere Version der App ergänzt hat.
+
 ## Was offen ist
 
 1. **Paket 5 ist gemergt (PR #23).** Als Nächstes den Knopf „Rezept auf Deutsch übersetzen“ mit KI bauen (gewünscht, Nr. 152).
