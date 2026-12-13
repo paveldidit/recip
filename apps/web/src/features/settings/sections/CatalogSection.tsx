@@ -1,82 +1,13 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
-import { diets, ingredientCategories, type Diet, type Ingredient } from '@recip/shared';
+import { ingredientCategories, type Ingredient } from '@recip/shared';
 import { fmt, plural, t } from '../../../i18n';
-import { Badge, Button, Chip, SearchField, Section, Sheet, TextField, Toggle, toast } from '../../../ui';
-import { createIngredient, getCatalog, updateIngredient, useCatalog } from '../../../services/catalog';
+import { Badge, Button, CatalogIngredientSheet, Chip, SearchField, Section } from '../../../ui';
+import { createIngredient, getCatalog, useCatalog } from '../../../services/catalog';
 import { reclassifyDiets } from '../../../services/recipes';
 
 const T = t.settings.catalog;
 const categoryLabel = (id: string) => ingredientCategories.find((c) => c.id === id)?.label ?? id;
-
-const selectCls = 'min-h-12 w-full rounded-control bg-surface px-4 text-base text-text outline-none focus:ring-2 focus:ring-accent';
-
-function IngredientEditor({ ingredient, onClose }: { ingredient: Ingredient; onClose: () => void }) {
-  const [name, setName] = useState(ingredient.name);
-  const [synonyms, setSynonyms] = useState(ingredient.synonyms.join(', '));
-  const [category, setCategory] = useState(ingredient.category);
-  const [diet, setDiet] = useState<Diet>(ingredient.diet);
-  const [staple, setStaple] = useState(ingredient.isStaple);
-
-  async function save() {
-    const list = [...new Set(synonyms.split(',').map((s) => s.trim()).filter(Boolean))];
-    const changes: Parameters<typeof updateIngredient>[1] = {};
-    if (name.trim() && name.trim() !== ingredient.name) changes.name = name.trim();
-    if (list.join('|') !== ingredient.synonyms.join('|')) {
-      // The effective list already contains learned synonyms → store it as the full list.
-      changes.synonyms = list;
-      changes.addSynonyms = [];
-    }
-    if (category !== ingredient.category) changes.category = category;
-    if (diet !== ingredient.diet) changes.diet = diet;
-    if (staple !== ingredient.isStaple) changes.isStaple = staple;
-    if (Object.keys(changes).length) {
-      await updateIngredient(ingredient.id, changes);
-      void reclassifyDiets(); // the diet of recipes with this ingredient may change (decision 81)
-    }
-    toast(T.saved);
-    onClose();
-  }
-
-  return (
-    <Sheet
-      open
-      onClose={onClose}
-      title={T.edit}
-      footer={
-        <Button block onClick={() => void save()}>
-          {t.common.save}
-        </Button>
-      }
-    >
-      <div className="space-y-4 pb-2">
-        <TextField label={T.name} value={name} onChange={(e) => setName(e.target.value)} />
-        <TextField label={T.synonyms} hint={T.synonymsHint} value={synonyms} onChange={(e) => setSynonyms(e.target.value)} />
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold">{T.category}</span>
-          <select className={selectCls} value={category} onChange={(e) => setCategory(e.target.value)}>
-            {ingredientCategories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold">{T.diet}</span>
-          <select className={selectCls} value={diet} onChange={(e) => setDiet(e.target.value as Diet)}>
-            {diets.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Toggle checked={staple} onChange={setStaple} label={T.staple} description={T.stapleHint} />
-      </div>
-    </Sheet>
-  );
-}
 
 export default function CatalogSection() {
   const catalog = useCatalog();
@@ -149,7 +80,7 @@ export default function CatalogSection() {
           </Button>
         )}
       </Section>
-      {editing && <IngredientEditor key={editing.id} ingredient={editing} onClose={() => setEditing(undefined)} />}
+      {editing && <CatalogIngredientSheet key={editing.id} ingredient={editing} onClose={() => setEditing(undefined)} />}
     </>
   );
 }

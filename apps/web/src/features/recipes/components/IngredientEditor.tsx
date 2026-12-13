@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Check, Plus } from 'lucide-react';
-import { ingredientCategories, diets, type Diet, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
+import { ingredientCategories, diets, type Diet, type Ingredient, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
-import { createIngredient, learnSynonym } from '../../../services/catalog';
-import { Button, Sheet, TextField, Toggle, cx, toast } from '../../../ui';
+import { createIngredient, getCatalog, learnSynonym } from '../../../services/catalog';
+import { Button, CatalogIngredientSheet, Sheet, TextField, Toggle, cx, dismissToast, toast } from '../../../ui';
 import { Select } from '../../../ui/Select';
 import { displayIngredient, groupIngredients } from '../lib/ingredient-display';
 import { GuessedMark } from './GuessedMark';
@@ -11,6 +11,22 @@ import { GuessedMark } from './GuessedMark';
 /** Live preview of the parsed ingredients with match status; unmatched ones can be assigned. */
 export function IngredientPreview({ ingredients, catalog }: { ingredients: RecipeIngredient[]; catalog: IngredientCatalog }) {
   const [assign, setAssign] = useState<{ name: string } | null>(null);
+  const [editing, setEditing] = useState<Ingredient>();
+  // the toast's "Im Katalog bearbeiten" opens the sheet here; it goes away with this list (decision 202)
+  const toastId = useRef<number>(undefined);
+  useEffect(() => () => {
+    if (toastId.current !== undefined) dismissToast(toastId.current);
+  }, []);
+  const assigned = (id: string, message: string) => {
+    if (toastId.current !== undefined) dismissToast(toastId.current);
+    toastId.current = toast(message, {
+      durationMs: 8000,
+      action: {
+        label: t.recipes.assignEditInCatalog,
+        onClick: () => void getCatalog().then((c) => setEditing(c.get(id))),
+      },
+    });
+  };
   const unmatched = ingredients.filter((i) => !i.ingredientId && !i.optional).length;
   const groups = groupIngredients(ingredients);
 
@@ -54,28 +70,44 @@ export function IngredientPreview({ ingredients, catalog }: { ingredients: Recip
           </ul>
         </div>
       ))}
-      {assign && <AssignSheet name={assign.name} catalog={catalog} onClose={() => setAssign(null)} />}
+      {assign && <AssignSheet name={assign.name} catalog={catalog} onAssigned={assigned} onClose={() => setAssign(null)} />}
+      {editing && <CatalogIngredientSheet key={editing.id} ingredient={editing} onClose={() => setEditing(undefined)} />}
     </div>
   );
 }
 
 /** Assign free text to a catalog ingredient (learns a synonym) or create a new ingredient. */
-function AssignSheet({ name, catalog, onClose }: { name: string; catalog: IngredientCatalog; onClose: () => void }) {
+function AssignSheet({
+  name,
+  catalog,
+  onAssigned,
+  onClose,
+}: {
+  name: string;
+  catalog: IngredientCatalog;
+  /** After assigning or creating: id of the catalog ingredient and the message for the toast. */
+  onAssigned: (id: string, message: string) => void;
+  onClose: () => void;
+}) {
   const [q, setQ] = useState(name);
   const [creating, setCreating] = useState(false);
   const [category, setCategory] = useState('other');
   const [diet, setDiet] = useState<Diet>('vegan');
   const [staple, setStaple] = useState(false);
   const results = useMemo(() => catalog.search(q, 8), [catalog, q]);
+  // F14: a new ingredient is named after the search ("Currypaste"), not the line ("rote Currypaste")
+  const newName = q.trim() || name;
+  const differs = newName.toLowerCase() !== name.trim().toLowerCase();
 
   const assignTo = async (id: string, label: string) => {
     await learnSynonym(id, name);
-    toast(fmt(t.recipes.assignLearned, { name, target: label }));
+    onAssigned(id, fmt(t.recipes.assignLearned, { name, target: label }));
     onClose();
   };
   const create = async () => {
-    await createIngredient({ name, category, diet, isStaple: staple, synonyms: [] });
-    toast(fmt(t.recipes.assignLearned, { name, target: name }));
+    // the line's name stays findable as a synonym of the new ingredient
+    const id = await createIngredient({ name: newName, category, diet, isStaple: staple, synonyms: differs ? [name.trim()] : [] });
+    onAssigned(id, differs ? fmt(t.recipes.assignCreatedAs, { name, target: newName }) : fmt(t.recipes.assignLearned, { name, target: newName }));
     onClose();
   };
 
@@ -99,13 +131,17 @@ function AssignSheet({ name, catalog, onClose }: { name: string; catalog: Ingred
           {/* less prominent than the matches above: creating too quickly made duplicates (section 3) */}
           <div className="mt-4 mb-2 border-t border-divider pt-3">
             <Button variant="ghost" size="sm" icon={Plus} onClick={() => setCreating(true)}>
-              {fmt(t.recipes.assignCreate, { name })}
+              {fmt(t.recipes.assignCreate, { name: newName })}
             </Button>
             <p className="meta mt-1">{t.recipes.assignCreateHint}</p>
           </div>
         </>
       ) : (
         <div className="space-y-4 pb-2">
+          <p>
+            {fmt(t.recipes.assignNewName, { name: newName })}
+            {differs && <span className="meta block">{fmt(t.recipes.assignNewSynonym, { name })}</span>}
+          </p>
           <Select label={t.recipes.assignCategory} value={category} onChange={(e) => setCategory(e.target.value)}>
             {ingredientCategories.map((c) => (
               <option key={c.id} value={c.id}>
