@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 189 (182–183 sind für andere Pakete reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 189 (189–193 sind für das Paket „KptnCook-Fotos“ reserviert, danach 194). |
 
 ## Was live ist
 
@@ -49,6 +49,9 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Kopf mit Sync-Stand („vor 5 Min.“) und Profilbild, Zahlenleiste, Karten mit farbigen Symbolen, Plakette bei
   „Neu importiert“, Einstellungen und Hilfe als halbe Karten, unten „Zuletzt gesichert am …“.
 
+- **Darstellung, Feedback vom 13.12.2026 (F8, F9)** auf `claude/header-hero-1797159341` (Nr. 182–183): Der Seitentitel
+  steht mittig neben dem Zurück-Pfeil, auch mit großer Systemschrift. Das Rezeptfoto geht von Kante zu Kante und oben bis
+  unter die Statusleiste, unten abgerundet; die Knöpfe darauf haben einen leichten dunklen Verlauf, Schatten und Rand.
 - **Angefangene Imports (F10, Feedback vom 13.12.2026)** auf `claude/import-drafts-1797159295` (Nr. 184–188): Sobald
   auf der Link-Seite oder im Screenshot-Import ein Bild gewählt ist, steht der Knopf in einer festen Leiste unten
   („Link und 2 Screenshots importieren“ bzw. „Text erkennen“), und die Menüleiste ist weg. Link und Bilder bleiben
@@ -179,14 +182,24 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 33. Farben der runden Symbole in allen Farbschemata hell und dunkel ansehen: Wirkt etwas zu blass oder
   zu grell? (Nr. 175)
 
+**Darstellung, F8 und F9 vom 13.12.2026 (erst nach dem Merge)**
+
+- [ ] 34. Größte Systemschrift: „Per Link importieren“, Einstellungen, eine Einstellungs-Unterseite und „Zuletzt gelöscht“
+  öffnen. Steht die erste Titelzeile mittig neben dem Zurück-Pfeil, und laufen lange Titel sauber in die nächste
+  Zeile? (Nr. 182)
+- [ ] 35. Rezept mit Foto und eins ohne Foto öffnen, einmal in der installierten App und einmal im Browser-Tab: Geht das
+  Foto bis an die Ränder und oben bis unter die Statusleiste? Sind Zurück, Stern, Teilen und „Weitere Aktionen“ frei
+  von der Statusleiste, gut zu sehen und zu treffen, auf hellen und dunklen Fotos und im hellen und dunklen Modus?
+  Mit laufendem Timer: Beginnt das Foto unter der Timer-Leiste, und sind die Knöpfe frei? (Nr. 183)
+
 **Angefangene Imports (erst nach dem Merge)**
 
-- [ ] 34. Link-Seite und Screenshot-Import: 2–3 Screenshots hinzufügen. Steht der Knopf unten fest im Bild, ohne
+- [ ] 36. Link-Seite und Screenshot-Import: 2–3 Screenshots hinzufügen. Steht der Knopf unten fest im Bild, ohne
   hochzuscrollen, und ist die Menüleiste weg? Mit größter Systemschrift: Passt der Text auf den Knopf? (Nr. 184)
-- [ ] 35. Danach in eine andere App wechseln (gern länger, oder die App ganz schließen) und zurückkommen: Sind Link und
+- [ ] 37. Danach in eine andere App wechseln (gern länger, oder die App ganz schließen) und zurückkommen: Sind Link und
   Screenshots in der richtigen Reihenfolge wieder da, mit „Angefangener Import“? „Verwerfen“ leert die Seite. Während
   der Texterkennung wechseln: Startet die Erkennung beim Zurückkommen neu? (Nr. 185, 186)
-- [ ] 36. Mit gewählten Screenshots die Zurück-Taste des Pixel 9 (oder die Wischgeste vom Rand) benutzen: Kommt
+- [ ] 38. Mit gewählten Screenshots die Zurück-Taste des Pixel 9 (oder die Wischgeste vom Rand) benutzen: Kommt
   „Import verwerfen?“? „Behalten“ geht zurück, beim nächsten Öffnen ist alles noch da; „Verwerfen“ löscht es. Nach dem
   Speichern eines Rezepts ist der Entwurf weg. (Nr. 187)
 
@@ -196,7 +209,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Angefangene Imports (F10) 184–188, danach ab 189.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, danach ab 194.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
