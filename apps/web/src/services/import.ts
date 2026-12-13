@@ -26,10 +26,11 @@ import { images } from './images';
 import { deleteRecipe, saveRecipe } from './recipes';
 import { useLive } from './live';
 import { isKptnCookUrl } from './import-lib/links';
-import { assembleRecipe, classifyLines, type ClassifiedLine } from './import-lib/classify-lines';
+import { assembleRecipe, classifyLines, ingredientLines, type ClassifiedLine } from './import-lib/classify-lines';
 import { mergeOcrPages } from './import-lib/ocr-merge';
 import { assignPhotos, type TextBox } from './import-lib/photo-regions';
 import { recognizeImageLines, type OcrLine, type OcrProgress } from './ocr';
+import { findScreenshotPhotos, type ScreenshotPhoto } from './screenshot-photos';
 
 export { extractLinks, isKptnCookUrl, isSocialVideoUrl } from './import-lib/links';
 export type { LinkExtraction } from './import-lib/links';
@@ -384,6 +385,8 @@ export async function discardInboxRecipe(id: string): Promise<void> {
 export interface ScreenshotRecognition {
   lines: ClassifiedLine[];
   servings?: number;
+  /** First line of the merged OCR text, before the classification (title fallback of the queue). */
+  firstLine?: string;
   /**
    * Text lines with positions per screenshot, for `findScreenshotPhotos` (decision 189).
    * Missing when the OCR engine delivers no positions.
@@ -404,29 +407,83 @@ export async function recognizeScreenshots(
   signal?: AbortSignal,
 ): Promise<ScreenshotRecognition> {
   const pages = await recognizeImageLines(blobs, onProgress, signal);
-  const c = classifyLines(mergeOcrPages(pages.map((p) => p.map((l) => l.text))));
+  const merged = mergeOcrPages(pages.map((p) => p.map((l) => l.text)));
+  const c = classifyLines(merged);
   const layout = ocrLayout(pages);
-  return { lines: c.lines, ...(c.servings ? { servings: c.servings } : {}), ...(layout ? { layout } : {}) };
+  return {
+    lines: c.lines,
+    ...(c.servings ? { servings: c.servings } : {}),
+    ...(merged[0] !== undefined ? { firstLine: merged[0] } : {}),
+    ...(layout ? { layout } : {}),
+  };
 }
 
-export { assembleRecipe };
+/** Result of {@link recognizeScreenshotsWithPhotos}. */
+export type ScreenshotReading =
+  | { kind: 'recognized'; lines: ClassifiedLine[]; servings?: number; photos: ScreenshotPhoto[] }
+  /** The OCR found no line at all ("Kein Text erkannt"). */
+  | { kind: 'empty' }
+  /** Cancelled through `signal`. */
+  | { kind: 'aborted' }
+  | { kind: 'failed' };
 
-/** Creates a recipe (inbox) from the assigned/edited screenshot texts. */
-export async function saveScreenshotRecipe(input: {
+/**
+ * The text recognition of the screenshot import and of the link import with screenshots: OCR, then
+ * the photo search (photos are placed by the text below them, so they are searched after the OCR,
+ * decision 189). No line found gives `empty`; a cancel gives `aborted`. Never throws.
+ */
+export async function recognizeScreenshotsWithPhotos(
+  blobs: Blob[],
+  onProgress?: (p: OcrProgress) => void,
+  signal?: AbortSignal,
+): Promise<ScreenshotReading> {
+  try {
+    const result = await recognizeScreenshots(blobs, onProgress, signal);
+    if (result.lines.length === 0) return { kind: 'empty' };
+    const photos = await findScreenshotPhotos(blobs, result.layout);
+    return { kind: 'recognized', lines: result.lines, ...(result.servings ? { servings: result.servings } : {}), photos };
+  } catch (e) {
+    return { kind: (e as Error | undefined)?.name === 'AbortError' ? 'aborted' : 'failed' };
+  }
+}
+
+export { assembleRecipe, ingredientLines };
+
+export interface ScreenshotSaveInput {
   title: string;
   servings?: number;
   /** One line per ingredient; `amountUncertain` keeps the "Menge geraten" mark of OCR guesses. */
   ingredients: (string | ImportedIngredientLine)[];
   steps: string[];
-  image?: Blob;
+  /**
+   * Cover photo. A function is called only after the duplicate check, so a pending crop frame is
+   * taken over only when the recipe is really saved.
+   */
+  image?: Blob | (() => Promise<Blob | undefined>);
   /** AI transcription the texts were edited from (keeps times, language …). */
   base?: ImportedRecipe;
   extraIssues?: string[];
   /** Photos cut out of the screenshots, `step` indexes `steps`. */
   stepImages?: { step: number; blob: Blob }[];
-  /** Overwrite this recipe (see {@link saveImportedRecipe}). */
+  /** "Überschreiben" was chosen for this recipe: no check, the save replaces it (decision 197). */
   replaceId?: string;
-}): Promise<Recipe> {
+}
+
+export type ScreenshotSaveOutcome = { kind: 'saved'; recipe: Recipe } | { kind: 'duplicate'; existing: ExistingMatch };
+
+/**
+ * Creates a recipe (inbox) from the assigned/edited screenshot texts. Without `replaceId` the title is
+ * compared first, with the same rule as the link import (decision 196): a finished recipe stops with
+ * `duplicate`, an unfinished import of it is replaced.
+ */
+export async function saveScreenshotRecipe(input: ScreenshotSaveInput): Promise<ScreenshotSaveOutcome> {
+  let replaceId = input.replaceId;
+  if (!replaceId) {
+    const existing = await findExistingRecipe({ title: input.title.trim() });
+    if (existing && !existing.draft) return { kind: 'duplicate', existing };
+    replaceId = existing?.id;
+  }
+  const image = typeof input.image === 'function' ? await input.image() : input.image;
   const imported: ImportedRecipe = {
     ...input.base,
     title: input.title.trim(),
@@ -437,10 +494,11 @@ export async function saveScreenshotRecipe(input: {
     extractor: input.base?.extractor ?? 'ocr',
     ...(input.servings ? { servings: input.servings } : {}),
   };
-  return saveImportedRecipe(imported, {
-    ...(input.image ? { imageBlob: input.image } : {}),
+  const recipe = await saveImportedRecipe(imported, {
+    ...(image ? { imageBlob: image } : {}),
     ...(input.extraIssues?.length ? { extraIssues: input.extraIssues } : {}),
     ...(input.stepImages?.length ? { stepImageBlobs: input.stepImages } : {}),
-    ...(input.replaceId ? { replaceId: input.replaceId } : {}),
+    ...(replaceId ? { replaceId } : {}),
   });
+  return { kind: 'saved', recipe };
 }

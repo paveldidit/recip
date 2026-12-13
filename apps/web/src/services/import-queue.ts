@@ -3,11 +3,9 @@ import { db, type ImportJob, type ImportJobStatus } from '../data/db';
 import { nowStamp } from '../data/device';
 import { importFromUrl } from '../adapters/import/worker-client';
 import { t } from '../i18n';
-import { findExistingRecipe, ocrLayout, planUrls, saveImportedRecipe, OCR_ISSUE, type UrlPlan } from './import';
-import { recognizeImageLines } from './ocr';
-import { assembleRecipe, classifyLines } from './import-lib/classify-lines';
+import { findExistingRecipe, planUrls, recognizeScreenshots, saveImportedRecipe, OCR_ISSUE, type UrlPlan } from './import';
+import { assembleRecipe, ingredientLines } from './import-lib/classify-lines';
 import { stepPhotosFromScreenshots } from './screenshot-photos';
-import { mergeOcrPages } from './import-lib/ocr-merge';
 import type { TextBox } from './import-lib/photo-regions';
 import { isKptnCookUrl } from './import-lib/links';
 import { useLive } from './live';
@@ -168,19 +166,16 @@ async function runUrl(job: ImportJob): Promise<void> {
 }
 
 async function recognizeOnDevice(job: ImportJob, blobs: Blob[]): Promise<{ imported: ImportedRecipe; layout?: TextBox[][] }> {
-  const ocr = await recognizeImageLines(blobs);
-  const layout = ocrLayout(ocr);
-  const lines = mergeOcrPages(ocr.map((p) => p.map((l) => l.text)));
-  const result = classifyLines(lines);
+  const result = await recognizeScreenshots(blobs);
   const asm = assembleRecipe(result.lines);
   const imported: ImportedRecipe = {
-    title: job.title?.trim() || asm.title || lines[0] || t.import.untitledOcr,
-    ingredients: asm.ingredients.map((text) => ({ text, ...(asm.uncertainIngredients.includes(text) ? { amountUncertain: true } : {}) })),
+    title: job.title?.trim() || asm.title || result.firstLine || t.import.untitledOcr,
+    ingredients: ingredientLines(asm.ingredients, asm.uncertainIngredients),
     steps: asm.steps,
     extractor: 'ocr',
     ...(result.servings ? { servings: result.servings } : {}),
   };
-  return { imported, ...(layout ? { layout } : {}) };
+  return { imported, ...(result.layout ? { layout: result.layout } : {}) };
 }
 
 async function runScreenshots(job: ImportJob): Promise<void> {

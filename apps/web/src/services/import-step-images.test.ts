@@ -71,13 +71,15 @@ describe('step photos on import', () => {
   });
 
   it('stores photos cut out of screenshots and ignores stale photos of an AI base', async () => {
-    const rec = await saveScreenshotRecipe({
+    const r = await saveScreenshotRecipe({
       title: 'Pfanne',
       ingredients: ['1 Zwiebel'],
       steps: ['Zwiebel schneiden.', 'Braten.'],
       base: { ...base, stepImages: [{ step: 0, url: 'https://img.example.org/ai.jpg' }] },
       stepImages: [{ step: 1, blob: new Blob(['x']) }],
     });
+    if (r.kind !== 'saved') throw new Error(r.kind);
+    const rec = r.recipe;
     expect(fromUrl).toEqual([]);
     expect(fromBlob).toBe(1);
     expect(rec.stepImages?.map((s) => s.step)).toEqual([1]);

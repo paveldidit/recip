@@ -1,4 +1,4 @@
-import { foldText } from '@recip/shared';
+import { foldText, type ImportedIngredientLine } from '@recip/shared';
 import { looksGarbled, repairOcrLine } from './ocr-clean';
 import { sameLine } from './ocr-merge';
 
@@ -346,9 +346,9 @@ export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
   const title = joinTitleLines(lines);
   // lines re-assigned to "Titel" by hand are checked as well
   const titleUncertain = lines.some((l) => l.kind === 'title' && (l.textUncertain || looksGarbled(l.text)));
-  const ingredientLines = lines.filter((l) => l.kind === 'ingredient').map((l) => ({ text: normalizeIngredientLine(l.text), uncertain: !!l.uncertain }));
-  const ingredients = ingredientLines.map((l) => l.text);
-  const uncertainIngredients = ingredientLines.filter((l) => l.uncertain).map((l) => l.text);
+  const ingredientRows = lines.filter((l) => l.kind === 'ingredient').map((l) => ({ text: normalizeIngredientLine(l.text), uncertain: !!l.uncertain }));
+  const ingredients = ingredientRows.map((l) => l.text);
+  const uncertainIngredients = ingredientRows.filter((l) => l.uncertain).map((l) => l.text);
   const steps: string[] = [];
   let open = false;
   for (const l of lines) {
@@ -365,4 +365,12 @@ export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
     open = !endsSentence(text);
   }
   return { title, titleUncertain, ingredients, uncertainIngredients, steps };
+}
+
+/**
+ * Ingredient lines for an import: lines listed in `guessed` (the `uncertainIngredients` of
+ * {@link assembleRecipe}, compared by text) keep the "Menge geraten" mark.
+ */
+export function ingredientLines(texts: readonly string[], guessed: readonly string[]): ImportedIngredientLine[] {
+  return texts.map((text) => ({ text, ...(guessed.includes(text) ? { amountUncertain: true } : {}) }));
 }
