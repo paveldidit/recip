@@ -127,18 +127,16 @@ export class IngredientCatalog {
 
   /** Matches a free ingredient name ("kleine Zucchinis") to a catalog entry. */
   match(name: string): CatalogMatch | undefined {
-    const rawKey = foldText(name.replace(/\([^)]*\)/g, ' '));
-    if (!rawKey) return undefined;
-    const exactRaw = this.exact.get(rawKey);
-    if (exactRaw) return this.result(exactRaw, 1);
+    const plain = name.replace(/\([^)]*\)/g, ' ');
+    if (!foldText(plain) || !normalizeIngredientName(name)) return undefined;
+    // "Shiitake-Pilze": try the name as written, then with the hyphen as a space and without it,
+    // before any partial match ("pilze" alone would be Champignon)
+    for (const variant of hyphenVariants(plain)) {
+      const hit = this.wholeMatch(variant);
+      if (hit) return hit;
+    }
 
-    const key = normalizeIngredientName(name);
-    if (!key) return undefined;
-    const normHit = this.norm.get(key);
-    if (normHit) return this.result(normHit, 0.97);
-    const singular = this.lookupWithSingular(key);
-    if (singular) return this.result(singular, 0.95);
-
+    const key = normalizeIngredientName(plain.replace(/(\p{L})-(?=\p{L})/gu, '$1 '));
     const words = key.split(' ');
     if (words.some((w) => BLOCKING_MODIFIERS.has(w))) return undefined;
 
@@ -161,6 +159,21 @@ export class IngredientCatalog {
     return undefined;
   }
 
+  /** Exact, normalised or singular match of the whole name (no partial phrases). */
+  private wholeMatch(name: string): CatalogMatch | undefined {
+    const rawKey = foldText(name);
+    if (!rawKey) return undefined;
+    const exactRaw = this.exact.get(rawKey);
+    if (exactRaw) return this.result(exactRaw, 1);
+    const key = normalizeIngredientName(name);
+    if (!key) return undefined;
+    const normHit = this.norm.get(key);
+    if (normHit) return this.result(normHit, 0.97);
+    const singular = this.lookupWithSingular(key);
+    if (singular) return this.result(singular, 0.95);
+    return undefined;
+  }
+
   private compoundTail(word: string): string | undefined {
     if (word.length < 8) return undefined;
     for (const cand of singularCandidates(word)) {
@@ -170,6 +183,11 @@ export class IngredientCatalog {
         const prefix = cand.slice(0, cand.length - t.key.length);
         const ing = this.byId.get(t.id);
         if (ing && ing.diet !== 'vegan' && PLANT_PREFIXES.some((p) => prefix.startsWith(p))) continue;
+        // "Steinpilzpilze", "Portobellopilze": the part before a generic tail is itself an ingredient of the
+        // same kind, so it is the more specific one ("Orangensaft" stays juice: different category)
+        const head = prefix.length >= 4 ? this.lookupWithSingular(prefix) : undefined;
+        const headIng = head ? this.byId.get(head) : undefined;
+        if (headIng && ing && headIng.category === ing.category && !headIng.isStaple) return headIng.id;
         return t.id;
       }
     }
@@ -222,6 +240,23 @@ export class IngredientCatalog {
 
   /** Autocomplete over names + synonyms (umlaut-tolerant, word-start aware, multi-word queries). */
   search(query: string, limit = 10): Ingredient[] {
+    // "Shiitake-Pilze" also as "shiitake pilze" and "shiitakepilze"; best score per ingredient
+    const best = new Map<string, { i: Ingredient; s: number }>();
+    for (const variant of hyphenVariants(query)) {
+      for (const hit of this.searchScored(variant)) {
+        const prev = best.get(hit.i.id);
+        if (!prev || hit.s > prev.s) best.set(hit.i.id, hit);
+      }
+    }
+    const scored = [...best.values()];
+    if (scored.length === 0) scored.push(...this.typoHits(foldLoose(query)));
+    return scored
+      .sort((a, b) => b.s - a.s || a.i.name.localeCompare(b.i.name, 'de'))
+      .slice(0, limit)
+      .map((x) => x.i);
+  }
+
+  private searchScored(query: string): { i: Ingredient; s: number }[] {
     const q = foldText(query);
     const ql = foldLoose(query);
     if (!q) return [];
@@ -251,12 +286,17 @@ export class IngredientCatalog {
       });
       if (best) scored.push({ i, s: best });
     }
-    if (scored.length === 0) scored.push(...this.typoHits(ql));
-    return scored
-      .sort((a, b) => b.s - a.s || a.i.name.localeCompare(b.i.name, 'de'))
-      .slice(0, limit)
-      .map((x) => x.i);
+    return scored;
   }
+}
+
+/** The name as written, then hyphens between letters as spaces, then joined ("Shiitake-Pilze"). */
+export function hyphenVariants(name: string): string[] {
+  const out = [name];
+  if (/\p{L}-\p{L}/u.test(name)) {
+    out.push(name.replace(/(\p{L})-(?=\p{L})/gu, '$1 '), name.replace(/(\p{L})-(?=\p{L})/gu, '$1'));
+  }
+  return out;
 }
 
 /** Edit distance with adjacent swaps (Damerau, optimal string alignment); stops early above `max`. */
