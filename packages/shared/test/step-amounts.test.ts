@@ -123,6 +123,27 @@ describe('water and salt as a tool (F20)', () => {
     expect(r(['40 ml Wasser angießen.', 'Kartoffeln in Salzwasser kochen.', 'Das restliche Wasser angießen.'])).toEqual([`${id(1)} rest 60 ml`]);
   });
 
+  it('keeps the water amount for rice, couscous and other grains cooked in measured water', () => {
+    const grains = ['200 g Reis', '400 ml Wasser', '1 TL Salz', '150 g Couscous', '500 g Kartoffeln', '200 g Basmatireis'].map((l) => buildIngredient(l, catalog));
+    const g = (i: number) => grains[i]!.ingredientId;
+    const rg = (step: string) => run([step], 0, grains);
+    expect(rg('Reis in Wasser aufkochen und quellen lassen.')).toEqual([`${g(0)} list`, `${g(1)} list`]);
+    expect(rg('Reis in Salzwasser 15 Minuten garen.')).toEqual([`${g(0)} list`, `${g(1)} list`, `${g(2)} utility`]);
+    expect(rg('Den Basmatireis in kochendem Wasser garen.')).toEqual([`${g(1)} list`, `${g(5)} list`]);
+    expect(rg('Couscous mit kochendem Wasser übergießen.')).toEqual([`${g(1)} list`, `${g(3)} list`]);
+    expect(rg('Couscous in 300 ml kochendem Wasser quellen lassen.')).toEqual([`${g(1)} step 300 ml`, `${g(3)} list`]);
+    expect(rg('Kartoffeln in Salzwasser kochen.')).toEqual([`${g(1)} utility`, `${g(2)} utility`, `${g(4)} list`]);
+    // "Kreis" and "Preis" are no rice
+    expect(rg('Kartoffeln in Salzwasser kochen und im Kreis rühren.')).toEqual([`${g(1)} utility`, `${g(2)} utility`, `${g(4)} list`]);
+    const en = ['200 g rice', '400 ml water', '1 tsp salt', '200 g rice noodles'].map((l) => buildIngredient(l, catalog, { language: 'en' }));
+    const e = (i: number) => en[i]!.ingredientId;
+    expect(run(['Cook the rice in the water.'], 0, en)).toEqual([`${e(0)} list`, `${e(1)} list`]);
+    expect(run(['Cook the rice in boiling salted water.'], 0, en)).toEqual([`${e(0)} list`, `${e(1)} list`, `${e(2)} utility`]);
+    // rice noodles are noodles: their water stays a tool
+    expect(run(['Cook the rice noodles in boiling water.'], 0, en)).toEqual([`${e(1)} utility`, `${e(3)} list`]);
+    expect(rg('Die Reisnudeln in kochendem Wasser garen.').filter((x) => x.startsWith(g(1)))).toEqual([`${g(1)} utility`]);
+  });
+
   it('reads English phrases', () => {
     const en = ['500 g potatoes', '100 ml water', '1 tsp salt', '200 g pak choi'].map((l) => buildIngredient(l, catalog, { language: 'en' }));
     const e = (i: number) => en[i]!.ingredientId;

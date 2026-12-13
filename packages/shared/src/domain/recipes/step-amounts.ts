@@ -5,6 +5,7 @@ import { roundAmount } from '../ingredients/scale';
 import { allUnitAliases, convertAmount, findUnit } from '../ingredients/units';
 import { ingredientsForStep } from './step-ingredients';
 import { foldText } from '../ingredients/normalize';
+import { measuredWaterFoods } from '../../../config/measured-water-foods';
 import { rinsePhrases, utilityIngredients, utilityPhrases, type UtilityKind } from '../../../config/step-utility-phrases';
 
 /** An amount as written in a step ("2 EL", "1–2 TL", "3" for "3 Eier"). `unit` is a unit id or undefined. */
@@ -255,6 +256,7 @@ export function stepIngredientAmounts(steps: string[], stepIndex: number, ingred
   const step = steps[stepIndex] ?? '';
   const uses = usesOf(step, ingredients, lookup);
   const tools = utilityUses(step);
+  const measured = measuredWaterFoods.some((re) => re.test(step));
   const indexes = (text: string) => new Set(ingredientsForStep(text, ingredients, lookup).map((ing) => ingredients.indexOf(ing)));
   const named = indexes(step);
   // named outside the water phrases ("Mit Salz abschmecken" next to "in Salzwasser kochen")
@@ -268,8 +270,12 @@ export function stepIngredientAmounts(steps: string[], stepIndex: number, ingred
     if (!explicit && !plain.has(ingredientIndex)) {
       const kind = utilityKindOf(ingredient, lookup);
       if (kind && tools.kinds.has(kind)) {
-        items.push({ ingredient, ingredientIndex, source: 'utility' });
-        return;
+        // rice, couscous …: their water is measured, so it keeps the amount ("Reis in Salzwasser garen")
+        if (kind === 'water' && measured) named.add(ingredientIndex);
+        else {
+          items.push({ ingredient, ingredientIndex, source: 'utility' });
+          return;
+        }
       }
       // rinsing water is no ingredient of the step
       if (kind === 'water' && tools.rinse) return;

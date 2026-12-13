@@ -52,7 +52,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   (Nr. 210–212): Im ersten Schritt des Kochmodus führt der Pfeil links zurück zum Rezept, Timer laufen weiter. Die feste Leiste
   unten (Auswahlmodus, „Jetzt kochen“, Import) hält ihren Platz frei, das Ende der Seite lässt sich über die Leiste scrollen, auch
   mit großer Schrift; die Zeilen der Startseite überlappen mit großer Schrift nicht mehr. Wasser und Salz in Wendungen wie „in
-  Salzwasser kochen“ stehen unter „Dafür brauchst du“ ohne Menge, Wasser zum Waschen und Abschrecken fehlt dort ganz. Mengen für
+  Salzwasser kochen“ stehen unter „Dafür brauchst du“ ohne Menge, Wasser zum Waschen und Abschrecken fehlt dort ganz; bei Reis, Couscous, Quinoa, Bulgur und Polenta behält das Wasser seine Menge. Mengen für
   die Leiste (F17) sind zurückgestellt.
 
 ## Was offen ist
@@ -258,6 +258,8 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   eine Menge („100 ml Wasser angießen“), steht die Menge da. Falsch erkannte Schritte bitte mit dem Text notieren. (Nr. 212)
 - [ ] 51. Ein Nudelrezept im Kochmodus: „Nudeln in Salzwasser kochen“ zeigt Nudeln mit Menge, Wasser und Salz ohne Menge;
   „etwas Nudelwasser zugeben“ zeigt Wasser ohne Menge. (Nr. 212)
+- [ ] 52. Ein Reis- oder Couscous-Rezept im Kochmodus: Beim Schritt mit Reis und Wasser steht das Wasser mit Menge, Salz aus
+  „Salzwasser“ ohne Menge. (Nr. 212)
 
 ## So geht es weiter
 
