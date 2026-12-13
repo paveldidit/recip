@@ -21,6 +21,7 @@ import { findScreenshotPhotos, type ScreenshotPhoto } from '../../services/scree
 import { usePastedImages } from '../../services/clipboard';
 import { draftFiles, useImportDraft } from '../../services/import-draft';
 import { useHideBottomNav } from '../../app/chrome';
+import { useStillHere } from '../../app/still-here';
 import { Button, Page, PageHeader, TextField, toast } from '../../ui';
 import { BottomBar } from '../../ui/BottomBar';
 import { ProgressBar } from '../../ui/ProgressBar';
@@ -107,15 +108,9 @@ export default function UrlImportPage() {
   const merge = useMemo(() => (assign ? mergeLinkAndScreenshotSteps(assign.recipe.steps, assembleRecipe(assign.lines).steps) : undefined), [assign]);
   usePastedImages((files) => addFiles(files), state.phase === 'idle' || state.phase === 'done');
 
-  /** false once the user has left the page: then a finished import only shows a toast (U16). */
-  const here = useRef(true);
-  useEffect(() => {
-    here.current = true;
-    return () => {
-      here.current = false;
-      abort.current?.abort();
-    };
-  }, []);
+  /** false once the user has left the page, even while the next page still loads: then a finished import only shows a toast (U16). */
+  const stillHere = useStillHere();
+  useEffect(() => () => abort.current?.abort(), []);
 
   /** Link + screenshots: load the link without saving, read the screenshots, then the assignment (decision 178). */
   const runWithShots = useCallback(
@@ -123,7 +118,7 @@ export default function UrlImportPage() {
       setShotError(undefined);
       setState({ phase: 'loading' });
       const fetched = await fetchUrlRecipe(target, replaceId ? { replaceId } : {});
-      if (!here.current) return;
+      if (!stillHere()) return;
       if (fetched.kind !== 'fetched') {
         setState({ phase: 'done', outcome: fetched });
         return;
@@ -136,7 +131,7 @@ export default function UrlImportPage() {
         const result = await recognizeScreenshots(blobs, setProgress, abort.current.signal);
         // photos are placed by the text below them, so they are searched after the OCR (decision 189)
         const photos = result.lines.length > 0 ? await findScreenshotPhotos(blobs, result.layout) : [];
-        if (!here.current) return;
+        if (!stillHere()) return;
         if (result.lines.length === 0) {
           setShotError(t.import.screenshot.nothingRecognized);
           setState({ phase: 'idle' });
@@ -144,12 +139,12 @@ export default function UrlImportPage() {
         }
         setState({ phase: 'assign', recipe: fetched.recipe, lines: forLink(result.lines), photos, ...(fetched.replaceId ? { replaceId: fetched.replaceId } : {}) });
       } catch (e) {
-        if (!here.current) return;
+        if (!stillHere()) return;
         if ((e as Error).name !== 'AbortError') setShotError(t.import.screenshot.ocrFailed);
         setState({ phase: 'idle' });
       }
     },
-    [images],
+    [images, stillHere],
   );
 
   const run = useCallback(
@@ -157,7 +152,7 @@ export default function UrlImportPage() {
       if (images.length > 0) return runWithShots(target, replaceId);
       setState({ phase: 'loading' });
       const outcome = await importUrl(target, replaceId ? { replaceId } : {});
-      if (!here.current) {
+      if (!stillHere()) {
         if (outcome.kind === 'saved') {
           const review = `/recipes/${outcome.recipe.id}/edit?review=1`;
           toast(fmt(t.import.url.savedAway, { title: outcome.recipe.title }), {
@@ -173,7 +168,7 @@ export default function UrlImportPage() {
       }
       setState({ phase: 'done', outcome });
     },
-    [navigate, images.length, runWithShots],
+    [navigate, images.length, runWithShots, stillHere],
   );
 
   async function saveWithShots() {
