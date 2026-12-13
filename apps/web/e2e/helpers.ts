@@ -23,3 +23,12 @@ export async function openEditor(page: Page) {
   await page.locator('main').getByRole('link', { name: 'Bearbeiten' }).first().click();
   await page.waitForURL(/#\/recipes\/[0-9a-f-]+\/edit$/);
 }
+
+/** Sets up the import service at `https://worker.test` (its answers are faked with `page.route`). */
+export async function configureWorker(page: Page) {
+  await page.goto('./#/settings/worker');
+  await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+  await page.getByLabel('Schlüssel').fill('test-key');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByText('Import-Dienst gespeichert.').waitFor();
+}
