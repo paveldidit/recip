@@ -25,6 +25,21 @@ const variants: Record<Variant, string> = {
   highlight: 'bg-highlight text-on-highlight active:brightness-95',
 };
 
+/**
+ * Disabled = fixed, muted, opaque colours instead of transparency (decision 195): a see-through
+ * button in a bar lets the list show through and texts overlap. Filled variants turn into a
+ * surface button with a border; textMuted on surface is ≥ 4.5:1 in every scheme (brand.test.ts).
+ */
+const filledDisabled = 'disabled:bg-surface disabled:text-muted disabled:ring-1 disabled:ring-inset disabled:ring-border';
+const disabledVariants: Record<Variant | 'overlay', string> = {
+  primary: filledDisabled,
+  danger: filledDisabled,
+  highlight: filledDisabled,
+  secondary: 'disabled:text-muted',
+  ghost: 'disabled:text-muted',
+  overlay: 'disabled:text-muted',
+};
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'primary', size = 'md', icon: Icon, block, once, className, children, type = 'button', onClick, ...rest },
   ref,
@@ -35,13 +50,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition disabled:opacity-50 disabled:pointer-events-none select-none',
+        'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition disabled:pointer-events-none select-none',
         // less padding on narrow screens, for large text (U21)
         size === 'lg' && 'min-h-14 px-4 text-base min-[400px]:px-6',
         size === 'md' && 'min-h-11 px-4 text-[0.95rem]',
         size === 'sm' && 'min-h-11 px-3 text-sm', // 44 px touch target also for small buttons (U44)
         block && 'w-full',
         variants[variant],
+        disabledVariants[variant],
         className,
       )}
       onClick={(e) => {
@@ -82,10 +98,11 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-label={label}
       title={label}
       className={cx(
-        'inline-flex shrink-0 items-center justify-center rounded-control transition disabled:opacity-40',
+        'inline-flex shrink-0 items-center justify-center rounded-control transition disabled:pointer-events-none',
         variant === 'overlay'
           ? 'bg-bg/90 text-text shadow-sm backdrop-blur'
           : variants[variant as Variant],
+        disabledVariants[variant],
         active && 'text-accent',
         className,
       )}

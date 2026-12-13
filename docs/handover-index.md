@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 194. |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 196. |
 
 ## Was live ist
 
@@ -64,6 +64,10 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   (Schritt ohne Foto) und unscharfe Bänder zählen nicht als Foto. Ohne sicheren Treffer bekommt ein Schritt kein Foto. Die
   fehlende erste Zeile von Schritt 6 kam vom Zusammenfügen der beiden Screenshots und ist behoben. Mit den Screenshots der
   Nutzer lokal geprüft: Schritte 4–9 vollständig, Fotos 4, 5, 7, 8, 9 richtig, Schritt 6 ohne Foto. Die Screenshots liegen nicht im Repository.
+
+- **Auswahlmodus, F11 und F12 vom 13.12.2026 (Paket 7)** auf `claude/select-ui-1797180889` (Nr. 194–195): In Liste, Kompakt und
+  Nur Text steht der Auswahlkreis als eigene Spalte links vor der Zeile, im Raster rund und deckend auf dem Foto. Gesperrte Knöpfe
+  sind app-weit deckend grau mit gedämpfter Schrift statt halbdurchsichtig, und die Leiste unten hat einen deckenden Hintergrund.
 
 ## Was offen ist
 
@@ -217,6 +221,15 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   fehlende Fotos bitte mit der Schrittnummer notieren. (Nr. 189–193)
 - [ ] 40. Ein anderes Rezept nur über den Screenshot-Import: Unter „Fotos“ sollten nur echte Fotos stehen, jeweils beim Schritt
   darunter; Flächen ohne Foto oder Ausschnitte mit Text dürfen nicht dabei sein. (Nr. 190, 191)
+
+**Auswahlmodus, Paket 7 vom 13.12.2026 (erst nach dem Merge)**
+
+- [ ] 41. Startseite, „Auswählen“, alle vier Ansichten durchgehen, einmal mit normaler und einmal mit größter Systemschrift:
+  Sind die Kreise rund? In Liste, Kompakt und Nur Text stehen sie links vor der Zeile, im Raster auf dem Foto. Ausgewählt
+  ist der Kreis gefüllt. (Nr. 194)
+- [ ] 42. Auswahlmodus ohne Auswahl, in Himbeere dunkel und einem hellen Schema: „Zu Sammlung hinzufügen“ und der Mülleimer
+  sind grau und deckend, nichts von der Liste scheint durch. Im Editor ein Rezept speichern: Ist „Speichern“ während des
+  Speicherns ebenso grau und lesbar? (Nr. 195)
 
 ## So geht es weiter
 
