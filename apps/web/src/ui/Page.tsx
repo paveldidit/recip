@@ -22,16 +22,18 @@ export function PageHeader({ title, subtitle, back, actions }: PageHeaderProps) 
   return (
     <header className="flex items-start gap-2 pt-5 pb-4">
       {back && (
-        <IconButton
-          icon={ArrowLeft}
-          label={t.common.back}
-          variant="secondary"
-          className="-ml-1 mt-0.5"
-          onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))}
-        />
+        // as tall as one title line (at least the 44 px button): the button sits on the middle of the first line
+        <div className="page-title -ml-1 flex h-[1lh] min-h-[44px] shrink-0 items-center">
+          <IconButton
+            icon={ArrowLeft}
+            label={t.common.back}
+            variant="secondary"
+            onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))}
+          />
+        </div>
       )}
       <div className="min-w-0 flex-1">
-        <h1 className="page-title hyphens-auto break-words">{title}</h1>
+        <h1 className={cx('page-title hyphens-auto break-words', back && 'pt-[max(0px,calc((44px-1lh)/2))]')}>{title}</h1>
         {subtitle && <p className="meta mt-1">{subtitle}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
