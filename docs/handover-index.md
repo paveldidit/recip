@@ -79,6 +79,10 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   der neue Import ohne Frage. Bei KptnCook vergleicht die App die Rezept-ID der geladenen Seite statt des Kurzlinks. Gilt auch für
   den Screenshot-Import (Titel) und die Warteschlange für Links.
 
+- **Umbau Rezept-Editor (Paket C, R4)** auf `claude/recipe-form-lib-1797187023` (Nr. 208): Die Formular-Logik des Editors
+  (Startwerte, Prüfen, Entwurf beim Speichern, Schrittfotos, Eingabe für „Mit KI aufräumen“) liegt jetzt mit Tests in
+  `features/recipes/lib/recipe-form.ts`. Für die Nutzer ändert sich nichts.
+
 ## Was offen ist
 
 1. **Paket 5 ist gemergt (PR #23).** Als Nächstes den Knopf „Rezept auf Deutsch übersetzen“ mit KI bauen (gewünscht, Nr. 152).
