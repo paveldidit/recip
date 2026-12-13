@@ -3,6 +3,8 @@ export const cook = {
   progress: 'Fortschritt',
   next: 'Weiter',
   prev: 'Zurück',
+  /** The back arrow in the first step (F18). */
+  backToRecipe: 'Zurück zum Rezept',
   close: 'Kochmodus beenden',
   ingredientsForStep: 'Dafür brauchst du',
   /** Under an amount taken from the step text: "2 EL" / "von 5 EL" (decision 166). */

@@ -78,6 +78,14 @@ test('cooking mode offers a timer for durations in a step', async ({ page }) => 
   await bar.getByRole('link', { name: 'Kochmodus „Timertest“ öffnen' }).click();
   await expect(page).toHaveURL(/\/cook/);
   await expect(page.getByRole('timer')).toHaveText(/(09|10):\d\d/);
+
+  // in the first step the back arrow leads to the recipe; the timer keeps running (F18, decision 70)
+  await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL(/\/cook/);
+  await page.getByRole('button', { name: 'Zurück zum Rezept' }).click();
+  await expect(page).toHaveURL(/\/recipes\/[^/]+$/);
+  await expect(page.getByRole('heading', { name: 'Timertest' })).toBeVisible();
+  await expect(bar.getByRole('timer')).toHaveText(/(09|10):\d\d/);
 });
 
 test('works offline after the first visit (service worker)', async ({ page, context }) => {
