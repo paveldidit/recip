@@ -26,10 +26,11 @@ import { images } from './images';
 import { deleteRecipe, saveRecipe } from './recipes';
 import { useLive } from './live';
 import { isKptnCookUrl } from './import-lib/links';
-import { assembleRecipe, classifyLines, type ClassifiedLine } from './import-lib/classify-lines';
+import { assembleRecipe, classifyLines, ingredientLines, type ClassifiedLine } from './import-lib/classify-lines';
 import { mergeOcrPages } from './import-lib/ocr-merge';
 import { assignPhotos, type TextBox } from './import-lib/photo-regions';
 import { recognizeImageLines, type OcrLine, type OcrProgress } from './ocr';
+import { findScreenshotPhotos, type ScreenshotPhoto } from './screenshot-photos';
 
 export { extractLinks, isKptnCookUrl, isSocialVideoUrl } from './import-lib/links';
 export type { LinkExtraction } from './import-lib/links';
@@ -384,6 +385,8 @@ export async function discardInboxRecipe(id: string): Promise<void> {
 export interface ScreenshotRecognition {
   lines: ClassifiedLine[];
   servings?: number;
+  /** First line of the merged OCR text, before the classification (title fallback of the queue). */
+  firstLine?: string;
   /**
    * Text lines with positions per screenshot, for `findScreenshotPhotos` (decision 189).
    * Missing when the OCR engine delivers no positions.
@@ -404,12 +407,47 @@ export async function recognizeScreenshots(
   signal?: AbortSignal,
 ): Promise<ScreenshotRecognition> {
   const pages = await recognizeImageLines(blobs, onProgress, signal);
-  const c = classifyLines(mergeOcrPages(pages.map((p) => p.map((l) => l.text))));
+  const merged = mergeOcrPages(pages.map((p) => p.map((l) => l.text)));
+  const c = classifyLines(merged);
   const layout = ocrLayout(pages);
-  return { lines: c.lines, ...(c.servings ? { servings: c.servings } : {}), ...(layout ? { layout } : {}) };
+  return {
+    lines: c.lines,
+    ...(c.servings ? { servings: c.servings } : {}),
+    ...(merged[0] !== undefined ? { firstLine: merged[0] } : {}),
+    ...(layout ? { layout } : {}),
+  };
 }
 
-export { assembleRecipe };
+/** Result of {@link recognizeScreenshotsWithPhotos}. */
+export type ScreenshotReading =
+  | { kind: 'recognized'; lines: ClassifiedLine[]; servings?: number; photos: ScreenshotPhoto[] }
+  /** The OCR found no line at all ("Kein Text erkannt"). */
+  | { kind: 'empty' }
+  /** Cancelled through `signal`. */
+  | { kind: 'aborted' }
+  | { kind: 'failed' };
+
+/**
+ * The text recognition of the screenshot import and of the link import with screenshots: OCR, then
+ * the photo search (photos are placed by the text below them, so they are searched after the OCR,
+ * decision 189). No line found gives `empty`; a cancel gives `aborted`. Never throws.
+ */
+export async function recognizeScreenshotsWithPhotos(
+  blobs: Blob[],
+  onProgress?: (p: OcrProgress) => void,
+  signal?: AbortSignal,
+): Promise<ScreenshotReading> {
+  try {
+    const result = await recognizeScreenshots(blobs, onProgress, signal);
+    if (result.lines.length === 0) return { kind: 'empty' };
+    const photos = await findScreenshotPhotos(blobs, result.layout);
+    return { kind: 'recognized', lines: result.lines, ...(result.servings ? { servings: result.servings } : {}), photos };
+  } catch (e) {
+    return { kind: (e as Error | undefined)?.name === 'AbortError' ? 'aborted' : 'failed' };
+  }
+}
+
+export { assembleRecipe, ingredientLines };
 
 /** Creates a recipe (inbox) from the assigned/edited screenshot texts. */
 export async function saveScreenshotRecipe(input: {

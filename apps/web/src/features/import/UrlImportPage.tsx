@@ -10,25 +10,25 @@ import {
   isHttpUrl,
   isKptnCookUrl,
   isSocialVideoUrl,
-  recognizeScreenshots,
+  recognizeScreenshotsWithPhotos,
   saveLinkWithScreenshots,
   useWorkerConfigured,
   type UrlImportOutcome,
 } from '../../services/import';
 import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
-import type { OcrProgress } from '../../services/ocr';
-import { findScreenshotPhotos, type ScreenshotPhoto } from '../../services/screenshot-photos';
+import type { OcrProgress as OcrStatus } from '../../services/ocr';
+import type { ScreenshotPhoto } from '../../services/screenshot-photos';
 import { usePastedImages } from '../../services/clipboard';
 import { draftFiles, useImportDraft } from '../../services/import-draft';
 import { useHideBottomNav } from '../../app/chrome';
 import { useStillHere } from '../../app/still-here';
 import { Button, Page, PageHeader, TextField, toast } from '../../ui';
 import { BottomBar } from '../../ui/BottomBar';
-import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
 import { DraftNotice, useDraftLeaveGuard } from './components/ImportDraft';
 import { DuplicateWarning } from './components/DuplicateWarning';
 import { LineAssignment } from './components/LineAssignment';
+import { OcrProgress, ocrErrorText } from './components/OcrProgress';
 import { ScreenshotPicker, usePickedImages } from './components/ScreenshotPicker';
 
 /** Accepts pasted text / "www.…" and returns a clean https link when there is one. */
@@ -63,7 +63,7 @@ export default function UrlImportPage() {
   const autoStarted = useRef(false);
   const { images, setImages, addFiles } = usePickedImages();
   const [shotsOpen, setShotsOpen] = useState(false);
-  const [progress, setProgress] = useState<OcrProgress>();
+  const [progress, setProgress] = useState<OcrStatus>();
   const [shotError, setShotError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const abort = useRef<AbortController | undefined>(undefined);
@@ -126,23 +126,19 @@ export default function UrlImportPage() {
       setProgress(undefined);
       setState({ phase: 'ocr' });
       abort.current = new AbortController();
-      try {
-        const blobs = images.map((i) => i.file);
-        const result = await recognizeScreenshots(blobs, setProgress, abort.current.signal);
-        // photos are placed by the text below them, so they are searched after the OCR (decision 189)
-        const photos = result.lines.length > 0 ? await findScreenshotPhotos(blobs, result.layout) : [];
-        if (!stillHere()) return;
-        if (result.lines.length === 0) {
-          setShotError(t.import.screenshot.nothingRecognized);
-          setState({ phase: 'idle' });
-          return;
-        }
-        setState({ phase: 'assign', recipe: fetched.recipe, lines: forLink(result.lines), photos, ...(fetched.replaceId ? { replaceId: fetched.replaceId } : {}) });
-      } catch (e) {
-        if (!stillHere()) return;
-        if ((e as Error).name !== 'AbortError') setShotError(t.import.screenshot.ocrFailed);
+      const result = await recognizeScreenshotsWithPhotos(
+        images.map((i) => i.file),
+        setProgress,
+        abort.current.signal,
+      );
+      if (!stillHere()) return;
+      if (result.kind !== 'recognized') {
+        const message = ocrErrorText(result.kind);
+        if (message) setShotError(message);
         setState({ phase: 'idle' });
+        return;
       }
+      setState({ phase: 'assign', recipe: fetched.recipe, lines: forLink(result.lines), photos: result.photos, ...(fetched.replaceId ? { replaceId: fetched.replaceId } : {}) });
     },
     [images, stillHere],
   );
@@ -358,21 +354,7 @@ export default function UrlImportPage() {
         />
       )}
 
-      {state.phase === 'ocr' && (
-        <div className="mt-4 space-y-3" role="status">
-          <p className="flex items-center gap-2 font-bold">
-            <Loader2 size={20} className="animate-spin" aria-hidden />
-            {t.import.screenshot.recognizing}
-          </p>
-          <ProgressBar value={progress?.ratio ?? 0} label={t.import.screenshot.recognizing} />
-          <p className="meta">
-            {progress && progress.status !== 'loading' ? fmt(t.import.screenshot.progress, { i: progress.index + 1, n: progress.total }) : t.import.screenshot.progressLoading}
-          </p>
-          <Button variant="ghost" onClick={() => abort.current?.abort()}>
-            {t.common.cancel}
-          </Button>
-        </div>
-      )}
+      {state.phase === 'ocr' && <OcrProgress className="mt-4" role="status" progress={progress} onCancel={() => abort.current?.abort()} />}
 
       {workerConfigured !== false && state.phase !== 'ocr' && (
         <section className="mt-4 rounded-card border border-border px-4">

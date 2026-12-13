@@ -4,14 +4,13 @@ import { realignSteps, type ImportedRecipe } from '@recip/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../i18n';
 import { AI_ISSUE, ai, aiErrorCode, useAiCapability } from '../../services/ai';
-import { assembleRecipe, findExistingRecipe, recognizeScreenshots, saveScreenshotRecipe, type ExistingMatch } from '../../services/import';
+import { assembleRecipe, findExistingRecipe, ingredientLines, recognizeScreenshotsWithPhotos, saveScreenshotRecipe, type ExistingMatch } from '../../services/import';
 import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
-import type { OcrProgress } from '../../services/ocr';
+import type { OcrProgress as OcrStatus } from '../../services/ocr';
 import { assignPhotos } from '../../services/import-lib/photo-regions';
 import { findScreenshotPhotos, type ScreenshotPhoto } from '../../services/screenshot-photos';
 import { Select } from '../../ui/Select';
 import { Button, ConfirmDialog, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
-import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
 import { CropTool, type CropToolHandle } from '../../ui/CropTool';
 import { LineAssignment } from './components/LineAssignment';
@@ -23,6 +22,7 @@ import { useHideBottomNav } from '../../app/chrome';
 import { BottomBar } from '../../ui/BottomBar';
 import { DraftNotice, useDraftLeaveGuard } from './components/ImportDraft';
 import { DuplicateWarning } from './components/DuplicateWarning';
+import { OcrProgress, ocrErrorText } from './components/OcrProgress';
 
 type Step = 'pick' | 'ocr' | 'ai' | 'assign';
 
@@ -43,7 +43,7 @@ export default function ScreenshotImportPage() {
   const [step, setStep] = useState<Step>('pick');
   const [restartAsk, setRestartAsk] = useState(false);
   const { images, setImages, addFiles } = usePickedImages();
-  const [progress, setProgress] = useState<OcrProgress>();
+  const [progress, setProgress] = useState<OcrStatus>();
   const [error, setError] = useState<string>();
   const [lines, setLines] = useState<ClassifiedLine[]>([]);
   const [title, setTitle] = useState('');
@@ -177,27 +177,24 @@ export default function ScreenshotImportPage() {
     setStep('ocr');
     setProgress(undefined);
     abort.current = new AbortController();
-    try {
-      const blobs = images.map((i) => i.file);
-      const result = await recognizeScreenshots(blobs, setProgress, abort.current.signal);
-      // photos are placed by the text below them, so they are searched after the OCR (decision 189)
-      const photos = result.lines.length > 0 ? await findScreenshotPhotos(blobs, result.layout) : [];
-      if (result.lines.length === 0) {
-        setError(t.import.screenshot.nothingRecognized);
-        setStep('pick');
-        return;
-      }
-      setRecognizedServings(result.servings);
-      setServings(result.servings ?? 2);
-      foundSteps.current = [];
-      setFound([]);
-      applyLines(result.lines);
-      takePhotos(photos, assembleRecipe(result.lines).steps);
-      setStep('assign');
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') setError(t.import.screenshot.ocrFailed);
+    const result = await recognizeScreenshotsWithPhotos(
+      images.map((i) => i.file),
+      setProgress,
+      abort.current.signal,
+    );
+    if (result.kind !== 'recognized') {
+      const message = ocrErrorText(result.kind);
+      if (message) setError(message);
       setStep('pick');
+      return;
     }
+    setRecognizedServings(result.servings);
+    setServings(result.servings ?? 2);
+    foundSteps.current = [];
+    setFound([]);
+    applyLines(result.lines);
+    takePhotos(result.photos, assembleRecipe(result.lines).steps);
+    setStep('assign');
   }
 
   async function recognizeWithAi() {
@@ -252,7 +249,7 @@ export default function ScreenshotImportPage() {
       const rec = await saveScreenshotRecipe({
         title,
         servings,
-        ingredients: ingredients.map((text) => (guessedLines.includes(text) ? { text, amountUncertain: true } : text)),
+        ingredients: ingredientLines(ingredients, guessedLines),
         steps,
         ...(image ? { image } : {}),
         ...(aiRecipe ? { base: aiRecipe, extraIssues: [AI_ISSUE] } : {}),
@@ -305,26 +302,7 @@ export default function ScreenshotImportPage() {
         </div>
       )}
 
-      {step === 'ocr' && (
-        <div className="space-y-3 py-6">
-          <p className="flex items-center gap-2 font-bold">
-            <Loader2 size={20} className="animate-spin" aria-hidden />
-            {t.import.screenshot.recognizing}
-          </p>
-          <ProgressBar value={progress?.ratio ?? 0} label={t.import.screenshot.recognizing} />
-          <p className="meta">
-            {progress && progress.status !== 'loading' ? fmt(t.import.screenshot.progress, { i: progress.index + 1, n: progress.total }) : t.import.screenshot.progressLoading}
-          </p>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              abort.current?.abort();
-            }}
-          >
-            {t.common.cancel}
-          </Button>
-        </div>
-      )}
+      {step === 'ocr' && <OcrProgress className="py-6" progress={progress} onCancel={() => abort.current?.abort()} />}
 
       {step === 'ai' && (
         <div className="space-y-3 py-6" role="status">
