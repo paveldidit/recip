@@ -1,4 +1,4 @@
-# Übergabe: Gesamtüberblick (Stand 12.12.2026, abends)
+# Übergabe: Gesamtüberblick (Stand 13.12.2026)
 
 Diese Datei sagt, was live ist, was offen ist und wo die Einzelheiten stehen. Sie ist der Einstieg für
 einen neuen Chat. Die Einzelübergaben stehen daneben:
@@ -7,10 +7,9 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 |---|---|
 | [`handover-bugs.md`](handover-bugs.md) | Feedback-Runde 1 (`feedback.md`, Einträge 1–8): Stand je Punkt, Reste, Prüfliste fürs Handy. |
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
-| [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 204 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 210 (199 frei). |
 
 ## Was live ist
 
@@ -27,71 +26,33 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 - Usability-Test Paket 5 (PR #23, Nr. 146–165).
 - Auswahlmodus, F11 und F12 vom 13.12.2026 (Paket 7, PR #31, Nr. 194–195): Auswahlkreis als eigene Spalte links, im Raster
   rund auf dem Foto; gesperrte Knöpfe deckend grau, Leiste unten mit deckendem Hintergrund.
-- Zutaten zuordnen und erkennen, F14–F16 vom 13.12.2026 (Paket 9, PR #32, Nr. 200–203):
-  Eine neue Zutat aus „Zutat zuordnen“ heißt wie das Suchwort, der Zeilenname wird ihr Synonym („Currypaste“ mit „rote
-  Currypaste“). Nach dem Zuordnen oder Anlegen öffnet „Im Katalog bearbeiten“ im Hinweis den Bearbeiten-Dialog des
-  Zutatenkatalogs. Namen mit Bindestrich („Shiitake-Pilze“) werden im Katalog, in der Suche und im Kochmodus erkannt. Neu im
-  Katalog: Currypaste und Portobello (eigene Zutat, nicht Champignon). „1 kl. Bund Koriander“ ergibt 1 Bund, Notiz „klein“.
+- Zutaten zuordnen und erkennen, F14–F16 vom 13.12.2026 (Paket 9, PR #32, Nr. 200–203): Eine neue Zutat aus „Zutat zuordnen“
+  heißt wie das Suchwort, der Zeilenname wird ihr Synonym. „Im Katalog bearbeiten“ im Hinweis öffnet den Bearbeiten-Dialog.
+  Namen mit Bindestrich („Shiitake-Pilze“) werden erkannt. Neu im Katalog: Currypaste und Portobello. „1 kl. Bund Koriander“
+  ergibt 1 Bund, Notiz „klein“.
+- Doppelter Import, F13 (Paket 8, PR #33, Nr. 196–198): Gewarnt wird nur, wenn das Rezept schon fertig in den Rezepten ist
+  („Schon in deinen Rezepten“, mit „Überschreiben“ und „Verwerfen“). Überschreiben behält die Rezept-ID (Bewertungen,
+  Favorit, Sammlungen). Einen Entwurf ersetzt der neue Import ohne Frage. Bei KptnCook zählt die Rezept-ID der geladenen Seite.
+  Gilt auch für Screenshot-Import und Warteschlange.
+- Pakete vom 13.12.2026, gemergt in PR #24–#30: Mengen im Schritt (Nr. 166–167: Kochmodus zeigt „2 EL“ und klein „von 5 EL“,
+  Mengen im Schritt-Text gehen mit den Portionen mit); Startseite, Paket 1 (Nr. 168–171: Symbol-Knöpfe ohne Wörter, „Alle
+  auswählen“, vier Ansichten); Profilbilder und „Mehr“, Paket 2 (Nr. 172–176: Profilbilder nur auf diesem Handy, „Mehr“ nach
+  Entwurf D); Link und Screenshots als ein Import, Paket 3 (Nr. 177–181); Darstellung F8, F9 (Nr. 182–183: Titel mittig,
+  Rezeptfoto von Kante zu Kante); Angefangene Imports F10 (Nr. 184–188: Entwurf bis zu 7 Tage auf dem Handy, feste Leiste unten);
+  KptnCook-Fotos F7 (Nr. 189–193: Fotos gehören zum Schritt darunter).
+- Umbauten ohne sichtbare Änderung, außer wo genannt: Paket A (PR #35, Nr. 204–205): Verlässt man den Link-Import während er
+  lädt, springt die App am Ende nicht mehr in den Editor (U16); Profile und Küchen behalten beim Speichern unbekannte Felder.
+  Paket B (PR #36, Nr. 206–207): gemeinsamer Ablauf der Texterkennung, Formular-Logik des Screenshot-Imports in
+  `features/import/lib/screenshot-form.ts`. Paket C (PR #34, Nr. 208): Formular-Logik des Editors in
+  `features/recipes/lib/recipe-form.ts`.
 
 ## Fertig, aber noch nicht in `main`
 
-- **Mengen im Schritt** auf `claude/step-amounts-1797078255` (Nr. 166–167): Nennt ein Schritt eine Menge
-  bei der Zutat („2 EL Öl erhitzen“, Liste 5 EL), zeigt der Kochmodus unter „Dafür brauchst du“ „2 EL“ und
-  klein „von 5 EL“. „Die Hälfte der …“ und „das restliche …“ werden ausgerechnet, wenn es eindeutig ist.
-  Die Mengen im Schritt-Text gehen jetzt mit den Portionen mit (Kochmodus und Rezeptansicht).
-  Offen: Zahlwörter („zwei Eier“), „ein Drittel“, „Öl, 2 EL“ ohne Klammer. PR nur auf Wunsch der Nutzer.
-- **Startseite, Feedback vom 13.12.2026 (Paket 1)** auf `claude/home-views-1797155878` (Nr. 168–171): Die Kopfzeile hat wieder
-  reine Symbol-Knöpfe ohne Wörter. Im Auswahlmodus gibt es „Alle auswählen“ (wählt die sichtbaren Rezepte
-  nach Suche und Filtern) und „Auswahl beenden“ als X links vom Zähler. Der Ansicht-Knopf wechselt reihum
-  zwischen Raster, Liste, Kompakt und Nur Text; die Wahl bleibt gespeichert.
-- **Link und Screenshots als ein Import** (Paket 3, Feedback vom 13.12.2026) auf `claude/link-screenshots-1797155883`
-  (Nr. 177–181): Auf der Link-Seite gibt es „Screenshots hinzufügen“, bei KptnCook-Links gleich offen. Mit
-  Screenshots wird der Link geladen, ohne zu speichern, der Text der Screenshots erkannt und vor dem Speichern
-  „Zeilen zuordnen“ gezeigt (Link-Schritte grau und gesperrt). Neue Schritte werden angehängt, schon vorhandene
-  übersprungen. Statt „Schritte unvollständig“ steht dann „Aus Bildern erkannt – Text prüfen“. Geteilte
-  KptnCook-Links starten nicht mehr von selbst. Offen: mit echten Screenshots prüfen (Prüfliste Punkt 28).
-- **Profilbilder und „Mehr“, Paket 2 vom 13.12.2026** auf `claude/more-avatars-1797157004` (Nr. 172–176):
-  Profilbilder nur auf diesem Handy (Einstellungen → Profil → „Profilbilder“, Zuschnitt 1:1), angezeigt in
-  „Mehr“, in der Begrüßung, bei „von …“ in der Einkaufsliste und bei den Bewertungen. „Mehr“ nach Entwurf D:
-  Kopf mit Sync-Stand („vor 5 Min.“) und Profilbild, Zahlenleiste, Karten mit farbigen Symbolen, Plakette bei
-  „Neu importiert“, Einstellungen und Hilfe als halbe Karten, unten „Zuletzt gesichert am …“.
-
-- **Darstellung, Feedback vom 13.12.2026 (F8, F9)** auf `claude/header-hero-1797159341` (Nr. 182–183): Der Seitentitel
-  steht mittig neben dem Zurück-Pfeil, auch mit großer Systemschrift. Das Rezeptfoto geht von Kante zu Kante und oben bis
-  unter die Statusleiste, unten abgerundet; die Knöpfe darauf haben einen leichten dunklen Verlauf, Schatten und Rand.
-- **Angefangene Imports (F10, Feedback vom 13.12.2026)** auf `claude/import-drafts-1797159295` (Nr. 184–188): Sobald
-  auf der Link-Seite oder im Screenshot-Import ein Bild gewählt ist, steht der Knopf in einer festen Leiste unten
-  („Link und 2 Screenshots importieren“ bzw. „Text erkennen“), und die Menüleiste ist weg. Link und Bilder bleiben
-  bis zu 7 Tage auf dem Handy (lokale Tabelle `importDrafts`, kein Sync, keine Sicherung) und sind beim nächsten
-  Öffnen wieder da („Angefangener Import“, „Verwerfen“). Lief die Texterkennung, startet sie dann neu. Zurück-Pfeil
-  und Zurück-Taste fragen „Import verwerfen?“ mit „Behalten“ und „Verwerfen“.
-
-- **KptnCook-Fotos (F7, Feedback vom 13.12.2026)** auf `claude/kptn-photos-1797161140` (Nr. 189–193): Fotos aus Screenshots
-  gehören zu dem Schritt, dessen Text direkt darunter beginnt; dafür liefert die Texterkennung jetzt Positionen. Musterflächen
-  (Schritt ohne Foto) und unscharfe Bänder zählen nicht als Foto. Ohne sicheren Treffer bekommt ein Schritt kein Foto. Die
-  fehlende erste Zeile von Schritt 6 kam vom Zusammenfügen der beiden Screenshots und ist behoben. Mit den Screenshots der
-  Nutzer lokal geprüft: Schritte 4–9 vollständig, Fotos 4, 5, 7, 8, 9 richtig, Schritt 6 ohne Foto. Die Screenshots liegen nicht im Repository.
-
-- **Doppelter Import (F13, Feedback vom 13.12.2026)** auf `claude/import-duplicates-1797180889` (Nr. 196–198): Gewarnt wird nur,
-  wenn das Rezept schon fertig in den Rezepten ist. Die Warnung „Schon in deinen Rezepten“ steht oben unter dem Link-Feld, vor der
-  Texterkennung, mit „Überschreiben“ und „Verwerfen“. Überschreiben behält die Rezept-ID (Bewertungen, Favorit, Sammlungen bleiben)
-  und legt das Rezept wieder unter „Neu importiert“. Einen Entwurf (unter „Neu importiert“ oder „Schritte unvollständig“) ersetzt
-  der neue Import ohne Frage. Bei KptnCook vergleicht die App die Rezept-ID der geladenen Seite statt des Kurzlinks. Gilt auch für
-  den Screenshot-Import (Titel) und die Warteschlange für Links.
-
-- **Umbau-Paket A** auf `claude/fix-u16-settings-1797187023` (Nr. 204–205): Verlässt man den Link-Import, während er lädt,
-  springt die App beim Ende nicht mehr in den Editor, auch wenn die nächste Seite noch lädt (U16, Ursache belegt). Profile und
-  Küchen behalten beim Speichern Felder, die eine neuere Version der App ergänzt hat.
-- **Umbau Rezept-Editor (Paket C, R4)** auf `claude/recipe-form-lib-1797187023` (Nr. 208): Die Formular-Logik des Editors
-  (Startwerte, Prüfen, Entwurf beim Speichern, Schrittfotos, Eingabe für „Mit KI aufräumen“) liegt jetzt mit Tests in
-  `features/recipes/lib/recipe-form.ts`. Für die Nutzer ändert sich nichts.
-- **Umbau-Paket B (R2, R3)** auf `claude/import-refactor-1797192100` (Nr. 206–207): Screenshot-Import und Link mit Screenshots
-  nutzen einen gemeinsamen Ablauf für die Texterkennung und dieselbe Fortschrittsanzeige. Die Formular-Logik des Screenshot-Imports
-  liegt mit Tests in `features/import/lib/screenshot-form.ts`, die Duplikatprüfung in `saveScreenshotRecipe`. Für die Nutzer ändert sich nichts.
+Derzeit nichts.
 
 ## Was offen ist
 
-1. **Paket 5 ist gemergt (PR #23).** Als Nächstes den Knopf „Rezept auf Deutsch übersetzen“ mit KI bauen (gewünscht, Nr. 152).
+1. **Knopf „Rezept auf Deutsch übersetzen“:** vorerst nicht gewünscht (Nutzer am 13.12.2026, Nr. 152).
 2. **Rest der Feedback-Runde (Texterkennung beim Foto- und Screenshot-Import).** Alle drei Punkte brauchen
    zuerst echte Bilder der Nutzer. Ohne sie nicht am Code weiterarbeiten.
    - **Kleine Brüche:** Kann die Erkennung ein klein gedrucktes ¼ oder ⅓ nicht lesen, setzt die App ½ ein und
@@ -106,15 +67,21 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
      echten Fotos sammeln (Prüfliste unten, Punkt 12), dann entscheiden.
 3. **Balkenfarbe unten:** Das Manifest kennt nur eine Farbe. Im Dunkelmodus und bei anderen Farbschemata
    bleibt die Leiste hell (Nr. 94).
-4. **`docs/secrets-and-privacy.md`:** spricht noch mit „ihr“ an (README und SETUP sind umgestellt).
-5. **Aufräumen:** `handover-2026-12.md` überarbeiten. Die offenen Fragen dort sind alle beantwortet (Nr. 152).
-6. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
+4. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
    Einzelne KptnCook-Links gehen an den Import-Dienst (Nr. 131–133). Prüfwerkzeug unter Einstellungen →
    Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Die geteilte Seite enthält ein JSON-LD-Rezept
    mit Zutaten und Schritten samt Fotos, das der Import liest (Nr. 135). Die Seite zeigt nur die ersten
    Schritte; solche Rezepte tragen unter „Neu importiert“ den Hinweis „Schritte unvollständig“ (Nr. 136). Die
-   fehlenden Schritte lassen sich jetzt gleich beim Link-Import aus Screenshots anhängen (Nr. 177–181, noch nicht in `main`).
+   fehlenden Schritte lassen sich jetzt gleich beim Link-Import aus Screenshots anhängen (Nr. 177–181).
    Entscheidungsnummern 130–139 gehören zu Paket A.
+5. **F17, Mengen aus der KptnCook-Zutatenleiste unter einem Schritt:** zurückgestellt. Vor einer Umsetzung prüfen, ob die
+   geteilte KptnCook-Seite Zutaten pro Schritt enthält (Prüfwerkzeug „Aufbau einer Rezeptseite prüfen“).
+6. **Kleine bekannte Auffälligkeiten (nicht behoben):**
+   - Ein gespeichertes Rezept mit nur einem Schritt, der mit „1.“ beginnt, verliert das Präfix beim erneuten Speichern
+     (Test in `recipe-form.test.ts`).
+   - Screenshot-Aufträge in der Import-Warteschlange prüfen keine Dubletten.
+   - Eine neue Erkennung im Screenshot-Import ohne Titel behält den alten Titel.
+   - Die Fortschrittsanzeige im Screenshot-Import hat kein `role="status"`.
 
 ## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
 
@@ -156,11 +123,12 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 
 - [ ] 14. Startseite: Oben rechts stehen Ansicht, Stift („Rezept erstellen“) und Plus („Rezept importieren“),
   die beiden letzten in derselben Farbe. Die Kacheln „Überrasch mich“ und „Was muss weg?“ sind weg. (Nr. 120)
+  Überholt durch Punkt 24 (Kopfzeile seit Paket 1 ohne Wörter).
 - [ ] 15. Auswahlmodus: Zwei Rezepte auswählen, auf den roten Mülleimer tippen. Kommt die Rückfrage, endet
   danach die Auswahl, und holt „Rückgängig“ beide zurück? Passt die Leiste in eine Zeile, auch mit großer
   Systemschrift? (Nr. 121)
 - [ ] 16. Mehrere Links importieren: Während des Imports steht „x von y fertig“, danach das Ergebnis
-  („2 importiert · 1 zu prüfen“) mit „Zum Posteingang“. Ein einzelner Link zeigt keinen Zähler. (Nr. 122)
+  („2 importiert · 1 zu prüfen“) mit „Neu importiert“. Ein einzelner Link zeigt keinen Zähler. (Nr. 122)
 
 **Paket 5 (PR #23)**
 
@@ -172,13 +140,13 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 21. Einstellungen → Daten sichern → „Daten exportieren“: Wo liegt die Datei, klappt „Datei teilen“? (Nr. 160)
 - [ ] 22. Mehr → Hilfe: Stimmt alles, fehlt etwas? (Nr. 159)
 
-**Mengen im Schritt (erst nach dem Merge)**
+**Mengen im Schritt**
 
 - [ ] 23. Kochmodus bei einem Rezept, dessen Schritt nur einen Teil einer Zutat nennt (z. B. KptnCook):
   Steht unter „Dafür brauchst du“ die Menge aus dem Schritt mit „von …“? Portionen ändern: Gehen Text und
   Anzeige gemeinsam mit? Falsch erkannte Zahlen bitte mit dem Schritt-Text notieren. (Nr. 166, 167)
 
-**Startseite, Paket 1 vom 13.12.2026 (erst nach dem Merge)**
+**Startseite, Paket 1 vom 13.12.2026**
 
 - [ ] 24. Kopfzeile der Startseite auf einem schmalen Handy (360 px) und mit größter Systemschrift: Drei
   Symbol-Knöpfe ohne Wörter, Begrüßung und reciP daneben lesbar, nichts über dem Rand? (Nr. 168)
@@ -188,7 +156,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 27. Auswahlmodus mit größter Systemschrift: X, Zähler und „Alle auswählen“ ohne Überlappung (darf zweizeilig
   werden). Suche eingeben, „Alle auswählen“: Werden nur die gefundenen Rezepte ausgewählt? (Nr. 169, 171)
 
-**Link und Screenshots (erst nach dem Merge)**
+**Link und Screenshots**
 
 - [ ] 28. Echten KptnCook-Link teilen oder einfügen. Der Bereich „Screenshots hinzufügen“ ist offen, der Import
   startet nicht von selbst. 2–3 Screenshots der fehlenden Schritte hinzufügen (ruhig mit dem letzten Schritt
@@ -198,7 +166,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   „Aus Bildern erkannt – Text prüfen“ statt „Schritte unvollständig“. Doppelte oder fehlende Schritte bitte mit
   dem Text notieren. (Nr. 177–181)
 
-**Profilbilder und „Mehr“, Paket 2 vom 13.12.2026 (erst nach dem Merge)**
+**Profilbilder und „Mehr“, Paket 2 vom 13.12.2026**
 
 - [ ] 29. Installierte App: Einstellungen → Profil → „Foto aufnehmen“ öffnet die Frontkamera, „Bild wählen“ die
   Galerie (auf dem iPhone bietet die Auswahl auch die Kamera an). Rahmen verschieben, „Bild übernehmen“: Ist das
@@ -212,7 +180,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 33. Farben der runden Symbole in allen Farbschemata hell und dunkel ansehen: Wirkt etwas zu blass oder
   zu grell? (Nr. 175)
 
-**Darstellung, F8 und F9 vom 13.12.2026 (erst nach dem Merge)**
+**Darstellung, F8 und F9 vom 13.12.2026**
 
 - [ ] 34. Größte Systemschrift: „Per Link importieren“, Einstellungen, eine Einstellungs-Unterseite und „Zuletzt gelöscht“
   öffnen. Steht die erste Titelzeile mittig neben dem Zurück-Pfeil, und laufen lange Titel sauber in die nächste
@@ -222,7 +190,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   von der Statusleiste, gut zu sehen und zu treffen, auf hellen und dunklen Fotos und im hellen und dunklen Modus?
   Mit laufendem Timer: Beginnt das Foto unter der Timer-Leiste, und sind die Knöpfe frei? (Nr. 183)
 
-**Angefangene Imports (erst nach dem Merge)**
+**Angefangene Imports**
 
 - [ ] 36. Link-Seite und Screenshot-Import: 2–3 Screenshots hinzufügen. Steht der Knopf unten fest im Bild, ohne
   hochzuscrollen, und ist die Menüleiste weg? Mit größter Systemschrift: Passt der Text auf den Knopf? (Nr. 184)
@@ -233,7 +201,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   „Import verwerfen?“? „Behalten“ geht zurück, beim nächsten Öffnen ist alles noch da; „Verwerfen“ löscht es. Nach dem
   Speichern eines Rezepts ist der Entwurf weg. (Nr. 187)
 
-**KptnCook-Fotos (erst nach dem Merge)**
+**KptnCook-Fotos**
 
 - [ ] 39. Dasselbe KptnCook-Rezept wie im Feedback vom 13.12.2026 löschen und neu importieren: Link und die beiden langen Screenshots. Nach dem
   Speichern im Editor prüfen: Hat jeder Schritt 4–9 das Foto, das in KptnCook direkt über seiner Nummer steht, und Schritt 6 keins?
@@ -263,7 +231,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 45. Ein Rezept mit „1 kl. Bund Koriander“ neu importieren (Link oder Screenshot): Menge 1, Einheit Bund, Name Koriander, Notiz
   „klein“? (Nr. 203)
 
-**Doppelter Import, F13 (erst nach dem Merge)**
+**Doppelter Import, F13**
 
 - [ ] 46. Dasselbe KptnCook-Rezept zweimal aus KptnCook teilen (zwei verschiedene Kurzlinks). Das erste Mal importieren und im
   Editor „Übernehmen“, dann als Favorit markieren, bewerten und in eine Sammlung legen. Das zweite Mal: Steht „Schon in deinen
@@ -279,7 +247,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, danach ab 204.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, danach ab 210.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
