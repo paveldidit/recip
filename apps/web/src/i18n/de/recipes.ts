@@ -15,13 +15,10 @@ export const recipes = {
   noResultsText: 'Probier eine andere Schreibweise oder setze die Filter zurück.',
   emptyTitle: 'Noch keine Rezepte',
   emptyText: 'Importiere dein erstes Rezept über einen Link oder aus Fotos, oder tippe es selbst ein.',
-  viewList: 'Listenansicht',
-  viewGrid: 'Rasteransicht',
-  /** Short words under the header icons (U34). */
-  viewListShort: 'Liste',
-  viewGridShort: 'Raster',
-  createShort: 'Erstellen',
-  importShort: 'Importieren',
+  /** Names of the list views (decision 170), keyed by the stored id. */
+  viewNames: { grid: 'Raster', list: 'Liste', compact: 'Kompakt', text: 'Nur Text' },
+  /** Name of the view button: current view and what a tap switches to. */
+  viewSwitch: 'Ansicht: {current}, wechseln zu {next}',
   select: 'Auswählen',
   selectionCount: { one: '{n} ausgewählt', many: '{n} ausgewählt' },
   selectionAdd: 'Zu Sammlung hinzufügen',
@@ -34,6 +31,9 @@ export const recipes = {
   selectionDeleted: { one: '{n} Rezept gelöscht', many: '{n} Rezepte gelöscht' },
   selectionRestored: { one: '{n} Rezept wiederhergestellt', many: '{n} Rezepte wiederhergestellt' },
   selectionCancel: 'Auswahl beenden',
+  /** Selects the recipes shown (after search and filters). */
+  selectAll: 'Alle auswählen',
+  selectNone: 'Keine auswählen',
   selectRecipe: '{title} auswählen',
   favoriteAdd: 'Als Favorit markieren',
   favoriteRemove: 'Favorit entfernen',

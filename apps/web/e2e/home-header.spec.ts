@@ -26,12 +26,17 @@ test('start page header: view, create and import are direct buttons (no add shee
   await page.waitForURL(/#\/import$/);
 });
 
-test('header icons and the basket on the recipe page carry a word; editing is one tap away (U34)', async ({ page }) => {
+test('header buttons are icons with a name; the basket on the recipe page carries a word; editing is one tap away (U34)', async ({ page }) => {
   await skipOnboarding(page);
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('./');
   const header = page.locator('main header').first();
-  for (const word of [/^(Raster|Liste)$/, /^Erstellen$/, /^Importieren$/]) await expect(header.getByText(word)).toBeVisible();
+  // no words under the header icons (feedback 13.12.2026, decision 168); the long name stays for screen readers
+  for (const name of [/ansicht/i, /^Rezept erstellen$/, /^Rezept importieren$/]) {
+    const b = header.getByRole('button', { name });
+    await expect(b).toBeVisible();
+    expect((await b.innerText()).trim()).toBe('');
+  }
 
   await createRecipe(page, { title: 'Linsensuppe', ingredients: '200 g Linsen', steps: 'Kochen.' });
   await expect(page.getByRole('button', { name: 'Zur Einkaufsliste' }).getByText('Einkaufsliste')).toBeVisible();
