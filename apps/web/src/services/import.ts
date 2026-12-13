@@ -1,11 +1,15 @@
 import {
   draftFromImported,
   draftStepIndexes,
-  findDuplicate,
+  findImportMatch,
   importedStepImages,
   mergeLinkAndScreenshotSteps,
   withStepKeys,
+  isUnfinishedImport,
   normalizeUrl,
+  PARTIAL_STEPS_ISSUE,
+  recipeImageNames,
+  sourceKey,
   uuid,
   type ImportedIngredientLine,
   type ImportedRecipe,
@@ -33,7 +37,7 @@ export type { LinkExtraction } from './import-lib/links';
 /** Review hint for recipes created from OCR text – they always need a human look. */
 export const OCR_ISSUE = 'ocr-unchecked';
 /** The source showed only part of the steps (worker warning `partial-steps`, e.g. KptnCook share pages). */
-export const PARTIAL_STEPS_ISSUE = 'steps-incomplete';
+export { PARTIAL_STEPS_ISSUE };
 
 /** `undefined` while loading. */
 export function useWorkerConfigured(): boolean | undefined {
@@ -44,14 +48,21 @@ export interface ExistingMatch {
   id: string;
   title: string;
   reason: 'url' | 'title';
-  inbox: boolean;
+  /**
+   * true: only an unfinished import of the recipe exists (inbox or "Schritte unvollständig").
+   * The new import replaces it without a warning (decision 196).
+   */
+  draft: boolean;
 }
 
-/** Looks for an existing recipe (also in the inbox) with the same URL or a very similar title. */
+/**
+ * Looks for an existing recipe (also in the inbox) with the same source (KptnCook: recipe id) or a
+ * very similar title. A finished recipe wins over an unfinished import of it.
+ */
 export async function findExistingRecipe(candidate: { title?: string; sourceUrl?: string }): Promise<ExistingMatch | undefined> {
   const all = await repos.recipes.all();
-  const hit = findDuplicate(candidate, all);
-  return hit ? { id: hit.match.id, title: hit.match.title, reason: hit.reason, inbox: !!hit.match.inbox } : undefined;
+  const hit = findImportMatch(candidate, all);
+  return hit ? { id: hit.match.id, title: hit.match.title, reason: hit.reason, draft: hit.draft } : undefined;
 }
 
 export interface SaveImportedOptions {
@@ -66,6 +77,11 @@ export interface SaveImportedOptions {
    * Win over `imported.stepImages` for the same step.
    */
   stepImageBlobs?: { step: number; blob: Blob }[];
+  /**
+   * Replace this recipe instead of creating a new one ("Überschreiben", or an unfinished import of the same
+   * recipe, decisions 196–197). The id stays, so ratings, favourite, collections and cook log stay too.
+   */
+  replaceId?: string;
 }
 
 /** Parallel downloads/encodings of step photos during one import. */
@@ -105,11 +121,21 @@ async function saveStepImages(recipeId: string, imported: ImportedRecipe, blobs:
 /**
  * The shared tail of every import path:
  * ImportedRecipe → pipeline (parse, match, classify) → image → save into the inbox.
+ * With `replaceId` the existing recipe is overwritten (see {@link replaceRecipeFromImport}).
  */
 export async function saveImportedRecipe(imported: ImportedRecipe, opts: SaveImportedOptions = {}): Promise<Recipe> {
-  const [catalog, cuisines] = await Promise.all([getCatalog(), getCuisines(true)]);
+  const [catalog, cuisines, prev] = await Promise.all([
+    getCatalog(),
+    getCuisines(true),
+    opts.replaceId ? repos.recipes.get(opts.replaceId) : undefined,
+  ]);
   const draft = draftFromImported(imported, { catalog, cuisineIds: cuisines.map((c) => c.id) });
-  const id = uuid();
+  const id = prev?.id ?? uuid();
+  if (prev) {
+    // the repository merges with the stored record: what the import replaces is cleared explicitly
+    Object.assign(draft, { image: undefined, imageThumb: undefined, imagePlaceholder: undefined, stepImages: undefined });
+    if (!draft.ingredientGroups) draft.ingredientGroups = undefined;
+  }
   try {
     if (opts.imageBlob) Object.assign(draft, await images().saveRecipeImage(id, opts.imageBlob));
     else {
@@ -129,7 +155,23 @@ export async function saveImportedRecipe(imported: ImportedRecipe, opts: SaveImp
   if (extra.length) {
     rec = await repos.recipes.put({ ...rec, issues: [...new Set([...(rec.issues ?? []), ...extra])] });
   }
+  if (prev) {
+    // images are immutable: the new files are written first, the old ones go once the recipe is saved
+    const keep = new Set(recipeImageNames(rec));
+    const old = recipeImageNames(prev).filter((n) => !keep.has(n));
+    if (old.length) await images().discardImages(old);
+  }
   return rec;
+}
+
+/**
+ * Overwrites an existing recipe with a new import (decision 197): same id, so ratings
+ * (`${recipeId}:${profileId}`), favourite, collection entries and cook log stay. Fields the import
+ * brings replace the old ones ({...prev, ...imported}), unknown fields stay; cover and step photos
+ * are the new ones. The recipe goes back to "Neu importiert" with fresh review hints.
+ */
+export function replaceRecipeFromImport(existingId: string, imported: ImportedRecipe, opts: Omit<SaveImportedOptions, 'replaceId'> = {}): Promise<Recipe> {
+  return saveImportedRecipe(imported, { ...opts, replaceId: existingId });
 }
 
 export type UrlImportOutcome =
@@ -139,19 +181,32 @@ export type UrlImportOutcome =
   | { kind: 'error'; code: ImportErrorCode | 'worker-not-configured' | 'network' | 'unknown'; message?: string };
 
 export type UrlFetchOutcome =
-  | { kind: 'fetched'; recipe: ImportedRecipe }
+  | {
+      kind: 'fetched';
+      recipe: ImportedRecipe;
+      /** The recipe the save replaces: an unfinished import of it, or the one the user chose to overwrite. */
+      replaceId?: string;
+    }
   | Exclude<UrlImportOutcome, { kind: 'saved' }>;
+
+export interface UrlImportOptions {
+  /** "Überschreiben" was chosen for this recipe: no check, the save replaces it (decision 197). */
+  replaceId?: string;
+}
 
 /**
  * Loads one URL through the worker without saving it (link + screenshots, decision 178).
- * Checks for an existing recipe first (URL, then title) unless `force`.
+ * Before loading (link) and after loading (page address, then title) it looks for the recipe
+ * (decision 196): a finished recipe stops with `duplicate`, an unfinished import is replaced.
  */
-export async function fetchUrlRecipe(url: string, opts: { force?: boolean } = {}): Promise<UrlFetchOutcome> {
+export async function fetchUrlRecipe(url: string, opts: UrlImportOptions = {}): Promise<UrlFetchOutcome> {
   // KptnCook links go to the worker as well: it reads the shared page once and answers
   // `redirect: 'screenshot'` when the page does not contain the whole recipe (DECISIONS Nr. 131).
-  if (!opts.force) {
+  let draftId: string | undefined;
+  if (!opts.replaceId) {
     const existing = await findExistingRecipe({ sourceUrl: url });
-    if (existing) return { kind: 'duplicate', existing };
+    if (existing && !existing.draft) return { kind: 'duplicate', existing };
+    draftId = existing?.id;
   }
   const res = await importFromUrl(url);
   if (!res.ok) {
@@ -161,19 +216,21 @@ export async function fetchUrlRecipe(url: string, opts: { force?: boolean } = {}
     return { kind: 'error', code: res.error, ...(res.message ? { message: res.message } : {}) };
   }
   const recipe = { ...res.recipe, sourceUrl: res.recipe.sourceUrl ?? url };
-  if (!opts.force) {
+  let replaceId = opts.replaceId;
+  if (!replaceId) {
     const existing = await findExistingRecipe({ title: recipe.title, sourceUrl: recipe.sourceUrl });
-    if (existing) return { kind: 'duplicate', existing };
+    if (existing && !existing.draft) return { kind: 'duplicate', existing };
+    replaceId = existing?.id ?? draftId;
   }
-  return { kind: 'fetched', recipe };
+  return { kind: 'fetched', recipe, ...(replaceId ? { replaceId } : {}) };
 }
 
 /** Imports one URL end to end (single import screen). */
-export async function importUrl(url: string, opts: { force?: boolean } = {}): Promise<UrlImportOutcome> {
+export async function importUrl(url: string, opts: UrlImportOptions = {}): Promise<UrlImportOutcome> {
   const fetched = await fetchUrlRecipe(url, opts);
   if (fetched.kind !== 'fetched') return fetched;
   try {
-    return { kind: 'saved', recipe: await saveImportedRecipe(fetched.recipe) };
+    return { kind: 'saved', recipe: await saveImportedRecipe(fetched.recipe, fetched.replaceId ? { replaceId: fetched.replaceId } : {}) };
   } catch (e) {
     return { kind: 'error', code: 'unknown', message: e instanceof Error ? e.message : String(e) };
   }
@@ -214,10 +271,15 @@ export function linkWithScreenshots(
   };
 }
 
-/** Saves a link recipe completed with the steps read from screenshots (into the inbox). */
-export async function saveLinkWithScreenshots(imported: ImportedRecipe, shotSteps: readonly string[], photos: readonly ScreenshotPhotoInput[] = []): Promise<Recipe> {
+/** Saves a link recipe completed with the steps read from screenshots (into the inbox); `replaceId` as in {@link saveImportedRecipe}. */
+export async function saveLinkWithScreenshots(
+  imported: ImportedRecipe,
+  shotSteps: readonly string[],
+  photos: readonly ScreenshotPhotoInput[] = [],
+  replaceId?: string,
+): Promise<Recipe> {
   const plan = linkWithScreenshots(imported, shotSteps, photos);
-  return saveImportedRecipe(plan.imported, plan.options);
+  return saveImportedRecipe(plan.imported, { ...plan.options, ...(replaceId ? { replaceId } : {}) });
 }
 
 // ---------------------------------------------------------------- bulk preview
@@ -241,14 +303,18 @@ export function isHttpUrl(url: string): boolean {
   }
 }
 
-/** Sorts a list of links into new / duplicate / not importable. Pure w.r.t. the given known sets. */
+/**
+ * Sorts a list of links into new / duplicate / not importable. Pure w.r.t. the given known sets.
+ * Only finished recipes count as duplicates; a link of an unfinished import is queued, and the queue
+ * replaces the draft (decision 196).
+ */
 export function planUrlList(
   urls: string[],
-  known: { recipes: { id: string; title: string; sourceUrl?: string }[]; queuedUrls: string[] },
+  known: { recipes: { id: string; title: string; sourceUrl?: string; inbox?: boolean; issues?: string[] }[]; queuedUrls: string[] },
 ): UrlPlan {
   const plan: UrlPlan = { fresh: [], duplicates: [], kptncook: [], invalid: [] };
   const byUrl = new Map<string, { id: string; title: string }>();
-  for (const r of known.recipes) if (r.sourceUrl) byUrl.set(normalizeUrl(r.sourceUrl), r);
+  for (const r of known.recipes) if (r.sourceUrl && !isUnfinishedImport(r)) byUrl.set(sourceKey(r.sourceUrl), r);
   const queued = new Set(known.queuedUrls.map(normalizeUrl));
   const seen = new Set<string>();
   for (const url of urls) {
@@ -262,7 +328,7 @@ export function planUrlList(
       continue;
     }
     seen.add(n);
-    const existing = byUrl.get(n);
+    const existing = byUrl.get(sourceKey(url));
     if (existing) plan.duplicates.push({ url, reason: 'existing', title: existing.title, recipeId: existing.id });
     else if (queued.has(n)) plan.duplicates.push({ url, reason: 'queued' });
     else if (isKptnCookUrl(url)) plan.kptncook.push(url);
@@ -273,7 +339,8 @@ export function planUrlList(
 
 export async function planUrls(urls: string[]): Promise<UrlPlan> {
   const [recipes, jobs] = await Promise.all([repos.recipes.all(), db.importJobs.toArray()]);
-  const queuedUrls = jobs.filter((j) => j.kind === 'url' && j.url && j.status !== 'failed' && j.status !== 'duplicate').map((j) => j.url!);
+  // finished jobs do not block: their recipe is in the list (or an unfinished import the queue replaces)
+  const queuedUrls = jobs.filter((j) => j.kind === 'url' && j.url && (j.status === 'queued' || j.status === 'running')).map((j) => j.url!);
   return planUrlList(urls, { recipes, queuedUrls });
 }
 
@@ -357,6 +424,8 @@ export async function saveScreenshotRecipe(input: {
   extraIssues?: string[];
   /** Photos cut out of the screenshots, `step` indexes `steps`. */
   stepImages?: { step: number; blob: Blob }[];
+  /** Overwrite this recipe (see {@link saveImportedRecipe}). */
+  replaceId?: string;
 }): Promise<Recipe> {
   const imported: ImportedRecipe = {
     ...input.base,
@@ -372,5 +441,6 @@ export async function saveScreenshotRecipe(input: {
     ...(input.image ? { imageBlob: input.image } : {}),
     ...(input.extraIssues?.length ? { extraIssues: input.extraIssues } : {}),
     ...(input.stepImages?.length ? { stepImageBlobs: input.stepImages } : {}),
+    ...(input.replaceId ? { replaceId: input.replaceId } : {}),
   });
 }

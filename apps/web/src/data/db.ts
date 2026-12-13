@@ -77,6 +77,8 @@ export interface ImportDraftEntry {
   images: Blob[];
   /** 'recognize': the text recognition ran or the assignment was open; it starts again on return. */
   step: 'pick' | 'recognize';
+  /** Recipe the import overwrites ("Überschreiben", decision 197). */
+  replaceId?: string;
   updatedAt: string;
 }
 

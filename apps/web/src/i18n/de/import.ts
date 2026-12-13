@@ -20,6 +20,14 @@ export const importTexts = {
     manual: { label: 'Manuell eingeben', description: 'Ein Rezept selbst eintippen.' },
   },
 
+  /** The recipe is already finished in the recipes (decision 196): link and screenshot import. */
+  duplicate: {
+    title: 'Schon in deinen Rezepten',
+    text: '„{title}“ gibt es schon. Überschreiben ersetzt Zutaten, Schritte und Bilder.',
+    overwrite: 'Überschreiben',
+    discard: 'Verwerfen',
+  },
+
   url: {
     title: 'Per Link importieren',
     label: 'Link zum Rezept',
@@ -30,12 +38,8 @@ export const importTexts = {
     importing: 'Rezept wird geladen …',
     invalid: 'Darin ist kein Link zu finden. Ein Link beginnt mit https:// oder www.',
     empty: 'Füge zuerst einen Link ein.',
-    alreadyTitle: 'Schon vorhanden',
-    alreadyText: '„{title}“ ist schon in deinen Rezepten.',
-    alreadyInbox: 'Das Rezept wartet noch unter „Neu importiert“ auf deine Prüfung.',
     open: 'Rezept öffnen',
     savedAway: '„{title}“ ist importiert und wartet unter „Neu importiert“.',
-    importAnyway: 'Trotzdem importieren',
     socialTry: 'Bei TikTok, Instagram und YouTube steht das Rezept meist im Video oder in der Beschreibung. Findet der Link nichts, geht es mit Screenshots weiter.',
     socialTitle: 'Rezept aus einem Video per Screenshot',
     socialText:
