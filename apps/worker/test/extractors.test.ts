@@ -180,11 +180,16 @@ describe('KptnCook', () => {
     expect(r.steps).toHaveLength(3);
     // the share page shows only the first steps (Nr. 136)
     expect(r.warnings).toContain('partial-steps');
+    expect(r.sourceUrl).toBe('https://app.kptncook.com/de/recipes/invented/invented-1');
     expect(r.stepImages).toEqual([
       { step: 0, url: 'https://images.example.org/step-1.jpg' },
       { step: 1, url: 'https://images.example.org/step-2.jpg' },
       { step: 2, url: 'https://images.example.org/step-3.jpg' },
     ]);
+  });
+  it('gives the page address without the parameters each share adds (Nr. 196)', async () => {
+    const r = await runExtractors(kptJsonLd, u('https://app.kptncook.com/de/recipes/invented/invented-1/?_branch_match_id=7&lang=de#top'));
+    expect(r.sourceUrl).toBe('https://app.kptncook.com/de/recipes/invented/invented-1');
   });
   it('reads a recipe embedded as JSON in the page (invented shape)', async () => {
     const r = await runExtractors(kptEmbedded, u('https://app.kptncook.com/de/recipes/invented/invented-1'));

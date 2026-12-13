@@ -18,6 +18,8 @@ export interface DraftContent {
   url?: string;
   images: Blob[];
   step?: ImportDraftStep;
+  /** Recipe the import overwrites ("Überschreiben" was chosen, decision 197). */
+  replaceId?: string;
 }
 
 const expired = (d: ImportDraft, now: Date) => now.getTime() - Date.parse(d.updatedAt) > DRAFT_MAX_AGE_MS;
@@ -26,7 +28,14 @@ const expired = (d: ImportDraft, now: Date) => now.getTime() - Date.parse(d.upda
 export async function saveImportDraft(kind: ImportDraftKind, content: DraftContent, now = new Date()): Promise<void> {
   if (content.images.length === 0) return discardImportDraft(kind);
   const url = content.url?.trim();
-  await db.importDrafts.put({ kind, ...(url ? { url } : {}), images: [...content.images], step: content.step ?? 'pick', updatedAt: now.toISOString() });
+  await db.importDrafts.put({
+    kind,
+    ...(url ? { url } : {}),
+    images: [...content.images],
+    step: content.step ?? 'pick',
+    ...(content.replaceId ? { replaceId: content.replaceId } : {}),
+    updatedAt: now.toISOString(),
+  });
 }
 
 /** The stored draft, or undefined; a draft older than 7 days is removed instead. */
@@ -112,7 +121,7 @@ export function useImportDraft(
     void saveImportDraft(kind, latest.current).catch(() => undefined);
   }, [kind]);
 
-  const { url, images, step } = content;
+  const { url, images, step, replaceId } = content;
   useEffect(() => {
     if (!ready) return;
     if (skipFirst.current) {
@@ -125,7 +134,7 @@ export function useImportDraft(
     }
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(flush, SAVE_DELAY_MS);
-  }, [ready, url, images, step, flush]);
+  }, [ready, url, images, step, replaceId, flush]);
 
   useEffect(() => {
     if (!ready) return;

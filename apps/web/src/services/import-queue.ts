@@ -158,11 +158,12 @@ async function runUrl(job: ImportJob): Promise<void> {
   }
   const imported: ImportedRecipe = { ...res.recipe, sourceUrl: res.recipe.sourceUrl ?? url };
   const existing = await findExistingRecipe({ title: imported.title, sourceUrl: imported.sourceUrl });
-  if (existing) {
+  // only a finished recipe is skipped; an unfinished import of it is replaced (decision 196)
+  if (existing && !existing.draft) {
     await finish(job.id, 'duplicate', { attempts, duplicateOf: existing.id, title: imported.title }, ['error', 'errorCode']);
     return;
   }
-  const rec = await saveImportedRecipe(imported);
+  const rec = await saveImportedRecipe(imported, existing ? { replaceId: existing.id } : {});
   await finish(job.id, rec.issues?.length ? 'review' : 'imported', { attempts, recipeId: rec.id, title: rec.title }, ['error', 'errorCode']);
 }
 

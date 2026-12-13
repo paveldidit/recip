@@ -58,3 +58,7 @@ missing steps before saving (open by default for KptnCook links). The app loads 
 `mergeLinkAndScreenshotSteps` (`packages/shared/src/domain/import/merge-steps.ts`): link steps and their photos stay,
 repeated steps are skipped by normalised text similarity. Then `partial-steps` is dropped and the recipe gets
 `ocr-unchecked`. Nothing changes in the worker.
+
+**Duplicates (2026-12-13, DECISIONS Nr. 196):** every share creates a new short link, so the app cannot recognise a recipe
+by the link it gets. `kptncook.ts` returns the address of the loaded page without query and hash as `sourceUrl`
+(`canonicalKptnCookUrl`), and the app compares the recipe id in it (`sourceKey` in `packages/shared/src/domain/recipes/dedupe.ts`).

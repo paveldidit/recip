@@ -26,6 +26,7 @@ import { BottomBar } from '../../ui/BottomBar';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { cx } from '../../ui/cx';
 import { DraftNotice, useDraftLeaveGuard } from './components/ImportDraft';
+import { DuplicateWarning } from './components/DuplicateWarning';
 import { LineAssignment } from './components/LineAssignment';
 import { ScreenshotPicker, usePickedImages } from './components/ScreenshotPicker';
 
@@ -36,7 +37,7 @@ type State =
   | { phase: 'idle' }
   | { phase: 'loading' }
   | { phase: 'ocr' }
-  | { phase: 'assign'; recipe: ImportedRecipe; lines: ClassifiedLine[]; photos: ScreenshotPhoto[] }
+  | { phase: 'assign'; recipe: ImportedRecipe; lines: ClassifiedLine[]; photos: ScreenshotPhoto[]; replaceId?: string }
   | { phase: 'done'; outcome: Exclude<UrlImportOutcome, { kind: 'saved' }> };
 
 /** Link import with screenshots: a line can only be a step or be ignored (ingredients come from the link). */
@@ -68,17 +69,20 @@ export default function UrlImportPage() {
   const field = useRef<HTMLInputElement>(null);
   /** A restored draft whose recognition ran: start it again once the import service is known (decision 186). */
   const [rerun, setRerun] = useState(false);
+  /** "Überschreiben" was chosen for this recipe id; kept in the draft, dropped when the link changes (decision 197). */
+  const [overwrite, setOverwrite] = useState<string>();
 
   // another shared link starts something new: the older draft is dropped (the same link keeps it, e.g. after Android closed the app)
   const sharedUrl = cleanInput(params.get('url') ?? '');
   const draftImages = useMemo(() => images.map((i) => i.file), [images]);
   const draft = useImportDraft(
     'url',
-    { url: value, images: draftImages, step: state.phase === 'idle' || state.phase === 'done' ? 'pick' : 'recognize' },
+    { url: value, images: draftImages, step: state.phase === 'idle' || state.phase === 'done' ? 'pick' : 'recognize', ...(overwrite ? { replaceId: overwrite } : {}) },
     {
       accept: (d) => !sharedUrl || d.url === sharedUrl,
       onRestore: (d) => {
         if (d.url) setValue(d.url);
+        if (d.replaceId) setOverwrite(d.replaceId);
         addFiles(draftFiles(d));
         setShotsOpen(true);
         if (d.step === 'recognize' && d.url) setRerun(true);
@@ -115,10 +119,10 @@ export default function UrlImportPage() {
 
   /** Link + screenshots: load the link without saving, read the screenshots, then the assignment (decision 178). */
   const runWithShots = useCallback(
-    async (target: string, force: boolean) => {
+    async (target: string, replaceId?: string) => {
       setShotError(undefined);
       setState({ phase: 'loading' });
-      const fetched = await fetchUrlRecipe(target, { force });
+      const fetched = await fetchUrlRecipe(target, replaceId ? { replaceId } : {});
       if (!here.current) return;
       if (fetched.kind !== 'fetched') {
         setState({ phase: 'done', outcome: fetched });
@@ -138,7 +142,7 @@ export default function UrlImportPage() {
           setState({ phase: 'idle' });
           return;
         }
-        setState({ phase: 'assign', recipe: fetched.recipe, lines: forLink(result.lines), photos });
+        setState({ phase: 'assign', recipe: fetched.recipe, lines: forLink(result.lines), photos, ...(fetched.replaceId ? { replaceId: fetched.replaceId } : {}) });
       } catch (e) {
         if (!here.current) return;
         if ((e as Error).name !== 'AbortError') setShotError(t.import.screenshot.ocrFailed);
@@ -149,10 +153,10 @@ export default function UrlImportPage() {
   );
 
   const run = useCallback(
-    async (target: string, force = false) => {
-      if (images.length > 0) return runWithShots(target, force);
+    async (target: string, replaceId?: string) => {
+      if (images.length > 0) return runWithShots(target, replaceId);
       setState({ phase: 'loading' });
-      const outcome = await importUrl(target, { force });
+      const outcome = await importUrl(target, replaceId ? { replaceId } : {});
       if (!here.current) {
         if (outcome.kind === 'saved') {
           const review = `/recipes/${outcome.recipe.id}/edit?review=1`;
@@ -176,7 +180,7 @@ export default function UrlImportPage() {
     if (!assign) return;
     setSaving(true);
     try {
-      const rec = await saveLinkWithScreenshots(assign.recipe, assembleRecipe(assign.lines).steps, assign.photos);
+      const rec = await saveLinkWithScreenshots(assign.recipe, assembleRecipe(assign.lines).steps, assign.photos, assign.replaceId);
       await draft.discard();
       guard.leaving.current = true;
       navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
@@ -206,17 +210,25 @@ export default function UrlImportPage() {
   useEffect(() => {
     if (!rerun || workerConfigured === undefined || images.length === 0) return;
     setRerun(false);
-    if (workerConfigured && isHttpUrl(cleanInput(value))) void run(cleanInput(value));
-  }, [rerun, workerConfigured, images.length, value, run]);
+    if (workerConfigured && isHttpUrl(cleanInput(value))) void run(cleanInput(value), overwrite);
+  }, [rerun, workerConfigured, images.length, value, run, overwrite]);
 
   async function discardDraft() {
     await draft.discard();
     abort.current?.abort();
     setImages([]);
     setValue('');
+    setOverwrite(undefined);
     setTouched(false);
     setShotError(undefined);
     setState({ phase: 'idle' });
+  }
+
+  /** "Verwerfen" in the duplicate warning: the import stops, nothing is saved. */
+  async function discardAndLeave() {
+    await discardDraft();
+    guard.leaving.current = true;
+    navigate('/import', { replace: true });
   }
 
   /** The bar at the bottom: link plus the picked screenshots. */
@@ -234,6 +246,7 @@ export default function UrlImportPage() {
     try {
       const text = await navigator.clipboard.readText();
       setValue(cleanInput(text));
+      setOverwrite(undefined);
       setState({ phase: 'idle' });
     } catch {
       toast(t.import.url.pasteFailed, { tone: 'error' });
@@ -314,6 +327,7 @@ export default function UrlImportPage() {
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
+            setOverwrite(undefined);
             setState({ phase: 'idle' });
           }}
           onBlur={() => setTouched(true)}
@@ -336,6 +350,18 @@ export default function UrlImportPage() {
         </div>
         {social && !outcome && <p className="meta">{t.import.url.socialTry}</p>}
       </form>
+
+      {/* right below the link, before the text recognition starts: below the screenshots it was overlooked (decision 196) */}
+      {outcome?.kind === 'duplicate' && (
+        <DuplicateWarning
+          title={outcome.existing.title}
+          onOverwrite={() => {
+            setOverwrite(outcome.existing.id);
+            void run(url, outcome.existing.id);
+          }}
+          onDiscard={() => void discardAndLeave()}
+        />
+      )}
 
       {state.phase === 'ocr' && (
         <div className="mt-4 space-y-3" role="status">
@@ -404,25 +430,6 @@ export default function UrlImportPage() {
 
       {outcome?.kind === 'redirect-screenshot' && <ScreenshotCard title={t.import.url.kptncookTitle} text={t.import.url.kptncookText} />}
       {outcome?.kind === 'error' && outcome.code === 'no-recipe-found' && social && <ScreenshotCard title={t.import.url.socialTitle} text={t.import.url.socialText} />}
-
-      {outcome?.kind === 'duplicate' && (
-        <div className="mt-4 rounded-card bg-surface p-4">
-          <p className="font-bold">{t.import.url.alreadyTitle}</p>
-          <p className="mt-1 text-[0.95rem]">{fmt(t.import.url.alreadyText, { title: outcome.existing.title })}</p>
-          {outcome.existing.inbox && <p className="meta mt-1">{t.import.url.alreadyInbox}</p>}
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link
-              to={outcome.existing.inbox ? `/recipes/${outcome.existing.id}/edit?review=1` : `/recipes/${outcome.existing.id}`}
-              className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 font-semibold text-on-accent"
-            >
-              {t.import.url.open}
-            </Link>
-            <Button variant="secondary" onClick={() => void run(url, true)}>
-              {t.import.url.importAnyway}
-            </Button>
-          </div>
-        </div>
-      )}
 
       {outcome?.kind === 'error' && !(outcome.code === 'no-recipe-found' && social) && (
         <div className="mt-4 rounded-card bg-danger-soft p-4 text-danger" role="alert">

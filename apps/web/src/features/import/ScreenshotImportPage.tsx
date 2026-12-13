@@ -4,7 +4,7 @@ import { realignSteps, type ImportedRecipe } from '@recip/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../i18n';
 import { AI_ISSUE, ai, aiErrorCode, useAiCapability } from '../../services/ai';
-import { assembleRecipe, recognizeScreenshots, saveScreenshotRecipe } from '../../services/import';
+import { assembleRecipe, findExistingRecipe, recognizeScreenshots, saveScreenshotRecipe, type ExistingMatch } from '../../services/import';
 import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
 import type { OcrProgress } from '../../services/ocr';
 import { assignPhotos } from '../../services/import-lib/photo-regions';
@@ -22,6 +22,7 @@ import { draftFiles, useImportDraft } from '../../services/import-draft';
 import { useHideBottomNav } from '../../app/chrome';
 import { BottomBar } from '../../ui/BottomBar';
 import { DraftNotice, useDraftLeaveGuard } from './components/ImportDraft';
+import { DuplicateWarning } from './components/DuplicateWarning';
 
 type Step = 'pick' | 'ocr' | 'ai' | 'assign';
 
@@ -63,6 +64,8 @@ export default function ScreenshotImportPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string>();
   const [aiRecipe, setAiRecipe] = useState<ImportedRecipe>();
+  /** A finished recipe with this title exists: the warning at the top waits for "Überschreiben" or "Verwerfen" (decision 196). */
+  const [duplicate, setDuplicate] = useState<ExistingMatch>();
   const canAi = useAiCapability('recipe-from-images');
   const abort = useRef<AbortController | undefined>(undefined);
   const crop = useRef<CropToolHandle>(null);
@@ -224,7 +227,8 @@ export default function ScreenshotImportPage() {
     applyLines(lines.map((l, i) => (i === index ? { ...l, kind } : l)));
   }
 
-  async function create() {
+  /** `overwrite`: the id the user chose to replace; otherwise the title is compared first (decision 196). */
+  async function create(overwrite?: string) {
     const ingredients = ingredientsText.split('\n').map((l) => l.trim()).filter(Boolean);
     const steps = splitSteps(stepsText);
     if (!title.trim()) return setFormError(t.import.screenshot.needTitle);
@@ -232,6 +236,17 @@ export default function ScreenshotImportPage() {
     setFormError(undefined);
     setSaving(true);
     try {
+      let replaceId = overwrite;
+      if (!replaceId) {
+        const existing = await findExistingRecipe({ title: title.trim() });
+        if (existing && !existing.draft) {
+          setDuplicate(existing);
+          setSaving(false);
+          return;
+        }
+        replaceId = existing?.id;
+      }
+      setDuplicate(undefined);
       // a frame that was placed but not applied is taken over, not dropped
       const image = (await crop.current?.applyPending()) ?? photo;
       const rec = await saveScreenshotRecipe({
@@ -242,6 +257,7 @@ export default function ScreenshotImportPage() {
         ...(image ? { image } : {}),
         ...(aiRecipe ? { base: aiRecipe, extraIssues: [AI_ISSUE] } : {}),
         stepImages: found.flatMap((p) => (p.step !== undefined && p.step < steps.length ? [{ step: p.step, blob: p.blob }] : [])),
+        ...(replaceId ? { replaceId } : {}),
       });
       await draft.discard();
       guard.leaving.current = true;
@@ -322,10 +338,26 @@ export default function ScreenshotImportPage() {
 
       {step === 'assign' && (
         <div className="space-y-6">
+          {duplicate && (
+            <DuplicateWarning
+              title={duplicate.title}
+              busy={saving}
+              onOverwrite={() => void create(duplicate.id)}
+              onDiscard={() => {
+                void draft.discard().then(() => {
+                  guard.leaving.current = true;
+                  navigate('/import', { replace: true });
+                });
+              }}
+            />
+          )}
           <TextField
             label={t.import.screenshot.titleLabel}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              setDuplicate(undefined);
+            }}
             aria-invalid={unsureTitle === title ? true : undefined}
             className={cx(unsureTitle === title && 'ring-2 ring-warning')}
             hint={
@@ -391,7 +423,7 @@ export default function ScreenshotImportPage() {
             </p>
           )}
           <div className="space-y-2">
-            <Button size="lg" block disabled={saving} onClick={() => void create()}>
+            <Button size="lg" block disabled={saving || !!duplicate} onClick={() => void create()}>
               {saving ? t.import.screenshot.creating : t.import.screenshot.create}
             </Button>
             <Button variant="ghost" block className="mt-4" onClick={() => setRestartAsk(true)}>

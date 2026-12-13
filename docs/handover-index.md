@@ -10,7 +10,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-2026-12.md`](handover-2026-12.md) | Ältere Gesamtübergabe. Teile sind überholt, offene Entscheidungen dort noch gültig. Zum Schluss aufräumen. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 204 (196–199 für Paket 8 reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 204 (199 frei). |
 
 ## Was live ist
 
@@ -27,6 +27,11 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 - Usability-Test Paket 5 (PR #23, Nr. 146–165).
 - Auswahlmodus, F11 und F12 vom 13.12.2026 (Paket 7, PR #31, Nr. 194–195): Auswahlkreis als eigene Spalte links, im Raster
   rund auf dem Foto; gesperrte Knöpfe deckend grau, Leiste unten mit deckendem Hintergrund.
+- Zutaten zuordnen und erkennen, F14–F16 vom 13.12.2026 (Paket 9, PR #32, Nr. 200–203):
+  Eine neue Zutat aus „Zutat zuordnen“ heißt wie das Suchwort, der Zeilenname wird ihr Synonym („Currypaste“ mit „rote
+  Currypaste“). Nach dem Zuordnen oder Anlegen öffnet „Im Katalog bearbeiten“ im Hinweis den Bearbeiten-Dialog des
+  Zutatenkatalogs. Namen mit Bindestrich („Shiitake-Pilze“) werden im Katalog, in der Suche und im Kochmodus erkannt. Neu im
+  Katalog: Currypaste und Portobello (eigene Zutat, nicht Champignon). „1 kl. Bund Koriander“ ergibt 1 Bund, Notiz „klein“.
 
 ## Fertig, aber noch nicht in `main`
 
@@ -67,11 +72,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   fehlende erste Zeile von Schritt 6 kam vom Zusammenfügen der beiden Screenshots und ist behoben. Mit den Screenshots der
   Nutzer lokal geprüft: Schritte 4–9 vollständig, Fotos 4, 5, 7, 8, 9 richtig, Schritt 6 ohne Foto. Die Screenshots liegen nicht im Repository.
 
-- **Zutaten zuordnen und erkennen (F14–F16, Feedback vom 13.12.2026)** auf `claude/ingredient-matching-1797180889` (Nr. 200–203):
-  Eine neue Zutat aus „Zutat zuordnen“ heißt wie das Suchwort, der Zeilenname wird ihr Synonym („Currypaste“ mit „rote
-  Currypaste“). Nach dem Zuordnen oder Anlegen öffnet „Im Katalog bearbeiten“ im Hinweis den Bearbeiten-Dialog des
-  Zutatenkatalogs. Namen mit Bindestrich („Shiitake-Pilze“) werden im Katalog, in der Suche und im Kochmodus erkannt. Neu im
-  Katalog: Currypaste und Portobello (eigene Zutat, nicht Champignon). „1 kl. Bund Koriander“ ergibt 1 Bund, Notiz „klein“.
+- **Doppelter Import (F13, Feedback vom 13.12.2026)** auf `claude/import-duplicates-1797180889` (Nr. 196–198): Gewarnt wird nur,
+  wenn das Rezept schon fertig in den Rezepten ist. Die Warnung „Schon in deinen Rezepten“ steht oben unter dem Link-Feld, vor der
+  Texterkennung, mit „Überschreiben“ und „Verwerfen“. Überschreiben behält die Rezept-ID (Bewertungen, Favorit, Sammlungen bleiben)
+  und legt das Rezept wieder unter „Neu importiert“. Einen Entwurf (unter „Neu importiert“ oder „Schritte unvollständig“) ersetzt
+  der neue Import ohne Frage. Bei KptnCook vergleicht die App die Rezept-ID der geladenen Seite statt des Kurzlinks. Gilt auch für
+  den Screenshot-Import (Titel) und die Warteschlange für Links.
 
 ## Was offen ist
 
@@ -235,7 +241,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   sind grau und deckend, nichts von der Liste scheint durch. Im Editor ein Rezept speichern: Ist „Speichern“ während des
   Speicherns ebenso grau und lesbar? (Nr. 195)
 
-**Zutaten zuordnen und erkennen, F14–F16 (erst nach dem Merge)**
+**Zutaten zuordnen und erkennen, F14–F16 (PR #32)**
 
 - [ ] 43. Im Editor eine Zeile mit einer unbekannten Zutat eintippen (etwa „1 Glas rote Fantasiepaste“), „Zuordnen“, im Suchfeld nur
   „Fantasiepaste“ eingeben, „„Fantasiepaste“ als neue Zutat anlegen“, speichern. Nennt der Hinweis beide Namen, und steht in der
@@ -247,13 +253,23 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 45. Ein Rezept mit „1 kl. Bund Koriander“ neu importieren (Link oder Screenshot): Menge 1, Einheit Bund, Name Koriander, Notiz
   „klein“? (Nr. 203)
 
+**Doppelter Import, F13 (erst nach dem Merge)**
+
+- [ ] 46. Dasselbe KptnCook-Rezept zweimal aus KptnCook teilen (zwei verschiedene Kurzlinks). Das erste Mal importieren und im
+  Editor „Übernehmen“, dann als Favorit markieren, bewerten und in eine Sammlung legen. Das zweite Mal: Steht „Schon in deinen
+  Rezepten“ oben direkt unter dem Link-Feld, bevor die Texterkennung startet? „Verwerfen“: nichts ändert sich. Noch einmal teilen,
+  „Überschreiben“: Öffnet sich der Editor mit den neuen Schritten, und ist das Rezept danach nur einmal da, weiter Favorit, bewertet
+  und in der Sammlung? (Nr. 196–198)
+- [ ] 47. Ein Rezept importieren und unter „Neu importiert“ liegen lassen, dann denselben Link noch einmal importieren: Keine
+  Warnung, und danach steht es nur einmal unter „Neu importiert“. (Nr. 196)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Import-Dubletten (Paket 8) 196–199, Zutaten zuordnen (F14–F16) 200–203, danach ab 204.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, danach ab 204.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

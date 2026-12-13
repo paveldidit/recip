@@ -149,6 +149,7 @@ describe('import queue', () => {
     importFromUrl.mockImplementation(async (url) => ok(`Titel ${url}`));
     await enqueueUrls(['https://d.test/first']);
     await whenQueueIdle();
+    await acceptCleanInboxRecipes(); // only finished recipes count as duplicates (decision 196)
     const plan = (await enqueueUrls(['https://www.d.test/first?utm_source=x', 'https://d.test/new', 'https://d.test/new/'])).plan;
     await whenQueueIdle();
     expect(plan.fresh).toEqual(['https://d.test/new']);
@@ -156,10 +157,23 @@ describe('import queue', () => {
     expect(await db.importJobs.count()).toBe(2);
   });
 
+  it('queues the link of an unfinished import again and replaces it (decision 196)', async () => {
+    importFromUrl.mockResolvedValue(ok('Halb fertig'));
+    await enqueueUrls(['https://d.test/draft']);
+    await whenQueueIdle();
+    const [draft] = await repos.recipes.all();
+    const { plan } = await enqueueUrls(['https://d.test/draft']);
+    expect(plan.fresh).toEqual(['https://d.test/draft']);
+    await whenQueueIdle();
+    const recipes = await repos.recipes.all();
+    expect(recipes.map((r) => r.id)).toEqual([draft!.id]);
+  });
+
   it('marks a job as duplicate when the extracted title already exists', async () => {
     importFromUrl.mockResolvedValue(ok('Gleicher Titel'));
     await enqueueUrls(['https://e.test/1']);
     await whenQueueIdle();
+    await acceptCleanInboxRecipes();
     await enqueueUrls(['https://f.test/2']);
     await whenQueueIdle();
     const jobs = await db.importJobs.toArray();
