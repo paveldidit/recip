@@ -24,8 +24,8 @@ import { useLive } from './live';
 import { isKptnCookUrl } from './import-lib/links';
 import { assembleRecipe, classifyLines, type ClassifiedLine } from './import-lib/classify-lines';
 import { mergeOcrPages } from './import-lib/ocr-merge';
-import { assignPhotosToSteps } from './import-lib/photo-regions';
-import { recognizeImages, type OcrProgress } from './ocr';
+import { assignPhotos, type TextBox } from './import-lib/photo-regions';
+import { recognizeImageLines, type OcrLine, type OcrProgress } from './ocr';
 
 export { extractLinks, isKptnCookUrl, isSocialVideoUrl } from './import-lib/links';
 export type { LinkExtraction } from './import-lib/links';
@@ -187,16 +187,20 @@ export async function importUrl(url: string, opts: { force?: boolean } = {}): Pr
  * Photos cut out of the screenshots go to appended steps only, and only when their number fits
  * the screenshot steps (`assignPhotosToSteps`).
  */
+/** A photo from the screenshots: the image, or the image with the text line below it (`anchor`, decision 189). */
+export type ScreenshotPhotoInput = Blob | { blob: Blob; anchor?: string };
+
 export function linkWithScreenshots(
   imported: ImportedRecipe,
   shotSteps: readonly string[],
-  photos: readonly Blob[] = [],
+  photos: readonly ScreenshotPhotoInput[] = [],
 ): { imported: ImportedRecipe; options: SaveImportedOptions; appended: number } {
   const merge = mergeLinkAndScreenshotSteps(imported.steps, shotSteps);
   if (merge.appended === 0) return { imported, options: {}, appended: 0 };
-  const target = assignPhotosToSteps(photos.length, shotSteps.length);
+  const found = photos.map((p) => (p instanceof Blob ? { blob: p } : p));
+  const target = assignPhotos(found, shotSteps);
   const stepImageBlobs: { step: number; blob: Blob }[] = [];
-  photos.forEach((blob, i) => {
+  found.forEach(({ blob }, i) => {
     const shot = target[i];
     const step = shot === undefined ? undefined : merge.shotIndex[shot];
     if (step !== undefined) stepImageBlobs.push({ step, blob });
@@ -211,7 +215,7 @@ export function linkWithScreenshots(
 }
 
 /** Saves a link recipe completed with the steps read from screenshots (into the inbox). */
-export async function saveLinkWithScreenshots(imported: ImportedRecipe, shotSteps: readonly string[], photos: readonly Blob[] = []): Promise<Recipe> {
+export async function saveLinkWithScreenshots(imported: ImportedRecipe, shotSteps: readonly string[], photos: readonly ScreenshotPhotoInput[] = []): Promise<Recipe> {
   const plan = linkWithScreenshots(imported, shotSteps, photos);
   return saveImportedRecipe(plan.imported, plan.options);
 }
@@ -313,6 +317,17 @@ export async function discardInboxRecipe(id: string): Promise<void> {
 export interface ScreenshotRecognition {
   lines: ClassifiedLine[];
   servings?: number;
+  /**
+   * Text lines with positions per screenshot, for `findScreenshotPhotos` (decision 189).
+   * Missing when the OCR engine delivers no positions.
+   */
+  layout?: TextBox[][];
+}
+
+/** Lines with a position, per page; undefined when no line has one. */
+export function ocrLayout(pages: OcrLine[][]): TextBox[][] | undefined {
+  if (!pages.some((p) => p.some((l) => l.box))) return undefined;
+  return pages.map((p) => p.flatMap((l) => (l.box ? [{ text: l.text, ...l.box, ...(l.confidence !== undefined ? { confidence: l.confidence } : {}) }] : [])));
 }
 
 /** OCR of several screenshots (in order) → merged lines → pre-classified for the assignment screen. */
@@ -321,9 +336,10 @@ export async function recognizeScreenshots(
   onProgress?: (p: OcrProgress) => void,
   signal?: AbortSignal,
 ): Promise<ScreenshotRecognition> {
-  const pages = await recognizeImages(blobs, onProgress, signal);
-  const c = classifyLines(mergeOcrPages(pages));
-  return { lines: c.lines, ...(c.servings ? { servings: c.servings } : {}) };
+  const pages = await recognizeImageLines(blobs, onProgress, signal);
+  const c = classifyLines(mergeOcrPages(pages.map((p) => p.map((l) => l.text))));
+  const layout = ocrLayout(pages);
+  return { lines: c.lines, ...(c.servings ? { servings: c.servings } : {}), ...(layout ? { layout } : {}) };
 }
 
 export { assembleRecipe };

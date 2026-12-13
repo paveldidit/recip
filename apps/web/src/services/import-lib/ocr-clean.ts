@@ -36,6 +36,9 @@ export function keepOcrLine(text: string, confidence: number): boolean {
   if (!t) return false;
   if (confidence >= 80) return true;
   const ratio = wordRatio(t);
+  // very unsure lines need almost only real words: "See = 7A eseei fin? or Aon" from a food photo
+  // would otherwise be glued to the step below it (decision 192)
+  if (confidence < 40) return ratio >= 0.8;
   if (ratio >= 0.6) return true;
   if (confidence >= 60 && (ratio >= 0.4 || STARTS_WITH_AMOUNT.test(t))) return true;
   return false;

@@ -69,6 +69,17 @@ describe('linkWithScreenshots', () => {
     ]);
     expect(linkWithScreenshots(link, shots, photos.slice(0, 2)).options.stepImageBlobs).toBeUndefined();
   });
+
+  it('places photos by the text below them when the screenshots have positions (decision 189)', () => {
+    const blobs = [new Blob(['a']), new Blob(['b']), new Blob(['c'])];
+    const photos = [
+      { blob: blobs[0]!, anchor: 'Alles parat?' }, // above a line that is no step
+      { blob: blobs[1]!, anchor: 'Alles 25 Minuten im Ofen' },
+      { blob: blobs[2]! }, // no text below it on the screenshot
+    ];
+    // one photo less than steps, one more than appended steps: by number nothing would fit
+    expect(linkWithScreenshots(link, shots, photos).options.stepImageBlobs).toEqual([{ step: 3, blob: blobs[1] }]);
+  });
 });
 
 describe('saveLinkWithScreenshots', () => {

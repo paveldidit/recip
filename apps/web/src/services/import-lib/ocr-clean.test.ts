@@ -8,6 +8,9 @@ describe('keepOcrLine', () => {
     expect(keepOcrLine('A gi SS 2 Er iT oy Bo o a', 32)).toBe(false);
     expect(keepOcrLine('ZZ SS Wall ik ges', 18)).toBe(false);
     expect(keepOcrLine('= 0 aaa', 34)).toBe(false);
+    // very unsure: only nearly real words count (decision 192)
+    expect(keepOcrLine('Ka = 7B Wole tusei fin? or', 19)).toBe(false);
+    expect(keepOcrLine('Mit Salz abschmecken.', 25)).toBe(true);
     expect(keepOcrLine('Ofen-Gemüse-Pfanne', 0)).toBe(true);
     expect(keepOcrLine('2 EL Salz Pfeffer', 51)).toBe(true);
     expect(keepOcrLine('Zwiebel schälen und fein würfeln.', 93)).toBe(true);

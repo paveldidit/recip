@@ -7,7 +7,7 @@ import { AI_ISSUE, ai, aiErrorCode, useAiCapability } from '../../services/ai';
 import { assembleRecipe, recognizeScreenshots, saveScreenshotRecipe } from '../../services/import';
 import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
 import type { OcrProgress } from '../../services/ocr';
-import { assignPhotosToSteps } from '../../services/import-lib/photo-regions';
+import { assignPhotos } from '../../services/import-lib/photo-regions';
 import { findScreenshotPhotos, type ScreenshotPhoto } from '../../services/screenshot-photos';
 import { Select } from '../../ui/Select';
 import { Button, ConfirmDialog, Page, PageHeader, Stepper, TextArea, TextField } from '../../ui';
@@ -152,7 +152,7 @@ export default function ScreenshotImportPage() {
 
   /** Takes over the photos found in the screenshots and matches them to `steps` when their number fits. */
   function takePhotos(photos: ScreenshotPhoto[], steps: string[]) {
-    const target = assignPhotosToSteps(photos.length, steps.length);
+    const target = assignPhotos(photos, steps);
     foundSteps.current = steps;
     setFoundAuto(target.some((x) => x !== undefined));
     setFound(
@@ -176,7 +176,9 @@ export default function ScreenshotImportPage() {
     abort.current = new AbortController();
     try {
       const blobs = images.map((i) => i.file);
-      const [result, photos] = await Promise.all([recognizeScreenshots(blobs, setProgress, abort.current.signal), findScreenshotPhotos(blobs)]);
+      const result = await recognizeScreenshots(blobs, setProgress, abort.current.signal);
+      // photos are placed by the text below them, so they are searched after the OCR (decision 189)
+      const photos = result.lines.length > 0 ? await findScreenshotPhotos(blobs, result.layout) : [];
       if (result.lines.length === 0) {
         setError(t.import.screenshot.nothingRecognized);
         setStep('pick');

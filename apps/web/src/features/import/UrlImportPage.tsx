@@ -17,7 +17,7 @@ import {
 } from '../../services/import';
 import type { ClassifiedLine, LineKind } from '../../services/import-lib/classify-lines';
 import type { OcrProgress } from '../../services/ocr';
-import { findScreenshotPhotos } from '../../services/screenshot-photos';
+import { findScreenshotPhotos, type ScreenshotPhoto } from '../../services/screenshot-photos';
 import { usePastedImages } from '../../services/clipboard';
 import { draftFiles, useImportDraft } from '../../services/import-draft';
 import { useHideBottomNav } from '../../app/chrome';
@@ -36,7 +36,7 @@ type State =
   | { phase: 'idle' }
   | { phase: 'loading' }
   | { phase: 'ocr' }
-  | { phase: 'assign'; recipe: ImportedRecipe; lines: ClassifiedLine[]; photos: Blob[] }
+  | { phase: 'assign'; recipe: ImportedRecipe; lines: ClassifiedLine[]; photos: ScreenshotPhoto[] }
   | { phase: 'done'; outcome: Exclude<UrlImportOutcome, { kind: 'saved' }> };
 
 /** Link import with screenshots: a line can only be a step or be ignored (ingredients come from the link). */
@@ -129,14 +129,16 @@ export default function UrlImportPage() {
       abort.current = new AbortController();
       try {
         const blobs = images.map((i) => i.file);
-        const [result, photos] = await Promise.all([recognizeScreenshots(blobs, setProgress, abort.current.signal), findScreenshotPhotos(blobs)]);
+        const result = await recognizeScreenshots(blobs, setProgress, abort.current.signal);
+        // photos are placed by the text below them, so they are searched after the OCR (decision 189)
+        const photos = result.lines.length > 0 ? await findScreenshotPhotos(blobs, result.layout) : [];
         if (!here.current) return;
         if (result.lines.length === 0) {
           setShotError(t.import.screenshot.nothingRecognized);
           setState({ phase: 'idle' });
           return;
         }
-        setState({ phase: 'assign', recipe: fetched.recipe, lines: forLink(result.lines), photos: photos.map((p) => p.blob) });
+        setState({ phase: 'assign', recipe: fetched.recipe, lines: forLink(result.lines), photos });
       } catch (e) {
         if (!here.current) return;
         if ((e as Error).name !== 'AbortError') setShotError(t.import.screenshot.ocrFailed);

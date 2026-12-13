@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assignPhotos,
   assignPhotosToSteps,
   collectPhotos,
   findPhotoRegions,
   hashDistance,
+  isPatternOrFlat,
+  stepHasLine,
   type Pixels,
+  type TextBox,
 } from './photo-regions';
 
 /** Programmatically drawn "screenshots" – no real images in the repository. */
@@ -37,12 +41,23 @@ class Canvas implements Pixels {
     }
   }
   /** Lines of "letters": short dark strokes with gaps, like text. */
-  text(y0: number, lines: number) {
+  text(y0: number, lines: number, colour: [number, number, number] = [40, 40, 40]) {
     for (let l = 0; l < lines; l++) {
       const y = y0 + l * 18;
       for (let x = 16; x < this.width - 40; x += 7)
-        if ((x * 7 + l) % 11 !== 0) this.rect(x, y, 4, 11, () => [40, 40, 40]);
+        if ((x * 7 + l) % 11 !== 0) this.rect(x, y, 4, 11, () => colour);
     }
+  }
+  /** A blurred band like the background behind text in KptnCook: slow, smooth colour changes. */
+  blurred(y0: number, h: number) {
+    this.rect(0, y0, this.width, h, (x, y) => {
+      const v = 34 + Math.round(10 * Math.sin((x + y0 + y) / 90) + 6 * Math.cos(y / 60));
+      return [v + 6, v + 2, v];
+    });
+  }
+  /** Flat area with a repeated pattern of light icons, as shown for a step without a photo. */
+  pattern(y0: number, h: number) {
+    this.rect(0, y0, this.width, h, (x, y) => (x % 60 > 20 && x % 60 < 44 && y % 50 > 14 && y % 50 < 36 ? [78, 78, 78] : [48, 48, 48]));
   }
   /** Colourful, textured "food photo" (gradient + deterministic noise). */
   photo(x0: number, y0: number, w: number, h: number, seed = 1) {
@@ -126,5 +141,98 @@ describe('assignPhotosToSteps', () => {
     expect(assignPhotosToSteps(4, 3)).toEqual([undefined, 0, 1, 2]);
     expect(assignPhotosToSteps(2, 5)).toEqual([undefined, undefined]);
     expect(assignPhotosToSteps(0, 2)).toEqual([]);
+  });
+});
+
+/** OCR line covering a drawn text line (positions as fractions, like the OCR service delivers them). */
+const line = (c: Canvas, text: string, y: number, confidence = 95): TextBox => ({ text, confidence, x: 16 / c.width, y: y / c.height, w: (c.width - 56) / c.width, h: 11 / c.height });
+
+/**
+ * A step-by-step app screen as KptnCook shows it: blurred photo behind the text, photo above the
+ * step number, text, a bar of round ingredient pictures with labels. All drawn, all text invented.
+ */
+function appScreen() {
+  const c = new Canvas(360, 1100);
+  c.blurred(0, 1100);
+  const light: [number, number, number] = [235, 235, 235];
+  c.text(30, 1, light);
+  c.photo(0, 100, 360, 200, 1);
+  c.rect(160, 282, 40, 36, () => [20, 20, 20]); // round step number over the bottom edge
+  c.text(330, 1, light);
+  c.photo(20, 370, 40, 40, 3); // round ingredient pictures (not full width)
+  c.photo(80, 370, 40, 40, 4);
+  c.text(420, 1, light);
+  c.pattern(480, 200); // a step without photo
+  c.text(710, 2, light);
+  c.photo(0, 800, 360, 200, 2);
+  c.text(1030, 1, light);
+  const lines = [
+    line(c, 'Den Ofen auf 200 Grad vorheizen.', 30),
+    line(c, 'Die Zwiebeln schälen und fein würfeln.', 330),
+    line(c, '1 Zwiebel', 420),
+    line(c, 'Für die Soße Joghurt Dill und', 710),
+    line(c, 'Salz verrühren.', 728),
+    line(c, 'Alles mischen und servieren.', 1030),
+    line(c, 'Xq zz Ah', 900, 30), // letter salad read from a photo
+  ];
+  return { c, lines };
+}
+
+describe('photos placed by the text below them (decisions 189–191)', () => {
+  it('finds each photo above its step text and leaves out blurred bands and the pattern', () => {
+    const { c, lines } = appScreen();
+    const found = findPhotoRegions(c, lines);
+    expect(found.map((f) => [Math.round(f.y * 1100), Math.round((f.y + f.h) * 1100), f.anchor])).toEqual([
+      [100, 300, 'Die Zwiebeln schälen und fein würfeln.'],
+      [800, 1000, 'Alles mischen und servieren.'],
+    ]);
+  });
+
+  it('gives each photo to the step that starts with its line, and none to the step without photo', () => {
+    const { c, lines } = appScreen();
+    const found = collectPhotos([findPhotoRegions(c, lines)]);
+    // OCR steps as the assignment screen builds them; the first step is cut off (no photo above it on this screen)
+    const steps = ['Den Ofen auf 200 Grad vorheizen.', 'Die Zwiebeln schalen und fein wurfeln.', 'Für die Soße Joghurt Dill und Salz verrühren.', 'Alles mischen und servieren.'];
+    expect(assignPhotos(found, steps)).toEqual([1, 3]);
+  });
+
+  it('counts a repeated pattern and a blurred band as no photo', () => {
+    const { c } = appScreen();
+    expect(isPatternOrFlat(c, 0, 480, 360, 680)).toBe(true);
+    expect(isPatternOrFlat(c, 0, 440, 360, 480)).toBe(true);
+    expect(isPatternOrFlat(c, 0, 100, 360, 300)).toBe(false);
+  });
+
+  it('ignores a photo without text below it', () => {
+    const c = new Canvas(360, 500);
+    c.blurred(0, 500);
+    c.text(20, 1, [235, 235, 235]);
+    c.photo(0, 260, 360, 240, 5); // cut off at the bottom: its step text is on the next screenshot
+    const found = findPhotoRegions(c, [line(c, 'Den Ofen auf 200 Grad vorheizen.', 20)]);
+    expect(found.every((f) => f.anchor === undefined)).toBe(true);
+  });
+});
+
+describe('assignPhotos', () => {
+  const steps = ['Den Ofen vorheizen und das Blech fetten.', 'Die Zwiebeln schälen und fein würfeln.', 'Alles mischen und servieren.'];
+
+  it('uses the anchor line, also with reading errors, and one photo per step', () => {
+    expect(assignPhotos([{ anchor: 'Alles mischen und servieren.' }, { anchor: 'Die Zwiebein schalen und fein' }], steps)).toEqual([2, 1]);
+    expect(assignPhotos([{ anchor: 'Alles mischen und servieren.' }, { anchor: 'Alles mischen und servieren.' }], steps)).toEqual([2, undefined]);
+  });
+
+  it('gives no photo when the line fits no step or when a photo has no anchor', () => {
+    expect(assignPhotos([{ anchor: 'Alles parat?' }, {}, { anchor: 'Den Ofen vorheizen und das' }], steps)).toEqual([undefined, undefined, 0]);
+  });
+
+  it('falls back to the order when no photo has an anchor', () => {
+    expect(assignPhotos([{}, {}, {}], steps)).toEqual([0, 1, 2]);
+    expect(assignPhotos([{}, {}], steps)).toEqual([undefined, undefined]);
+  });
+
+  it('matches lines only when they are long enough', () => {
+    expect(stepHasLine('Salz dazu.', 'Salz')).toBe(false);
+    expect(stepHasLine('Die Zwiebeln schälen und fein würfeln.', 'Die Zwiebeln schalen')).toBe(true);
+    expect(stepHasLine('Die Möhren putzen.', 'Die Zwiebeln schalen')).toBe(false);
   });
 });
