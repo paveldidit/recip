@@ -79,19 +79,28 @@ export interface StepMergeResult {
   repeatOf: (number | undefined)[];
 }
 
+export interface StepMergeOptions {
+  /**
+   * Indices of screenshot steps that are appended even when they repeat a known step: the user
+   * assigned a line marked "Im Link" to "Zubereitung" again (decision 218). Empty steps stay skipped.
+   */
+  forceAppend?: Iterable<number>;
+}
+
 /** Appends the screenshot steps to the link steps, skipping steps that are already there. Pure. */
-export function mergeLinkAndScreenshotSteps(linkSteps: readonly string[], shotSteps: readonly string[]): StepMergeResult {
+export function mergeLinkAndScreenshotSteps(linkSteps: readonly string[], shotSteps: readonly string[], options: StepMergeOptions = {}): StepMergeResult {
+  const forced = new Set(options.forceAppend ?? []);
   const steps = [...linkSteps];
   const shotIndex: (number | undefined)[] = [];
   const repeatOf: (number | undefined)[] = [];
-  for (const raw of shotSteps) {
+  for (const [k, raw] of shotSteps.entries()) {
     const text = stripStepNumber(raw);
     if (!normalizeStepText(text)) {
       shotIndex.push(undefined);
       repeatOf.push(undefined);
       continue;
     }
-    const hit = steps.findIndex((known) => isRepeatedStep(text, known));
+    const hit = forced.has(k) ? -1 : steps.findIndex((known) => isRepeatedStep(text, known));
     if (hit >= 0) {
       shotIndex.push(undefined);
       repeatOf.push(hit);

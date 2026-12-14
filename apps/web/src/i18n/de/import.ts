@@ -84,6 +84,9 @@ export const importTexts = {
         'Oben stehen die Schritte aus dem Link, sie bleiben, wie sie sind. Darunter die Zeilen aus den Screenshots. Zutaten kommen aus dem Link, Zutatenzeilen stehen deshalb auf „Ignorieren“. Tipp auf eine Zeile, um sie zu ändern.',
       lockedLabel: 'Schritte aus dem Link',
       fromLink: 'Link',
+      /** A screenshot line whose step is already in the recipe (decision 218). */
+      inLink: 'Im Link',
+      inLinkHint: 'Zeilen mit „Im Link“ stehen schon im Rezept und werden nicht noch einmal angehängt.',
       newTitle: 'Neue Schritte',
       newHint: 'Diese Schritte werden an die Schritte aus dem Link angehängt, in dieser Reihenfolge.',
       repeats: {
