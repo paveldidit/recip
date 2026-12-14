@@ -135,6 +135,42 @@ describe('collectPhotos', () => {
   });
 });
 
+describe('collectPhotos with lines below the photos (decision 216)', () => {
+  /** A KptnCook-like screen: one full-width photo, a step number over its bottom edge, a step line below. */
+  function stepScreen(height: number, photoY: number, seed: number, text: string) {
+    const c = new Canvas(360, height);
+    c.blurred(0, height);
+    c.photo(0, photoY, 360, 200, seed);
+    c.rect(160, photoY + 182, 40, 36, () => [20, 20, 20]);
+    c.text(photoY + 230, 1, [235, 235, 235]);
+    return findPhotoRegions(c, [line(c, text, photoY + 230)]);
+  }
+
+  it('keeps two alike photos when different lines are below them', () => {
+    // two steps with a cream in the same bowl: nearly the same picture, on a long and a short screenshot
+    const pages = [stepScreen(1100, 800, 6, 'Quark und Honig in einer Schüssel glatt rühren.'), stepScreen(600, 10, 6, 'Zitronensaft dazugeben und alles verquirlen.')];
+    expect(pages.map((p) => p.length)).toEqual([1, 1]);
+    expect(hashDistance(pages[0]![0]!.hash, pages[1]![0]!.hash)).toBeLessThanOrEqual(8);
+    expect(collectPhotos(pages).map((p) => [p.page, p.anchor])).toEqual([
+      [0, 'Quark und Honig in einer Schüssel glatt rühren.'],
+      [1, 'Zitronensaft dazugeben und alles verquirlen.'],
+    ]);
+  });
+
+  it('counts the same photo with the same line below it once, keeping the first view when both are complete', () => {
+    // the short screenshot has a larger share of its height for the photo, but the photo is not larger
+    const pages = [stepScreen(1100, 800, 6, 'Quark und Honig in einer Schüssel glatt rühren.'), stepScreen(600, 10, 6, 'Quark und Honig in einer Schussel glatt ruhren.')];
+    const all = collectPhotos(pages);
+    expect(all.map((p) => p.page)).toEqual([0]);
+  });
+
+  it('only compares with the screenshot directly before', () => {
+    const shot = (seed: number) => stepScreen(600, 10, seed, 'Den Teig in die Form geben und backen.');
+    const pages = [shot(6), shot(7), shot(6)];
+    expect(collectPhotos(pages).map((p) => p.page)).toEqual([0, 1, 2]);
+  });
+});
+
 describe('assignPhotosToSteps', () => {
   it('pairs by order only when the numbers fit', () => {
     expect(assignPhotosToSteps(3, 3)).toEqual([0, 1, 2]);
