@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { resolveStepImages, type ImportedRecipe } from '@recip/shared';
 import { initDevice } from '../data/device';
 import { resetDb } from '../data/db';
+import { assembleRecipe, classifyLines } from './import-lib/classify-lines';
 import { linkWithScreenshots, OCR_ISSUE, PARTIAL_STEPS_ISSUE, saveLinkWithScreenshots } from './import';
 import { setImageService, type ImageService } from './images';
 
@@ -79,6 +80,33 @@ describe('linkWithScreenshots', () => {
     ];
     // one photo less than steps, one more than appended steps: by number nothing would fit
     expect(linkWithScreenshots(link, shots, photos).options.stepImageBlobs).toEqual([{ step: 3, blob: blobs[1] }]);
+  });
+
+  it('gives the photo to the whole step when the step has several sentences (decision 214)', () => {
+    const blobs = [new Blob(['a']), new Blob(['b'])];
+    // screenshot lines with positions: two text blocks, each below a photo, the first with two sentences
+    const lines = classifyLines([
+      { text: 'Zubereitung', blockStart: true },
+      { text: 'Die Zwiebel in Ringe schneiden und', blockStart: true },
+      { text: 'in einer Pfanne anbraten. Dann den', blockStart: false },
+      { text: 'Knoblauch zugeben. Alles kurz ziehen lassen.', blockStart: false },
+      { text: 'Alles 25 Minuten im Ofen backen.', blockStart: true },
+    ]).lines;
+    const steps = assembleRecipe(lines).steps;
+    expect(steps).toEqual([
+      'Die Zwiebel in Ringe schneiden und in einer Pfanne anbraten. Dann den Knoblauch zugeben. Alles kurz ziehen lassen.',
+      'Alles 25 Minuten im Ofen backen.',
+    ]);
+    const photos = [
+      { blob: blobs[0]!, anchor: 'Die Zwiebel in Ringe schneiden und' },
+      { blob: blobs[1]!, anchor: 'Alles 25 Minuten im Ofen backen.' },
+    ];
+    const plan = linkWithScreenshots(link, steps, photos);
+    expect(plan.imported.steps).toEqual([...link.steps, ...steps]);
+    expect(plan.options.stepImageBlobs).toEqual([
+      { step: 2, blob: blobs[0] },
+      { step: 3, blob: blobs[1] },
+    ]);
   });
 });
 

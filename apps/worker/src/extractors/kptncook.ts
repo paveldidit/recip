@@ -1,4 +1,4 @@
-import type { ImportedRecipe, RecipeExtractor } from '@recip/shared';
+import { isStepTransition, type ImportedRecipe, type RecipeExtractor } from '@recip/shared';
 import { recipeFromEmbeddedData } from '../lib/embedded-recipe';
 import { ImportError } from '../lib/errors';
 import { extractFromJsonLd } from './jsonld';
@@ -27,6 +27,29 @@ export function canonicalKptnCookUrl(url: URL): string {
 const canonical = (r: ImportedRecipe, url: URL): ImportedRecipe => ({ ...r, sourceUrl: canonicalKptnCookUrl(url) });
 
 /**
+ * KptnCook pages start the steps with "Alles parat?" (often with a photo of all ingredients). A step whose
+ * whole text is such a transition is dropped together with its photo; the photos of the other steps move
+ * up with their step (decision 213). "Alles parat? Dann den Ofen vorheizen." stays.
+ */
+export function withoutTransitionSteps(r: ImportedRecipe): ImportedRecipe {
+  const newIndex = new Map<number, number>();
+  const steps: string[] = [];
+  r.steps.forEach((text, i) => {
+    if (isStepTransition(text)) return;
+    newIndex.set(i, steps.length);
+    steps.push(text);
+  });
+  if (steps.length === r.steps.length) return r;
+  const { stepImages: oldImages, ...rest } = r;
+  const stepImages = (oldImages ?? []).flatMap((img) => {
+    const step = newIndex.get(img.step);
+    return step === undefined ? [] : [{ ...img, step }];
+  });
+  return { ...rest, steps, ...(stepImages.length ? { stepImages } : {}) };
+}
+const cleaned = (r: ImportedRecipe | null | undefined) => (r ? withoutTransitionSteps(r) : r);
+
+/**
  * KptnCook: only the page a share link publicly delivers is read, once, when a person imports it
  * (no login, no app API, no crawling). Order of attempts:
  * 1. schema.org data (JSON-LD, Microdata),
@@ -41,9 +64,9 @@ export const kptncookExtractor: RecipeExtractor = {
   order: 10,
   matches: (url) => /(^|\.)kptncook\.com$/i.test(url.hostname),
   async extract(html, url) {
-    const schema = extractFromJsonLd(html, url, 'kptncook') ?? (await microdataExtractor.extract(html, url));
+    const schema = cleaned(extractFromJsonLd(html, url, 'kptncook') ?? (await microdataExtractor.extract(html, url)));
     if (complete(schema)) return canonical(partial({ ...schema, extractor: 'kptncook' }), url);
-    const embedded = recipeFromEmbeddedData(html, url, 'kptncook');
+    const embedded = cleaned(recipeFromEmbeddedData(html, url, 'kptncook'));
     if (complete(embedded)) return canonical(partial(embedded), url);
     throw new ImportError('unsupported-source', 'KptnCook share pages do not contain the full recipe. Use the screenshot import.', 'screenshot');
   },
