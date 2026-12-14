@@ -353,3 +353,22 @@ describe('wrapped step line that starts with a number (decision 221)', () => {
     expect(kindsOf(positioned)).toEqual(['ignore', 'step', 'ingredient']);
   });
 });
+
+describe('assembleRecipe stepLines (decision 218)', () => {
+  it('lists the lines each step was built from', () => {
+    const lines = classifyLines(['Zubereitung', '1. Den Ofen vorheizen.', '2. Die Kartoffeln schälen und', 'in Würfel schneiden.', 'Guten Appetit!', '3. Alles backen.']).lines;
+    const r = assembleRecipe(lines);
+    expect(r.steps).toEqual(['Den Ofen vorheizen.', 'Die Kartoffeln schälen und in Würfel schneiden.', 'Alles backen.']);
+    expect(r.stepLines).toEqual([[1], [2, 3], [5]]);
+  });
+
+  it('follows the text blocks with line positions', () => {
+    const r = assembleRecipe([
+      { text: 'Die Zwiebel schneiden.', kind: 'step', blockStart: true },
+      { text: 'Dann anbraten.', kind: 'step', blockStart: false },
+      { text: '1 Zwiebel', kind: 'ignore', blockStart: true },
+      { text: 'Servieren.', kind: 'step', blockStart: false },
+    ]);
+    expect(r.stepLines).toEqual([[0, 1], [3]]);
+  });
+});

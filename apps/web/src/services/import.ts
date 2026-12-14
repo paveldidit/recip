@@ -253,8 +253,9 @@ export function linkWithScreenshots(
   imported: ImportedRecipe,
   shotSteps: readonly string[],
   photos: readonly ScreenshotPhotoInput[] = [],
+  forceAppend: readonly number[] = [],
 ): { imported: ImportedRecipe; options: SaveImportedOptions; appended: number } {
-  const merge = mergeLinkAndScreenshotSteps(imported.steps, shotSteps);
+  const merge = mergeLinkAndScreenshotSteps(imported.steps, shotSteps, { forceAppend });
   if (merge.appended === 0) return { imported, options: {}, appended: 0 };
   const found = photos.map((p) => (p instanceof Blob ? { blob: p } : p));
   const target = assignPhotos(found, shotSteps);
@@ -273,14 +274,19 @@ export function linkWithScreenshots(
   };
 }
 
-/** Saves a link recipe completed with the steps read from screenshots (into the inbox); `replaceId` as in {@link saveImportedRecipe}. */
+/**
+ * Saves a link recipe completed with the steps read from screenshots (into the inbox); `replaceId` as in
+ * {@link saveImportedRecipe}, `forceAppend` (screenshot steps appended although they repeat a step) as in
+ * `mergeLinkAndScreenshotSteps` (decision 218).
+ */
 export async function saveLinkWithScreenshots(
   imported: ImportedRecipe,
   shotSteps: readonly string[],
   photos: readonly ScreenshotPhotoInput[] = [],
   replaceId?: string,
+  forceAppend: readonly number[] = [],
 ): Promise<Recipe> {
-  const plan = linkWithScreenshots(imported, shotSteps, photos);
+  const plan = linkWithScreenshots(imported, shotSteps, photos, forceAppend);
   return saveImportedRecipe(plan.imported, { ...plan.options, ...(replaceId ? { replaceId } : {}) });
 }
 

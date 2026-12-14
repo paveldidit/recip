@@ -96,6 +96,19 @@ describe('mergeLinkAndScreenshotSteps', () => {
     expect(r.shotIndex).toEqual([2]);
   });
 
+  it('appends a forced step although it repeats a link step (decision 218)', () => {
+    const shots = ['3. Die Würfel mit Öl und Salz mischen und auf einem Blech 20 Minuten backen.', '4. Die Würfel mit dem Dip servieren.'];
+    const r = mergeLinkAndScreenshotSteps(link, shots, { forceAppend: [0] });
+    expect(r.steps).toEqual([...link, 'Die Würfel mit Öl und Salz mischen und auf einem Blech 20 Minuten backen.', 'Die Würfel mit dem Dip servieren.']);
+    expect(r.appended).toBe(2);
+    expect(r.shotIndex).toEqual([3, 4]);
+    expect(r.repeatOf).toEqual([undefined, undefined]);
+    // a later repeat of the forced step is still skipped, empty steps stay skipped
+    const again = mergeLinkAndScreenshotSteps(link, [shots[0]!, shots[0]!, ''], { forceAppend: [0, 2] });
+    expect(again.appended).toBe(1);
+    expect(again.repeatOf).toEqual([undefined, 2, undefined]);
+  });
+
   it('works without link steps', () => {
     const r = mergeLinkAndScreenshotSteps([], ['Alles zusammen kochen.']);
     expect(r.steps).toEqual(['Alles zusammen kochen.']);

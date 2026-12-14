@@ -372,6 +372,8 @@ export interface AssembledRecipe {
   /** Ingredient lines (as in `ingredients`) whose amount was guessed by the OCR repair. */
   uncertainIngredients: string[];
   steps: string[];
+  /** Per step: the indices (into the given lines) of the lines it was built from, in order (decision 218). */
+  stepLines: number[][];
 }
 
 /**
@@ -390,10 +392,11 @@ export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
   const ingredients = ingredientRows.map((l) => l.text);
   const uncertainIngredients = ingredientRows.filter((l) => l.uncertain).map((l) => l.text);
   const steps: string[] = [];
+  const stepLines: number[][] = [];
   let open = false;
   /** A line that is no step came after the last step line. */
   let interrupted = false;
-  for (const l of lines) {
+  for (const [index, l] of lines.entries()) {
     if (l.kind !== 'step') {
       interrupted = true;
       continue;
@@ -404,14 +407,16 @@ export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
     interrupted = false;
     if (steps.length === 0 || numbered || newStep) {
       steps.push(text);
+      stepLines.push([index]);
     } else {
       const last = steps.length - 1;
       const joined = steps[last]!.endsWith('-') && !/\s-$/.test(steps[last]!) ? steps[last]!.slice(0, -1) + text : `${steps[last]!} ${text}`;
       steps[last] = joined;
+      stepLines[last]!.push(index);
     }
     open = !endsSentence(text);
   }
-  return { title, titleUncertain, ingredients, uncertainIngredients, steps };
+  return { title, titleUncertain, ingredients, uncertainIngredients, steps, stepLines };
 }
 
 /**
