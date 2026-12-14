@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { createRecipe, skipOnboarding } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -129,3 +129,60 @@ test('disabled buttons in the selection bar are opaque, the bar has a solid back
     expect(style.color, name).not.toBe(style.bg);
   }
 });
+
+for (const fontSize of ['100%', '200%']) {
+  test(`the selection ring lies only around the photo or thumbnail, never around the text, and nothing moves, font ${fontSize} (F27, decision 217)`, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await createRecipe(page, { title: 'Rahmen Eintopf mit langem Titel', ingredients: '1 Kartoffel', steps: 'Kochen.' });
+    await page.addInitScript((size) => {
+      document.addEventListener('DOMContentLoaded', () => {
+        document.documentElement.style.fontSize = size;
+      });
+    }, fontSize);
+    await page.goto('./#/');
+    const header = page.locator('main header').first();
+    await page.getByRole('button', { name: 'Auswählen', exact: true }).click();
+    const row = page.getByRole('checkbox', { name: 'Rahmen Eintopf mit langem Titel auswählen' });
+    const card = row.locator('xpath=..');
+    const ring = row.locator('[data-select-ring]');
+    const shadow = (el: Locator) => el.evaluate((e) => getComputedStyle(e).boxShadow);
+    const size = async () => {
+      const b = (await card.boundingBox())!;
+      return { w: Math.round(b.width), h: Math.round(b.height) };
+    };
+
+    for (const view of ['Liste', 'Kompakt', 'Nur Text', 'Raster']) {
+      await expect(header.getByRole('button', { name: new RegExp(`^Ansicht: ${view},`) })).toBeVisible();
+      await expect(row).toHaveAttribute('aria-checked', 'false');
+      const before = await size();
+      const titleBefore = (await row.locator('h3').boundingBox())!;
+      await row.click();
+      await expect(row).toHaveAttribute('aria-checked', 'true');
+      expect(await size(), `${view}: card size unchanged`).toEqual(before);
+      const title = (await row.locator('h3').boundingBox())!;
+      expect(Math.round(title.x), view).toBe(Math.round(titleBefore.x));
+      expect(Math.round(title.y), view).toBe(Math.round(titleBefore.y));
+      expect(await shadow(card), `${view}: no ring around the whole card`).toBe('none');
+
+      if (view === 'Nur Text') {
+        await expect(ring).toHaveCount(0);
+        expect(await card.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toMatch(/rgba\(.*, 0\)$|transparent/);
+      } else {
+        expect(await shadow(ring), `${view}: ring on the photo`).not.toBe('none');
+        // the ring box is the photo box (same size as the image inside it) ...
+        const r = (await ring.boundingBox())!;
+        const img = (await ring.locator('> div').first().boundingBox())!;
+        expect(Math.abs(r.width - img.width) + Math.abs(r.height - img.height), view).toBeLessThanOrEqual(1);
+        // ... and the text lies outside it plus the 4 px ring and offset
+        const clear = grid(view) ? title.y - (r.y + r.height) : title.x - (r.x + r.width);
+        expect(clear, `${view}: text has room next to the ring`).toBeGreaterThanOrEqual(4);
+      }
+      await row.click();
+      await expect(row).toHaveAttribute('aria-checked', 'false');
+      if (view !== 'Nur Text') expect(await shadow(ring)).toBe('none');
+      await header.getByRole('button', { name: /^Ansicht: / }).click();
+    }
+  });
+}
+
+const grid = (view: string) => view === 'Raster';
