@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 213 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 216 (199 frei; 215 für Paket 13 reserviert). |
 
 ## Was live ist
 
@@ -54,6 +54,13 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   mit großer Schrift; die Zeilen der Startseite überlappen mit großer Schrift nicht mehr. Wasser und Salz in Wendungen wie „in
   Salzwasser kochen“ stehen unter „Dafür brauchst du“ ohne Menge, Wasser zum Waschen und Abschrecken fehlt dort ganz; bei Reis, Couscous, Quinoa, Bulgur und Polenta behält das Wasser seine Menge. Mengen für
   die Leiste (F17) sind zurückgestellt.
+- **KptnCook-Schritte (Paket 12, F21 und F22 vom 14.12.2026)** auf `claude/kptn-steps-1797247759` (Nr. 213–214): Der
+  KptnCook-Import lässt den Schritt „Alles parat?“ samt Foto weg, die Fotos der übrigen Schritte rücken mit. Die Liste solcher
+  Überleitungen („Alles parat?“, „Los geht's!“) steht in `packages/shared/config/step-transitions.ts` und gilt auch für die
+  Texterkennung. Aus Screenshots gebildete Schritte werden nicht mehr an jedem Satzende geteilt: Mit Zeilenpositionen beginnt ein
+  neuer Schritt nur bei einer Nummer, einem größeren Abstand, einem Foto, einem neuen Screenshot ohne Überlappung oder nach einer
+  Zeile, die kein Schritt ist. Ohne Positionen (KI) bleibt die Satzende-Regel. Mit echten Screenshots noch nicht geprüft. Der
+  Worker wird nach dem Merge automatisch veröffentlicht.
 
 ## Was offen ist
 
@@ -261,13 +268,24 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 52. Ein Reis- oder Couscous-Rezept im Kochmodus: Beim Schritt mit Reis und Wasser steht das Wasser mit Menge, Salz aus
   „Salzwasser“ ohne Menge. (Nr. 212)
 
+**Paket 12, F21 und F22 vom 14.12.2026 (erst nach dem Merge)**
+
+- [ ] 53. Ein KptnCook-Rezept, das schon importiert ist, mit Link und Screenshots der fehlenden Schritte neu importieren und
+  „Überschreiben“ wählen. Im Editor prüfen: Beginnt das Rezept mit dem ersten echten Schritt, ohne „Alles parat?“ und ohne das
+  Foto aller Zutaten? Ist die Zahl der Schritte dieselbe wie in KptnCook? (Nr. 213, 214)
+- [ ] 54. Im selben Rezept: Stehen Schritte mit mehreren Sätzen ganz in einem Schritt, nicht auf zwei verteilt? Hat jeder Schritt
+  das Foto, das in KptnCook über ihm steht? Geteilte oder verschmolzene Schritte bitte mit dem Text und der Schrittnummer notieren.
+  (Nr. 214, 189)
+- [ ] 55. Ein anderes Rezept nur über den Screenshot-Import: Unter „Zeilen zuordnen“ und danach im Editor prüfen, ob die Schritte
+  wie in der Vorlage getrennt sind und mehrsätzige Schritte zusammenbleiben. (Nr. 214)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, danach ab 213.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 215, danach ab 216.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
