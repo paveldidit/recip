@@ -144,11 +144,18 @@ export function repairOcrAmount(line: string): RepairedLine {
 }
 
 /**
- * Character mix-ups inside the text: "ß" read as "B" ("SüBkartoffel", "heiB") and the degree sign
- * read as "*", "'", "o" or "0" ("200 *C", "2000C" → "200 °C").
+ * A clock icon behind a highlighted time (KptnCook: "1 min" in orange with a stopwatch, decision 222)
+ * is read as "©", "®" or "@": "ca. 4 min © kochen" → "ca. 4 min kochen".
+ */
+const TIMER_ICON = /(\d\s*(?:min\.?|minuten?|mins?|std\.?|stunden?|sek\.?|sekunden?|h))\s*[©®@⏱⌚](?=\s|[.,;:]|$)/giu;
+
+/**
+ * Character mix-ups inside the text: "ß" read as "B" ("SüBkartoffel", "heiB"), the degree sign
+ * read as "*", "'", "o" or "0" ("200 *C", "2000C" → "200 °C") and a clock icon after a time.
  */
 export function repairOcrCharacters(line: string): string {
   return line
+    .replace(TIMER_ICON, '$1')
     .replace(/(?<=\p{Ll})B(?=\p{Ll}|[^\p{L}]|$)/gu, 'ß')
     .replace(/\b(\d{3})[0oO]\s?C(?!\p{L})/gu, '$1 °C')
     .replace(/\b(\d{2,3})\s?[*'’º°]\s?C(?!\p{L})/gu, '$1 °C')
