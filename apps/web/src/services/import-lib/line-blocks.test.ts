@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { assembleRecipe, classifyLines, type ClassifiedLine } from './classify-lines';
 import { lineBlockStarts, type PositionedLine } from './line-blocks';
 import { mergeOcrPageLines } from './ocr-merge';
+import { mergeLinkAndScreenshotSteps } from '@recip/shared';
 
 // Invented step text that wraps over four lines: two sentences of one step.
 const TEXT = ['Den Teig rühren, dann', 'die Butter zugeben.', 'Kurz ruhen lassen, bis er', 'glatt ist.'];
@@ -118,5 +119,54 @@ describe('lineBlockStarts', () => {
   it('knows nothing without positions', () => {
     const pages = [TEXT.map((text) => ({ text }))];
     expect(lineBlockStarts(mergeOcrPageLines([TEXT]), pages)).toEqual([undefined, undefined, undefined, undefined]);
+  });
+});
+
+describe('link + screenshots in the KptnCook layout (decision 219)', () => {
+  // Two long screenshots without overlap, all text invented: a photo above every step, below the
+  // step text the labels of the ingredient pictures. The link delivered the first two steps.
+  const pages = [
+    page([
+      ['Alles parat?', 0.02],
+      ['Die Äpfel schälen und in kleine', 0.3],
+      ['Würfel schneiden.', 0.325],
+      ['2 Äpfel', 0.4],
+      ['Den Backofen auf 180 Grad vorheizen.', 0.62],
+      ['Mehl, Zucker und Butter zu Streuseln', 0.9],
+      ['verkneten. Die Hälfte in eine Form', 0.925],
+      ['drücken.', 0.95],
+    ]),
+    page([
+      ['150 g Mehl', 0.05],
+      ['Die Äpfel darauf verteilen und mit Zimt', 0.3],
+      ['bestreuen.', 0.325],
+      ['Die übrigen Streusel darüber geben und', 0.62],
+      ['im Ofen backen, bis sie braun sind.', 0.645],
+    ]),
+  ];
+  const photos = [
+    { page: 0, region: { x: 0, y: 0.05, w: 1, h: 0.22 } },
+    { page: 0, region: { x: 0, y: 0.43, w: 1, h: 0.17 } },
+    { page: 0, region: { x: 0, y: 0.66, w: 1, h: 0.22 } },
+    { page: 1, region: { x: 0, y: 0.08, w: 1, h: 0.2 } },
+    { page: 1, region: { x: 0, y: 0.36, w: 1, h: 0.24 } },
+  ];
+  const linkSteps = ['Die Äpfel schälen und in kleine Würfel schneiden.', 'Den Backofen auf 180 Grad vorheizen.'];
+
+  it('gives one step per step block and appends only the steps the link does not have', () => {
+    const merged = mergeOcrPageLines(pages.map((p) => p.map((l) => l.text)));
+    const starts = lineBlockStarts(merged, pages, photos);
+    const classified = classifyLines(merged.map((l, k) => ({ text: l.text, blockStart: starts[k]! }))).lines;
+    // as the link import does: everything but steps is ignored
+    const lines = classified.map((l): ClassifiedLine => (l.kind === 'step' ? l : { text: l.text, kind: 'ignore' }));
+    const shotSteps = assembleRecipe(lines).steps;
+    expect(shotSteps.slice(-3)).toEqual([
+      'Mehl, Zucker und Butter zu Streuseln verkneten. Die Hälfte in eine Form drücken.',
+      'Die Äpfel darauf verteilen und mit Zimt bestreuen.',
+      'Die übrigen Streusel darüber geben und im Ofen backen, bis sie braun sind.',
+    ]);
+    const merge = mergeLinkAndScreenshotSteps(linkSteps, shotSteps);
+    expect(merge.steps).toHaveLength(5);
+    expect(merge.appended).toBe(3);
   });
 });
