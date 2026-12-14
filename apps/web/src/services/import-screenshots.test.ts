@@ -5,7 +5,7 @@ vi.mock('./screenshot-photos', () => ({
   findScreenshotPhotos: (...args: unknown[]) => findScreenshotPhotos(...args),
 }));
 
-import { ingredientLines, recognizeScreenshots, recognizeScreenshotsWithPhotos } from './import';
+import { assembleRecipe, ingredientLines, recognizeScreenshots, recognizeScreenshotsWithPhotos } from './import';
 import { setOcrEngine, type OcrProgress } from './ocr';
 
 // Invented recipe text, as the OCR would read it from two screenshots.
@@ -72,6 +72,39 @@ describe('recognizeScreenshotsWithPhotos', () => {
     });
     expect(await recognizeScreenshotsWithPhotos([new Blob(['a'])])).toEqual({ kind: 'failed' });
     expect(findScreenshotPhotos).not.toHaveBeenCalled();
+  });
+});
+
+describe('text blocks from line positions (decision 214)', () => {
+  // invented step text: one step over two lines, then a second step; 0.01 space between the lines
+  const box = (y: number) => ({ x: 0.05, y, w: 0.9, h: 0.02 });
+  const stepPage = [
+    { text: 'Zubereitung', box: box(0.05) },
+    { text: 'Den Teig rühren. Dann', box: box(0.1) },
+    { text: 'die Butter zugeben.', box: box(0.13) },
+    { text: 'Kurz ruhen lassen.', box: box(0.16) },
+  ];
+
+  it('keeps sentences of one block in one step and splits at a photo between two lines', async () => {
+    setOcrEngine(async () => [stepPage]);
+    const blobs = [new Blob(['a'])];
+    expect(assembleRecipe((await recognizeScreenshots(blobs)).lines).steps).toEqual([
+      'Den Teig rühren. Dann die Butter zugeben. Kurz ruhen lassen.',
+    ]);
+    const photo = { page: 0, region: { x: 0, y: 0.15, w: 1, h: 0.01 }, blob: new Blob(['p']) };
+    findScreenshotPhotos.mockResolvedValue([photo]);
+    const r = await recognizeScreenshotsWithPhotos(blobs);
+    if (r.kind !== 'recognized') throw new Error(r.kind);
+    expect(assembleRecipe(r.lines).steps).toEqual(['Den Teig rühren. Dann die Butter zugeben.', 'Kurz ruhen lassen.']);
+  });
+
+  it('uses the sentence ends when the OCR gives no positions', async () => {
+    setOcrEngine(async () => [stepPage.map((l) => l.text)]);
+    // a line that ends a sentence ends the step
+    expect(assembleRecipe((await recognizeScreenshots([new Blob(['a'])])).lines).steps).toEqual([
+      'Den Teig rühren. Dann die Butter zugeben.',
+      'Kurz ruhen lassen.',
+    ]);
   });
 });
 

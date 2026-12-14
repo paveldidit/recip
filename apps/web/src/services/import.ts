@@ -27,7 +27,8 @@ import { deleteRecipe, saveRecipe } from './recipes';
 import { useLive } from './live';
 import { isKptnCookUrl } from './import-lib/links';
 import { assembleRecipe, classifyLines, ingredientLines, type ClassifiedLine } from './import-lib/classify-lines';
-import { mergeOcrPages } from './import-lib/ocr-merge';
+import { lineBlockStarts, type PagePhoto } from './import-lib/line-blocks';
+import { mergeOcrPageLines, type MergedLine } from './import-lib/ocr-merge';
 import { assignPhotos, type TextBox } from './import-lib/photo-regions';
 import { recognizeImageLines, type OcrLine, type OcrProgress } from './ocr';
 import { findScreenshotPhotos, type ScreenshotPhoto } from './screenshot-photos';
@@ -400,22 +401,39 @@ export function ocrLayout(pages: OcrLine[][]): TextBox[][] | undefined {
   return pages.map((p) => p.flatMap((l) => (l.box ? [{ text: l.text, ...l.box, ...(l.confidence !== undefined ? { confidence: l.confidence } : {}) }] : [])));
 }
 
+interface OcrReading {
+  pages: OcrLine[][];
+  merged: MergedLine[];
+}
+
+async function readScreenshots(blobs: Blob[], onProgress?: (p: OcrProgress) => void, signal?: AbortSignal): Promise<OcrReading> {
+  const pages = await recognizeImageLines(blobs, onProgress, signal);
+  return { pages, merged: mergeOcrPageLines(pages.map((p) => p.map((l) => l.text))) };
+}
+
+/**
+ * Merged lines → pre-classified for the assignment screen. With line positions each line knows
+ * whether it starts a text block (decision 214); `photos` found between two lines start one as well.
+ */
+function classifyReading({ pages, merged }: OcrReading, photos?: readonly PagePhoto[]): ScreenshotRecognition {
+  const starts = lineBlockStarts(merged, pages, photos);
+  const c = classifyLines(merged.map((l, k) => (starts[k] === undefined ? l.text : { text: l.text, blockStart: starts[k] })));
+  const layout = ocrLayout(pages);
+  return {
+    lines: c.lines,
+    ...(c.servings ? { servings: c.servings } : {}),
+    ...(merged[0] !== undefined ? { firstLine: merged[0].text } : {}),
+    ...(layout ? { layout } : {}),
+  };
+}
+
 /** OCR of several screenshots (in order) → merged lines → pre-classified for the assignment screen. */
 export async function recognizeScreenshots(
   blobs: Blob[],
   onProgress?: (p: OcrProgress) => void,
   signal?: AbortSignal,
 ): Promise<ScreenshotRecognition> {
-  const pages = await recognizeImageLines(blobs, onProgress, signal);
-  const merged = mergeOcrPages(pages.map((p) => p.map((l) => l.text)));
-  const c = classifyLines(merged);
-  const layout = ocrLayout(pages);
-  return {
-    lines: c.lines,
-    ...(c.servings ? { servings: c.servings } : {}),
-    ...(merged[0] !== undefined ? { firstLine: merged[0] } : {}),
-    ...(layout ? { layout } : {}),
-  };
+  return classifyReading(await readScreenshots(blobs, onProgress, signal));
 }
 
 /** Result of {@link recognizeScreenshotsWithPhotos}. */
@@ -438,9 +456,12 @@ export async function recognizeScreenshotsWithPhotos(
   signal?: AbortSignal,
 ): Promise<ScreenshotReading> {
   try {
-    const result = await recognizeScreenshots(blobs, onProgress, signal);
-    if (result.lines.length === 0) return { kind: 'empty' };
-    const photos = await findScreenshotPhotos(blobs, result.layout);
+    const reading = await readScreenshots(blobs, onProgress, signal);
+    const first = classifyReading(reading);
+    if (first.lines.length === 0) return { kind: 'empty' };
+    const photos = await findScreenshotPhotos(blobs, first.layout);
+    // a photo between two lines starts a new block (decision 214)
+    const result = photos.length && first.layout ? classifyReading(reading, photos) : first;
     return { kind: 'recognized', lines: result.lines, ...(result.servings ? { servings: result.servings } : {}), photos };
   } catch (e) {
     return { kind: (e as Error | undefined)?.name === 'AbortError' ? 'aborted' : 'failed' };

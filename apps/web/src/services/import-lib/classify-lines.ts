@@ -11,7 +11,17 @@ export interface ClassifiedLine {
   uncertain?: boolean;
   /** The text looks misread (special characters, single letters, digits in words) – shown for title lines. */
   textUncertain?: boolean;
+  /**
+   * Only when the OCR delivered line positions (decision 214): true when the line starts a new text
+   * block on the screenshot (clearly more space above it, a photo above it, a new screenshot without
+   * overlap). `assembleRecipe` then starts a new step only at such a line, a step number or after a
+   * line that is no step. Missing without positions (AI, tests): the sentence-end rule applies.
+   */
+  blockStart?: boolean;
 }
+
+/** An OCR line for {@link classifyLines}: the text, or the text with its block start (decision 214). */
+export type OcrTextLine = string | { text: string; blockStart?: boolean };
 
 export interface Classification {
   lines: ClassifiedLine[];
@@ -184,7 +194,7 @@ function isNoise(line: string): boolean {
  * Pre-classifies OCR lines of a typical recipe-app screenshot: title at the top,
  * "Zutaten für 2 Portionen" + ingredient lines with amounts, numbered steps and UI noise.
  */
-export function classifyLines(rawLines: string[]): Classification {
+export function classifyLines(rawLines: readonly OcrTextLine[]): Classification {
   const out: ClassifiedLine[] = [];
   let section: 'none' | 'ingredients' | 'equipment' | 'steps' = 'none';
   /** Title lines, to drop the title when it repeats in a sticky header on later screenshots. */
@@ -197,17 +207,27 @@ export function classifyLines(rawLines: string[]): Classification {
   let seenStep = false;
   /** The last step line ended a sentence – a new line would start a new step. */
   let stepClosed = true;
+  /** A skipped (empty) line started a block: the next line starts it instead. */
+  let pendingBlock = false;
 
-  for (const raw of rawLines) {
+  for (const item of rawLines) {
+    const raw = typeof item === 'string' ? item : item.text;
+    const block = typeof item === 'string' ? undefined : item.blockStart;
     const repaired = repairOcrLine(raw.replace(/\s+/g, ' ').trim().replace(LEADING_MARKS, ''));
     const text = repaired.text;
-    if (!text) continue;
+    if (!text) {
+      if (block) pendingBlock = true;
+      continue;
+    }
+    const blockStart = block === undefined ? undefined : block || pendingBlock;
+    pendingBlock = false;
     const push = (kind: LineKind) => {
       out.push({
         text,
         kind,
         ...(repaired.uncertain && kind === 'ingredient' ? { uncertain: true } : {}),
         ...(kind === 'title' && looksGarbled(text) ? { textUncertain: true } : {}),
+        ...(blockStart !== undefined ? { blockStart } : {}),
       });
       state.last = kind;
       if (kind !== 'ignore') state.prev = kind;
@@ -339,8 +359,11 @@ export interface AssembledRecipe {
 
 /**
  * Builds the result from the (possibly user-corrected) assignments. Step lines that
- * wrap over several screenshot lines are joined: a new step starts at a numbered line
- * or after a line that ends a sentence.
+ * wrap over several screenshot lines are joined. A new step starts at a numbered line, and
+ * - with line positions (`blockStart` set, decision 214): at a line that starts a text block, or
+ *   after a line that is no step (ingredient bar, ignored line). The end of a sentence alone does
+ *   not start a step: KptnCook steps have several sentences and their numbers are not read.
+ * - without positions (AI, older drafts): after a line that ends a sentence.
  */
 export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
   const title = joinTitleLines(lines);
@@ -351,11 +374,18 @@ export function assembleRecipe(lines: ClassifiedLine[]): AssembledRecipe {
   const uncertainIngredients = ingredientRows.filter((l) => l.uncertain).map((l) => l.text);
   const steps: string[] = [];
   let open = false;
+  /** A line that is no step came after the last step line. */
+  let interrupted = false;
   for (const l of lines) {
-    if (l.kind !== 'step') continue;
+    if (l.kind !== 'step') {
+      interrupted = true;
+      continue;
+    }
     const numbered = isNumberedStep(l.text);
     const text = numbered ? stripStepNumber(l.text) : l.text;
-    if (!open || numbered) {
+    const newStep = l.blockStart === undefined ? !open : l.blockStart || interrupted;
+    interrupted = false;
+    if (steps.length === 0 || numbered || newStep) {
       steps.push(text);
     } else {
       const last = steps.length - 1;
