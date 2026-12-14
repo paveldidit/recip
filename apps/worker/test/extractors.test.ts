@@ -212,6 +212,43 @@ describe('KptnCook', () => {
     const err = await runExtractors(teaser, u('https://app.kptncook.com/de/recipes/invented/invented-1')).catch((e: unknown) => e);
     expect(err).toMatchObject({ code: 'unsupported-source', redirect: 'screenshot' });
   });
+  it('drops a step that is only "Alles parat?" together with its photo (Nr. 213)', async () => {
+    // invented page: a transition step with a photo of all ingredients, then two real steps with photos
+    const page = (first: string) => `<html><head><script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Recipe',
+      name: 'Erfundene Ofenbowl',
+      recipeIngredient: ['200 g Kichererbsen', '1 Paprika'],
+      recipeInstructions: [
+        { '@type': 'HowToStep', text: first, image: 'https://images.example.org/all.jpg' },
+        { '@type': 'HowToStep', text: 'Paprika würfeln.', image: 'https://images.example.org/one.jpg' },
+        { '@type': 'HowToStep', text: 'Alles 20 Minuten backen.', image: 'https://images.example.org/two.jpg' },
+      ],
+    })}</script></head><body></body></html>`;
+    const url = u('https://app.kptncook.com/de/recipes/invented/invented-1');
+    for (const first of ['Alles parat?', 'alles PARAT', "Los geht’s!"]) {
+      const r = await runExtractors(page(first), url);
+      expect(r.steps).toEqual(['Paprika würfeln.', 'Alles 20 Minuten backen.']);
+      expect(r.stepImages).toEqual([
+        { step: 0, url: 'https://images.example.org/one.jpg' },
+        { step: 1, url: 'https://images.example.org/two.jpg' },
+      ]);
+    }
+    // a step that goes on after the question stays, with its photo
+    const kept = await runExtractors(page('Alles parat? Dann den Ofen vorheizen.'), url);
+    expect(kept.steps).toEqual(['Alles parat? Dann den Ofen vorheizen.', 'Paprika würfeln.', 'Alles 20 Minuten backen.']);
+    expect(kept.stepImages?.map((i) => i.step)).toEqual([0, 1, 2]);
+  });
+  it('keeps "Alles parat?" steps of other sources (Nr. 213: KptnCook only)', async () => {
+    const html = `<html><head><script type="application/ld+json">${JSON.stringify({
+      '@type': 'Recipe',
+      name: 'Erfundener Eintopf',
+      recipeIngredient: ['1 Zwiebel'],
+      recipeInstructions: ['Alles parat?', 'Zwiebel würfeln.'],
+    })}</script></head><body></body></html>`;
+    const r = await runExtractors(html, u('https://example.org/eintopf'));
+    expect(r.steps).toEqual(['Alles parat?', 'Zwiebel würfeln.']);
+  });
   it('redirects to screenshot import when the page has no recipe data', async () => {
     const err = await runExtractors(kptTeaser, u('https://mobile.kptncook.com/recipe/invented/invented-1')).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ImportError);

@@ -12,6 +12,7 @@ export * from './domain/ingredients/translate';
 export * from './domain/tags/normalize';
 export * from './domain/text/timers';
 export * from './domain/text/imperial';
+export * from './domain/text/transitions';
 export * from './domain/classify/diet';
 export * from './domain/classify/match';
 export * from './domain/classify/meal-type';

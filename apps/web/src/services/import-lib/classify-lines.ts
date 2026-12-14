@@ -1,4 +1,4 @@
-import { foldText, type ImportedIngredientLine } from '@recip/shared';
+import { foldText, isStepTransition, type ImportedIngredientLine } from '@recip/shared';
 import { looksGarbled, repairOcrLine } from './ocr-clean';
 import { sameLine } from './ocr-merge';
 
@@ -42,7 +42,7 @@ const NOISE = [
   /^(nährwerte|kalorien|brennwert|kcal|protein|eiweiß|kohlenhydrate|fett|ballaststoffe|zucker)\b/i,
   // recipe-app buttons and footers (KptnCook and others)
   /(würden es wieder kochen|mal gekocht|schritte ansehen|als gekocht markieren)/i,
-  /^(gespeichert|fertig|guten appetit!?|alles parat\??|los geht'?s!?)$/i,
+  /^(gespeichert|fertig|guten appetit!?)$/i, // transitions ("Alles parat?") via isStepTransition, decision 213
   /^[\d\s]*(min|std|h|minuten|stunden|kcal)\.?$/i, // "30 Min", "450 kcal"
   /^(ca\.?\s*)?\d+\s*(min|minuten|std)\.?(\s*(gesamt|aktiv|arbeitszeit))?$/i,  // social media posts (Instagram, TikTok, Facebook …), U15
   /^@[\w.]+/, // "@kochlisa · 2 Tage"
@@ -177,7 +177,7 @@ function repairSplitIngredients(lines: ClassifiedLine[]): ClassifiedLine[] {
 
 function isNoise(line: string): boolean {
   if (letters(line) + (line.match(/\d/g) ?? []).length < 2) return true; // dots, bullets, single glyphs
-  return NOISE.some((r) => r.test(line.trim()));
+  return isStepTransition(line) || NOISE.some((r) => r.test(line.trim()));
 }
 
 /**
