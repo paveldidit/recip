@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Pause, Play, Timer as TimerIcon, UtensilsCrossed, X } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { detectTimers, resolveStepImages, type Recipe, type TimerMatch } from '@recip/shared';
@@ -8,7 +8,7 @@ import { addNote, markCooked, rateRecipe, useRecipe } from '../../../services/re
 import { useLocalSetting } from '../../../services/settings';
 import { useWakeLock } from '../../../services/wake-lock';
 import { prefetchImages } from '../../../services/images';
-import { Button, EmptyState, IconButton, Stars, StepPhoto, TextArea, cx, toast } from '../../../ui';
+import { Button, EmptyState, IconButton, PhotoViewer, Stars, StepPhoto, TextArea, cx, toast } from '../../../ui';
 import { displayScaledStep, displayStepIngredients, scaleFactor } from '../lib/ingredient-display';
 import { GuessedMark } from '../components/GuessedMark';
 import {
@@ -38,6 +38,14 @@ function load(id: string): Saved {
   }
   return { step: 0 };
 }
+
+/**
+ * The step photo takes the room left under text, timer buttons and ingredients (decision 215).
+ * Below this height (px) a small thumbnail beside the text replaces it.
+ */
+const MIN_PHOTO_HEIGHT = 96;
+/** Gap between the photo and the text (`mb-4`). */
+const PHOTO_GAP = 16;
 
 /** Step text with the detected durations highlighted. */
 function StepText({ text, matches }: { text: string; matches: TimerMatch[] }) {
@@ -93,12 +101,46 @@ function Cooking({ recipe }: { recipe: Recipe }) {
   const finished = step >= total;
   const photos = useMemo(() => resolveStepImages(recipe.steps, recipe.stepImages), [recipe.steps, recipe.stepImages]);
   const photo = finished ? undefined : photos[step];
-  const [photoLarge, setPhotoLarge] = useState(false);
+  const [viewer, setViewer] = useState(false);
   // Photos load on demand: the current one, and the next one ahead so "Weiter" shows it at once.
   useEffect(() => {
-    setPhotoLarge(false);
     prefetchImages([photos[step + 1]?.image]);
   }, [photos, step]);
+
+  // Text, timer buttons and ingredients come first; the photo gets what is left (decision 215).
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLButtonElement>(null);
+  const [photoFits, setPhotoFits] = useState(true);
+  useLayoutEffect(() => {
+    const box = scrollRef.current;
+    const content = contentRef.current;
+    if (!photo || !box || !content) return;
+    const measure = () => {
+      const cs = getComputedStyle(box);
+      const inner = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      // the content height without the thumbnail (it narrows the text), so both modes measure the same
+      const thumb = thumbRef.current;
+      if (thumb) thumb.style.display = 'none';
+      const height = content.offsetHeight;
+      if (thumb) thumb.style.display = '';
+      setPhotoFits(inner - height - PHOTO_GAP >= MIN_PHOTO_HEIGHT);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    // next frame: switching to the thumbnail resizes the observed content (no ResizeObserver loop)
+    let frame = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
+    ro.observe(box);
+    ro.observe(content);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [photo, step]);
 
   // persist (survives a reload while cooking)
   useEffect(() => {
@@ -206,63 +248,80 @@ function Cooking({ recipe }: { recipe: Recipe }) {
       )}
       {timers.some((x) => x.state === 'running') && isIOS() && <p className="meta mt-2 px-4">{t.cook.iosHint}</p>}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-6 pb-4" onTouchStart={(e) => { const c = e.touches[0]; if (c) touch.current = { x: c.clientX, y: c.clientY }; }} onTouchEnd={onTouchEnd}>
+      <div
+        ref={scrollRef}
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-4 pb-4"
+        onTouchStart={(e) => { const c = e.touches[0]; if (c) touch.current = { x: c.clientX, y: c.clientY }; }}
+        onTouchEnd={onTouchEnd}
+      >
         {total === 0 ? (
           <EmptyState icon={UtensilsCrossed} title={t.cook.noSteps} />
         ) : finished ? (
           <Finish recipe={recipe} servings={servings} onDone={finishCooking} />
         ) : (
           <>
-            {photo && (
+            {photo && photoFits && (
               <button
                 type="button"
-                className="mb-5 block w-full overflow-hidden rounded-card"
-                aria-label={photoLarge ? t.cook.photoShrink : t.cook.photoEnlarge}
-                aria-expanded={photoLarge}
-                onClick={() => setPhotoLarge((v) => !v)}
+                className="relative mb-4 block min-h-0 w-full flex-1 overflow-hidden rounded-card"
+                aria-label={t.cook.photoEnlarge}
+                aria-haspopup="dialog"
+                data-testid="cook-photo"
+                onClick={() => setViewer(true)}
               >
-                <StepPhoto
-                  key={photo.image}
-                  photo={photo}
-                  variant="large"
-                  natural={photoLarge}
-                  className={photoLarge ? 'w-full' : 'aspect-[4/3] max-h-[38dvh] w-full'}
-                />
+                <div className="absolute inset-0">
+                  <StepPhoto key={photo.image} photo={photo} variant="large" className="h-full w-full" />
+                </div>
               </button>
             )}
-            <p className="text-[1.6rem] leading-snug font-semibold">
-              <StepText text={text} matches={matches} />
-            </p>
-            {step === 0 && total > 1 && <p className="meta mt-3">{t.cook.swipeHint}</p>}
-            {matches.length > 0 && (
-              <div className="mt-5 flex flex-wrap gap-2">
-                {matches.map((m, i) => {
-                  const running = timerFor(m);
-                  return (
-                    <Button key={i} variant={running ? 'secondary' : 'primary'} icon={TimerIcon} disabled={!!running} aria-label={fmt(t.cook.timerStart, { text: m.text })} onClick={() => start(m)}>
-                      {running ? formatClock(remainingMs(running, now)) : fmt(t.cook.timerStart, { text: m.text })}
-                    </Button>
-                  );
-                })}
-              </div>
-            )}
-            {stepIngredients.length > 0 && (
-              <section className="mt-6 rounded-card bg-surface p-4" aria-label={t.cook.ingredientsForStep}>
-                <h2 className="meta mb-2 font-bold tracking-wide uppercase">{t.cook.ingredientsForStep}</h2>
-                <ul className="space-y-1.5">
-                  {stepIngredients.map((d, i) => (
-                    <li key={i} className="flex justify-between gap-3 text-lg">
-                      <span>{d.name}</span>
-                      <span className="text-right tabular-nums">
-                        <span className="font-bold">{d.quantity}</span>
-                        {d.guessed && <GuessedMark />}
-                        {d.total && <span className="meta block">{fmt(t.cook.partOf, { total: d.total })}</span>}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            <div ref={contentRef} className="flow-root shrink-0">
+              {photo && !photoFits && (
+                <button
+                  ref={thumbRef}
+                  type="button"
+                  className="float-right mb-2 ml-3 block size-16 overflow-hidden rounded-control"
+                  aria-label={t.cook.photoEnlarge}
+                  aria-haspopup="dialog"
+                  data-testid="cook-photo-thumb"
+                  onClick={() => setViewer(true)}
+                >
+                  <StepPhoto key={photo.image} photo={photo} className="h-full w-full" />
+                </button>
+              )}
+              <p className="text-[1.6rem] leading-snug font-semibold">
+                <StepText text={text} matches={matches} />
+              </p>
+              {step === 0 && total > 1 && <p className="meta mt-3">{t.cook.swipeHint}</p>}
+              {matches.length > 0 && (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {matches.map((m, i) => {
+                    const running = timerFor(m);
+                    return (
+                      <Button key={i} variant={running ? 'secondary' : 'primary'} icon={TimerIcon} disabled={!!running} aria-label={fmt(t.cook.timerStart, { text: m.text })} onClick={() => start(m)}>
+                        {running ? formatClock(remainingMs(running, now)) : fmt(t.cook.timerStart, { text: m.text })}
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
+              {stepIngredients.length > 0 && (
+                <section className="mt-6 clear-right rounded-card bg-surface p-4" aria-label={t.cook.ingredientsForStep}>
+                  <h2 className="meta mb-2 font-bold tracking-wide uppercase">{t.cook.ingredientsForStep}</h2>
+                  <ul className="space-y-1.5">
+                    {stepIngredients.map((d, i) => (
+                      <li key={i} className="flex justify-between gap-3 text-lg">
+                        <span>{d.name}</span>
+                        <span className="text-right tabular-nums">
+                          <span className="font-bold">{d.quantity}</span>
+                          {d.guessed && <GuessedMark />}
+                          {d.total && <span className="meta block">{fmt(t.cook.partOf, { total: d.total })}</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
           </>
         )}
       </div>
@@ -285,6 +344,10 @@ function Cooking({ recipe }: { recipe: Recipe }) {
         </footer>
       )}
 
+      {/* outside the step area: its swipe handlers must not see touches in the viewer */}
+      {photo && viewer && (
+        <PhotoViewer photo={photo} label={fmt(t.cook.photoViewer, { n: step + 1 })} closeLabel={t.cook.photoClose} onClose={() => setViewer(false)} />
+      )}
     </main>
   );
 }

@@ -1,4 +1,4 @@
-# Übergabe: Gesamtüberblick (Stand 13.12.2026)
+# Übergabe: Gesamtüberblick (Stand 14.12.2026)
 
 Diese Datei sagt, was live ist, was offen ist und wo die Einzelheiten stehen. Sie ist der Einstieg für
 einen neuen Chat. Die Einzelübergaben stehen daneben:
@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 216 (199 frei; 215 für Paket 13 reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 216 (199 frei). |
 
 ## Was live ist
 
@@ -45,15 +45,20 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Paket B (PR #36, Nr. 206–207): gemeinsamer Ablauf der Texterkennung, Formular-Logik des Screenshot-Imports in
   `features/import/lib/screenshot-form.ts`. Paket C (PR #34, Nr. 208): Formular-Logik des Editors in
   `features/recipes/lib/recipe-form.ts`.
+- Kochmodus, untere Leiste, Kochwasser, Paket 11 (PR #38, Nr. 210–212), F18–F20 vom 13.12.2026: Im ersten Schritt des
+  Kochmodus führt der Pfeil links zurück zum Rezept, Timer laufen weiter. Die feste Leiste unten (Auswahlmodus, „Jetzt kochen“, Import) hält ihren Platz frei, das Ende der Seite lässt sich über die Leiste scrollen, auch
+  mit großer Schrift; die Zeilen der Startseite überlappen mit großer Schrift nicht mehr. Wasser und Salz in Wendungen wie „in
+  Salzwasser kochen“ stehen unter „Dafür brauchst du“ ohne Menge, Wasser zum Waschen und Abschrecken fehlt dort ganz;
+  bei Reis, Couscous, Quinoa, Bulgur und Polenta behält das Wasser seine Menge. Mengen für die Leiste (F17) sind zurückgestellt.
+- Kochmodus, Foto und Zutaten, Paket 13 (PR #39, Nr. 215), F23 vom 14.12.2026: Text,
+  Timer-Knöpfe und „Dafür brauchst du“ stehen im Kochmodus ohne Scrollen auf dem Bildschirm, das Schrittfoto bekommt den Platz,
+  der übrig bleibt. Ist das weniger als etwa 96 px, steht ein kleines Vorschaubild neben dem Text. Ein Tipp auf Foto oder
+  Vorschaubild zeigt das ganze Foto über dem ganzen Bildschirm; „Foto schließen“ und die Zurück-Taste führen zum Schritt zurück.
+  Der Umschalter „Foto ganz zeigen“ ist weg. Passt der Inhalt auch ohne Foto nicht (größte Schrift, viele Zutaten), lässt sich
+  wie bisher scrollen.
 
 ## Fertig, aber noch nicht in `main`
 
-- **Kochmodus, untere Leiste, Kochwasser (Paket 11, F18–F20 vom 13.12.2026)** auf `claude/cook-bottom-water-1797193537`
-  (Nr. 210–212): Im ersten Schritt des Kochmodus führt der Pfeil links zurück zum Rezept, Timer laufen weiter. Die feste Leiste
-  unten (Auswahlmodus, „Jetzt kochen“, Import) hält ihren Platz frei, das Ende der Seite lässt sich über die Leiste scrollen, auch
-  mit großer Schrift; die Zeilen der Startseite überlappen mit großer Schrift nicht mehr. Wasser und Salz in Wendungen wie „in
-  Salzwasser kochen“ stehen unter „Dafür brauchst du“ ohne Menge, Wasser zum Waschen und Abschrecken fehlt dort ganz; bei Reis, Couscous, Quinoa, Bulgur und Polenta behält das Wasser seine Menge. Mengen für
-  die Leiste (F17) sind zurückgestellt.
 - **KptnCook-Schritte (Paket 12, F21 und F22 vom 14.12.2026)** auf `claude/kptn-steps-1797247759` (Nr. 213–214): Der
   KptnCook-Import lässt den Schritt „Alles parat?“ samt Foto weg, die Fotos der übrigen Schritte rücken mit. Die Liste solcher
   Überleitungen („Alles parat?“, „Los geht's!“) steht in `packages/shared/config/step-transitions.ts` und gilt auch für die
@@ -253,7 +258,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 47. Ein Rezept importieren und unter „Neu importiert“ liegen lassen, dann denselben Link noch einmal importieren: Keine
   Warnung, und danach steht es nur einmal unter „Neu importiert“. (Nr. 196)
 
-**Paket 11, F18–F20 vom 13.12.2026 (erst nach dem Merge)**
+**Paket 11, F18–F20 vom 13.12.2026 (PR #38)**
 
 - [ ] 48. Kochmodus öffnen, einen Timer starten, im ersten Schritt auf den Pfeil links tippen: Öffnet sich die Rezeptseite, und
   läuft der Timer oben weiter? In späteren Schritten geht der Pfeil wie bisher einen Schritt zurück. (Nr. 210)
@@ -268,15 +273,27 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 52. Ein Reis- oder Couscous-Rezept im Kochmodus: Beim Schritt mit Reis und Wasser steht das Wasser mit Menge, Salz aus
   „Salzwasser“ ohne Menge. (Nr. 212)
 
+**Paket 13, F23 vom 14.12.2026 (PR #39)**
+
+- [ ] 53. Ein KptnCook-Rezept mit Schrittfotos auf dem Pixel 9 im Kochmodus durchgehen, mit normaler Systemschrift: Stehen Text
+  und alle Zutaten unter „Dafür brauchst du“ ohne Scrollen auf dem Bildschirm, und ist das Foto so groß wie der übrige Platz
+  erlaubt? Bei langen Schritten steht stattdessen ein kleines Vorschaubild neben dem Text. (Nr. 215)
+- [ ] 54. Dasselbe mit der größten Systemschrift: Text und Zutaten ohne Scrollen, wo es passt; sonst lässt sich der Schritt
+  scrollen und das Foto ist ein Vorschaubild. Läuft etwas über den Rand? (Nr. 215)
+- [ ] 55. Auf Foto oder Vorschaubild tippen: Zeigt es das ganze Foto über dem ganzen Bildschirm? „Foto schließen“ und die
+  Zurück-Taste des Handys führen zum Schritt zurück, nicht aus dem Kochmodus. (Nr. 215)
+- [ ] 56. Einen Timer starten und Punkte 53–55 wiederholen: Mit der Timer-Leiste oben bleiben Text, Zutaten und „Weiter“
+  sichtbar, das Foto wird kleiner oder zum Vorschaubild. (Nr. 215)
+
 **Paket 12, F21 und F22 vom 14.12.2026 (erst nach dem Merge)**
 
-- [ ] 53. Ein KptnCook-Rezept, das schon importiert ist, mit Link und Screenshots der fehlenden Schritte neu importieren und
+- [ ] 57. Ein KptnCook-Rezept, das schon importiert ist, mit Link und Screenshots der fehlenden Schritte neu importieren und
   „Überschreiben“ wählen. Im Editor prüfen: Beginnt das Rezept mit dem ersten echten Schritt, ohne „Alles parat?“ und ohne das
   Foto aller Zutaten? Ist die Zahl der Schritte dieselbe wie in KptnCook? (Nr. 213, 214)
-- [ ] 54. Im selben Rezept: Stehen Schritte mit mehreren Sätzen ganz in einem Schritt, nicht auf zwei verteilt? Hat jeder Schritt
+- [ ] 58. Im selben Rezept: Stehen Schritte mit mehreren Sätzen ganz in einem Schritt, nicht auf zwei verteilt? Hat jeder Schritt
   das Foto, das in KptnCook über ihm steht? Geteilte oder verschmolzene Schritte bitte mit dem Text und der Schrittnummer notieren.
   (Nr. 214, 189)
-- [ ] 55. Ein anderes Rezept nur über den Screenshot-Import: Unter „Zeilen zuordnen“ und danach im Editor prüfen, ob die Schritte
+- [ ] 59. Ein anderes Rezept nur über den Screenshot-Import: Unter „Zeilen zuordnen“ und danach im Editor prüfen, ob die Schritte
   wie in der Vorlage getrennt sind und mehrsätzige Schritte zusammenbleiben. (Nr. 214)
 
 ## So geht es weiter
@@ -285,7 +302,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 215, danach ab 216.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, danach ab 216.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
