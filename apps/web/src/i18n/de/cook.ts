@@ -10,8 +10,10 @@ export const cook = {
   /** Under an amount taken from the step text: "2 EL" / "von 5 EL" (decision 166). */
   partOf: 'von {total}',
   noSteps: 'Dieses Rezept hat keine Schritte.',
-  photoEnlarge: 'Foto ganz zeigen',
-  photoShrink: 'Foto verkleinern',
+  /** Tap on the step photo or its thumbnail (decision 215). */
+  photoEnlarge: 'Foto groß zeigen',
+  photoViewer: 'Foto von Schritt {n}',
+  photoClose: 'Foto schließen',
   timers: 'Timer',
   swipeHint: 'Zum nächsten Schritt nach links wischen oder unten auf „Weiter“ tippen.',
   timerStart: 'Timer {text} starten',

@@ -1,60 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createRecipe, openEditor, skipOnboarding } from './helpers';
-
-/**
- * Test images are drawn in the browser (no real photos in the repository):
- * a "food photo" is a colourful gradient with coarse blocks and noise.
- */
-async function drawPng(
-  page: Page,
-  spec: {
-    width: number;
-    height: number;
-    photos: { y: number; h: number; seed: number }[];
-    textRows?: number[];
-  },
-): Promise<Buffer> {
-  const b64 = await page.evaluate(async (s) => {
-    const c = document.createElement('canvas');
-    c.width = s.width;
-    c.height = s.height;
-    const g = c.getContext('2d')!;
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, s.width, s.height);
-    for (const y of s.textRows ?? []) {
-      g.fillStyle = '#333333';
-      for (let x = 48; x < s.width - 120; x += 22) if ((x / 22) % 7 !== 3) g.fillRect(x, y, 14, 34);
-    }
-    for (const p of s.photos) {
-      const img = g.createImageData(s.width - 96, p.h);
-      let r = p.seed;
-      for (let y = 0; y < p.h; y++) {
-        for (let x = 0; x < img.width; x++) {
-          r = (r * 1103515245 + 12345) % 2147483648;
-          const n = (r / 2147483648) * 50;
-          const block =
-            (Math.floor(x / (60 + p.seed * 25)) + Math.floor(y / (50 + p.seed * 20))) % 2 ? 70 : 0;
-          const i = (y * img.width + x) * 4;
-          img.data[i] = (110 + (x / img.width) * 80 + block + n) % 256;
-          img.data[i + 1] = (60 + (y / p.h) * 90 + block + n) % 256;
-          img.data[i + 2] = (40 + n) % 256;
-          img.data[i + 3] = 255;
-        }
-      }
-      g.putImageData(img, 48, p.y);
-    }
-    const blob = await new Promise<Blob>((res) => c.toBlob((b) => res(b!), 'image/png'));
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    let out = '';
-    for (const x of bytes) out += String.fromCharCode(x);
-    return btoa(out);
-  }, spec);
-  return Buffer.from(b64, 'base64');
-}
+import { createRecipe, drawPng, openEditor, skipOnboarding } from './helpers';
 
 /** The photo shown with the current step in the cooking mode (decoded, not just present). */
 async function expectCookPhoto(page: Page) {
-  const button = page.getByRole('button', { name: 'Foto ganz zeigen' });
+  const button = page.getByRole('button', { name: 'Foto groß zeigen' });
   await expect(button).toBeVisible();
   const img = button.locator('img');
   await expect(img).toBeVisible();
@@ -102,12 +51,16 @@ test('a step photo added in the editor shows in the cooking mode and follows its
   await page.getByRole('link', { name: 'Jetzt kochen' }).click();
   await expect(page).toHaveURL(/\/cook/);
   await expectCookPhoto(page);
-  await page.getByRole('button', { name: 'Foto ganz zeigen' }).click();
-  await expect(page.getByRole('button', { name: 'Foto verkleinern' })).toBeVisible();
+  // a tap shows the photo over the whole screen (decision 215)
+  await page.getByRole('button', { name: 'Foto groß zeigen' }).click();
+  const viewer = page.getByRole('dialog', { name: 'Foto von Schritt 1' });
+  await expect(viewer.locator('img')).toBeVisible();
+  await viewer.getByRole('button', { name: 'Foto schließen' }).click();
+  await expect(viewer).toHaveCount(0);
   // step 2 has no photo
   await page.getByRole('button', { name: 'Weiter' }).click();
   await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Foto (ganz zeigen|verkleinern)/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Foto groß zeigen' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Zurück' }).click();
   await expectCookPhoto(page);
 });

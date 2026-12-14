@@ -13,14 +13,14 @@ export function StepPhoto({
   photo,
   variant = 'thumb',
   lazy = false,
-  natural = false,
+  contain = false,
   className,
 }: {
   photo: Pick<StepImage, 'image' | 'imageThumb'>;
   variant?: 'thumb' | 'large';
   lazy?: boolean;
-  /** Whole photo at its own aspect ratio instead of filling (cropping to) the box. */
-  natural?: boolean;
+  /** Whole photo at its own aspect ratio, fitted into the box, instead of filling (cropping to) it. */
+  contain?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -54,8 +54,8 @@ export function StepPhoto({
     <div
       ref={ref}
       className={cx(
-        'relative overflow-hidden bg-surface',
-        natural && !src && 'min-h-48',
+        'relative overflow-hidden',
+        contain && src ? 'bg-transparent' : 'bg-surface',
         className,
       )}
       aria-busy={!main || undefined}
@@ -64,7 +64,7 @@ export function StepPhoto({
         <img
           src={src}
           alt=""
-          className={natural ? 'block h-auto w-full' : 'h-full w-full object-cover'}
+          className={cx('h-full w-full', contain ? 'object-contain' : 'object-cover')}
           decoding="async"
         />
       ) : (
