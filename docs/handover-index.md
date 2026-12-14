@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 220 (199 frei; reserviert: 218 Paket 16). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 223 (199 frei; reserviert: 222 Paket 17). |
 
 ## Was live ist
 
@@ -56,27 +56,31 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Vorschaubild zeigt das ganze Foto über dem ganzen Bildschirm; „Foto schließen“ und die Zurück-Taste führen zum Schritt zurück.
   Der Umschalter „Foto ganz zeigen“ ist weg. Passt der Inhalt auch ohne Foto nicht (größte Schrift, viele Zutaten), lässt sich
   wie bisher scrollen.
+- KptnCook-Schritte, Paket 12 (PR #40, Nr. 213–214), F21 und F22 vom 14.12.2026: Der KptnCook-Import lässt den Schritt
+  „Alles parat?“ samt Foto weg, die Fotos der übrigen Schritte rücken mit. Die Liste solcher Überleitungen („Alles parat?“,
+  „Los geht's!“) steht in `packages/shared/config/step-transitions.ts` und gilt auch für die Texterkennung. Aus Screenshots
+  gebildete Schritte werden nicht mehr an jedem Satzende geteilt: Mit Zeilenpositionen beginnt ein neuer Schritt nur bei einer
+  Nummer, einem größeren Abstand, einem Foto, einem neuen Screenshot ohne Überlappung oder nach einer Zeile, die kein Schritt
+  ist. Ohne Positionen (KI) bleibt die Satzende-Regel.
+- KptnCook-Screenshots, Paket 14 (PR #42, Nr. 216, 219), F25 und F26 vom 14.12.2026, mit den echten Screenshots nachgestellt.
+  F25: Zwei Fotos mit verschiedenem Text darunter zählen immer als zwei Fotos; vorher fehlte das Foto von KptnCook-Schritt 15,
+  weil es dem von Schritt 16 sehr ähnlich sieht. F26: Es fehlt kein Schritt. KptnCook zählt „Alles parat?“ als Schritt 01,
+  reciP lässt ihn weg (Nr. 213), deshalb sind es 16 statt 17 Schritte und jede Nummer ist um eins kleiner. Beim Nachstellen
+  fiel auf: Eine Zeitangabe in orangefarbener Schrift mitten in einem Schritt liest die Texterkennung nicht, sie fehlt im
+  Schritt-Text.
+- Auswahlrahmen nur ums Foto, Paket 15 (PR #41, Nr. 217), F27 vom 14.12.2026: Im Auswahlmodus liegt der Rahmen um ein
+  ausgewähltes Rezept nur um das Foto (Raster) bzw. das Vorschaubild (Liste, Kompakt), ohne Foto um die Ersatzfläche. Der
+  Text steht außerhalb des Rahmens. „Nur Text“ bleibt beim farbigen Hintergrund. Beim Auswählen verschiebt sich nichts.
 
 ## Fertig, aber noch nicht in `main`
 
-- **KptnCook-Schritte (Paket 12, F21 und F22 vom 14.12.2026)** auf `claude/kptn-steps-1797247759` (Nr. 213–214): Der
-  KptnCook-Import lässt den Schritt „Alles parat?“ samt Foto weg, die Fotos der übrigen Schritte rücken mit. Die Liste solcher
-  Überleitungen („Alles parat?“, „Los geht's!“) steht in `packages/shared/config/step-transitions.ts` und gilt auch für die
-  Texterkennung. Aus Screenshots gebildete Schritte werden nicht mehr an jedem Satzende geteilt: Mit Zeilenpositionen beginnt ein
-  neuer Schritt nur bei einer Nummer, einem größeren Abstand, einem Foto, einem neuen Screenshot ohne Überlappung oder nach einer
-  Zeile, die kein Schritt ist. Ohne Positionen (KI) bleibt die Satzende-Regel. Mit echten Screenshots noch nicht geprüft. Der
-  Worker wird nach dem Merge automatisch veröffentlicht.
-- **Auswahlrahmen nur ums Foto (Paket 15, F27 vom 14.12.2026)** auf `claude/select-ring-photo-1797254839` (Nr. 217): Im
-  Auswahlmodus liegt der Rahmen um ein ausgewähltes Rezept nur um das Foto (Raster) bzw. das Vorschaubild (Liste, Kompakt), ohne
-  Foto um die Ersatzfläche. Der Text steht außerhalb des Rahmens. „Nur Text“ bleibt beim farbigen Hintergrund. Beim Auswählen
-  verschiebt sich nichts.
-- **KptnCook-Screenshots (Paket 14, F25 und F26 vom 14.12.2026)** auf `claude/kptn-shots-fix-1797254839` (Nr. 216, 219), mit den
-  echten Screenshots nachgestellt. F25: Das Foto von KptnCook-Schritt 15 (helle Creme) fehlte, weil es dem Foto von Schritt 16 auf
-  dem nächsten Screenshot sehr ähnlich sieht und als dasselbe Foto galt. Zwei Fotos mit verschiedenem Text darunter zählen jetzt
-  immer als zwei Fotos. Nachgestellt haben alle 16 Schritte ihr Foto. F26: Es fehlt kein Schritt. KptnCook zählt „Alles parat?“
-  als Schritt 01, reciP lässt ihn weg (Nr. 213), deshalb sind es 16 statt 17 Schritte und jede Nummer ist um eins kleiner. Beim
-  Nachstellen fiel auf: Eine Zeitangabe in orangefarbener Schrift mitten in einem Schritt liest die Texterkennung nicht, sie fehlt
-  im Schritt-Text.
+- **Link mit Screenshots und Screenshot-Zeilen (Paket 16, F24, F29 und F30 vom 14.12.2026)** auf
+  `claude/assign-lines-1797270238` (Nr. 218, 220, 221). F24: Unter „Zeilen zuordnen“ beim Link mit Screenshots tragen
+  Zeilen, deren Schritt schon im Rezept steht, ein graues Schild „Im Link“ statt „Zubereitung“, der Text ist blass. Wählt man
+  bei einer solchen Zeile „Zubereitung“, wird ihr Schritt trotzdem angehängt und steht unter „Neue Schritte“. F29: „Alles
+  parat?“ wirkt im Screenshot-Import wie die Überschrift „Zubereitung“. Die Zeilen danach sind Schritte, keine wird mehr
+  Titel; der erste Schritt geht nicht mehr verloren. F30: Eine umgebrochene Schrittzeile, die mit einer Zahl beginnt
+  („40 Minuten backen.“), bleibt Teil des Schritts und wird keine Zutat. Mit echten Screenshots noch nicht geprüft.
 
 ## Was offen ist
 
@@ -296,7 +300,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 56. Einen Timer starten und Punkte 53–55 wiederholen: Mit der Timer-Leiste oben bleiben Text, Zutaten und „Weiter“
   sichtbar, das Foto wird kleiner oder zum Vorschaubild. (Nr. 215)
 
-**Paket 12, F21 und F22 vom 14.12.2026 (erst nach dem Merge)**
+**Paket 12, F21 und F22 vom 14.12.2026 (PR #40)**
 
 - [ ] 57. Ein KptnCook-Rezept, das schon importiert ist, mit Link und Screenshots der fehlenden Schritte neu importieren und
   „Überschreiben“ wählen. Im Editor prüfen: Beginnt das Rezept mit dem ersten echten Schritt, ohne „Alles parat?“ und ohne das
@@ -307,13 +311,13 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 59. Ein anderes Rezept nur über den Screenshot-Import: Unter „Zeilen zuordnen“ und danach im Editor prüfen, ob die Schritte
   wie in der Vorlage getrennt sind und mehrsätzige Schritte zusammenbleiben. (Nr. 214)
 
-**Paket 15, F27 vom 14.12.2026 (erst nach dem Merge)**
+**Paket 15, F27 vom 14.12.2026 (PR #41)**
 
 - [ ] 60. Startseite, „Auswählen“, nacheinander alle vier Ansichten (Raster, Liste, Kompakt, Nur Text), jeweils ein Rezept
   antippen: Liegt der Rahmen nur um das Foto bzw. Vorschaubild (bei „Nur Text“ farbiger Hintergrund), hat der Text Abstand zum
   Rahmen, und verschiebt sich beim Antippen nichts? Dasselbe mit der größten Systemschrift. (Nr. 217)
 
-**Paket 14, F25 und F26 vom 14.12.2026 (erst nach dem Merge)**
+**Paket 14, F25 und F26 vom 14.12.2026 (PR #42)**
 
 - [ ] 61. Dasselbe KptnCook-Rezept wie bei F25 mit demselben Link und denselben Screenshots neu importieren und
   „Überschreiben“ wählen. Hat der Schritt mit der hellen Creme in der Glasschüssel (KptnCook 15, in reciP 14) sein Foto, und
@@ -322,13 +326,24 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 63. Im selben Rezept im Kochmodus: 16 Schritte, und jeder reciP-Schritt n ist KptnCook-Schritt n + 1, weil
   „Alles parat?“ fehlt. Kein Schritt ist mit dem nächsten verschmolzen oder geteilt. (Nr. 219, 213)
 
+**Paket 16, F24, F29 und F30 vom 14.12.2026 (erst nach dem Merge)**
+
+- [ ] 64. KptnCook-Link mit Screenshots, die mit einem Schritt beginnen, den der Link schon hat: Unter „Zeilen zuordnen“ tragen
+  die Zeilen dieses Schritts ein graues Schild „Im Link“ statt „Zubereitung“, der Text ist blass, nicht durchgestrichen. Eine
+  solche Zeile antippen und „Zubereitung“ wählen: Steht der Schritt danach unter „Neue Schritte“? (Nr. 218)
+- [ ] 65. Ein Rezept nur über den Screenshot-Import, mit Screenshots ab „Alles parat?“ und ohne Titel darauf: Fehlt der erste
+  Schritt nicht, und ist der Titel leer? Dasselbe als Link mit Screenshots: Steht der erste Schritt unter „Neue Schritte“, wenn
+  der Link ihn nicht hat? (Nr. 220)
+- [ ] 66. Ein Rezept, in dem eine Schrittzeile mit einer Zeitangabe beginnt (Zeilenumbruch vor „40 Minuten backen.“): Steht die
+  Zeile unter „Zeilen zuordnen“ als „Zubereitung“, und ist der Schritt im Editor vollständig? (Nr. 221)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 218 (reserviert), Paket 14 (F26) 219, danach ab 220.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 222 (reserviert), danach ab 223.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
