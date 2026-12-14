@@ -40,6 +40,25 @@ export interface TextBox extends Region {
   confidence?: number;
 }
 
+/** Why a photo candidate was dropped (or `kept`), for tracing the photo search in tests and debugging. */
+export type PhotoVerdict = 'kept' | 'small' | 'narrow' | 'colours' | 'flat' | 'pattern' | 'edges' | 'no-bottom-edge' | 'no-top-edge';
+
+export interface PhotoTraceEntry {
+  /** `anchor`: found by the text below (decision 189); `flat`: flat-background search (decisions 142, 190). */
+  search: 'anchor' | 'flat';
+  verdict: PhotoVerdict;
+  /** Pixel rows of the candidate on the analysis copy (unknown edges are -1). */
+  y0: number;
+  y1: number;
+  /** The text line below (anchor search). */
+  line?: string;
+  /** Measurements of the pattern rule (decision 191). */
+  detail?: number;
+  colourShare?: number;
+}
+
+export type PhotoTrace = (entry: PhotoTraceEntry) => void;
+
 const CELL = 8;
 /** A pixel counts as background when every channel is within this distance of the background colour. */
 const BG_TOLERANCE = 14;
@@ -215,7 +234,7 @@ function refineEdges(
 }
 
 /** Photos found by the flat-background search (decision 142), split at hard edges and text lines (decision 190). */
-function flatBackgroundRegions(p: Pixels, text: TextRows | undefined): PhotoRegion[] {
+function flatBackgroundRegions(p: Pixels, text: TextRows | undefined, trace?: PhotoTrace): PhotoRegion[] {
   if (p.width < CELL * 8 || p.height < CELL * 8) return [];
   const bg = backgroundColour(p);
   const { cols, rows, covered } = coveredCells(p, bg);
@@ -235,7 +254,10 @@ function flatBackgroundRegions(p: Pixels, text: TextRows | undefined): PhotoRegi
     const bottom = r - 1;
     const heightPx = (bottom - top + 1) * CELL;
     const touchesEdge = top === 0 || bottom >= rows - 1;
-    if (heightPx < p.width * (touchesEdge ? MIN_EDGE_HEIGHT : MIN_HEIGHT)) continue;
+    if (heightPx < p.width * (touchesEdge ? MIN_EDGE_HEIGHT : MIN_HEIGHT)) {
+      trace?.({ search: 'flat', verdict: 'small', y0: top * CELL, y1: (bottom + 1) * CELL });
+      continue;
+    }
 
     // horizontal extent: columns covered in at least half of the band's rows
     let left = cols;
@@ -248,7 +270,10 @@ function flatBackgroundRegions(p: Pixels, text: TextRows | undefined): PhotoRegi
         right = Math.max(right, c);
       }
     }
-    if (right < left || (right - left + 1) * CELL < p.width * MIN_WIDTH) continue;
+    if (right < left || (right - left + 1) * CELL < p.width * MIN_WIDTH) {
+      trace?.({ search: 'flat', verdict: 'narrow', y0: top * CELL, y1: (bottom + 1) * CELL });
+      continue;
+    }
 
     const { x0, x1, y0, y1 } = refineEdges(p, bg, {
       x0: left * CELL,
@@ -258,11 +283,28 @@ function flatBackgroundRegions(p: Pixels, text: TextRows | undefined): PhotoRegi
     });
     for (const band of splitBand(p, text, x0, x1, y0, y1)) {
       const edgeTouch = band.y0 <= 0 || band.y1 >= p.height;
-      if (band.y1 - band.y0 < p.width * (edgeTouch ? MIN_EDGE_HEIGHT : MIN_HEIGHT)) continue;
-      if (distinctColours(p, x0, band.y0, x1, band.y1) < MIN_COLOURS) continue;
-      if (isPatternOrFlat(p, x0, band.y0, x1, band.y1)) continue;
+      const drop = (verdict: PhotoVerdict, m: { detail?: number; colourShare?: number } = {}) =>
+        trace?.({ search: 'flat', verdict, y0: band.y0, y1: band.y1, ...m });
+      if (band.y1 - band.y0 < p.width * (edgeTouch ? MIN_EDGE_HEIGHT : MIN_HEIGHT)) {
+        drop('small');
+        continue;
+      }
+      if (distinctColours(p, x0, band.y0, x1, band.y1) < MIN_COLOURS) {
+        drop('colours');
+        continue;
+      }
+      const pattern = patternVerdict(p, x0, band.y0, x1, band.y1);
+      const m = { detail: pattern.detail, colourShare: pattern.colourShare };
+      if (pattern.verdict !== 'kept') {
+        drop(pattern.verdict, m);
+        continue;
+      }
       // with OCR positions the search is stricter: a photo has a hard edge at its top and bottom
-      if (text && (!(band.y0 <= 0 || edgeShare(p, band.y0, x0, x1) >= SIDE_EDGE_SHARE) || !(band.y1 >= p.height || edgeShare(p, band.y1, x0, x1) >= SIDE_EDGE_SHARE))) continue;
+      if (text && (!(band.y0 <= 0 || edgeShare(p, band.y0, x0, x1) >= SIDE_EDGE_SHARE) || !(band.y1 >= p.height || edgeShare(p, band.y1, x0, x1) >= SIDE_EDGE_SHARE))) {
+        drop('edges', m);
+        continue;
+      }
+      drop('kept', m);
       out.push({
         x: x0 / p.width,
         y: band.y0 / p.height,
@@ -327,7 +369,19 @@ function detail(p: Pixels, y0: number, y1: number, x0 = 0, x1 = p.width): number
  * (a pattern of icons instead of a photo, as KptnCook shows for steps without a photo) is no photo.
  */
 export function isPatternOrFlat(p: Pixels, x0: number, y0: number, x1: number, y1: number): boolean {
-  if (detail(p, y0, y1, x0, x1) < MIN_PHOTO_DETAIL) return true;
+  return patternVerdict(p, x0, y0, x1, y1).verdict !== 'kept';
+}
+
+/** The measurements behind {@link isPatternOrFlat}. */
+function patternVerdict(p: Pixels, x0: number, y0: number, x1: number, y1: number): { verdict: 'kept' | 'flat' | 'pattern'; detail: number; colourShare: number } {
+  const d = detail(p, y0, y1, x0, x1);
+  const colourShare = topColourShare(p, x0, y0, x1, y1);
+  if (d < MIN_PHOTO_DETAIL) return { verdict: 'flat', detail: d, colourShare };
+  return { verdict: colourShare >= PATTERN_COLOUR_SHARE ? 'pattern' : 'kept', detail: d, colourShare };
+}
+
+/** Share of the pixels covered by the 4 most frequent colours (4 bits per channel). */
+function topColourShare(p: Pixels, x0: number, y0: number, x1: number, y1: number): number {
   const counts = new Map<number, number>();
   let total = 0;
   for (let y = y0; y < y1; y += 2) {
@@ -339,7 +393,7 @@ export function isPatternOrFlat(p: Pixels, x0: number, y0: number, x1: number, y
     }
   }
   const top = [...counts.values()].sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b, 0);
-  return total > 0 && top / total >= PATTERN_COLOUR_SHARE;
+  return total > 0 ? top / total : 0;
 }
 
 /** Reliable OCR lines of one screenshot in pixel rows, top to bottom. */
@@ -403,7 +457,7 @@ function splitBand(p: Pixels, text: TextRows | undefined, x0: number, x1: number
  * the line and starting at the topmost hard edge below the previous text with a blurred or flat
  * band above it. Nothing is returned for a line when that is unclear.
  */
-function anchoredPhotos(p: Pixels, rows: TextRows): PhotoRegion[] {
+function anchoredPhotos(p: Pixels, rows: TextRows, trace?: PhotoTrace): PhotoRegion[] {
   const out: PhotoRegion[] = [];
   const shares = new Float32Array(p.height);
   for (let y = 1; y < p.height; y++) shares[y] = edgeShare(p, y);
@@ -422,7 +476,10 @@ function anchoredPhotos(p: Pixels, rows: TextRows): PhotoRegion[] {
         break;
       }
     }
-    if (bottom < 0) return;
+    if (bottom < 0) {
+      trace?.({ search: 'anchor', verdict: 'no-bottom-edge', y0: -1, y1: -1, line: line.text });
+      return;
+    }
     let top = -1;
     for (let y = upper + 1; y <= bottom - p.width * MIN_HEIGHT; y++) {
       if (shares[y]! >= TOP_EDGE_SHARE && detail(p, y - 8, y) < BLURRED_DETAIL) {
@@ -432,8 +489,13 @@ function anchoredPhotos(p: Pixels, rows: TextRows): PhotoRegion[] {
     }
     // a photo cut off at the top of the screenshot, with no text above it
     if (top < 0 && !prev && bottom >= p.width * MIN_EDGE_HEIGHT) top = 0;
-    if (top < 0 || bottom - top < p.width * MIN_HEIGHT) return;
-    if (isPatternOrFlat(p, 0, top, p.width, bottom)) return;
+    if (top < 0 || bottom - top < p.width * MIN_HEIGHT) {
+      trace?.({ search: 'anchor', verdict: top < 0 ? 'no-top-edge' : 'small', y0: top, y1: bottom, line: line.text });
+      return;
+    }
+    const pattern = patternVerdict(p, 0, top, p.width, bottom);
+    trace?.({ search: 'anchor', verdict: pattern.verdict, y0: top, y1: bottom, line: line.text, detail: pattern.detail, colourShare: pattern.colourShare });
+    if (pattern.verdict !== 'kept') return;
     out.push({ x: 0, y: top / p.height, w: 1, h: (bottom - top) / p.height, hash: averageHash(p, 0, top, p.width, bottom), anchor: line.text });
   });
   return out;
@@ -451,12 +513,13 @@ const overlap = (a: Region, b: Region) => Math.max(0, Math.min(a.y + a.h, b.y + 
 /**
  * Photos on one screenshot, top to bottom. With the OCR lines of the screenshot (positions as
  * fractions) photos are also found by the text below them and carry that line as `anchor`.
+ * `trace` receives every candidate with the rule that dropped it (or `kept`).
  */
-export function findPhotoRegions(p: Pixels, lines?: readonly TextBox[]): PhotoRegion[] {
+export function findPhotoRegions(p: Pixels, lines?: readonly TextBox[], trace?: PhotoTrace): PhotoRegion[] {
   if (p.width < CELL * 8 || p.height < CELL * 8) return [];
   const rows = textRows(p, lines);
-  const anchored = rows ? anchoredPhotos(p, rows) : [];
-  const flat = flatBackgroundRegions(p, rows)
+  const anchored = rows ? anchoredPhotos(p, rows, trace) : [];
+  const flat = flatBackgroundRegions(p, rows, trace)
     .filter((f) => !anchored.some((a) => overlap(a, f) > 0.3 * Math.min(a.h, f.h)))
     .map((f) => {
       const anchor = rows ? lineBelow(p, rows, f) : undefined;
