@@ -110,6 +110,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
   // Text, timer buttons and ingredients come first; the photo gets what is left (decision 215).
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLButtonElement>(null);
   const [photoFits, setPhotoFits] = useState(true);
   useLayoutEffect(() => {
     const box = scrollRef.current;
@@ -118,8 +119,12 @@ function Cooking({ recipe }: { recipe: Recipe }) {
     const measure = () => {
       const cs = getComputedStyle(box);
       const inner = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      // In thumbnail mode the content is at least as high as without the thumbnail, so this cannot flip back and forth.
-      setPhotoFits(inner - content.offsetHeight - PHOTO_GAP >= MIN_PHOTO_HEIGHT);
+      // the content height without the thumbnail (it narrows the text), so both modes measure the same
+      const thumb = thumbRef.current;
+      if (thumb) thumb.style.display = 'none';
+      const height = content.offsetHeight;
+      if (thumb) thumb.style.display = '';
+      setPhotoFits(inner - height - PHOTO_GAP >= MIN_PHOTO_HEIGHT);
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
@@ -272,6 +277,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
             <div ref={contentRef} className="flow-root shrink-0">
               {photo && !photoFits && (
                 <button
+                  ref={thumbRef}
                   type="button"
                   className="float-right mb-2 ml-3 block size-16 overflow-hidden rounded-control"
                   aria-label={t.cook.photoEnlarge}
