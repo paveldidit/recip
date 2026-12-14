@@ -369,3 +369,76 @@ test('a KptnCook link plus screenshots of the missing steps becomes one recipe w
   await expect(page.getByText('Aus Bildern erkannt – Text prüfen')).toBeVisible();
   await expect(page.getByText('Schritte unvollständig')).toHaveCount(0);
 });
+
+test('link with screenshots: lines of a step already in the link show "Im Link" and can be appended anyway (decision 218)', async ({ page }) => {
+  await page.route(`${WORKER}**`, async (route) => {
+    const url = new URL(route.request().url());
+    const body = (data: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
+    if (url.pathname === '/health') return body({ ok: true });
+    if (url.pathname === '/ai/capabilities') return body({ ok: true, capabilities: [] });
+    if (url.pathname === '/import') {
+      // invented recipe, the page shows the first two steps
+      return body({
+        ok: true,
+        recipe: {
+          title: 'Erfundener Linsentopf',
+          ingredients: [{ text: '200 g Linsen' }, { text: '1 Möhre' }],
+          steps: ['Die Linsen waschen.', 'Die Möhre schälen und in feine Scheiben schneiden.'],
+          sourceUrl: 'https://mobile.kptncook.com/r/invented-7',
+          sourceName: 'KptnCook',
+          extractor: 'kptncook',
+          warnings: ['partial-steps'],
+        },
+      });
+    }
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto('./#/settings/worker');
+  await page.getByLabel('Adresse des Import-Dienstes').fill('worker.test');
+  await page.getByLabel('Schlüssel').fill('test-key');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Import-Dienst gespeichert.')).toBeVisible();
+
+  await page.goto('./#/import/url');
+  await page.getByLabel('Link zum Rezept').fill('https://mobile.kptncook.com/r/invented-7');
+  const png = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 60;
+    c.height = 120;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 60, 120);
+    return c.toDataURL('image/png').split(',')[1]!;
+  });
+  await page.locator('input[type=file][multiple]').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await expect(page.getByText('Bild 1')).toBeVisible();
+  await page.evaluate(() =>
+    (window as unknown as { __recipFakeOcr: (p: string[][]) => void }).__recipFakeOcr([
+      ['Alles parat?', 'Die Mohre schalen und in feine Scheiben schneiden.', 'Die Linsen mit Wasser 20 Minuten kochen.'],
+    ]),
+  );
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+
+  // the line of the step the link has: grey "Im Link", not "Zubereitung"
+  const repeated = page.getByRole('button', { name: /Im Link\s*Die Mohre schalen/ });
+  await expect(repeated).toBeVisible();
+  await expect(page.getByRole('button', { name: /Zubereitung\s*Die Linsen mit Wasser/ })).toBeVisible();
+  await expect(page.getByText('Zeilen mit „Im Link“ stehen schon im Rezept', { exact: false })).toBeVisible();
+  const added = page.getByTestId('new-steps').getByRole('listitem');
+  await expect(added).toHaveCount(1);
+
+  // "Zubereitung" appends it anyway
+  await repeated.click();
+  await page.getByRole('button', { name: 'Zuordnung ändern: Zubereitung' }).click();
+  await expect(page.getByRole('button', { name: /Zubereitung\s*Die Mohre schalen/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Im Link/ })).toHaveCount(0);
+  await expect(added).toHaveCount(2);
+  await expect(added.first()).toContainText('Die Mohre schalen');
+
+  await page.getByRole('button', { name: 'Rezept speichern' }).click();
+  await expect(page).toHaveURL(/edit\?review=1/);
+  const steps = (await page.getByRole('textbox', { name: 'Zubereitung' }).inputValue()).split('\n').filter(Boolean);
+  expect(steps).toHaveLength(4);
+  expect(steps[2]).toContain('Die Mohre schalen');
+  expect(steps[3]).toContain('20 Minuten kochen');
+});
