@@ -105,6 +105,10 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
       </span>
     ));
 
+  // Decision 217 (F27): the selection ring sits only around the photo/thumbnail (or its placeholder), not around the
+  // text. A ring is a box-shadow, so selecting never changes any size. Text only keeps the soft background.
+  const ring = selecting && selected && !text ? 'rounded-image ring-2 ring-accent ring-offset-2 ring-offset-bg' : undefined;
+
   const body = text ? (
     <>
       {check}
@@ -114,7 +118,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
   ) : compact ? (
     <>
       {check}
-      <div className="relative h-14 w-14 shrink-0">
+      <div data-select-ring={selecting ? '' : undefined} className={cx('relative h-14 w-14 shrink-0', ring)}>
         <RecipeImage recipe={recipe} className="h-14 w-14" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
@@ -125,7 +129,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
   ) : (
     <>
       {!grid && check}
-      <div className={cx('relative shrink-0', grid ? 'w-full' : 'h-[104px] w-[104px]')}>
+      <div data-select-ring={selecting ? '' : undefined} className={cx('relative shrink-0', grid ? 'w-full' : 'h-[104px] w-[104px]', ring)}>
         <RecipeImage recipe={recipe} className={grid ? 'aspect-square w-full' : 'h-[104px] w-[104px]'} />
         {grid && check}
       </div>
@@ -169,7 +173,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
       className={cx(
         'relative', layout === 'list' ? 'min-h-[104px]' : 'h-full',
         text && 'border-b border-divider',
-        selecting && selected && (text ? 'bg-accent-soft' : 'rounded-image ring-2 ring-accent ring-offset-2 ring-offset-bg'),
+        selecting && selected && text && 'bg-accent-soft',
       )}
     >
       {selecting ? (
