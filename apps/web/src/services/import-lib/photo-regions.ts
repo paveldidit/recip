@@ -27,6 +27,11 @@ export interface PhotoRegion extends Region {
   /** 64-bit average hash (16 hex digits) of the region, to spot the same photo on two screenshots. */
   hash: string;
   /**
+   * Height divided by width of the region in pixels. Unlike `h` (a fraction of the screenshot height)
+   * it can be compared between screenshots of different heights (decision 216).
+   */
+  aspect?: number;
+  /**
    * First text line directly below the photo (decision 189). The photo belongs to the step that
    * starts with this line. Only set when the OCR delivered line positions.
    */
@@ -311,6 +316,7 @@ function flatBackgroundRegions(p: Pixels, text: TextRows | undefined, trace?: Ph
         w: (x1 - x0) / p.width,
         h: (band.y1 - band.y0) / p.height,
         hash: averageHash(p, x0, band.y0, x1, band.y1),
+        aspect: (band.y1 - band.y0) / (x1 - x0),
       });
     }
   }
@@ -496,7 +502,7 @@ function anchoredPhotos(p: Pixels, rows: TextRows, trace?: PhotoTrace): PhotoReg
     const pattern = patternVerdict(p, 0, top, p.width, bottom);
     trace?.({ search: 'anchor', verdict: pattern.verdict, y0: top, y1: bottom, line: line.text, detail: pattern.detail, colourShare: pattern.colourShare });
     if (pattern.verdict !== 'kept') return;
-    out.push({ x: 0, y: top / p.height, w: 1, h: (bottom - top) / p.height, hash: averageHash(p, 0, top, p.width, bottom), anchor: line.text });
+    out.push({ x: 0, y: top / p.height, w: 1, h: (bottom - top) / p.height, hash: averageHash(p, 0, top, p.width, bottom), aspect: (bottom - top) / p.width, anchor: line.text });
   });
   return out;
 }
@@ -533,15 +539,36 @@ export interface FoundPhoto extends PhotoRegion {
   page: number;
 }
 
-/** Photos on several screenshots in reading order; the same photo seen on two overlapping screenshots counts once. */
+/** Average hashes this close (differing bits) may be the same photo. */
+const SAME_PHOTO_DISTANCE = 8;
+
+/**
+ * Decision 216: two photos with a different text line below them are two photos, however alike they
+ * look (two steps of a cream in the same bowl). Lines too short to compare decide nothing.
+ */
+function differentAnchors(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b || plain(a).length < 8 || plain(b).length < 8) return false;
+  return !stepHasLine(a, b) && !stepHasLine(b, a);
+}
+
+/** Size of a photo for "the more complete view": pixel aspect when known, else the share of the screenshot height. */
+const viewSize = (r: PhotoRegion, other: PhotoRegion) => (r.aspect !== undefined && other.aspect !== undefined ? r.aspect : r.h);
+
+/**
+ * Photos on several screenshots in reading order; the same photo seen on two overlapping screenshots
+ * counts once. Only the screenshot directly before can show the same photo, and only with the same
+ * text line below it (or none known) (decision 216).
+ */
 export function collectPhotos(pages: PhotoRegion[][]): FoundPhoto[] {
   const out: FoundPhoto[] = [];
   pages.forEach((regions, page) => {
     for (const reg of regions) {
-      const dup = out.findIndex((o) => o.page !== page && hashDistance(o.hash, reg.hash) <= 8);
+      const dup = out.findIndex(
+        (o) => o.page === page - 1 && hashDistance(o.hash, reg.hash) <= SAME_PHOTO_DISTANCE && !differentAnchors(o.anchor, reg.anchor),
+      );
       if (dup < 0) out.push({ ...reg, page });
       // keep the more complete view of the same photo
-      else if (reg.h > out[dup]!.h * 1.05) {
+      else if (viewSize(reg, out[dup]!) > viewSize(out[dup]!, reg) * 1.05) {
         const anchor = reg.anchor ?? out[dup]!.anchor;
         out[dup] = { ...reg, page, ...(anchor ? { anchor } : {}) };
       }
