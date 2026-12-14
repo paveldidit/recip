@@ -266,3 +266,109 @@ describe('classifyLines: recipe name after the last step', () => {
     expect(assembleRecipe(c.lines).steps[1]).toBe('Gurkensalat mit Dill und Brot servieren.');
   });
 });
+
+describe('transition line as start of the steps (decision 220)', () => {
+  it('reads the lines after "Alles parat?" as steps, without a title', () => {
+    const c = classifyLines(['Alles parat?', 'Den Ofen auf 200 °C vorheizen.', 'Die Kartoffeln schälen und', 'in Würfel schneiden.']);
+    expect(c.lines.map((l) => l.kind)).toEqual(['ignore', 'step', 'step', 'step']);
+    const r = assembleRecipe(c.lines);
+    expect(r.title).toBe('');
+    expect(r.steps).toEqual(['Den Ofen auf 200 °C vorheizen.', 'Die Kartoffeln schälen und in Würfel schneiden.']);
+  });
+
+  it('works the same with line positions and after an ingredient list', () => {
+    const c = classifyLines([
+      { text: 'Erfundene Ofenkartoffeln', blockStart: true },
+      { text: '500 g Kartoffeln', blockStart: true },
+      { text: '1 EL Öl', blockStart: false },
+      { text: "Los geht's!", blockStart: true },
+      { text: 'Den Ofen auf 200 °C vorheizen.', blockStart: true },
+    ]);
+    expect(c.lines.map((l) => l.kind)).toEqual(['title', 'ingredient', 'ingredient', 'ignore', 'step']);
+  });
+});
+
+describe('wrapped step line that starts with a number (decision 221)', () => {
+  const kindsOf = (lines: { kind: string }[]) => lines.map((l) => l.kind);
+
+  it('is no ingredient when a time follows the number and the sentence ends', () => {
+    expect(looksLikeIngredient('40 Minuten backen.')).toBe(false);
+    expect(looksLikeIngredient('20 Min. ruhen lassen.')).toBe(false);
+    expect(looksLikeIngredient('1 Std. ziehen lassen.')).toBe(false);
+    expect(looksLikeIngredient('40 g Butter')).toBe(true);
+    expect(looksLikeIngredient('2 Zwiebeln')).toBe(true);
+  });
+
+  it('continues an open step, with and without a heading', () => {
+    const afterHeading = classifyLines(['Zubereitung', 'Den Auflauf in den Ofen schieben und', '40 Minuten backen.']).lines;
+    expect(kindsOf(afterHeading)).toEqual(['ignore', 'step', 'step']);
+    expect(assembleRecipe(afterHeading).steps).toEqual(['Den Auflauf in den Ofen schieben und 40 Minuten backen.']);
+
+    const noHeading = classifyLines(['Erfundener Auflauf', '200 g Nudeln', 'Den Auflauf in den Ofen schieben und', '40 Minuten backen.']).lines;
+    expect(kindsOf(noHeading)).toEqual(['title', 'ingredient', 'step', 'step']);
+    expect(assembleRecipe(noHeading).steps).toEqual(['Den Auflauf in den Ofen schieben und 40 Minuten backen.']);
+  });
+
+  it('continues an open step with an amount at the start ("2 EL Öl untermischen")', () => {
+    const lines = classifyLines(['Erfundener Auflauf', '200 g Nudeln', 'Die Nudeln in Salzwasser kochen, dann', '2 EL Öl untermischen']).lines;
+    expect(kindsOf(lines)).toEqual(['title', 'ingredient', 'step', 'step']);
+  });
+
+  it('continues within a text block, not across one (line positions)', () => {
+    const same = classifyLines([
+      { text: 'Erfundener Auflauf', blockStart: true },
+      { text: '200 g Nudeln', blockStart: true },
+      { text: 'Den Auflauf in den Ofen schieben und', blockStart: true },
+      { text: '40 Minuten backen.', blockStart: false },
+    ]).lines;
+    expect(kindsOf(same)).toEqual(['title', 'ingredient', 'step', 'step']);
+    expect(assembleRecipe(same).steps).toEqual(['Den Auflauf in den Ofen schieben und 40 Minuten backen.']);
+
+    // a new block below an open step: an amount line is an ingredient (label bar), a sentence a new step
+    const label = classifyLines([
+      { text: 'Zubereitung', blockStart: true },
+      { text: 'Die Nudeln in den Topf geben und', blockStart: true },
+      { text: '200 g Nudeln', blockStart: true },
+    ]).lines;
+    expect(kindsOf(label)).toEqual(['ignore', 'step', 'ingredient']);
+    const next = classifyLines([
+      { text: 'Zubereitung', blockStart: true },
+      { text: 'Die Nudeln in den Topf geben und', blockStart: true },
+      { text: '40 Minuten backen.', blockStart: true },
+    ]).lines;
+    expect(kindsOf(next)).toEqual(['ignore', 'step', 'step']);
+    expect(assembleRecipe(next).steps).toHaveLength(2);
+  });
+
+  it('keeps an ingredient line after a finished step', () => {
+    const lines = classifyLines(['Erfundener Auflauf', '200 g Nudeln', 'Den Ofen auf 200 °C vorheizen.', '40 g Butter']).lines;
+    expect(kindsOf(lines)).toEqual(['title', 'ingredient', 'step', 'ingredient']);
+    const steps = classifyLines(['Zubereitung', 'Den Ofen auf 200 °C vorheizen.', '40 g Butter']).lines;
+    expect(kindsOf(steps)).toEqual(['ignore', 'step', 'ingredient']);
+    const positioned = classifyLines([
+      { text: 'Zubereitung', blockStart: true },
+      { text: 'Den Ofen auf 200 °C vorheizen.', blockStart: true },
+      { text: '40 g Butter', blockStart: false },
+    ]).lines;
+    expect(kindsOf(positioned)).toEqual(['ignore', 'step', 'ingredient']);
+  });
+});
+
+describe('assembleRecipe stepLines (decision 218)', () => {
+  it('lists the lines each step was built from', () => {
+    const lines = classifyLines(['Zubereitung', '1. Den Ofen vorheizen.', '2. Die Kartoffeln schälen und', 'in Würfel schneiden.', 'Guten Appetit!', '3. Alles backen.']).lines;
+    const r = assembleRecipe(lines);
+    expect(r.steps).toEqual(['Den Ofen vorheizen.', 'Die Kartoffeln schälen und in Würfel schneiden.', 'Alles backen.']);
+    expect(r.stepLines).toEqual([[1], [2, 3], [5]]);
+  });
+
+  it('follows the text blocks with line positions', () => {
+    const r = assembleRecipe([
+      { text: 'Die Zwiebel schneiden.', kind: 'step', blockStart: true },
+      { text: 'Dann anbraten.', kind: 'step', blockStart: false },
+      { text: '1 Zwiebel', kind: 'ignore', blockStart: true },
+      { text: 'Servieren.', kind: 'step', blockStart: false },
+    ]);
+    expect(r.stepLines).toEqual([[0, 1], [3]]);
+  });
+});

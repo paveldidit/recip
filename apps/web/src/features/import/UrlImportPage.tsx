@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ClipboardPaste, ImagePlus, Loader2, ScanText, Settings } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { findUrl, mergeLinkAndScreenshotSteps, type ImportedRecipe } from '@recip/shared';
+import { findUrl, type ImportedRecipe } from '@recip/shared';
 import { fmt, plural, t } from '../../i18n';
 import {
-  assembleRecipe,
   fetchUrlRecipe,
   importUrl,
   isHttpUrl,
@@ -28,6 +27,7 @@ import { cx } from '../../ui/cx';
 import { DraftNotice, useDraftLeaveGuard } from './components/ImportDraft';
 import { DuplicateWarning } from './components/DuplicateWarning';
 import { LineAssignment } from './components/LineAssignment';
+import { forLink, linkAssignment, updateForced } from './lib/link-form';
 import { OcrProgress, ocrErrorText } from './components/OcrProgress';
 import { ScreenshotPicker, usePickedImages } from './components/ScreenshotPicker';
 
@@ -38,20 +38,19 @@ type State =
   | { phase: 'idle' }
   | { phase: 'loading' }
   | { phase: 'ocr' }
-  | { phase: 'assign'; recipe: ImportedRecipe; lines: ClassifiedLine[]; photos: ScreenshotPhoto[]; replaceId?: string }
+  | {
+      phase: 'assign';
+      recipe: ImportedRecipe;
+      lines: ClassifiedLine[];
+      photos: ScreenshotPhoto[];
+      replaceId?: string;
+      /** Lines marked "Im Link" that were set to "Zubereitung" again: their step is appended (decision 218). */
+      forced: ReadonlySet<number>;
+    }
   | { phase: 'done'; outcome: Exclude<UrlImportOutcome, { kind: 'saved' }> };
 
 /** Link import with screenshots: a line can only be a step or be ignored (ingredients come from the link). */
 const LINK_KINDS: LineKind[] = ['step', 'ignore'];
-
-/** Screenshot lines for the link import: ingredient and title lines start as "ignore" (decision 178). */
-function forLink(lines: ClassifiedLine[]): ClassifiedLine[] {
-  return lines.map((l) => {
-    if (l.kind === 'step' || l.kind === 'ignore') return l;
-    const { uncertain: _u, textUncertain: _t, ...rest } = l;
-    return { ...rest, kind: 'ignore' };
-  });
-}
 
 export default function UrlImportPage() {
   const [params] = useSearchParams();
@@ -105,7 +104,7 @@ export default function UrlImportPage() {
     if (kptn) setShotsOpen(true);
   }, [kptn]);
   const assign = state.phase === 'assign' ? state : undefined;
-  const merge = useMemo(() => (assign ? mergeLinkAndScreenshotSteps(assign.recipe.steps, assembleRecipe(assign.lines).steps) : undefined), [assign]);
+  const linked = useMemo(() => (assign ? linkAssignment(assign.recipe.steps, assign.lines, assign.forced) : undefined), [assign]);
   usePastedImages((files) => addFiles(files), state.phase === 'idle' || state.phase === 'done');
 
   /** false once the user has left the page, even while the next page still loads: then a finished import only shows a toast (U16). */
@@ -138,7 +137,14 @@ export default function UrlImportPage() {
         setState({ phase: 'idle' });
         return;
       }
-      setState({ phase: 'assign', recipe: fetched.recipe, lines: forLink(result.lines), photos: result.photos, ...(fetched.replaceId ? { replaceId: fetched.replaceId } : {}) });
+      setState({
+        phase: 'assign',
+        recipe: fetched.recipe,
+        lines: forLink(result.lines),
+        photos: result.photos,
+        forced: new Set(),
+        ...(fetched.replaceId ? { replaceId: fetched.replaceId } : {}),
+      });
     },
     [images, stillHere],
   );
@@ -168,10 +174,10 @@ export default function UrlImportPage() {
   );
 
   async function saveWithShots() {
-    if (!assign) return;
+    if (!assign || !linked) return;
     setSaving(true);
     try {
-      const rec = await saveLinkWithScreenshots(assign.recipe, assembleRecipe(assign.lines).steps, assign.photos, assign.replaceId);
+      const rec = await saveLinkWithScreenshots(assign.recipe, linked.shotSteps, assign.photos, assign.replaceId, linked.forceAppend);
       await draft.discard();
       guard.leaving.current = true;
       navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
@@ -182,8 +188,12 @@ export default function UrlImportPage() {
   }
 
   function setLineKind(index: number, kind: LineKind) {
-    if (!assign) return;
-    setState({ ...assign, lines: assign.lines.map((l, i) => (i === index ? { ...l, kind } : l)) });
+    if (!assign || !linked) return;
+    setState({
+      ...assign,
+      lines: assign.lines.map((l, i) => (i === index ? { ...l, kind } : l)),
+      forced: updateForced(assign.forced, index, kind, linked.inLink),
+    });
   }
 
   // Shared links arrive prefilled (Android share target): start right away.
@@ -244,7 +254,8 @@ export default function UrlImportPage() {
     }
   }
 
-  if (assign && merge) {
+  if (assign && linked) {
+    const { merge, inLink } = linked;
     const linkSteps = assign.recipe.steps.filter((x) => x.trim());
     const repeats = merge.repeatOf.filter((x) => x !== undefined).length;
     return (
@@ -252,7 +263,14 @@ export default function UrlImportPage() {
         <PageHeader title={t.import.url.title} back="/import" />
         <div className="space-y-6">
           <p className="font-semibold">{plural(t.import.url.shots.fetched, linkSteps.length, { title: assign.recipe.title })}</p>
-          <LineAssignment lines={assign.lines} onKind={setLineKind} kinds={LINK_KINDS} hint={t.import.url.shots.assignHint} lockedSteps={linkSteps} />
+          <LineAssignment
+            lines={assign.lines}
+            onKind={setLineKind}
+            kinds={LINK_KINDS}
+            hint={inLink.size > 0 ? `${t.import.url.shots.assignHint} ${t.import.url.shots.inLinkHint}` : t.import.url.shots.assignHint}
+            lockedSteps={linkSteps}
+            inLink={inLink}
+          />
           <section aria-labelledby="new-steps-title">
             <h2 id="new-steps-title" className="section-title">
               {t.import.url.shots.newTitle}
