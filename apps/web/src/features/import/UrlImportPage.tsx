@@ -28,6 +28,7 @@ import { cx } from '../../ui/cx';
 import { DraftNotice, useDraftLeaveGuard } from './components/ImportDraft';
 import { DuplicateWarning } from './components/DuplicateWarning';
 import { LineAssignment } from './components/LineAssignment';
+import { forLink } from './lib/link-form';
 import { OcrProgress, ocrErrorText } from './components/OcrProgress';
 import { ScreenshotPicker, usePickedImages } from './components/ScreenshotPicker';
 
@@ -43,15 +44,6 @@ type State =
 
 /** Link import with screenshots: a line can only be a step or be ignored (ingredients come from the link). */
 const LINK_KINDS: LineKind[] = ['step', 'ignore'];
-
-/** Screenshot lines for the link import: ingredient and title lines start as "ignore" (decision 178). */
-function forLink(lines: ClassifiedLine[]): ClassifiedLine[] {
-  return lines.map((l) => {
-    if (l.kind === 'step' || l.kind === 'ignore') return l;
-    const { uncertain: _u, textUncertain: _t, ...rest } = l;
-    return { ...rest, kind: 'ignore' };
-  });
-}
 
 export default function UrlImportPage() {
   const [params] = useSearchParams();

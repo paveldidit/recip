@@ -33,6 +33,7 @@ const UNITS =
 const AMOUNT = '(?:\\d+(?:[.,]\\d+)?(?:\\s*[-–]\\s*\\d+(?:[.,]\\d+)?)?|\\d+\\s*[½¼¾⅓⅔]|[½¼¾⅓⅔]|\\d+\\/\\d+)';
 const startsWithAmount = new RegExp(`^${AMOUNT}\\s*(?:(?:${UNITS})\\.?(?=\\s|$))?\\s*\\S`, 'i');
 const startsWithAmountUnit = new RegExp(`^${AMOUNT}\\s*(?:${UNITS})\\.?(?=\\s|$)`, 'i');
+const STARTS_WITH_TIME = new RegExp(`^${AMOUNT}\\s*(?:minuten|minute|min\\.?|stunden|stunde|std\\.?)(?=\\s|$)`, 'i');
 const endsWithAmount = new RegExp(`^(.*?\\S)\\s+(${AMOUNT})\\s*(${UNITS})?\\.?$`, 'i');
 
 /** Headings of an ingredient block: "Zutaten für 2 Portionen", "Aus dem Vorrat" (short lines only, see isHeading). */
@@ -112,6 +113,8 @@ export function stripStepNumber(line: string): string {
 export function looksLikeIngredient(line: string): boolean {
   const l = line.trim();
   if (!l || /[.!?]$/.test(l) && wordCount(l) > 4) return false;
+  // "40 Minuten backen.", "20 Min. ruhen lassen." – a time at the start of a sentence (decision 221)
+  if (STARTS_WITH_TIME.test(l) && endsSentence(l)) return false;
   if (startsWithAmountUnit.test(l)) return true;
   if (startsWithAmount.test(l) && !isNumberedStep(l)) return wordCount(l) <= 6;
   const m = endsWithAmount.exec(l);
@@ -261,6 +264,13 @@ export function classifyLines(rawLines: readonly OcrTextLine[]): Classification 
       push('ignore');
       continue;
     }
+    // "Alles parat?" works like the heading "Zubereitung": the steps follow, no title after it (decision 220)
+    if (isStepTransition(text)) {
+      section = 'steps';
+      haveTitle = true;
+      push('ignore');
+      continue;
+    }
     // a lone amount in the amount column ("1", "½") – would otherwise count as noise
     if ((section === 'ingredients' || state.last === 'ingredient') && AMOUNT_ONLY.test(text)) {
       push('ingredient');
@@ -290,6 +300,12 @@ export function classifyLines(rawLines: readonly OcrTextLine[]): Classification 
       push('ignore');
       continue;
     }
+    // an open step goes on in the next line, also when it starts with a number ("40 Minuten backen."), decision 221;
+    // with line positions only within the same text block
+    if (state.last === 'step' && !stepClosed && blockStart !== true) {
+      push('step');
+      continue;
+    }
     if (section === 'ingredients') {
       // "1. Ofen vorheizen" is a step, "1. 200 g Mehl" an ingredient in a numbered list
       if (isNumberedStep(text) && (wordCount(text) >= 5 || !looksLikeIngredient(stripStepNumber(text)))) {
@@ -303,7 +319,8 @@ export function classifyLines(rawLines: readonly OcrTextLine[]): Classification 
       continue;
     }
     if (section === 'steps') {
-      if (ingredientLike && !isNumberedStep(text) && wordCount(text) <= 4 && state.prev !== 'step') push('ingredient');
+      // after a finished step (or none) or in a new text block a short line with an amount is an ingredient ("40 g Butter")
+      if (ingredientLike && !isNumberedStep(text) && wordCount(text) <= 4 && (state.prev !== 'step' || stepClosed || blockStart === true)) push('ingredient');
       else if (seenStep && stepClosed && wordCount(text) <= 2 && !endsSentence(text) && !isNumberedStep(text)) push('ignore');
       else push('step');
       continue;
