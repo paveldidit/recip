@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 216 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 220 (199 frei; reserviert: 216 Paket 14, 218 Paket 16, 219 F26). |
 
 ## Was live ist
 
@@ -66,6 +66,10 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   neuer Schritt nur bei einer Nummer, einem größeren Abstand, einem Foto, einem neuen Screenshot ohne Überlappung oder nach einer
   Zeile, die kein Schritt ist. Ohne Positionen (KI) bleibt die Satzende-Regel. Mit echten Screenshots noch nicht geprüft. Der
   Worker wird nach dem Merge automatisch veröffentlicht.
+- **Auswahlrahmen nur ums Foto (Paket 15, F27 vom 14.12.2026)** auf `claude/select-ring-photo-1797254839` (Nr. 217): Im
+  Auswahlmodus liegt der Rahmen um ein ausgewähltes Rezept nur um das Foto (Raster) bzw. das Vorschaubild (Liste, Kompakt), ohne
+  Foto um die Ersatzfläche. Der Text steht außerhalb des Rahmens. „Nur Text“ bleibt beim farbigen Hintergrund. Beim Auswählen
+  verschiebt sich nichts.
 
 ## Was offen ist
 
@@ -296,13 +300,19 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 59. Ein anderes Rezept nur über den Screenshot-Import: Unter „Zeilen zuordnen“ und danach im Editor prüfen, ob die Schritte
   wie in der Vorlage getrennt sind und mehrsätzige Schritte zusammenbleiben. (Nr. 214)
 
+**Paket 15, F27 vom 14.12.2026 (erst nach dem Merge)**
+
+- [ ] 60. Startseite, „Auswählen“, nacheinander alle vier Ansichten (Raster, Liste, Kompakt, Nur Text), jeweils ein Rezept
+  antippen: Liegt der Rahmen nur um das Foto bzw. Vorschaubild (bei „Nur Text“ farbiger Hintergrund), hat der Text Abstand zum
+  Rahmen, und verschiebt sich beim Antippen nichts? Dasselbe mit der größten Systemschrift. (Nr. 217)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, danach ab 216.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 216 (reserviert), Paket 15 (F27) 217, Paket 16 218 (reserviert), F26 219 (reserviert), danach ab 220.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
