@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 220 (199 frei; reserviert: 216 Paket 14, 218 Paket 16, 219 F26). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 220 (199 frei; reserviert: 218 Paket 16). |
 
 ## Was live ist
 
@@ -70,6 +70,13 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Auswahlmodus liegt der Rahmen um ein ausgewähltes Rezept nur um das Foto (Raster) bzw. das Vorschaubild (Liste, Kompakt), ohne
   Foto um die Ersatzfläche. Der Text steht außerhalb des Rahmens. „Nur Text“ bleibt beim farbigen Hintergrund. Beim Auswählen
   verschiebt sich nichts.
+- **KptnCook-Screenshots (Paket 14, F25 und F26 vom 14.12.2026)** auf `claude/kptn-shots-fix-1797254839` (Nr. 216, 219), mit den
+  echten Screenshots nachgestellt. F25: Das Foto von KptnCook-Schritt 15 (helle Creme) fehlte, weil es dem Foto von Schritt 16 auf
+  dem nächsten Screenshot sehr ähnlich sieht und als dasselbe Foto galt. Zwei Fotos mit verschiedenem Text darunter zählen jetzt
+  immer als zwei Fotos. Nachgestellt haben alle 16 Schritte ihr Foto. F26: Es fehlt kein Schritt. KptnCook zählt „Alles parat?“
+  als Schritt 01, reciP lässt ihn weg (Nr. 213), deshalb sind es 16 statt 17 Schritte und jede Nummer ist um eins kleiner. Beim
+  Nachstellen fiel auf: Eine Zeitangabe in orangefarbener Schrift mitten in einem Schritt liest die Texterkennung nicht, sie fehlt
+  im Schritt-Text.
 
 ## Was offen ist
 
@@ -293,7 +300,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 
 - [ ] 57. Ein KptnCook-Rezept, das schon importiert ist, mit Link und Screenshots der fehlenden Schritte neu importieren und
   „Überschreiben“ wählen. Im Editor prüfen: Beginnt das Rezept mit dem ersten echten Schritt, ohne „Alles parat?“ und ohne das
-  Foto aller Zutaten? Ist die Zahl der Schritte dieselbe wie in KptnCook? (Nr. 213, 214)
+  Foto aller Zutaten? Hat es einen Schritt weniger als KptnCook (dort zählt „Alles parat?“ als Schritt 01)? (Nr. 213, 214, 219)
 - [ ] 58. Im selben Rezept: Stehen Schritte mit mehreren Sätzen ganz in einem Schritt, nicht auf zwei verteilt? Hat jeder Schritt
   das Foto, das in KptnCook über ihm steht? Geteilte oder verschmolzene Schritte bitte mit dem Text und der Schrittnummer notieren.
   (Nr. 214, 189)
@@ -306,13 +313,22 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   antippen: Liegt der Rahmen nur um das Foto bzw. Vorschaubild (bei „Nur Text“ farbiger Hintergrund), hat der Text Abstand zum
   Rahmen, und verschiebt sich beim Antippen nichts? Dasselbe mit der größten Systemschrift. (Nr. 217)
 
+**Paket 14, F25 und F26 vom 14.12.2026 (erst nach dem Merge)**
+
+- [ ] 61. Dasselbe KptnCook-Rezept wie bei F25 mit demselben Link und denselben Screenshots neu importieren und
+  „Überschreiben“ wählen. Hat der Schritt mit der hellen Creme in der Glasschüssel (KptnCook 15, in reciP 14) sein Foto, und
+  hat der nächste Schritt (KptnCook 16) sein eigenes? (Nr. 216)
+- [ ] 62. Im selben Rezept: Hat jeder Schritt das Foto, das in KptnCook über ihm steht, und keiner ein fremdes? (Nr. 216, 193)
+- [ ] 63. Im selben Rezept im Kochmodus: 16 Schritte, und jeder reciP-Schritt n ist KptnCook-Schritt n + 1, weil
+  „Alles parat?“ fehlt. Kein Schritt ist mit dem nächsten verschmolzen oder geteilt. (Nr. 219, 213)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 216 (reserviert), Paket 15 (F27) 217, Paket 16 218 (reserviert), F26 219 (reserviert), danach ab 220.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 218 (reserviert), Paket 14 (F26) 219, danach ab 220.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
