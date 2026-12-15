@@ -188,3 +188,19 @@ describe('screenshots with typical OCR errors', () => {
     expect(assembleRecipe(c.lines).ingredients).toEqual(['200 g rote Linsen']);
   });
 });
+
+describe('clock icon behind a highlighted time (decision 222)', () => {
+  it('drops the misread icon after the unit', () => {
+    expect(repairOcrCharacters('Zwiebeln zugeben und ca. 2 min® glasig dünsten')).toBe('Zwiebeln zugeben und ca. 2 min glasig dünsten');
+    expect(repairOcrCharacters('Bei mittlerer Hitze ca. 8 min © köcheln')).toBe('Bei mittlerer Hitze ca. 8 min köcheln');
+    expect(repairOcrCharacters('Im Ofen 20-25 Min. @ backen.')).toBe('Im Ofen 20-25 Min. backen.');
+    expect(repairOcrCharacters('ca. 1 Std. ⏱')).toBe('ca. 1 Std.');
+  });
+
+  it('leaves other symbols alone', () => {
+    expect(repairOcrCharacters('Rezept © Muster')).toBe('Rezept © Muster');
+    expect(repairOcrCharacters('© 2 Eier')).toBe('© 2 Eier');
+    expect(repairOcrCharacters('5 minütig')).toBe('5 minütig');
+  });
+});
+

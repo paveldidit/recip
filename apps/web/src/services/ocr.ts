@@ -1,3 +1,4 @@
+import { channelGray } from './import-lib/ocr-gray';
 import { keepOcrLine } from './import-lib/ocr-clean';
 
 /**
@@ -46,9 +47,9 @@ const tesseractEngine: OcrEngine = async (images, onProgress, signal) => {
   try {
     for (current = 0; current < images.length; current++) {
       if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
-      const size = await imageSize(images[current]!);
+      const { image, size } = await prepareForOcr(images[current]!);
       // Line confidences let us drop the letter salad Tesseract reads from food photos.
-      const { data } = await worker.recognize(images[current]!, {}, { text: true, blocks: true });
+      const { data } = await worker.recognize(image, {}, { text: true, blocks: true });
       const lines = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines));
       pages.push(
         lines.length > 0
@@ -85,14 +86,36 @@ export function setOcrEngine(e: OcrEngine | undefined): void {
   engine = e ?? tesseractEngine;
 }
 
-async function imageSize(blob: Blob): Promise<{ width: number; height: number } | undefined> {
+/**
+ * The image Tesseract reads: the channel grey image (decision 222), so that coloured text on a dark
+ * background (KptnCook's orange times) keeps its contrast. Same size as the original, so line
+ * positions stay valid. The photo search works on the original. Falls back to the original image.
+ */
+async function prepareForOcr(blob: Blob): Promise<{ image: Blob; size?: { width: number; height: number } }> {
+  let bmp: ImageBitmap;
   try {
-    const bmp = await createImageBitmap(blob);
-    const size = { width: bmp.width, height: bmp.height };
-    bmp.close();
-    return size.width > 0 && size.height > 0 ? size : undefined;
+    bmp = await createImageBitmap(blob);
   } catch {
-    return undefined;
+    return { image: blob };
+  }
+  const size = bmp.width > 0 && bmp.height > 0 ? { width: bmp.width, height: bmp.height } : undefined;
+  try {
+    if (!size) return { image: blob };
+    const canvas = document.createElement('canvas');
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return { image: blob, size };
+    ctx.drawImage(bmp, 0, 0);
+    const pixels = ctx.getImageData(0, 0, size.width, size.height);
+    channelGray(pixels, pixels.data);
+    ctx.putImageData(pixels, 0, 0);
+    const image = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    return { image: image ?? blob, size };
+  } catch {
+    return { image: blob, size };
+  } finally {
+    bmp.close();
   }
 }
 
