@@ -34,7 +34,7 @@ export default function ImportHubPage() {
           const Icon = providerIcon(p.icon);
           return (
             <li key={p.id}>
-              <Link to={p.route} className="flex min-h-14 items-center gap-3 rounded-card bg-surface p-3 active:brightness-95">
+              <Link to={p.route} className="flex min-h-14 items-center gap-2.5 rounded-card bg-surface py-3 pl-3 pr-2 active:brightness-95">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-strong">
                   <Icon size={22} aria-hidden />
                 </span>
@@ -42,7 +42,7 @@ export default function ImportHubPage() {
                   <span className="block font-bold">{p.label}</span>
                   <span className="meta block">{p.description}</span>
                 </span>
-                <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden />
+                <ChevronRight size={16} className="shrink-0 text-muted" aria-hidden />
               </Link>
             </li>
           );

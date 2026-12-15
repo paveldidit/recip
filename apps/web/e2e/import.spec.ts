@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { skipOnboarding } from './helpers';
+import { configureWorker, skipOnboarding } from './helpers';
 
 const WORKER = 'https://worker.test/';
 
@@ -441,4 +441,46 @@ test('link with screenshots: lines of a step already in the link show "Im Link" 
   expect(steps).toHaveLength(4);
   expect(steps[2]).toContain('Die Mohre schalen');
   expect(steps[3]).toContain('20 Minuten kochen');
+});
+
+/** F32: the import hub fits on a phone without scrolling (decision 228). */
+const hubScreens = [
+  { name: 'Pixel 7 (412 × 915)', width: 412, height: 915 },
+  { name: '360 × 780', width: 360, height: 780 },
+];
+
+for (const s of hubScreens) {
+  test(`import hub on ${s.name}: all tiles and "Neu importiert" sit above the bottom bar`, async ({ page }) => {
+    await page.setViewportSize({ width: s.width, height: s.height });
+    await configureWorker(page); // without the import service a warning card sits above the tiles
+    await page.goto('./#/import');
+    const tiles = page.locator('main ul').first().getByRole('link');
+    await expect(tiles).toHaveCount(6);
+    const barTop = await page.getByRole('navigation', { name: 'Hauptnavigation' }).evaluate((el) => el.getBoundingClientRect().top);
+    const inbox = page.getByRole('link', { name: /Neu importiert/ });
+    await expect(inbox).toBeVisible();
+    const bottoms = await page.evaluate(() => {
+      const list = document.querySelector('main ul');
+      const items = [...(list?.querySelectorAll('a') ?? [])];
+      return items.map((a) => a.getBoundingClientRect().bottom);
+    });
+    for (const b of bottoms) expect(b).toBeLessThan(barTop);
+    expect((await inbox.boundingBox())!.y + (await inbox.boundingBox())!.height).toBeLessThan(barTop);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+}
+
+test('import hub with 150 % text: nothing runs sideways, tiles stay at least 44 px high', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.fontSize = '150%';
+    });
+  });
+  await configureWorker(page);
+  await page.goto('./#/import');
+  const tiles = page.locator('main ul').first().getByRole('link');
+  await expect(tiles).toHaveCount(6);
+  for (let i = 0; i < 6; i++) expect((await tiles.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
