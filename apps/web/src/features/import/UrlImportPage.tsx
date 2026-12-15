@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ClipboardPaste, ImagePlus, Loader2, ScanText, Settings } from 'lucide-react';
+import { ChevronDown, ClipboardPaste, ImagePlus, Loader2, MessageSquareText, ScanText, Settings } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { findUrl, type ImportedRecipe } from '@recip/shared';
 import { fmt, plural, t } from '../../i18n';
@@ -8,6 +8,7 @@ import {
   importUrl,
   isHttpUrl,
   isKptnCookUrl,
+  isChatShareUrl,
   isSocialVideoUrl,
   recognizeScreenshotsWithPhotos,
   saveLinkWithScreenshots,
@@ -97,6 +98,8 @@ export default function UrlImportPage() {
   const valid = isHttpUrl(url);
   const kptn = valid && isKptnCookUrl(url);
   const social = valid && isSocialVideoUrl(url);
+  /** A link to an AI-chat conversation: not loaded, the card points to the chat import (decision 227). */
+  const chatLink = valid && isChatShareUrl(url);
   const loading = state.phase === 'loading' || state.phase === 'ocr';
   const outcome = state.phase === 'done' ? state.outcome : undefined;
   // KptnCook links deliver only the first steps: the screenshot section is open right away (decision 177)
@@ -151,6 +154,7 @@ export default function UrlImportPage() {
 
   const run = useCallback(
     async (target: string, replaceId?: string) => {
+      if (isChatShareUrl(target)) return;
       if (images.length > 0) return runWithShots(target, replaceId);
       setState({ phase: 'loading' });
       const outcome = await importUrl(target, replaceId ? { replaceId } : {});
@@ -201,7 +205,7 @@ export default function UrlImportPage() {
     if (autoStarted.current || workerConfigured === undefined) return;
     const initial = cleanInput(params.get('url') ?? '');
     // a shared KptnCook link waits: screenshots of the missing steps can be added first (decision 177)
-    if (initial && isHttpUrl(initial) && workerConfigured && !isKptnCookUrl(initial)) {
+    if (initial && isHttpUrl(initial) && workerConfigured && !isKptnCookUrl(initial) && !isChatShareUrl(initial)) {
       autoStarted.current = true;
       void run(initial);
     }
@@ -346,7 +350,7 @@ export default function UrlImportPage() {
           <Button type="button" variant="secondary" icon={ClipboardPaste} onClick={() => void paste()}>
             {t.import.url.paste}
           </Button>
-          <Button type="submit" block disabled={loading || workerConfigured === false}>
+          <Button type="submit" block disabled={loading || workerConfigured === false || chatLink}>
             {loading ? (
               <>
                 <Loader2 size={20} className="animate-spin" aria-hidden />
@@ -359,6 +363,17 @@ export default function UrlImportPage() {
         </div>
         {social && !outcome && <p className="meta">{t.import.url.socialTry}</p>}
       </form>
+
+      {chatLink && (
+        <div className="mt-4 rounded-card bg-accent-soft p-4 text-accent-strong" role="note">
+          <p className="font-bold">{t.import.url.chatLinkTitle}</p>
+          <p className="mt-1 text-[0.95rem]">{t.import.url.chatLinkText}</p>
+          <Link to="/import/chat" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-4 font-semibold text-on-accent">
+            <MessageSquareText size={20} aria-hidden />
+            {t.import.url.toChat}
+          </Link>
+        </div>
+      )}
 
       {/* right below the link, before the text recognition starts: below the screenshots it was overlooked (decision 196) */}
       {outcome?.kind === 'duplicate' && (

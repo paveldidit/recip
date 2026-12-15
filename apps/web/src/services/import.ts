@@ -34,7 +34,7 @@ import { recognizeImageLines, type OcrLine, type OcrProgress } from './ocr';
 import { t } from '../i18n';
 import { findScreenshotPhotos, type ScreenshotPhoto } from './screenshot-photos';
 
-export { extractLinks, isKptnCookUrl, isSocialVideoUrl } from './import-lib/links';
+export { extractLinks, isChatShareUrl, isKptnCookUrl, isSocialVideoUrl } from './import-lib/links';
 export type { LinkExtraction } from './import-lib/links';
 
 /** Review hint for recipes created from OCR text – they always need a human look. */

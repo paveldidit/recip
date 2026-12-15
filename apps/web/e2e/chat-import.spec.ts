@@ -137,3 +137,17 @@ test('an own photo becomes the recipe photo', async ({ page }) => {
   );
   expect(image).toBeTruthy();
 });
+
+test('a link to a chat conversation is not loaded and points to the chat import', async ({ page }) => {
+  let imported = false;
+  await page.route('https://worker.test/**', (route) => {
+    if (new URL(route.request().url()).pathname === '/import') imported = true;
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"capabilities":[]}' });
+  });
+  await page.goto(`./#/import/url?url=${encodeURIComponent('https://chatgpt.com/share/invented-id')}`);
+  await expect(page.getByText('Link auf ein Gespräch im KI-Chat')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Importieren', exact: true })).toBeDisabled();
+  await page.getByRole('link', { name: '„Aus KI-Chat einfügen“ öffnen' }).click();
+  await page.waitForURL(/#\/import\/chat$/);
+  expect(imported).toBe(false);
+});

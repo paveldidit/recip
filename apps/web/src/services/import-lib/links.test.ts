@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractLinks, isKptnCookUrl, isSocialVideoUrl, parseCsv } from './links';
+import { extractLinks, isChatShareUrl, isKptnCookUrl, isSocialVideoUrl, parseCsv } from './links';
 
 describe('extractLinks', () => {
   it('finds links in plain text mixed with other words', () => {
@@ -62,5 +62,20 @@ describe('isSocialVideoUrl', () => {
     expect(isSocialVideoUrl('https://example.org/tiktok.com')).toBe(false);
     expect(isSocialVideoUrl('https://nottiktok.com/x')).toBe(false);
     expect(isSocialVideoUrl('kein link')).toBe(false);
+  });
+});
+
+describe('isChatShareUrl', () => {
+  it('detects links to AI-chat conversations (decision 227)', () => {
+    expect(isChatShareUrl('https://chatgpt.com/share/abc-123')).toBe(true);
+    expect(isChatShareUrl('https://chat.openai.com/share/abc')).toBe(true);
+    expect(isChatShareUrl('https://gemini.google.com/share/abc')).toBe(true);
+    expect(isChatShareUrl('https://g.co/gemini/share/abc')).toBe(true);
+    expect(isChatShareUrl('https://claude.ai/share/abc')).toBe(true);
+  });
+  it('leaves recipe pages and other links alone', () => {
+    expect(isChatShareUrl('https://example.org/rezept')).toBe(false);
+    expect(isChatShareUrl('https://g.co/kgs/abc')).toBe(false);
+    expect(isChatShareUrl('kein Link')).toBe(false);
   });
 });

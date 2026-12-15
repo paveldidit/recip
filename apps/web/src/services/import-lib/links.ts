@@ -13,6 +13,23 @@ export function isSocialVideoUrl(url: string): boolean {
   }
 }
 
+/**
+ * Links to a conversation in an AI chat (ChatGPT, Gemini, Claude): the page holds no recipe data, only the
+ * chat, and loads it in the browser. The link import does not fetch them and points to the chat import (decision 227).
+ */
+const CHAT_HOSTS = ['chatgpt.com', 'chat.openai.com', 'gemini.google.com', 'claude.ai'];
+
+export function isChatShareUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    const h = u.hostname.toLowerCase().replace(/^www\./, '');
+    if (h === 'g.co' && /^\/gemini\//i.test(u.pathname)) return true;
+    return CHAT_HOSTS.some((s) => h === s || h.endsWith('.' + s));
+  } catch {
+    return false;
+  }
+}
+
 export function isKptnCookUrl(url: string): boolean {
   try {
     const h = new URL(url).hostname.toLowerCase();
