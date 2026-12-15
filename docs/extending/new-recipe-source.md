@@ -31,7 +31,7 @@ Einen eigenen Extraktor brauchst du nur, wenn eine Seite die Daten anders einbet
    `url` = absolute http(s)-Adresse eines Bildes, das die öffentliche Seite selbst zeigt; höchstens ein
    Foto pro Schritt). Die App lädt sie über `GET /image` und legt sie wie das Titelbild im Daten-Repo ab
    (`DECISIONS.md` Nr. 141). Der JSON-LD-Extraktor liest sie aus `HowToStep.image`
-   (`stepsWithImagesFrom`, `stepImagesOf` in `apps/worker/src/extractors/jsonld.ts`).
+   (`stepsWithImagesFrom`, `stepImagesOf` in `packages/shared/src/domain/import/recipe-jsonld.ts`, im Worker über `apps/worker/src/extractors/jsonld.ts` erreichbar).
 
 2. **Registrieren:** in `apps/worker/src/extractors/index.ts` den Extraktor zur Registry hinzufügen.
 3. **Quellname:** ggf. den Host in der `sourceName`-Zuordnung ergänzen.

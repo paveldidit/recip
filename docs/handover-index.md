@@ -1,4 +1,4 @@
-# Übergabe: Gesamtüberblick (Stand 14.12.2026)
+# Übergabe: Gesamtüberblick (Stand 15.12.2026)
 
 Diese Datei sagt, was live ist, was offen ist und wo die Einzelheiten stehen. Sie ist der Einstieg für
 einen neuen Chat. Die Einzelübergaben stehen daneben:
@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 223 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 226 (199 frei). |
 
 ## Was live ist
 
@@ -67,25 +67,33 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   weil es dem von Schritt 16 sehr ähnlich sieht. F26: Es fehlt kein Schritt. KptnCook zählt „Alles parat?“ als Schritt 01,
   reciP lässt ihn weg (Nr. 213), deshalb sind es 16 statt 17 Schritte und jede Nummer ist um eins kleiner. Beim Nachstellen
   fiel auf: Eine Zeitangabe in orangefarbener Schrift mitten in einem Schritt liest die Texterkennung nicht, sie fehlt im
-  Schritt-Text. Behoben in Paket 17 (F28, Nr. 222), noch nicht in `main`.
+  Schritt-Text. Behoben in Paket 17 (F28, Nr. 222, PR #44).
 - Auswahlrahmen nur ums Foto, Paket 15 (PR #41, Nr. 217), F27 vom 14.12.2026: Im Auswahlmodus liegt der Rahmen um ein
   ausgewähltes Rezept nur um das Foto (Raster) bzw. das Vorschaubild (Liste, Kompakt), ohne Foto um die Ersatzfläche. Der
   Text steht außerhalb des Rahmens. „Nur Text“ bleibt beim farbigen Hintergrund. Beim Auswählen verschiebt sich nichts.
-
-## Fertig, aber noch nicht in `main`
-
-- **Link mit Screenshots und Screenshot-Zeilen (Paket 16, F24, F29 und F30 vom 14.12.2026)** auf
-  `claude/assign-lines-1797270238` (Nr. 218, 220, 221). F24: Unter „Zeilen zuordnen“ beim Link mit Screenshots tragen
+- Link mit Screenshots und Screenshot-Zeilen, Paket 16 (PR #43, Nr. 218, 220, 221), F24, F29 und F30 vom 14.12.2026. F24: Unter „Zeilen zuordnen“ beim Link mit Screenshots tragen
   Zeilen, deren Schritt schon im Rezept steht, ein graues Schild „Im Link“ statt „Zubereitung“, der Text ist blass. Wählt man
   bei einer solchen Zeile „Zubereitung“, wird ihr Schritt trotzdem angehängt und steht unter „Neue Schritte“. F29: „Alles
   parat?“ wirkt im Screenshot-Import wie die Überschrift „Zubereitung“. Die Zeilen danach sind Schritte, keine wird mehr
   Titel; der erste Schritt geht nicht mehr verloren. F30: Eine umgebrochene Schrittzeile, die mit einer Zahl beginnt
   („40 Minuten backen.“), bleibt Teil des Schritts und wird keine Zutat. Mit echten Screenshots noch nicht geprüft.
-- **Farbige Zeitangabe im Schritt (Paket 17, F28 vom 14.12.2026)** auf `claude/ocr-colour-text-1797270238` (Nr. 222), mit einem
+- Farbige Zeitangabe im Schritt, Paket 17 (PR #44, Nr. 222), F28 vom 14.12.2026, mit einem
   echten KptnCook-Screenshot nachgestellt. Die Texterkennung liest jetzt ein eigenes Graubild: auf dunklem Grund der hellste
   Farbkanal, auf hellem der dunkelste, entschieden pro Bildband. Farbige Zeiten wie „1 min“ und „4 min“ stehen damit im
   Schritt-Text, und der Kochmodus zeigt den Timer-Knopf. Das Uhr-Symbol dahinter, das als „©“ oder „®“ gelesen wird, fällt weg.
   Beim Nachstellen sank der Zeichenfehler im Schritt von 6,2 % auf 0. Die Fotosuche bleibt auf dem Original.
+
+## Fertig, aber noch nicht in `main`
+
+- **Rezepte aus dem KI-Chat (Paket 18, F31 vom 15.12.2026)** auf `claude/import-ai-chat-1797317560` (Nr. 223–225). Neuer
+  Import-Weg „Aus KI-Chat einfügen“: Die Seite zeigt einen festen Prompt zum Kopieren. Man schickt ihn im Chat (ChatGPT,
+  Gemini, Claude), in dem das Rezept entstanden ist, kopiert den Codeblock der Antwort und fügt ihn ein. reciP liest das
+  schema.org-JSON auf dem Handy, ohne Import-Dienst und ohne KI-Schlüssel, und verträgt Text um den Codeblock, abschließende
+  Kommas, Kommentare und typografische Anführungszeichen. Einträge wie „Für den Teig:“ werden Zutatengruppen. Ohne JSON wird
+  der Text wie bei Screenshots zugeordnet, mit dem Hinweis „Aus Text erkannt – Text prüfen“. Gespeichert wird unter „Neu
+  importiert“ mit der Quelle „KI-Chat“; ein fertiges Rezept gleichen Titels gibt „Schon in deinen Rezepten“. Bilder aus der
+  Antwort werden nicht übernommen, ein eigenes Foto ist optional. Geteilter Text mit JSON-Rezept und ohne Link öffnet direkt
+  diese Seite, ein mitgeteiltes Bild wird das Rezeptfoto. Mit echten Chat-Antworten noch nicht geprüft.
 
 ## Was offen ist
 
@@ -331,7 +339,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 63. Im selben Rezept im Kochmodus: 16 Schritte, und jeder reciP-Schritt n ist KptnCook-Schritt n + 1, weil
   „Alles parat?“ fehlt. Kein Schritt ist mit dem nächsten verschmolzen oder geteilt. (Nr. 219, 213)
 
-**Paket 16, F24, F29 und F30 vom 14.12.2026 (erst nach dem Merge)**
+**Paket 16, F24, F29 und F30 vom 14.12.2026 (PR #43)**
 
 - [ ] 64. KptnCook-Link mit Screenshots, die mit einem Schritt beginnen, den der Link schon hat: Unter „Zeilen zuordnen“ tragen
   die Zeilen dieses Schritts ein graues Schild „Im Link“ statt „Zubereitung“, der Text ist blass, nicht durchgestrichen. Eine
@@ -342,12 +350,30 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 66. Ein Rezept, in dem eine Schrittzeile mit einer Zeitangabe beginnt (Zeilenumbruch vor „40 Minuten backen.“): Steht die
   Zeile unter „Zeilen zuordnen“ als „Zubereitung“, und ist der Schritt im Editor vollständig? (Nr. 221)
 
-**Paket 17, F28 vom 14.12.2026 (erst nach dem Merge)**
+**Paket 17, F28 vom 14.12.2026 (PR #44)**
 
 - [ ] 67. Ein KptnCook-Rezept mit orangefarbener Zeit („1 min“ mit Uhr-Symbol) in einem Schritt, der nur in den Screenshots
   steht, mit Link und Screenshots neu importieren und „Überschreiben“ wählen. Steht die Zeit im Schritt-Text, ohne „©“ oder „®“
   dahinter, und zeigt der Kochmodus bei diesem Schritt den Timer-Knopf? Fehlen in anderen Schritten Wörter, die vorher da waren?
   (Nr. 222)
+
+**Paket 18, F31 vom 15.12.2026 (erst nach dem Merge)**
+
+- [ ] 68. Ein Rezept in der ChatGPT-App besprechen. In reciP unter Import → „Aus KI-Chat einfügen“ auf „Prompt kopieren“
+  tippen (Meldung „Kopiert“), den Prompt in ChatGPT einfügen und senden. Den Codeblock der Antwort kopieren, in reciP auf
+  „Aus Zwischenablage einfügen“ tippen (oder lange ins Feld drücken) und „Importieren“. Im Editor prüfen: Titel, Portionen,
+  Zeiten, Zutaten mit Mengen und Gruppen („Für den Teig:“ als Überschrift), jeder Schritt einzeln und ohne Nummer, Quelle
+  „KI-Chat“. Dasselbe mit Gemini oder Claude. Abweichungen bitte mit dem Text der Antwort notieren, die Antwort nicht ins
+  Repository legen. (Nr. 223)
+- [ ] 69. In der ChatGPT-App auf Android die Antwort mit Teilen → reciP schicken: Öffnet sich „Aus KI-Chat einfügen“ mit der
+  Antwort im Feld, nicht der Link-Import? Antwortet der Chat mit Text statt Codeblock: Steht nach dem Import „Aus Text erkannt –
+  Text prüfen“, und stimmt die Zuordnung ungefähr? (Nr. 223, 225)
+- [ ] 70. Auf der Seite „Bild wählen“ und „Foto aufnehmen“ ausprobieren, einmal ohne und einmal mit Ausschnitt: Hat das Rezept
+  danach das Foto? „Foto entfernen“ nimmt es wieder weg. Ein Bild zusammen mit Text an reciP teilen (wo die App das kann): Ist
+  es als Rezeptfoto vorausgewählt? (Nr. 224)
+- [ ] 71. Dasselbe Rezept ein zweites Mal importieren, nachdem das erste im Editor übernommen wurde: Kommt „Schon in deinen
+  Rezepten“ mit „Überschreiben“ und „Verwerfen“? Liegt das erste noch unter „Neu importiert“, ersetzt der zweite Import es ohne
+  Frage. (Nr. 223, 196)
 
 ## So geht es weiter
 
@@ -355,7 +381,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, danach ab 223.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, danach ab 226.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

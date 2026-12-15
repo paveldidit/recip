@@ -38,7 +38,8 @@ packages/shared/        Shared by web + worker. No UI, no browser storage.
   src/contracts/        interfaces: SyncAdapter, RecipeExtractor, FilterDefinition, AiService, ImageStore, Repository, Classifier, ImportProvider
   src/registry/         generic Registry<T>
   src/domain/           pure logic: parser, units, catalog matching, scaling, timers, classifiers,
-                        leftovers ranking, shopping aggregation, dedupe, import pipeline, sync merge
+                        leftovers ranking, shopping aggregation, dedupe, import pipeline, schema.org JSON-LD
+                        mapping + AI-chat answers (domain/import), sync merge
 apps/web/               Vite + React + TS + Tailwind v4 PWA
   src/app/              shell, router (hash routing), bottom nav, feature manifest type, bootstrap
   src/features/<name>/  feature modules; each has manifest.ts; registered in features/index.ts
