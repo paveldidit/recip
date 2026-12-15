@@ -13,12 +13,12 @@ export const importTexts = {
   },
 
   providers: {
-    url: { label: 'Per Link', description: 'Eine Rezeptseite einfügen oder aus dem Browser teilen.' },
-    bulk: { label: 'Mehrere Links / Datei', description: 'Viele Links auf einmal, auch aus einer Datei.' },
-    screenshot: { label: 'Fotos und Screenshots', description: 'Ein Rezept aus Fotos, z. B. einer Kochbuchseite, oder aus Screenshots, z. B. aus KptnCook.' },
-    screenshotsBatch: { label: 'Viele Fotos und Screenshots', description: 'Viele Bilder auf einmal, nach Rezepten gruppiert.' },
-    chat: { label: 'Aus KI-Chat einfügen', description: 'Ein Rezept aus ChatGPT, Gemini oder Claude, über einen festen Prompt.' },
-    manual: { label: 'Manuell eingeben', description: 'Ein Rezept selbst eintippen.' },
+    url: { label: 'Per Link', description: 'Rezeptseite einfügen oder teilen' },
+    bulk: { label: 'Mehrere Links / Datei', description: 'Viele Links, auch aus einer Datei' },
+    screenshot: { label: 'Fotos und Screenshots', description: 'Kochbuchseite oder Screenshots' },
+    screenshotsBatch: { label: 'Viele Fotos und Screenshots', description: 'Viele Rezepte auf einmal' },
+    chat: { label: 'Aus KI-Chat einfügen', description: 'Rezept aus ChatGPT, Gemini, Claude' },
+    manual: { label: 'Manuell eingeben', description: 'Selbst eintippen' },
   },
 
   /** Recipe from an AI-chat answer (decisions 223–225). */
