@@ -87,12 +87,4 @@ export function finishRecipe(
   return recipe;
 }
 
-/** Drops undefined/empty optional fields so JSON stays small and tidy. */
-export function compact<T extends object>(obj: T): T {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(obj)) {
-    if (v === undefined || (Array.isArray(v) && v.length === 0 && k !== 'ingredients' && k !== 'steps')) continue;
-    out[k] = v;
-  }
-  return out as T;
-}
+export { compact } from './text';

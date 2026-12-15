@@ -101,7 +101,7 @@ oder in der Rezeptansicht (außer mit „Alle Bilder offline“).
 
 ## Import-Pipeline
 
-Jeder Import-Weg (Link, Massen-Import, Screenshot/OCR, manuell, Datei, KI) erzeugt ein
+Jeder Import-Weg (Link, Massen-Import, Screenshot/OCR, KI-Chat, manuell, Datei, KI) erzeugt ein
 `ImportedRecipe` und läuft durch dieselbe Pipeline (`draftFromImported` in
 `packages/shared/src/domain/recipes/pipeline.ts`):
 
@@ -112,6 +112,11 @@ Screenshot-Import werden sie auf dem Gerät in den Screenshots gesucht und ausge
 (`services/screenshot-photos.ts`, `services/import-lib/photo-regions.ts`).
 
 Der Worker probiert die Extraktoren in Registry-Reihenfolge: spezifische (z. B. KptnCook) → JSON-LD → Microdata → Heuristik.
+
+Die Abbildung von schema.org-JSON auf `ImportedRecipe` liegt in `packages/shared/src/domain/import/recipe-jsonld.ts`
+(Nr. 223). Der Worker ergänzt dort nur, was aus der Seite kommt (og:title, og:image, Quelle, Sprache). Der Import
+„Aus KI-Chat einfügen“ nutzt dieselbe Abbildung auf dem Gerät: Die Antwort aus dem Chat wird ohne Import-Dienst
+gelesen (`chat-recipe.ts` daneben, Rückfall ohne JSON in `services/import-lib/chat-answer.ts`).
 
 ## Design
 

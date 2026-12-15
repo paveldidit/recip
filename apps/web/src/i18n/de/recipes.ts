@@ -155,6 +155,7 @@ export const recipes = {
     'no-steps': 'Es wurden keine Schritte erkannt.',
     'unmatched-ingredients': 'Einige Zutaten sind noch keiner bekannten Zutat zugeordnet.',
     'ocr-unchecked': 'Der Text stammt aus einer Bilderkennung – bitte auf Lesefehler prüfen.',
+    'text-unchecked': 'Der Text wurde ohne festes Format aus einer Chat-Antwort zugeordnet – bitte Zutaten und Schritte prüfen.',
     'ai-unchecked': 'Dieses Rezept hat die KI erstellt oder gelesen – bitte Mengen und Schritte prüfen.',
     'steps-incomplete':
       'Die Quelle zeigt nur die ersten Schritte, die übrigen stehen nur in der App. Ergänze sie unter „Zubereitung“, zum Beispiel abgetippt oder aus Screenshots.',

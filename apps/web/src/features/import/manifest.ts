@@ -14,6 +14,7 @@ export const importFeature: FeatureManifest = {
     { path: '/import', component: lazy(() => import('./ImportHubPage')) },
     { path: '/import/url', component: lazy(() => import('./UrlImportPage')) },
     { path: '/import/bulk', component: lazy(() => import('./BulkImportPage')) },
+    { path: '/import/chat', component: lazy(() => import('./ChatImportPage')) },
     { path: '/import/inbox', component: lazy(() => import('./InboxPage')) },
     { path: '/import/screenshot', component: lazy(() => import('./ScreenshotImportPage')) },
     { path: '/import/screenshots-batch', component: lazy(() => import('./ScreenshotBatchPage')) },

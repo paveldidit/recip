@@ -1,4 +1,5 @@
-import { extractUrls } from '@recip/shared';
+import { containsRecipeJson, extractUrls, textOutsideJson } from '@recip/shared';
+import { parkSharedText } from '../services/shared-files';
 
 /**
  * Android "Teilen → reciP" ends up at `<base>?share-target=1&share-url=..&share-text=..`
@@ -9,10 +10,30 @@ import { extractUrls } from '@recip/shared';
 export function consumeShareTarget(): string | undefined {
   const params = new URLSearchParams(window.location.search);
   if (!params.has('share-target')) return undefined;
-  const candidates = [params.get('share-url'), params.get('share-text'), params.get('share-title')].filter(Boolean).join(' ');
-  const url = extractUrls(candidates)[0];
-  const files = Number(params.get('share-files') ?? 0);
   window.history.replaceState(null, '', window.location.pathname + window.location.hash);
-  if (files > 0) return '/import/screenshot?shared=1';
+  return shareRoute({
+    url: params.get('share-url') ?? undefined,
+    text: params.get('share-text') ?? undefined,
+    title: params.get('share-title') ?? undefined,
+    files: Number(params.get('share-files') ?? 0),
+  });
+}
+
+/**
+ * Where shared content goes. Text with a recipe in JSON (AI chat) and no link next to it opens the
+ * chat import with the text, a shared image becomes its recipe photo (decisions 224, 225). Otherwise
+ * images go to the screenshot import and a link to the link import, as before.
+ */
+export function shareRoute(share: { url?: string; text?: string; title?: string; files: number }): string {
+  const text = share.text ?? '';
+  const json = !!text && containsRecipeJson(text);
+  // links inside the JSON ("@context": "https://schema.org") are no recipe link
+  const candidates = [share.url, json ? textOutsideJson(text) : text, share.title].filter(Boolean).join(' ');
+  const url = extractUrls(candidates)[0];
+  if (json && !url) {
+    parkSharedText(text);
+    return share.files > 0 ? '/import/chat?shared=1&photo=1' : '/import/chat?shared=1';
+  }
+  if (share.files > 0) return '/import/screenshot?shared=1';
   return url ? `/import/url?url=${encodeURIComponent(url)}` : '/import';
 }

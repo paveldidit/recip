@@ -5,7 +5,7 @@ export const importTexts = {
     title: 'Rezept importieren',
     subtitle: 'Wie möchtest du ein Rezept hinzufügen?',
     workerMissingTitle: 'Import-Dienst noch nicht eingerichtet',
-    workerMissingText: 'Für Links wird der reciP-Import-Dienst gebraucht. Fotos, Screenshots und manuelle Eingabe funktionieren auch ohne.',
+    workerMissingText: 'Für Links wird der reciP-Import-Dienst gebraucht. Fotos, Screenshots, KI-Chat und manuelle Eingabe funktionieren auch ohne.',
     workerMissingAction: 'Zu den Einstellungen',
     inbox: 'Neu importiert',
     inboxHint: 'Neu importierte Rezepte prüfen',
@@ -17,7 +17,51 @@ export const importTexts = {
     bulk: { label: 'Mehrere Links / Datei', description: 'Viele Links auf einmal, auch aus einer Datei.' },
     screenshot: { label: 'Fotos und Screenshots', description: 'Ein Rezept aus Fotos, z. B. einer Kochbuchseite, oder aus Screenshots, z. B. aus KptnCook.' },
     screenshotsBatch: { label: 'Viele Fotos und Screenshots', description: 'Viele Bilder auf einmal, nach Rezepten gruppiert.' },
+    chat: { label: 'Aus KI-Chat einfügen', description: 'Ein Rezept aus ChatGPT, Gemini oder Claude, über einen festen Prompt.' },
     manual: { label: 'Manuell eingeben', description: 'Ein Rezept selbst eintippen.' },
+  },
+
+  /** Recipe from an AI-chat answer (decisions 223–225). */
+  chat: {
+    title: 'Aus KI-Chat einfügen',
+    intro: 'Schick den Prompt im Chat, in dem das Rezept entstanden ist. Die Antwort kopierst du und fügst sie hier ein.',
+    promptTitle: 'Prompt für den Chat',
+    promptShow: 'Ganzen Prompt zeigen',
+    promptHide: 'Prompt einklappen',
+    copy: 'Prompt kopieren',
+    copied: 'Kopiert',
+    copyFailed: 'Kopieren ging nicht. Der Prompt ist markiert, kopiere ihn über das Menü.',
+    answerLabel: 'Antwort einfügen',
+    answerHint: 'Den ganzen Codeblock aus der Antwort, Text davor oder danach stört nicht.',
+    paste: 'Aus Zwischenablage einfügen',
+    pasteFailed: 'Die Zwischenablage ist nicht lesbar. Füge die Antwort direkt ins Feld ein.',
+    pasteEmpty: 'In der Zwischenablage ist kein Text.',
+    submit: 'Importieren',
+    saving: 'Rezept wird angelegt …',
+    empty: 'Füge zuerst die Antwort aus dem Chat ein.',
+    noRecipe: 'Kein Rezept erkannt. Schick den Prompt oben im Chat und füge die ganze Antwort ein.',
+    failed: 'Das Rezept konnte nicht angelegt werden. Bitte noch einmal versuchen.',
+    photoTitle: 'Rezeptfoto',
+    photoHint: 'Optional. Ein eigenes Foto des Gerichts, aus der Galerie oder mit der Kamera.',
+    photoPick: 'Bild wählen',
+    photoRemove: 'Foto entfernen',
+    photoShared: 'Das mitgeteilte Bild ist als Rezeptfoto ausgewählt.',
+    cropTitle: 'Ausschnitt wählen',
+    cropHint: 'Optional. Tipp auf das Bild, wenn nur ein Teil das Rezeptfoto werden soll, und dann auf „Ausschnitt übernehmen“.',
+    cropNone: 'Kein Ausschnitt gewählt, das ganze Bild wird das Rezeptfoto.',
+    sourceName: 'KI-Chat',
+    untitled: 'Rezept aus dem KI-Chat',
+    prompt: `Gib das Rezept aus diesem Gespräch für die App reciP aus. Antworte nur mit einem JSON-Codeblock im Format schema.org/Recipe, ohne Text davor oder danach.
+
+- name: Titel des Rezepts
+- description: ein kurzer Satz, wenn es einen gibt
+- recipeYield: Anzahl der Portionen als Zahl
+- prepTime, cookTime, totalTime: Dauer im Format ISO 8601, z. B. PT30M, nur wenn bekannt
+- recipeIngredient: eine Zutat pro Eintrag, Menge und Einheit vorne, deutsche Einheiten (g, kg, ml, l, EL, TL, Prise, Stück, Bund, Dose), z. B. "200 g Mehl". Ist eine Menge unklar, die Menge weglassen statt sie zu schätzen. Zutatengruppen als eigener Eintrag mit Doppelpunkt, z. B. "Für den Teig:"
+- recipeInstructions: Liste von HowToStep mit text, ein Arbeitsschritt pro Eintrag, ohne Nummern
+- recipeCategory, recipeCuisine, keywords: nur wenn sie passen
+
+Alles auf Deutsch. Keine Bilder, keine Links.`,
   },
 
   /** The recipe is already finished in the recipes (decision 196): link and screenshot import. */
@@ -201,6 +245,7 @@ export const importTexts = {
       'no-steps': 'Keine Zubereitung',
       'missing-title': 'Titel fehlt',
       'ocr-unchecked': 'Aus Bildern erkannt – Text prüfen',
+      'text-unchecked': 'Aus Text erkannt – Text prüfen',
       'ai-unchecked': 'Von der KI – bitte prüfen',
       'steps-incomplete': 'Schritte unvollständig',
     },

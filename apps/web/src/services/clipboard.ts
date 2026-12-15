@@ -57,3 +57,29 @@ export function usePastedImages(onImages: (files: File[]) => void, enabled = tru
     return () => window.removeEventListener('paste', handler);
   }, [enabled]);
 }
+
+/** Reading text from the clipboard on a button tap (not offered by every browser, e.g. Firefox). */
+export const canReadClipboardText = (): boolean =>
+  typeof navigator !== 'undefined' && typeof navigator.clipboard?.readText === 'function';
+
+export type ClipboardTextResult = { text: string } | { error: 'empty' | 'denied' };
+
+export async function readClipboardText(): Promise<ClipboardTextResult> {
+  try {
+    const text = await navigator.clipboard.readText();
+    return text.trim() ? { text } : { error: 'empty' };
+  } catch {
+    return { error: 'denied' };
+  }
+}
+
+/** Copies text; false when the browser does not allow it (the caller then selects the text). */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator === 'undefined' || typeof navigator.clipboard?.writeText !== 'function') return false;
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}

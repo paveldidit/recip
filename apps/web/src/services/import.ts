@@ -31,6 +31,7 @@ import { lineBlockStarts, type PagePhoto } from './import-lib/line-blocks';
 import { mergeOcrPageLines, type MergedLine } from './import-lib/ocr-merge';
 import { assignPhotos, type TextBox } from './import-lib/photo-regions';
 import { recognizeImageLines, type OcrLine, type OcrProgress } from './ocr';
+import { t } from '../i18n';
 import { findScreenshotPhotos, type ScreenshotPhoto } from './screenshot-photos';
 
 export { extractLinks, isKptnCookUrl, isSocialVideoUrl } from './import-lib/links';
@@ -38,6 +39,8 @@ export type { LinkExtraction } from './import-lib/links';
 
 /** Review hint for recipes created from OCR text – they always need a human look. */
 export const OCR_ISSUE = 'ocr-unchecked';
+/** Review hint for an AI-chat answer without JSON that was sorted line by line (decision 223). */
+export const TEXT_ISSUE = 'text-unchecked';
 /** The source showed only part of the steps (worker warning `partial-steps`, e.g. KptnCook share pages). */
 export { PARTIAL_STEPS_ISSUE };
 
@@ -525,6 +528,51 @@ export async function saveScreenshotRecipe(input: ScreenshotSaveInput): Promise<
     ...(image ? { imageBlob: image } : {}),
     ...(input.extraIssues?.length ? { extraIssues: input.extraIssues } : {}),
     ...(input.stepImages?.length ? { stepImageBlobs: input.stepImages } : {}),
+    ...(replaceId ? { replaceId } : {}),
+  });
+  return { kind: 'saved', recipe };
+}
+
+// ---------------------------------------------------------------- AI chat (decisions 223–225)
+
+export { readChatAnswer, type ChatReading } from './import-lib/chat-answer';
+
+export interface ChatSaveInput {
+  /** What {@link readChatAnswer} found (kind `json` or `text`). */
+  recipe: ImportedRecipe;
+  /** The recipe was sorted from plain text, not read from JSON: hint "Text prüfen". */
+  fromText?: boolean;
+  /** Recipe photo chosen on the page; called only after the duplicate check. */
+  image?: () => Promise<Blob | undefined>;
+  /** "Überschreiben" was chosen for this recipe (decision 197). */
+  replaceId?: string;
+}
+
+/**
+ * Saves a recipe from an AI-chat answer into the inbox, with the duplicate rule of the screenshot import
+ * (decisions 196, 207): a finished recipe with the same title stops with `duplicate`, a draft is replaced.
+ * No source URL; the source name is "KI-Chat". Images come only from the page (decision 224).
+ */
+export async function saveChatRecipe(input: ChatSaveInput): Promise<ScreenshotSaveOutcome> {
+  const title = input.recipe.title.trim() || t.import.chat.untitled;
+  let replaceId = input.replaceId;
+  if (!replaceId) {
+    const existing = await findExistingRecipe({ title });
+    if (existing && !existing.draft) return { kind: 'duplicate', existing };
+    replaceId = existing?.id;
+  }
+  const image = await input.image?.();
+  const imported: ImportedRecipe = {
+    ...input.recipe,
+    title,
+    sourceName: t.import.chat.sourceName,
+    sourceUrl: undefined,
+    imageUrl: undefined,
+    stepImages: undefined,
+  };
+  const recipe = await saveImportedRecipe(imported, {
+    ...(image ? { imageBlob: image } : {}),
+    ...(input.fromText ? { extraIssues: [TEXT_ISSUE] } : {}),
     ...(replaceId ? { replaceId } : {}),
   });
   return { kind: 'saved', recipe };
