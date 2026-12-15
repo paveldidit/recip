@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { skipOnboarding } from './helpers';
+import { drawPng, skipOnboarding } from './helpers';
 
 /**
  * Recipe from an AI chat (decisions 223–225): copy the prompt, paste the answer, import.
@@ -110,4 +110,30 @@ test('sharing a chat answer opens the chat import with the answer filled in', as
   }, ANSWER);
   await page.waitForURL(/#\/import\/chat/);
   await expect(page.getByLabel('Antwort einfügen')).toHaveValue(/"name": "Linsensuppe mit Möhren"/);
+});
+
+test('an own photo becomes the recipe photo', async ({ page }) => {
+  await page.goto('./#/import/chat');
+  const png = await drawPng(page, { width: 400, height: 300, photos: [{ y: 0, h: 300, seed: 3 }] });
+  await page.getByTestId('chat-photo-input').setInputFiles({ name: 'suppe.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByText('Kein Ausschnitt gewählt, das ganze Bild wird das Rezeptfoto.')).toBeVisible();
+  await page.getByRole('button', { name: 'Foto entfernen' }).click();
+  await expect(page.getByRole('button', { name: 'Bild wählen' })).toBeVisible();
+  await page.getByTestId('chat-photo-input').setInputFiles({ name: 'suppe.png', mimeType: 'image/png', buffer: png });
+  await page.getByLabel('Antwort einfügen').fill(ANSWER);
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+  await page.waitForURL(/#\/recipes\/([0-9a-f-]+)\/edit\?review=1$/);
+  const id = /recipes\/([0-9a-f-]+)\/edit/.exec(page.url())![1]!;
+  const image = await page.evaluate(
+    (rid) =>
+      new Promise<string | undefined>((resolve) => {
+        const req = indexedDB.open('recip');
+        req.onsuccess = () => {
+          const get = req.result.transaction('recipes').objectStore('recipes').get(rid);
+          get.onsuccess = () => resolve((get.result as { image?: string } | undefined)?.image);
+        };
+      }),
+    id,
+  );
+  expect(image).toBeTruthy();
 });
