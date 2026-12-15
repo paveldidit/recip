@@ -7,6 +7,7 @@ export * from './domain/ingredients/normalize';
 export * from './domain/ingredients/catalog';
 export * from './domain/ingredients/units';
 export * from './domain/ingredients/parser';
+export * from './domain/ingredients/groups';
 export * from './domain/ingredients/scale';
 export * from './domain/ingredients/translate';
 export * from './domain/tags/normalize';

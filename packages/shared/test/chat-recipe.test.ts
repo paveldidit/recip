@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { containsRecipeJson, groupIngredientLines, jsonCandidates, recipeFromChatText } from '../src/domain/import/chat-recipe';
+import { containsRecipeJson, jsonCandidates, recipeFromChatText } from '../src/domain/import/chat-recipe';
+import { groupIngredientLines } from '../src/domain/ingredients/groups';
 
 // Self-written answers that imitate what chat apps return for the fixed prompt (decision 223).
 // No real chat answers, no third-party recipe texts.
