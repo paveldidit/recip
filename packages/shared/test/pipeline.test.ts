@@ -64,3 +64,44 @@ describe('draftFromImported with guessed amounts', () => {
     expect(d.ingredients.map((i) => i.amountUncertain)).toEqual([true, undefined]);
   });
 });
+
+describe('draftFromImported: ingredient groups (decision 226)', () => {
+  const ctx = { catalog, cuisineIds: cuisines.map((c) => c.id) };
+  it('turns heading lines of any source into groups and drops generic headings', () => {
+    // invented lines like a web page delivers them in recipeIngredient
+    const d = draftFromImported(
+      {
+        title: 'Erfundener Apfelkuchen',
+        extractor: 'json-ld',
+        ingredients: [
+          { text: 'Zutaten für 12 Stücke:' },
+          { text: 'Für den Teig:' },
+          { text: '200 g Mehl' },
+          { text: '100 g Butter' },
+          { text: 'Für den Belag:' },
+          { text: '3 Äpfel' },
+        ],
+        steps: ['Alles backen.'],
+      },
+      ctx,
+    );
+    expect(d.ingredients.map((i) => i.raw)).toEqual(['200 g Mehl', '100 g Butter', '3 Äpfel']);
+    expect(d.ingredients.map((i) => i.group)).toEqual(['Für den Teig', 'Für den Teig', 'Für den Belag']);
+    expect(d.ingredientGroups).toEqual(['Für den Teig', 'Für den Belag']);
+  });
+  it('keeps lines with a colon inside and groups the source already gave', () => {
+    const d = draftFromImported(
+      {
+        title: 'Erfundener Salat',
+        extractor: 'test',
+        ingredients: [{ text: 'Zum Bestreuen: Sesam' }, { text: '1 Gurke', group: 'Salat' }],
+        steps: ['Mischen.'],
+      },
+      ctx,
+    );
+    expect(d.ingredients).toHaveLength(2);
+    expect(d.ingredients[1]!.group).toBe('Salat');
+    expect(d.ingredients[0]!.group).toBeUndefined();
+  });
+});
+

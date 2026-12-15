@@ -97,6 +97,10 @@ Alles auf Deutsch. Keine Bilder, keine Links.`,
     ],
     kptncookTry:
       'Über einen KptnCook-Link kommen Titel, Bild, Zutaten und die ersten Schritte. Die übrigen Schritte zeigt nur die App. Mach davon Screenshots und füge sie unten hinzu, dann kommt alles in ein Rezept. Ohne Screenshots ergänzt du die Schritte später im Editor.',
+    chatLinkTitle: 'Link auf ein Gespräch im KI-Chat',
+    chatLinkText:
+      'Dieser Link führt nur zum Gespräch, ein Rezept kann reciP daraus nicht lesen. Schick im Chat den Prompt von „Aus KI-Chat einfügen“, kopiere die Antwort mit dem Codeblock und füge sie dort ein.',
+    toChat: '„Aus KI-Chat einfügen“ öffnen',
     kptncookTitle: 'KptnCook-Rezept per Screenshot',
     kptncookText:
       'Die geteilte KptnCook-Seite enthält nicht das ganze Rezept. Mach stattdessen Screenshots vom Rezept in der App. reciP liest den Text aus, und du kannst ihn in Ruhe zuordnen.',

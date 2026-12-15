@@ -4,6 +4,7 @@ import type { ImportedRecipe } from '../../models/imported-recipe';
 import type { Recipe, RecipeIngredient } from '../../models/recipe';
 import type { IngredientCatalog } from '../ingredients/catalog';
 import { parseIngredientLine } from '../ingredients/parser';
+import { groupIngredientLines } from '../ingredients/groups';
 import { toMetric } from '../ingredients/units';
 import { convertImperialInText } from '../text/imperial';
 import { runClassifiers } from '../classify/run';
@@ -92,8 +93,8 @@ export interface PipelineContext {
 export function draftFromImported(imported: ImportedRecipe, ctx: PipelineContext): RecipeDraft {
   const language =
     imported.language ?? detectLanguage([imported.title, ...imported.ingredients.map((i) => i.text), ...imported.steps]);
-  const ingredients = imported.ingredients
-    .filter((l) => l.text.trim())
+  // "Für den Teig:" from any source becomes the group of the lines below it (decision 226)
+  const ingredients = groupIngredientLines(imported.ingredients)
     .flatMap((l) => splitCombinedLine(l.text, ctx.catalog).map((text) => ({ ...l, text })))
     .map((l) =>
       buildIngredient(l.text, ctx.catalog, { language, ...(l.group ? { group: l.group } : {}), ...(l.amountUncertain ? { amountUncertain: true } : {}) }),

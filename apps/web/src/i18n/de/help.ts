@@ -29,6 +29,7 @@ export const help = {
       text: [
         'Unter Import → „Aus KI-Chat einfügen“ steht ein fester Prompt. Tippe auf „Prompt kopieren“ und schick ihn in dem Chat, in dem das Rezept entstanden ist.',
         'Der Chat antwortet mit einem Codeblock. Kopiere ihn, füge ihn in reciP unter „Antwort einfügen“ ein und tippe auf „Importieren“. Auf Android geht es auch über Teilen → reciP.',
+        'Ein Link auf das Gespräch reicht nicht, reciP braucht den Text der Antwort.',
         'Bilder aus dem Chat übernimmt reciP nicht. Ein eigenes Foto kannst du auf derselben Seite hinzufügen. Das Rezept wird auf dem Handy gelesen, ohne Internet.',
       ],
     },
