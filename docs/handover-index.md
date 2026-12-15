@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 228 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 229 (199 frei). |
 
 ## Was live ist
 
@@ -91,14 +91,18 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   „KI-Chat“; ein fertiges Rezept gleichen Titels gibt „Schon in deinen Rezepten“. Bilder aus der Antwort werden nicht
   übernommen, ein eigenes Foto ist optional. Geteilter Text mit JSON-Rezept und ohne Link öffnet direkt diese Seite, ein
   mitgeteiltes Bild wird das Rezeptfoto. Mit echten Chat-Antworten noch nicht geprüft.
-
-## Fertig, aber noch nicht in `main`
-
-- **Gruppen bei jedem Import und Gesprächslinks (Nachtrag zu Paket 18, 15.12.2026)** auf
-  `claude/import-ai-chat-1797317560` (Nr. 226–227), nach PR #45. Zeilen wie „Für den Teig:“ werden jetzt bei jedem Import zur
+- **Gruppen bei jedem Import und Gesprächslinks (Nachtrag zu Paket 18, 15.12.2026)** (PR #46, Nr. 226–227), nach PR #45. Zeilen wie „Für den Teig:“ werden jetzt bei jedem Import zur
   Zutatengruppe, auch bei Links, Dateien und Screenshots; „Zutaten:“ und „Zutaten für 4 Portionen:“ fallen weg (Nr. 226). Ein
   Link auf ein Gespräch in ChatGPT, Gemini oder Claude wird nicht geladen, der Link-Import zeigt stattdessen den Weg über
   „Aus KI-Chat einfügen“ (Nr. 227).
+
+## Fertig, aber noch nicht in `main`
+
+- **Import-Übersicht ohne Scrollen, Paket 19 (F32 vom 15.12.2026)** auf `claude/import-hub-compact-1797323132` (Nr. 228).
+  Die Kacheln auf „Rezept importieren“ sind flacher, die Beschreibungen kürzer und einzeilig, der Abstand zu „Neu importiert“
+  kleiner. Auf einem Handy mit 412 px Breite (Pixel 9) liegen alle sechs Arten und „Neu importiert“ ohne Scrollen über der
+  Menüleiste. Bei 360 px bricht „Rezept aus ChatGPT, Gemini, Claude“ trotzdem um (Nr. 228). „Manuell eingeben“ bleibt auf der
+  Seite, am Kochmodus ist nichts geändert.
 
 ## Was offen ist
 
@@ -132,6 +136,9 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
    - Screenshot-Aufträge in der Import-Warteschlange prüfen keine Dubletten.
    - Eine neue Erkennung im Screenshot-Import ohne Titel behält den alten Titel.
    - Die Fortschrittsanzeige im Screenshot-Import hat kein `role="status"`.
+7. **Beobachtung im Kochmodus (nicht umgesetzt):** „Dafür brauchst du“ zeigte bei einem Schritt mit „4 EL Olivenöl“ zwei
+   Zeilen Olivenöl (5 EL und 4 EL). Unklar, ob das Rezept Olivenöl zweimal enthält. Änderungen am Kochmodus hat der Nutzer
+   vorerst abgelehnt.
 
 ## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
 
@@ -387,13 +394,19 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 73. In der ChatGPT-App einen Link auf das Gespräch teilen oder einfügen: Kommt im Link-Import die Karte „Link auf ein
   Gespräch im KI-Chat“, und führt der Knopf zu „Aus KI-Chat einfügen“? (Nr. 227)
 
+**Paket 19, F32 vom 15.12.2026 (Nr. 228)**
+
+- [ ] 74. Mehr → „Rezept importieren“ bzw. Plus auf der Startseite öffnen, in der installierten App und im Chrome-Tab: Sind alle
+  sechs Arten und „Neu importiert“ ohne Scrollen zu sehen, und steht jede Beschreibung in einer Zeile? Dann die größte
+  Systemschrift einstellen: Ist alles lesbar und läuft nichts über den Rand (Scrollen ist dort erlaubt)?
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, danach ab 228.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, danach ab 229.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

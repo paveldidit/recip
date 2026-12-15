@@ -29,27 +29,27 @@ export default function ImportHubPage() {
         </div>
       )}
 
-      <ul className="space-y-3">
+      <ul className="space-y-2">
         {importProviders.list().map((p) => {
           const Icon = providerIcon(p.icon);
           return (
             <li key={p.id}>
-              <Link to={p.route} className="flex min-h-[72px] items-center gap-4 rounded-card bg-surface p-4 active:brightness-95">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-strong">
-                  <Icon size={24} aria-hidden />
+              <Link to={p.route} className="flex min-h-14 items-center gap-2.5 rounded-card bg-surface py-3 pl-3 pr-2 active:brightness-95">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-strong">
+                  <Icon size={22} aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold">{p.label}</span>
                   <span className="meta block">{p.description}</span>
                 </span>
-                <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden />
+                <ChevronRight size={16} className="shrink-0 text-muted" aria-hidden />
               </Link>
             </li>
           );
         })}
       </ul>
 
-      <ul className="mt-6 divide-y divide-divider">
+      <ul className="mt-4 divide-y divide-divider">
         <li>
           <Link to="/import/inbox" className="flex min-h-14 items-center gap-4 py-3">
             <Inbox size={22} className="text-accent-strong" aria-hidden />
