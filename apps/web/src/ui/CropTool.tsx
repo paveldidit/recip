@@ -46,7 +46,7 @@ type Drag = {
 /** Texts of the crop tool that another use (the profile picture) can replace. */
 export type CropToolLabels = Pick<
   typeof t.import.screenshot,
-  'cropTitle' | 'cropHint' | 'cropArea'
+  'cropTitle' | 'cropHint' | 'cropArea' | 'cropNone'
 >;
 
 const sameRect = (a: CropRect | undefined, b: CropRect | undefined) =>
@@ -370,7 +370,7 @@ export function CropTool({
           ) : (
             <p className="flex items-center gap-2 text-sm text-muted">
               <Crop size={18} aria-hidden />
-              {t.import.screenshot.cropNone}
+              {L.cropNone}
             </p>
           )}
           {pending && (

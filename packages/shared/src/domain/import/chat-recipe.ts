@@ -158,6 +158,13 @@ export function recipeNodesInText(text: string): Json[] {
   return nodes;
 }
 
+/** The text without its JSON parts (to look for a link next to the recipe, decision 225). */
+export function textOutsideJson(text: string): string {
+  let rest = text;
+  for (const candidate of jsonCandidates(text)) rest = rest.split(candidate).join(' ');
+  return rest.replace(/(`{3,}|~{3,})[^\n]*/g, ' ');
+}
+
 /** True when the text holds a schema.org Recipe in JSON (used to route shared text, decision 225). */
 export function containsRecipeJson(text: string): boolean {
   return /recipe/i.test(text) && recipeNodesInText(text).some((n) => recipeFieldsFromJsonLd(n, undefined, CHAT_EXTRACTOR));

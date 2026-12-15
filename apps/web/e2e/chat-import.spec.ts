@@ -1,0 +1,113 @@
+import { expect, test, type Page } from '@playwright/test';
+import { skipOnboarding } from './helpers';
+
+/**
+ * Recipe from an AI chat (decisions 223–225): copy the prompt, paste the answer, import.
+ * The answer is self-written and imitates a chat reply (text around a ```json block).
+ */
+
+const ANSWER = `Gern, hier ist das Rezept für reciP:
+
+\`\`\`json
+{
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  "name": "Linsensuppe mit Möhren",
+  "recipeYield": 4,
+  "totalTime": "PT40M",
+  "recipeIngredient": [
+    "250 g rote Linsen",
+    "2 Möhren",
+    "1 l Gemüsebrühe",
+    "Für die Einlage:",
+    "100 g Räuchertofu",
+    "1 TL Kreuzkümmel",
+  ],
+  "recipeInstructions": [
+    { "@type": "HowToStep", "text": "Die Möhren schälen und in Würfel schneiden." },
+    { "@type": "HowToStep", "text": "Linsen und Möhren in der Brühe 20 Minuten köcheln lassen." },
+    { "@type": "HowToStep", "text": "Den Tofu würfeln, mit Kreuzkümmel anbraten und auf die Suppe geben." }
+  ]
+}
+\`\`\`
+
+Guten Appetit.`;
+
+test.beforeEach(async ({ page }) => {
+  await skipOnboarding(page);
+});
+
+async function importAnswer(page: Page) {
+  // a full load: leaving the review editor by a bare hash change would be held by its leave question
+  await page.goto(`./?load=${Date.now()}#/import/chat`);
+  await page.getByLabel('Antwort einfügen').fill(ANSWER);
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+}
+
+test('hub lists the chat import', async ({ page }) => {
+  await page.goto('./#/import');
+  await page.getByRole('link', { name: /Aus KI-Chat einfügen/ }).click();
+  await page.waitForURL(/#\/import\/chat$/);
+  await expect(page.getByRole('heading', { name: 'Prompt für den Chat' })).toBeVisible();
+});
+
+test('copy the prompt, paste the answer, import: editor with title, groups and steps; second import warns', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./#/import/chat');
+  await page.getByRole('button', { name: 'Prompt kopieren' }).click();
+  await expect(page.getByText('Kopiert', { exact: true })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/^Gib das Rezept aus diesem Gespräch für die App reciP aus\./);
+  expect(copied).toContain('Keine Bilder, keine Links.');
+
+  // the field is filled from the clipboard
+  await page.evaluate((text) => navigator.clipboard.writeText(text), ANSWER);
+  await page.getByRole('button', { name: 'Aus Zwischenablage einfügen' }).click();
+  await expect(page.getByLabel('Antwort einfügen')).toHaveValue(ANSWER);
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+
+  await page.waitForURL(/#\/recipes\/[0-9a-f-]+\/edit\?review=1$/);
+  await expect(page.getByLabel('Titel')).toHaveValue('Linsensuppe mit Möhren');
+  await expect(page.getByLabel('Portionen', { exact: true })).toHaveValue('4');
+  const ingredients = page.getByRole('textbox', { name: 'Zutaten' });
+  await expect(ingredients).toHaveValue(/Für die Einlage:\n100 g Räuchertofu/);
+  await expect(ingredients).toHaveValue(/^250 g rote Linsen/);
+  const steps = page.getByRole('textbox', { name: 'Zubereitung' });
+  await expect(steps).toHaveValue(/Die Möhren schälen/);
+  await expect(steps).toHaveValue(/Den Tofu würfeln/);
+  await page.getByRole('button', { name: 'Übernehmen' }).click();
+  await page.waitForURL(/#\/recipes\/[0-9a-f-]+$/);
+  await expect(page.getByText('KI-Chat')).toBeVisible();
+
+  await importAnswer(page);
+  await expect(page.getByRole('alert').filter({ hasText: 'Schon in deinen Rezepten' })).toBeVisible();
+});
+
+test('an answer without a recipe says so', async ({ page }) => {
+  await page.goto('./#/import/chat');
+  await page.getByLabel('Antwort einfügen').fill('Kann ich dir sonst noch helfen?');
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Kein Rezept erkannt');
+});
+
+test('sharing a chat answer opens the chat import with the answer filled in', async ({ page }) => {
+  await page.goto('./');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.evaluate((text) => {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'share-target';
+    form.enctype = 'multipart/form-data';
+    const input = document.createElement('textarea');
+    input.name = 'text';
+    input.value = text;
+    form.appendChild(input);
+    document.body.appendChild(form);
+    form.submit();
+  }, ANSWER);
+  await page.waitForURL(/#\/import\/chat/);
+  await expect(page.getByLabel('Antwort einfügen')).toHaveValue(/"name": "Linsensuppe mit Möhren"/);
+});
