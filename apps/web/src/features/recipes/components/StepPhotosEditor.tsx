@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { ChevronDown, Image as ImageIcon, ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Crop, Image as ImageIcon, ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
 import type { StepImage } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
 import { IconButton, StepPhoto, cx } from '../../../ui';
@@ -15,7 +15,8 @@ export function StepPhotosEditor({
   photos,
   orphans,
   busy,
-  onPick,
+  onChoose,
+  onCrop,
   onRemove,
   onAssignOrphan,
   onRemoveOrphan,
@@ -24,19 +25,16 @@ export function StepPhotosEditor({
   photos: StepImage[];
   orphans: StepImage[];
   busy: boolean;
-  onPick: (step: number, file: File) => void;
+  /** Add or replace the photo of a step: the editor asks for the source (camera, gallery, clipboard). */
+  onChoose: (step: number) => void;
+  /** Cut the existing photo of a step again. */
+  onCrop: (step: number) => void;
   onRemove: (step: number) => void;
   onAssignOrphan: (index: number, step: number) => void;
   onRemoveOrphan: (index: number) => void;
 }) {
   const [open, setOpen] = useState(photos.length > 0 || orphans.length > 0);
-  const input = useRef<HTMLInputElement>(null);
-  const target = useRef<number>(0);
   const byStep = new Map(photos.map((p) => [p.step, p]));
-  const pick = (step: number) => {
-    target.current = step;
-    input.current?.click();
-  };
   const count = photos.length + orphans.length;
   const expanded = open || orphans.length > 0;
 
@@ -87,7 +85,13 @@ export function StepPhotosEditor({
                         icon={RefreshCw}
                         label={fmt(t.recipes.stepPhotoReplace, { n: i + 1 })}
                         disabled={busy}
-                        onClick={() => pick(i)}
+                        onClick={() => onChoose(i)}
+                      />
+                      <IconButton
+                        icon={Crop}
+                        label={fmt(t.recipes.stepPhotoCrop, { n: i + 1 })}
+                        disabled={busy}
+                        onClick={() => onCrop(i)}
                       />
                       <IconButton
                         icon={Trash2}
@@ -101,7 +105,7 @@ export function StepPhotosEditor({
                       icon={ImagePlus}
                       label={fmt(t.recipes.stepPhotoAdd, { n: i + 1 })}
                       disabled={busy}
-                      onClick={() => pick(i)}
+                      onClick={() => onChoose(i)}
                     />
                   )}
                 </li>
@@ -147,17 +151,6 @@ export function StepPhotosEditor({
           )}
         </div>
       )}
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onPick(target.current, file);
-          e.target.value = '';
-        }}
-      />
     </div>
   );
 }

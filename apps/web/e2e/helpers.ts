@@ -88,10 +88,19 @@ export async function drawPng(
 export async function addStepPhoto(page: Page, n: number, photo: Buffer) {
   await openEditor(page);
   await page.getByRole('button', { name: /Fotos zu den Schritten/ }).click();
-  const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: `Foto zu Schritt ${n} hinzufügen` }).click();
-  await (await chooser).setFiles({ name: 'step.png', mimeType: 'image/png', buffer: photo });
+  await chooseInSheet(page, `Foto für Schritt ${n}`, photo);
+  // the crop sheet (decision 231): keep the whole image
+  await page.getByRole('dialog', { name: `Foto von Schritt ${n} zuschneiden` }).getByRole('button', { name: 'Ganzes Bild' }).click();
   await expect(page.getByRole('button', { name: `Foto von Schritt ${n} entfernen` })).toBeVisible();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.waitForURL(/#\/recipes\/[0-9a-f-]+$/);
+}
+
+/** Picks a drawn image through "Aus Galerie" in the photo source sheet `title` of the editor. */
+export async function chooseInSheet(page: Page, title: string, photo: Buffer) {
+  const sheet = page.getByRole('dialog', { name: title });
+  const chooser = page.waitForEvent('filechooser');
+  await sheet.getByRole('button', { name: 'Aus Galerie' }).click();
+  await (await chooser).setFiles({ name: 'photo.png', mimeType: 'image/png', buffer: photo });
 }

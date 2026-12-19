@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, ImagePlus, Sparkles, Trash2, TriangleAlert } from 'lucide-react';
+import { Crop, Sparkles, Trash2, TriangleAlert } from 'lucide-react';
 import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   carryOverIngredients,
@@ -16,13 +16,16 @@ import {
 import { fmt, t } from '../../../i18n';
 import { ai, aiErrorCode, useAiCapability } from '../../../services/ai';
 import { useCatalog } from '../../../services/catalog';
-import { images, type RecipeImageFields } from '../../../services/images';
+import { usePastedImages } from '../../../services/clipboard';
+import { images, loadImage, type RecipeImageFields } from '../../../services/images';
 import { deleteRecipe, saveRecipe, useRecipe } from '../../../services/recipes';
 import { useCuisines } from '../../../services/settings';
 import { BottomBar } from '../../../ui/BottomBar';
 import { Select } from '../../../ui/Select';
-import { Button, Chip, ConfirmDialog, EmptyState, Page, PageHeader, RecipeImage, Section, TextArea, TextField, toast } from '../../../ui';
+import { Button, Chip, ConfirmDialog, EmptyState, Page, PageHeader, RecipeImage, Section, Sheet, TextArea, TextField, toast } from '../../../ui';
 import { IngredientPreview } from '../components/IngredientEditor';
+import { PhotoCropSheet } from '../components/PhotoCropSheet';
+import { PhotoSourceButtons } from '../components/PhotoSource';
 import { StepPhotosEditor } from '../components/StepPhotosEditor';
 import { applyFixedImport, buildDraft, fixImportInput, initialForm, initialStepPhotos, realignStepPhotos as realignedStepPhotos, validateForm, type FormState } from '../lib/recipe-form';
 import { importedToText, parseIngredientText } from '../lib/recipe-text';
@@ -77,8 +80,10 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     window.addEventListener('beforeunload', onUnload);
     return () => window.removeEventListener('beforeunload', onUnload);
   }, [dirty]);
-  const cameraRef = useRef<HTMLInputElement>(null);
-  const galleryRef = useRef<HTMLInputElement>(null);
+  /** The step whose photo source sheet is open (camera, gallery, clipboard); a pasted image goes there. */
+  const [stepTarget, setStepTarget] = useState<number>();
+  /** An image in the crop sheet and where it goes (decision 231): the recipe photo or a step. */
+  const [cropping, setCropping] = useState<{ image: Blob; target: PhotoTarget; again: boolean }>();
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -112,19 +117,6 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     realignStepPhotos(text);
   };
 
-  const pickStepPhoto = async (step: number, file: File) => {
-    setBusy(true);
-    try {
-      const fields = await images().saveRecipeImage(recipeId, file);
-      created.current.push(fields.image, fields.imageThumb);
-      const photo: StepImage = { step, image: fields.image, imageThumb: fields.imageThumb };
-      setStepPhotos((cur) => ({ ...cur, list: [...cur.list.filter((p) => p.step !== step), photo].sort((a, b) => a.step - b.step) }));
-    } catch {
-      toast(t.recipes.imageSaveFailed, { tone: 'error' });
-    } finally {
-      setBusy(false);
-    }
-  };
   const removeStepPhoto = (step: number) => setStepPhotos((cur) => ({ ...cur, list: cur.list.filter((p) => p.step !== step) }));
   const assignOrphan = (index: number, step: number) =>
     setStepPhotos((cur) => {
@@ -138,19 +130,42 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     });
   const removeOrphan = (index: number) => setStepPhotos((cur) => ({ ...cur, orphans: cur.orphans.filter((_, i) => i !== index) }));
 
-  const pickImage = async (file: File | undefined) => {
-    if (!file) return;
+  /** Stores the (cut) image as a new file – images are immutable – and sets it; the old one goes on save (discardUnused). */
+  const savePhoto = async (target: PhotoTarget, blob: Blob) => {
     setBusy(true);
     try {
-      const fields = await images().saveRecipeImage(recipeId, file);
+      const fields = await images().saveRecipeImage(recipeId, blob);
       created.current.push(fields.image, fields.imageThumb);
-      setImg(fields);
+      if (target === 'recipe') setImg(fields);
+      else {
+        const photo: StepImage = { step: target, image: fields.image, imageThumb: fields.imageThumb };
+        setStepPhotos((cur) => ({ ...cur, list: [...cur.list.filter((p) => p.step !== target), photo].sort((a, b) => a.step - b.step) }));
+      }
+      setCropping(undefined);
     } catch {
       toast(t.recipes.imageSaveFailed, { tone: 'error' });
     } finally {
       setBusy(false);
     }
   };
+  /** Every new image first goes through the crop sheet. */
+  const chosePhoto = (target: PhotoTarget, image: Blob) => {
+    setStepTarget(undefined);
+    setCropping({ image, target, again: false });
+  };
+  /** "Zuschneiden" on an existing photo: its stored large file goes into the crop sheet. */
+  const cropAgain = async (target: PhotoTarget) => {
+    const name = target === 'recipe' ? img?.image : stepPhotos.list.find((p) => p.step === target)?.image;
+    if (!name) return;
+    setBusy(true);
+    const blob = await loadImage(name);
+    setBusy(false);
+    if (blob) setCropping({ image: blob, target, again: true });
+    else toast(t.recipes.imageNotLoaded, { tone: 'error' });
+  };
+  usePastedImages((files) => {
+    if (files[0]) chosePhoto(stepTarget ?? 'recipe', files[0]);
+  }, !cropping && !busy);
 
   const fixWithAi = async () => {
     const before = form;
@@ -270,27 +285,29 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
         noValidate
       >
         <Section title={t.recipes.fieldImage}>
-          <div className="flex items-center gap-4">
-            <RecipeImage
-              recipe={{ id: recipeId, title: form.title, cuisine: form.cuisine, ...(img ? { image: img.image, imageThumb: img.imageThumb, imagePlaceholder: img.imagePlaceholder } : {}) }}
-              className="h-24 w-24 shrink-0"
-            />
-            <div className="flex min-w-0 flex-col gap-2">
-              <Button type="button" variant="secondary" size="sm" icon={Camera} disabled={busy} onClick={() => cameraRef.current?.click()}>
-                {t.recipes.imageCamera}
-              </Button>
-              <Button type="button" variant="secondary" size="sm" icon={ImagePlus} disabled={busy} onClick={() => galleryRef.current?.click()}>
-                {t.recipes.imageGallery}
-              </Button>
-              {img && (
-                <Button type="button" variant="ghost" size="sm" icon={Trash2} onClick={() => setImg(undefined)}>
-                  {t.recipes.imageRemove}
-                </Button>
-              )}
+          {/* the buttons move below the photo when there is too little room beside it (large text) */}
+          <div className="flex flex-wrap items-start gap-4">
+            <div className="shrink-0" data-testid="editor-recipe-photo">
+              <RecipeImage
+                recipe={{ id: recipeId, title: form.title, cuisine: form.cuisine, ...(img ? { image: img.image, imageThumb: img.imageThumb, imagePlaceholder: img.imagePlaceholder } : {}) }}
+                className="h-24 w-24"
+              />
+            </div>
+            <div className="min-w-0 flex-1 basis-48">
+              <PhotoSourceButtons testId="recipe-photo" disabled={busy} onImage={(f) => chosePhoto('recipe', f)}>
+                {img && (
+                  <>
+                    <Button type="button" variant="secondary" size="sm" icon={Crop} disabled={busy} onClick={() => void cropAgain('recipe')}>
+                      {t.recipes.imageCrop}
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" icon={Trash2} disabled={busy} onClick={() => setImg(undefined)}>
+                      {t.recipes.imageRemove}
+                    </Button>
+                  </>
+                )}
+              </PhotoSourceButtons>
             </div>
           </div>
-          <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void pickImage(e.target.files?.[0]); e.target.value = ''; }} />
-          <input ref={galleryRef} type="file" accept="image/*" hidden onChange={(e) => { void pickImage(e.target.files?.[0]); e.target.value = ''; }} />
         </Section>
 
         <Section title={t.recipes.sectionBasics}>
@@ -356,7 +373,8 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
             photos={stepPhotos.list}
             orphans={stepPhotos.orphans}
             busy={busy}
-            onPick={(step, file) => void pickStepPhoto(step, file)}
+            onChoose={setStepTarget}
+            onCrop={(step) => void cropAgain(step)}
             onRemove={removeStepPhoto}
             onAssignOrphan={assignOrphan}
             onRemoveOrphan={removeOrphan}
@@ -456,6 +474,26 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
         )}
       </BottomBar>
 
+      <Sheet
+        open={stepTarget !== undefined}
+        onClose={() => setStepTarget(undefined)}
+        title={fmt(t.recipes.stepPhotoSourceTitle, { n: (stepTarget ?? 0) + 1 })}
+      >
+        <p className="meta mb-3">{t.recipes.stepPhotoSourceHint}</p>
+        {stepTarget !== undefined && (
+          <PhotoSourceButtons testId="step-photo" disabled={busy} onImage={(f) => chosePhoto(stepTarget, f)} />
+        )}
+      </Sheet>
+      {cropping && (
+        <PhotoCropSheet
+          image={cropping.image}
+          title={cropping.target === 'recipe' ? t.recipes.cropSheetTitle : fmt(t.recipes.cropSheetTitleStep, { n: cropping.target + 1 })}
+          allowWhole={!cropping.again}
+          busy={busy}
+          onDone={(blob) => void savePhoto(cropping.target, blob)}
+          onClose={() => setCropping(undefined)}
+        />
+      )}
       <ConfirmDialog
         open={discardAsk}
         danger
@@ -479,6 +517,9 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     </Page>
   );
 }
+
+/** Where an image in the editor goes: the recipe photo or the photo of a step (index). */
+type PhotoTarget = 'recipe' | number;
 
 function Field({ error, children }: { error: string | undefined; children: React.ReactNode }) {
   return (

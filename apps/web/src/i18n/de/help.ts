@@ -47,6 +47,7 @@ export const help = {
       title: 'Rezepte bearbeiten',
       text: [
         'Auf der Rezeptseite unter dem Titel steht „Bearbeiten“.',
+        'Fotos fürs Rezept und für einzelne Schritte kommen von der Kamera, aus der Galerie oder mit „Einfügen“ aus der Zwischenablage. Vor dem Speichern kannst du einen Ausschnitt wählen oder das ganze Bild nehmen. „Zuschneiden“ schneidet ein vorhandenes Foto neu zu.',
         'Im Editor steht eine Zutat pro Zeile. Eine Zeile mit Doppelpunkt am Ende, etwa „Für den Teig:“, wird zur Überschrift für die Zeilen darunter.',
         'Kennt reciP eine Zutat nicht, kannst du sie zuordnen. Dann landet sie auf der Einkaufsliste unter dem richtigen Namen und zählt bei der Ernährungsform mit.',
       ],

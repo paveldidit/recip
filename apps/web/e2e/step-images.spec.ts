@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createRecipe, drawPng, openEditor, skipOnboarding } from './helpers';
+import { chooseInSheet, createRecipe, drawPng, openEditor, skipOnboarding } from './helpers';
 
 /** The photo shown with the current step in the cooking mode (decoded, not just present). */
 async function expectCookPhoto(page: Page) {
@@ -29,9 +29,12 @@ test('a step photo added in the editor shows in the cooking mode and follows its
 
   await openEditor(page);
   await page.getByRole('button', { name: /Fotos zu den Schritten/ }).click();
-  const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Foto zu Schritt 2 hinzufügen' }).click();
-  await (await chooser).setFiles({ name: 'step.png', mimeType: 'image/png', buffer: photo });
+  await chooseInSheet(page, 'Foto für Schritt 2', photo);
+  await page
+    .getByRole('dialog', { name: 'Foto von Schritt 2 zuschneiden' })
+    .getByRole('button', { name: 'Ganzes Bild' })
+    .click();
   await expect(page.getByRole('button', { name: 'Foto von Schritt 2 entfernen' })).toBeVisible();
 
   // moving the step up in the text keeps the photo with it
