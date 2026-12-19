@@ -286,10 +286,12 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
       >
         <Section title={t.recipes.fieldImage}>
           <div className="flex items-start gap-4">
-            <RecipeImage
-              recipe={{ id: recipeId, title: form.title, cuisine: form.cuisine, ...(img ? { image: img.image, imageThumb: img.imageThumb, imagePlaceholder: img.imagePlaceholder } : {}) }}
-              className="h-24 w-24 shrink-0"
-            />
+            <div className="shrink-0" data-testid="editor-recipe-photo">
+              <RecipeImage
+                recipe={{ id: recipeId, title: form.title, cuisine: form.cuisine, ...(img ? { image: img.image, imageThumb: img.imageThumb, imagePlaceholder: img.imagePlaceholder } : {}) }}
+                className="h-24 w-24"
+              />
+            </div>
             <div className="min-w-0 flex-1">
               <PhotoSourceButtons testId="recipe-photo" disabled={busy} onImage={(f) => chosePhoto('recipe', f)}>
                 {img && (
