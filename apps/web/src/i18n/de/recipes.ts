@@ -204,7 +204,7 @@ export const recipes = {
   cropSheetWhole: 'Ganzes Bild',
   cropSheetCancel: 'Abbrechen',
   stepPhotoSourceTitle: 'Foto für Schritt {n}',
-  stepPhotoSourceHint: 'Ein kopiertes Bild kannst du auch mit Strg+V einfügen, solange dieses Fenster offen ist.',
+  stepPhotoSourceHint: '„Einfügen“ holt ein kopiertes Bild aus der Zwischenablage, am Computer geht auch Strg+V.',
   stepPhotos: 'Fotos zu den Schritten',
   stepPhotosHint: 'Ein Foto pro Schritt. Es erscheint im Kochmodus und in der Rezeptansicht beim Schritt.',
   stepPhotosNoSteps: 'Gib zuerst die Schritte ein, dann kannst du ihnen Fotos geben.',

@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 229 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 232 (199 frei, 229–230 reserviert für Paket 20). |
 
 ## Was live ist
 
@@ -95,14 +95,21 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Zutatengruppe, auch bei Links, Dateien und Screenshots; „Zutaten:“ und „Zutaten für 4 Portionen:“ fallen weg (Nr. 226). Ein
   Link auf ein Gespräch in ChatGPT, Gemini oder Claude wird nicht geladen, der Link-Import zeigt stattdessen den Weg über
   „Aus KI-Chat einfügen“ (Nr. 227).
-
-## Fertig, aber noch nicht in `main`
-
-- **Import-Übersicht ohne Scrollen, Paket 19 (F32 vom 15.12.2026)** auf `claude/import-hub-compact-1797323132` (Nr. 228).
+- **Import-Übersicht ohne Scrollen, Paket 19 (F32 vom 15.12.2026)** (PR #47, Nr. 228).
   Die Kacheln auf „Rezept importieren“ sind flacher, die Beschreibungen kürzer und einzeilig, der Abstand zu „Neu importiert“
   kleiner. Auf einem Handy mit 412 px Breite (Pixel 9) liegen alle sechs Arten und „Neu importiert“ ohne Scrollen über der
   Menüleiste. Bei 360 px bricht „Rezept aus ChatGPT, Gemini, Claude“ trotzdem um (Nr. 228). „Manuell eingeben“ bleibt auf der
   Seite, am Kochmodus ist nichts geändert.
+
+## Fertig, aber noch nicht in `main`
+
+- **Fotos im Editor einfügen und zuschneiden, Paket 21 (F34 vom 15.12.2026)** auf `claude/editor-photo-crop-1797666389`
+  (Nr. 231). Beim Rezeptfoto im Editor stehen „Foto aufnehmen“, „Aus Galerie“ und neu „Einfügen“ (Bild aus der
+  Zwischenablage). Bei einem Schrittfoto öffnet „hinzufügen“ bzw. „tauschen“ ein Blatt mit denselben drei Knöpfen. Ein auf
+  der Seite eingefügtes Bild (Strg+V, lange drücken in einem Textfeld) wird das Rezeptfoto, bei offenem Schritt-Blatt das
+  Foto dieses Schritts. Jedes neue Bild öffnet erst das Blatt zum Zuschneiden (wie beim Import) mit „Ausschnitt übernehmen“,
+  „Ganzes Bild“ und „Abbrechen“. Vorhandene Fotos haben „Zuschneiden“; das ergibt ein neues Bild, das alte wird beim
+  Speichern gelöscht. Kann der Browser die Zwischenablage nicht lesen, erklärt ein Hinweis den Weg über langes Drücken.
 
 ## Was offen ist
 
@@ -400,13 +407,29 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   sechs Arten und „Neu importiert“ ohne Scrollen zu sehen, und steht jede Beschreibung in einer Zeile? Dann die größte
   Systemschrift einstellen: Ist alles lesbar und läuft nichts über den Rand (Scrollen ist dort erlaubt)?
 
+**Paket 21, F34 vom 15.12.2026 (Nr. 231)**
+
+- [ ] 75. In einer anderen App (Galerie, Browser, Chat) ein Bild kopieren. In reciP ein Rezept bearbeiten und beim Foto auf
+  „Einfügen“ tippen: Kommt das Blatt zum Zuschneiden? Rahmen verschieben, „Ausschnitt übernehmen“, speichern: Ist der
+  Ausschnitt das Rezeptfoto?
+- [ ] 76. Dasselbe bei einem Schrittfoto: „Fotos zu den Schritten“ öffnen, beim Schritt auf das Bild-Symbol, dann „Einfügen“.
+  Steht nach dem Speichern der Ausschnitt beim richtigen Schritt (Rezeptansicht und Kochmodus)?
+- [ ] 77. Bei einem Rezept mit Foto „Zuschneiden“ tippen, einen kleineren Ausschnitt wählen und speichern: Ist das neue Foto
+  zu sehen, auch auf dem zweiten Handy nach dem Sync? Dasselbe mit dem Zuschneiden-Symbol bei einem Schrittfoto.
+- [ ] 78. Im Blatt zum Zuschneiden auf dem Bild wischen: Scrollt das Blatt, und lässt sich der Rahmen trotzdem an der Mitte
+  und an den Ecken ziehen?
+- [ ] 79. Pixel 9, Chrome: Fragt Chrome beim ersten „Einfügen“ nach der Erlaubnis für die Zwischenablage? Was passiert bei
+  „Nicht zulassen“ (es sollte der Hinweis zum langen Drücken kommen)?
+- [ ] 80. iPhone: Was passiert bei „Einfügen“? Erwartet wird eine kleine Blase „Einfügen“ von iOS, nach dem Tipp darauf das
+  Blatt zum Zuschneiden. Klappt das nicht: lange in ein Textfeld des Editors drücken, „Einfügen“ wählen – kommt das Blatt dann?
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, danach ab 229.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 229–230 (reserviert), Paket 21 (F34) 231, danach ab 232.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
