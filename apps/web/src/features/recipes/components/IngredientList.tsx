@@ -116,11 +116,15 @@ export function IngredientList({
               ? (own[0]!.name ?? row.text)
               : row.text;
           return (
-            <li key={row.line} className={cx('flex items-stretch gap-1', isGroup && 'pt-2')}>
+            // the move buttons stack when the row is narrow for the text size (rem-based container query)
+            <li
+              key={row.line}
+              className={cx('@container flex items-stretch gap-1', isGroup && 'pt-2')}
+            >
               <button
                 type="button"
                 className={cx(
-                  'min-h-12 min-w-0 flex-1 rounded-control px-3 py-1.5 text-left',
+                  'min-h-12 min-w-0 flex-1 rounded-control px-3 py-1.5 text-left break-words hyphens-auto',
                   isGroup ? 'bg-transparent' : 'bg-surface',
                 )}
                 onClick={() =>
@@ -133,18 +137,20 @@ export function IngredientList({
                   <ItemRowContent text={row.text} own={own} catalog={catalog} />
                 )}
               </button>
-              <MoveButton
-                icon={ArrowUp}
-                label={fmt(t.recipes.ingredientMoveUp, { name: label })}
-                disabled={row.line === firstLine}
-                onClick={() => move(row.line, -1)}
-              />
-              <MoveButton
-                icon={ArrowDown}
-                label={fmt(t.recipes.ingredientMoveDown, { name: label })}
-                disabled={row.line === lastLine}
-                onClick={() => move(row.line, 1)}
-              />
+              <div className="flex shrink-0 @max-[22rem]:flex-col @max-[22rem]:justify-center">
+                <MoveButton
+                  icon={ArrowUp}
+                  label={fmt(t.recipes.ingredientMoveUp, { name: label })}
+                  disabled={row.line === firstLine}
+                  onClick={() => move(row.line, -1)}
+                />
+                <MoveButton
+                  icon={ArrowDown}
+                  label={fmt(t.recipes.ingredientMoveDown, { name: label })}
+                  disabled={row.line === lastLine}
+                  onClick={() => move(row.line, 1)}
+                />
+              </div>
             </li>
           );
         })}
@@ -219,7 +225,7 @@ function MoveButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex min-h-12 w-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface disabled:opacity-30"
+      className="flex min-h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted active:bg-surface disabled:opacity-30"
     >
       <Icon size={20} aria-hidden />
     </button>
@@ -322,12 +328,12 @@ function IngredientSheet({
         title={row ? t.recipes.ingredientEditTitle : t.recipes.ingredientNewTitle}
         footer={
           <div className="flex flex-wrap gap-2 pb-3">
-            <Button size="lg" className="min-w-0 flex-1 basis-40" onClick={apply}>
+            <Button size="md" className="min-w-0 flex-1 basis-40" onClick={apply}>
               {row ? t.recipes.ingredientApply : t.common.add}
             </Button>
             {onDelete && (
               <Button
-                size="lg"
+                size="md"
                 variant="danger"
                 icon={Trash2}
                 className="min-w-0 flex-1 basis-32"
@@ -429,7 +435,7 @@ function IngredientSheet({
                 <Button
                   variant="secondary"
                   size="sm"
-                  className="mt-2 bg-bg"
+                  className="mt-2 bg-bg ring-1 ring-border ring-inset"
                   disabled={!f.name.trim()}
                   onClick={() => setAssigning(true)}
                 >
@@ -476,7 +482,7 @@ function GroupSheet({
       footer={
         <div className="flex flex-wrap gap-2 pb-3">
           <Button
-            size="lg"
+            size="md"
             className="min-w-0 flex-1 basis-40"
             disabled={!ok}
             onClick={() => onApply(name)}
@@ -485,7 +491,7 @@ function GroupSheet({
           </Button>
           {onDelete && (
             <Button
-              size="lg"
+              size="md"
               variant="danger"
               icon={Trash2}
               className="min-w-0 flex-1 basis-32"
