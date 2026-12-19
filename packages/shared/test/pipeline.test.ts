@@ -55,6 +55,33 @@ describe('amountUncertain', () => {
   });
 });
 
+describe('carryOverIngredients: assignment by hand (decision 230)', () => {
+  const cat = catalog;
+  const manual = (line: string, ingredientId: string) => ({ ...buildIngredient(line, cat), ingredientId, ingredientIdManual: true });
+
+  it('keeps a hand-made assignment while the line is unchanged, even against an exact catalog name', () => {
+    const auto = buildIngredient('200 g Champignons', cat);
+    expect(auto.ingredientId).toBe('mushroom');
+    const prev = [manual('200 g Champignons', 'oyster-mushroom'), buildIngredient('1 Zwiebel', cat)];
+    const next = carryOverIngredients([buildIngredient('200 g Champignons', cat), buildIngredient('1 Zwiebel', cat)], prev);
+    expect(next[0]).toMatchObject({ raw: '200 g Champignons', ingredientId: 'oyster-mushroom', ingredientIdManual: true, amount: 200 });
+    expect(next[1]!.ingredientIdManual).toBeUndefined();
+  });
+
+  it('drops the assignment when the line changes', () => {
+    const next = carryOverIngredients([buildIngredient('250 g Champignons', cat)], [manual('200 g Champignons', 'oyster-mushroom')]);
+    expect(next[0]!.ingredientId).toBe('mushroom');
+    expect(next[0]!.ingredientIdManual).toBeUndefined();
+  });
+
+  it('does not take over the flag without an id', () => {
+    const prev = [{ ...buildIngredient('1 Prise Wuselkraut', cat), ingredientIdManual: true }];
+    const next = carryOverIngredients([buildIngredient('1 Prise Wuselkraut', cat)], prev);
+    expect(next[0]!.ingredientId).toBeUndefined();
+    expect(next[0]!.ingredientIdManual).toBeUndefined();
+  });
+});
+
 describe('draftFromImported with guessed amounts', () => {
   it('keeps the flag of imported lines', () => {
     const d = draftFromImported(

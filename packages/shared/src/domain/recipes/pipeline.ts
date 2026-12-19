@@ -38,8 +38,9 @@ export function buildIngredient(
 
 /**
  * Re-parsed ingredients keep what the previous version of the same line had (unknown fields,
- * `amountUncertain`): a line whose text is unchanged is matched by its raw text, in order. A changed
- * line counts as corrected and starts fresh.
+ * `amountUncertain`, an assignment made by hand: `ingredientIdManual`, decision 230): a line whose
+ * text is unchanged is matched by its raw text, in order. A changed line counts as corrected and
+ * starts fresh.
  */
 export function carryOverIngredients(next: RecipeIngredient[], prev: readonly RecipeIngredient[]): RecipeIngredient[] {
   if (prev.length === 0) return next;
@@ -49,12 +50,17 @@ export function carryOverIngredients(next: RecipeIngredient[], prev: readonly Re
     const same = pool.get(n.raw)?.shift();
     if (!same) return n;
     const kept = Object.fromEntries(Object.entries(same).filter(([k]) => !PARSED_KEYS.has(k)));
-    return { ...kept, ...n, ...(same.amountUncertain && n.amount !== undefined ? { amountUncertain: true } : {}) };
+    return {
+      ...kept,
+      ...n,
+      ...(same.amountUncertain && n.amount !== undefined ? { amountUncertain: true } : {}),
+      ...(same.ingredientIdManual && same.ingredientId ? { ingredientId: same.ingredientId, ingredientIdManual: true } : {}),
+    };
   });
 }
 
 /** Fields that buildIngredient derives from the line (and the group header); they always come from the new parse. */
-const PARSED_KEYS = new Set<string>(['raw', 'ingredientId', 'name', 'amount', 'amountMax', 'unit', 'note', 'group', 'optional', 'amountUncertain']);
+const PARSED_KEYS = new Set<string>(['raw', 'ingredientId', 'name', 'amount', 'amountMax', 'unit', 'note', 'group', 'optional', 'amountUncertain', 'ingredientIdManual']);
 
 /**
  * Splits amount-less lines like "Salz und Pfeffer" / "salt & pepper" into one
