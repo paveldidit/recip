@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { drawPng, skipOnboarding } from './helpers';
+import { drawPng, ingredientsTextbox, skipOnboarding } from './helpers';
 
 /**
  * Recipe from an AI chat (decisions 223–225): copy the prompt, paste the answer, import.
@@ -69,7 +69,7 @@ test('copy the prompt, paste the answer, import: editor with title, groups and s
   await page.waitForURL(/#\/recipes\/[0-9a-f-]+\/edit\?review=1$/);
   await expect(page.getByLabel('Titel')).toHaveValue('Linsensuppe mit Möhren');
   await expect(page.getByLabel('Portionen', { exact: true })).toHaveValue('4');
-  const ingredients = page.getByRole('textbox', { name: 'Zutaten' });
+  const ingredients = await ingredientsTextbox(page);
   await expect(ingredients).toHaveValue(/Für die Einlage:\n100 g Räuchertofu/);
   await expect(ingredients).toHaveValue(/^250 g rote Linsen/);
   const steps = page.getByRole('textbox', { name: 'Zubereitung' });

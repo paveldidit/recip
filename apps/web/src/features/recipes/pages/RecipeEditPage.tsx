@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Crop, Sparkles, Trash2, TriangleAlert } from 'lucide-react';
+import { Crop, List, Sparkles, Trash2, TriangleAlert, Type } from 'lucide-react';
 import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   carryOverIngredients,
@@ -19,14 +19,16 @@ import { useCatalog } from '../../../services/catalog';
 import { usePastedImages } from '../../../services/clipboard';
 import { images, loadImage, type RecipeImageFields } from '../../../services/images';
 import { deleteRecipe, saveRecipe, useRecipe } from '../../../services/recipes';
-import { useCuisines } from '../../../services/settings';
+import { setLocal, useCuisines, useLocalSetting } from '../../../services/settings';
 import { BottomBar } from '../../../ui/BottomBar';
 import { Select } from '../../../ui/Select';
 import { Button, Chip, ConfirmDialog, EmptyState, Page, PageHeader, RecipeImage, Section, Sheet, TextArea, TextField, toast } from '../../../ui';
 import { IngredientPreview } from '../components/IngredientEditor';
+import { IngredientList } from '../components/IngredientList';
 import { PhotoCropSheet } from '../components/PhotoCropSheet';
 import { PhotoSourceButtons } from '../components/PhotoSource';
 import { StepPhotosEditor } from '../components/StepPhotosEditor';
+import { applyManualMatches } from '../lib/ingredient-rows';
 import { applyFixedImport, buildDraft, fixImportInput, initialForm, initialStepPhotos, realignStepPhotos as realignedStepPhotos, validateForm, type FormState } from '../lib/recipe-form';
 import { importedToText, parseIngredientText } from '../lib/recipe-text';
 
@@ -59,6 +61,10 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   );
   const [stepPhotos, setStepPhotos] = useState(() => initialStepPhotos(existing));
   const [initialStepPhotosJson] = useState(() => JSON.stringify([stepPhotos.list, stepPhotos.orphans]));
+  /** Assignments chosen by hand in this session: line (`raw`) → catalog id (decision 230). */
+  const [manual, setManual] = useState<ReadonlyMap<string, string>>(() => new Map());
+  /** List or text view of the ingredients, remembered on this device; undefined while it loads. */
+  const ingredientMode = useLocalSetting('ingredientEditor');
   const created = useRef<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -72,6 +78,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   const dirty =
     (Object.keys(initial) as (keyof FormState)[]).some((k) => JSON.stringify(initial[k]) !== JSON.stringify(form[k])) ||
     img?.image !== initialImage ||
+    manual.size > 0 ||
     JSON.stringify([stepPhotos.list, stepPhotos.orphans]) !== initialStepPhotosJson;
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname);
   useEffect(() => {
@@ -89,11 +96,18 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     setForm((f) => ({ ...f, [k]: v }));
     setErrors((e) => (e[k] ? { ...e, [k]: '' } : e));
   };
+  /** The ingredient list changes single lines of the text (decision 229). */
+  const updateIngredientsText = (fn: (text: string) => string) => {
+    setForm((f) => ({ ...f, ingredientsText: fn(f.ingredientsText) }));
+    setErrors((e) => (e.ingredientsText ? { ...e, ingredientsText: '' } : e));
+  };
+  const setManualMatch = (raw: string, id: string) => setManual((cur) => new Map(cur).set(raw.trim(), id));
 
-  // Unchanged lines keep fields of the stored version (e.g. "Menge geraten"); a changed line counts as corrected.
+  // Unchanged lines keep fields of the stored version (e.g. "Menge geraten", an assignment by hand); a changed
+  // line counts as corrected. Assignments made in this session win (decision 230).
   const ingredients = useMemo(
-    () => carryOverIngredients(parseIngredientText(form.ingredientsText, catalog, form.language), existing?.ingredients ?? []),
-    [form.ingredientsText, form.language, catalog, existing],
+    () => applyManualMatches(carryOverIngredients(parseIngredientText(form.ingredientsText, catalog, form.language), existing?.ingredients ?? []), manual),
+    [form.ingredientsText, form.language, catalog, existing, manual],
   );
   const dietInfo = useMemo(
     () =>
@@ -341,19 +355,46 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
         </Section>
 
         <Section title={t.recipes.fieldIngredients}>
-          <Field error={err('ingredientsText')}>
-            <TextArea
-              id="field-ingredientsText"
-              aria-label={t.recipes.fieldIngredients}
-              rows={8}
-              placeholder={t.recipes.fieldIngredientsPlaceholder}
-              hint={t.recipes.fieldIngredientsHint}
-              value={form.ingredientsText}
-              onChange={(e) => set('ingredientsText', e.target.value)}
-              autoCapitalize="sentences"
-            />
-          </Field>
-          <IngredientPreview ingredients={ingredients} catalog={catalog} />
+          {/* list by default, the whole text on demand; the text stays the source (decision 229) */}
+          {ingredientMode === undefined ? (
+            <div className="min-h-24" aria-busy="true" />
+          ) : (
+            <div className="-mt-1 mb-2 flex justify-end">
+              <Button variant="ghost" size="sm" icon={ingredientMode === 'list' ? Type : List} onClick={() => void setLocal('ingredientEditor', ingredientMode === 'list' ? 'text' : 'list')}>
+                {ingredientMode === 'list' ? t.recipes.ingredientsAsText : t.recipes.ingredientsAsList}
+              </Button>
+            </div>
+          )}
+          {ingredientMode === 'list' && (
+            <Field error={err('ingredientsText')}>
+              <IngredientList
+                text={form.ingredientsText}
+                update={updateIngredientsText}
+                ingredients={ingredients}
+                catalog={catalog}
+                language={form.language}
+                onManual={setManualMatch}
+                addId="field-ingredientsText"
+              />
+            </Field>
+          )}
+          {ingredientMode === 'text' && (
+            <>
+              <Field error={err('ingredientsText')}>
+                <TextArea
+                  id="field-ingredientsText"
+                  aria-label={t.recipes.fieldIngredients}
+                  rows={8}
+                  placeholder={t.recipes.fieldIngredientsPlaceholder}
+                  hint={t.recipes.fieldIngredientsHint}
+                  value={form.ingredientsText}
+                  onChange={(e) => set('ingredientsText', e.target.value)}
+                  autoCapitalize="sentences"
+                />
+              </Field>
+              <IngredientPreview ingredients={ingredients} catalog={catalog} onManual={setManualMatch} />
+            </>
+          )}
         </Section>
 
         <Section title={t.recipes.fieldSteps}>

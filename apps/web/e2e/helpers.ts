@@ -12,10 +12,30 @@ export async function createRecipe(page: Page, opts: { title: string; ingredient
   await page.locator('main header').first().getByRole('button', { name: 'Rezept erstellen' }).click();
   await page.getByLabel('Titel').fill(opts.title);
   if (opts.servings) await page.getByLabel('Portionen', { exact: true }).fill(String(opts.servings));
-  await page.getByRole('textbox', { name: 'Zutaten' }).fill(opts.ingredients);
+  await (await ingredientsTextbox(page)).fill(opts.ingredients);
   await page.getByRole('textbox', { name: 'Zubereitung' }).fill(opts.steps);
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.waitForURL(/#\/recipes\/[0-9a-f-]+$/);
+}
+
+/**
+ * The ingredient text field of the editor. The editor shows a list by default (decision 229); this
+ * switches to "Als Text bearbeiten" first when needed (the device remembers the choice).
+ */
+export async function ingredientsTextbox(page: Page) {
+  const toText = page.getByRole('button', { name: 'Als Text bearbeiten' });
+  await expect(toText.or(page.getByRole('button', { name: 'Als Liste bearbeiten' }))).toBeVisible();
+  if (await toText.isVisible()) await toText.click();
+  return page.getByRole('textbox', { name: 'Zutaten' });
+}
+
+/** The ingredient list of the editor (decision 229); switches back from the text view when needed. */
+export async function ingredientsList(page: Page) {
+  const toList = page.getByRole('button', { name: 'Als Liste bearbeiten' });
+  await expect(toList.or(page.getByRole('button', { name: 'Als Text bearbeiten' }))).toBeVisible();
+  if (await toList.isVisible()) await toList.click();
+  await expect(page.getByRole('button', { name: 'Zutat hinzufügen' })).toBeVisible();
+  return page.getByTestId('ingredient-rows');
 }
 
 /** Opens the editor from a recipe's detail page through the visible "Bearbeiten" button (U34). */

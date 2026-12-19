@@ -28,6 +28,8 @@ export interface LocalSettings {
   germanIngredients: boolean;
   /** When this device last exported a backup file (ISO); drives the reminder without sync (U40). */
   lastBackupAt?: string;
+  /** Ingredients in the editor as a list of rows or as one text field (decision 229). */
+  ingredientEditor: 'list' | 'text';
 }
 
 export const localDefaults: Omit<LocalSettings, 'deviceId'> = {
@@ -39,6 +41,7 @@ export const localDefaults: Omit<LocalSettings, 'deviceId'> = {
   sortId: 'recent',
   offlineAllImages: false,
   germanIngredients: true,
+  ingredientEditor: 'list',
 };
 
 export async function getLocal<K extends keyof LocalSettings>(key: K): Promise<LocalSettings[K] | undefined> {
