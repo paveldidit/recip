@@ -9,7 +9,8 @@ export function isGroupHeader(line: string): boolean {
   return (l.length > 1 && l.length <= 60 && l.endsWith(':') && !/^\d/.test(l)) || !!sharedGroupHeader(l);
 }
 
-const groupName = (l: string) => l.replace(/:\s*$/, '').trim();
+/** Name of a group header line: "Für den Teig:" → "Für den Teig". */
+export const groupName = (l: string) => l.replace(/:\s*$/, '').trim();
 
 /**
  * Parses the ingredient textarea: one ingredient per line, group headers
