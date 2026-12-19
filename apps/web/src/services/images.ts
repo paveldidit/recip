@@ -24,6 +24,11 @@ export function prefetchImages(names: (string | undefined)[]): void {
   for (const n of names) if (n && !urlCache.has(n)) void resolver(n).catch(() => undefined);
 }
 
+/** The stored file of an image (from the cache or downloaded), e.g. to cut it out again. */
+export function loadImage(name: string): Promise<Blob | undefined> {
+  return resolver(name).catch(() => undefined);
+}
+
 /** Invalidate after a download finished so hooks retry. */
 export function notifyImageAvailable(name: string) {
   urlCache.delete(name);

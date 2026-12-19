@@ -59,6 +59,7 @@ export function CropTool({
   ref,
   ratio = RATIO,
   frameOnly = false,
+  chooseRatio = false,
   labels,
 }: {
   images: PickedImage[];
@@ -73,6 +74,8 @@ export function CropTool({
    * frame is placed as soon as the image is loaded; the caller takes the cut-out with `applyPending()`.
    */
   frameOnly?: boolean;
+  /** With `frameOnly`: still offer the chips "4:3" / "Frei". */
+  chooseRatio?: boolean;
   labels?: Partial<CropToolLabels>;
 }) {
   const L = { ...t.import.screenshot, ...labels };
@@ -249,7 +252,7 @@ export function CropTool({
         </div>
       )}
 
-      {!frameOnly && (
+      {(!frameOnly || chooseRatio) && (
         <div className="flex gap-2">
           <Chip active={fixedRatio} onClick={() => switchRatio(true)}>
             {t.import.screenshot.cropRatio}
