@@ -285,14 +285,15 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
         noValidate
       >
         <Section title={t.recipes.fieldImage}>
-          <div className="flex items-start gap-4">
+          {/* the buttons move below the photo when there is too little room beside it (large text) */}
+          <div className="flex flex-wrap items-start gap-4">
             <div className="shrink-0" data-testid="editor-recipe-photo">
               <RecipeImage
                 recipe={{ id: recipeId, title: form.title, cuisine: form.cuisine, ...(img ? { image: img.image, imageThumb: img.imageThumb, imagePlaceholder: img.imagePlaceholder } : {}) }}
                 className="h-24 w-24"
               />
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-48">
               <PhotoSourceButtons testId="recipe-photo" disabled={busy} onImage={(f) => chosePhoto('recipe', f)}>
                 {img && (
                   <>
