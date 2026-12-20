@@ -48,8 +48,9 @@ export const help = {
       text: [
         'Auf der Rezeptseite unter dem Titel steht „Bearbeiten“.',
         'Fotos fürs Rezept und für einzelne Schritte kommen von der Kamera, aus der Galerie oder mit „Einfügen“ aus der Zwischenablage. Vor dem Speichern kannst du einen Ausschnitt wählen oder das ganze Bild nehmen. „Zuschneiden“ schneidet ein vorhandenes Foto neu zu.',
-        'Im Editor steht eine Zutat pro Zeile. Eine Zeile mit Doppelpunkt am Ende, etwa „Für den Teig:“, wird zur Überschrift für die Zeilen darunter.',
-        'Kennt reciP eine Zutat nicht, kannst du sie zuordnen. Dann landet sie auf der Einkaufsliste unter dem richtigen Namen und zählt bei der Ernährungsform mit.',
+        'Im Editor stehen die Zutaten als Liste. Tippe auf eine Zutat, um Menge, Einheit, Name, Notiz oder die Zuordnung zu ändern oder sie zu löschen. Mit den Pfeilen verschiebst du sie, unten fügst du Zutaten und Überschriften hinzu.',
+        '„Als Text bearbeiten“ zeigt alle Zutaten als Text, eine pro Zeile. Eine Zeile mit Doppelpunkt am Ende, etwa „Für den Teig:“, wird zur Überschrift für die Zeilen darunter. Das Handy merkt sich, welche Ansicht du zuletzt hattest.',
+        'Kennt reciP eine Zutat nicht oder ordnet sie falsch zu, kannst du sie zuordnen. Dann landet sie auf der Einkaufsliste unter dem richtigen Namen und zählt bei der Ernährungsform mit. Die Zuordnung bleibt in diesem Rezept, solange du die Zeile nicht änderst.',
       ],
     },
     {

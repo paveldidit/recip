@@ -6,18 +6,40 @@ import { createIngredient, getCatalog, learnSynonym } from '../../../services/ca
 import { Button, CatalogIngredientSheet, Sheet, TextField, Toggle, cx, dismissToast, toast } from '../../../ui';
 import { Select } from '../../../ui/Select';
 import { displayIngredient, groupIngredients } from '../lib/ingredient-display';
+import { exactCatalogId } from '../lib/ingredient-rows';
 import { GuessedMark } from './GuessedMark';
 
-/** Live preview of the parsed ingredients with match status; unmatched ones can be assigned. */
-export function IngredientPreview({ ingredients, catalog }: { ingredients: RecipeIngredient[]; catalog: IngredientCatalog }) {
-  const [assign, setAssign] = useState<{ name: string } | null>(null);
+/** What was chosen in the AssignSheet. */
+export interface AssignPick {
+  id: string;
+  label: string;
+  /** A new catalog ingredient was created (it already has the line name as synonym where needed). */
+  created: boolean;
+  /** The created ingredient is named differently from the line ("Currypaste" for "rote Currypaste"). */
+  renamed: boolean;
+}
+
+/**
+ * Stores what a pick means for the catalog (decision 230): the name is learned as a synonym like
+ * "Zuordnen" did before (decision 200) – unless it is already exactly a catalog name, where a synonym
+ * would change nothing and the assignment holds only for the recipe. Returns the toast text.
+ */
+export async function storePick(name: string, pick: AssignPick, catalog: IngredientCatalog): Promise<string> {
+  if (pick.created) return fmt(pick.renamed ? t.recipes.assignCreatedAs : t.recipes.assignLearned, { name, target: pick.label });
+  const exact = exactCatalogId(name, catalog);
+  if (exact && exact !== pick.id) return fmt(t.recipes.ingredientMatchedRecipeOnly, { name, target: pick.label });
+  if (!exact) await learnSynonym(pick.id, name);
+  return fmt(t.recipes.assignLearned, { name, target: pick.label });
+}
+
+/** A toast after assigning with "Im Katalog bearbeiten" (decision 202); `sheet` goes away with the caller. */
+export function useAssignedToast() {
   const [editing, setEditing] = useState<Ingredient>();
-  // the toast's "Im Katalog bearbeiten" opens the sheet here; it goes away with this list (decision 202)
   const toastId = useRef<number>(undefined);
   useEffect(() => () => {
     if (toastId.current !== undefined) dismissToast(toastId.current);
   }, []);
-  const assigned = (id: string, message: string) => {
+  const show = (id: string, message: string) => {
     if (toastId.current !== undefined) dismissToast(toastId.current);
     toastId.current = toast(message, {
       durationMs: 8000,
@@ -27,8 +49,29 @@ export function IngredientPreview({ ingredients, catalog }: { ingredients: Recip
       },
     });
   };
+  const sheet = editing ? <CatalogIngredientSheet key={editing.id} ingredient={editing} onClose={() => setEditing(undefined)} /> : null;
+  return { show, sheet };
+}
+
+/** Live preview of the parsed ingredients with match status; unmatched ones can be assigned. */
+export function IngredientPreview({
+  ingredients,
+  catalog,
+  onManual,
+}: {
+  ingredients: RecipeIngredient[];
+  catalog: IngredientCatalog;
+  /** The line `raw` was assigned by hand to catalog ingredient `id` (kept for this recipe, decision 230). */
+  onManual: (raw: string, id: string) => void;
+}) {
+  const [assign, setAssign] = useState<{ name: string; raw: string } | null>(null);
+  const assigned = useAssignedToast();
   const unmatched = ingredients.filter((i) => !i.ingredientId && !i.optional).length;
   const groups = groupIngredients(ingredients);
+  const picked = async (name: string, raw: string, pick: AssignPick) => {
+    onManual(raw, pick.id);
+    assigned.show(pick.id, await storePick(name, pick, catalog));
+  };
 
   return (
     <div className="mt-3">
@@ -60,7 +103,7 @@ export function IngredientPreview({ ingredients, catalog }: { ingredients: Recip
                     {catName && catName.toLowerCase() !== d.name.toLowerCase() && <span className="meta block">→ {catName}</span>}
                   </span>
                   {!ok && (
-                    <Button size="sm" variant="secondary" className="min-h-11" onClick={() => setAssign({ name: item.name ?? item.raw })}>
+                    <Button size="sm" variant="secondary" className="min-h-11" onClick={() => setAssign({ name: item.name ?? item.raw, raw: item.raw })}>
                       {t.recipes.assign}
                     </Button>
                   )}
@@ -70,23 +113,25 @@ export function IngredientPreview({ ingredients, catalog }: { ingredients: Recip
           </ul>
         </div>
       ))}
-      {assign && <AssignSheet name={assign.name} catalog={catalog} onAssigned={assigned} onClose={() => setAssign(null)} />}
-      {editing && <CatalogIngredientSheet key={editing.id} ingredient={editing} onClose={() => setEditing(undefined)} />}
+      {assign && <AssignSheet name={assign.name} catalog={catalog} onPick={(p) => void picked(assign.name, assign.raw, p)} onClose={() => setAssign(null)} />}
+      {assigned.sheet}
     </div>
   );
 }
 
-/** Assign free text to a catalog ingredient (learns a synonym) or create a new ingredient. */
-function AssignSheet({
+/**
+ * Pick the catalog ingredient for free text, or create a new ingredient (the line name becomes its
+ * synonym). What an existing pick means for the catalog is up to the caller (`storePick`).
+ */
+export function AssignSheet({
   name,
   catalog,
-  onAssigned,
+  onPick,
   onClose,
 }: {
   name: string;
   catalog: IngredientCatalog;
-  /** After assigning or creating: id of the catalog ingredient and the message for the toast. */
-  onAssigned: (id: string, message: string) => void;
+  onPick: (pick: AssignPick) => void;
   onClose: () => void;
 }) {
   const [q, setQ] = useState(name);
@@ -99,15 +144,14 @@ function AssignSheet({
   const newName = q.trim() || name;
   const differs = newName.toLowerCase() !== name.trim().toLowerCase();
 
-  const assignTo = async (id: string, label: string) => {
-    await learnSynonym(id, name);
-    onAssigned(id, fmt(t.recipes.assignLearned, { name, target: label }));
+  const assignTo = (id: string, label: string) => {
+    onPick({ id, label, created: false, renamed: false });
     onClose();
   };
   const create = async () => {
     // the line's name stays findable as a synonym of the new ingredient
     const id = await createIngredient({ name: newName, category, diet, isStaple: staple, synonyms: differs ? [name.trim()] : [] });
-    onAssigned(id, differs ? fmt(t.recipes.assignCreatedAs, { name, target: newName }) : fmt(t.recipes.assignLearned, { name, target: newName }));
+    onPick({ id, label: newName, created: true, renamed: differs });
     onClose();
   };
 
@@ -120,7 +164,7 @@ function AssignSheet({
           <ul className="mt-2 divide-y divide-divider">
             {results.map((i) => (
               <li key={i.id}>
-                <button type="button" className="flex min-h-12 w-full items-center justify-between text-left font-semibold" onClick={() => void assignTo(i.id, i.name)}>
+                <button type="button" className="flex min-h-12 w-full items-center justify-between text-left font-semibold" onClick={() => assignTo(i.id, i.name)}>
                   {i.name}
                   <span className="meta font-normal">{ingredientCategories.find((c) => c.id === i.category)?.label}</span>
                 </button>

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { skipOnboarding } from './helpers';
+import { ingredientsTextbox, skipOnboarding } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await skipOnboarding(page);
@@ -9,7 +9,7 @@ async function openNewRecipe(page: import('@playwright/test').Page, ingredients:
   await page.goto('./#/');
   await page.locator('main header').first().getByRole('button', { name: 'Rezept erstellen' }).click();
   await page.getByLabel('Titel').fill('Zuordnungstest');
-  await page.getByRole('textbox', { name: 'Zutaten' }).fill(ingredients);
+  await (await ingredientsTextbox(page)).fill(ingredients);
 }
 
 test('a new ingredient takes the search word, the line becomes its synonym, and it can be edited right away (F14)', async ({ page }) => {

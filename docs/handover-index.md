@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 232 (199 frei, 229–230 reserviert für Paket 20). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 232 (199 frei). |
 
 ## Was live ist
 
@@ -101,15 +101,21 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Menüleiste. Bei 360 px bricht „Rezept aus ChatGPT, Gemini, Claude“ trotzdem um (Nr. 228). „Manuell eingeben“ bleibt auf der
   Seite, am Kochmodus ist nichts geändert.
 
+- **Fotos im Editor einfügen und zuschneiden, Paket 21 (F34 vom 15.12.2026)** (PR #48, Nr. 231). Beim Rezeptfoto im Editor
+  stehen „Foto aufnehmen“, „Aus Galerie“ und „Einfügen“ (Bild aus der Zwischenablage), bei einem Schrittfoto öffnet „hinzufügen“
+  bzw. „tauschen“ ein Blatt mit denselben Knöpfen. Jedes neue Bild geht erst durch das Blatt zum Zuschneiden; vorhandene Fotos
+  haben „Zuschneiden“. Kann der Browser die Zwischenablage nicht lesen, erklärt ein Hinweis den Weg über langes Drücken.
+
 ## Fertig, aber noch nicht in `main`
 
-- **Fotos im Editor einfügen und zuschneiden, Paket 21 (F34 vom 15.12.2026)** auf `claude/editor-photo-crop-1797666389`
-  (Nr. 231). Beim Rezeptfoto im Editor stehen „Foto aufnehmen“, „Aus Galerie“ und neu „Einfügen“ (Bild aus der
-  Zwischenablage). Bei einem Schrittfoto öffnet „hinzufügen“ bzw. „tauschen“ ein Blatt mit denselben drei Knöpfen. Ein auf
-  der Seite eingefügtes Bild (Strg+V, lange drücken in einem Textfeld) wird das Rezeptfoto, bei offenem Schritt-Blatt das
-  Foto dieses Schritts. Jedes neue Bild öffnet erst das Blatt zum Zuschneiden (wie beim Import) mit „Ausschnitt übernehmen“,
-  „Ganzes Bild“ und „Abbrechen“. Vorhandene Fotos haben „Zuschneiden“; das ergibt ein neues Bild, das alte wird beim
-  Speichern gelöscht. Kann der Browser die Zwischenablage nicht lesen, erklärt ein Hinweis den Weg über langes Drücken.
+- **Zutaten im Editor einzeln ändern, Paket 20 (F33 vom 15.12.2026)** auf `claude/editor-ingredient-rows-1797668745`
+  (Nr. 229–230). Im Editor stehen die Zutaten als Liste, eine Zeile pro Zutat mit Menge, Einheit und Name, darunter klein die
+  Zutat aus dem Katalog oder „Nicht zugeordnet“; Überschriften wie „Für den Teig“ sind Zwischenzeilen. Ein Tipp öffnet ein Blatt
+  mit Menge, Einheit (Auswahl oder eigene), Name, Notiz, „Optional“, „Zuordnung ändern“ und „Löschen“ (mit „Rückgängig“).
+  Pfeile verschieben eine Zeile, unten stehen „Zutat hinzufügen“ und „Überschrift hinzufügen“. „Als Text bearbeiten“ zeigt das
+  bisherige Textfeld mit Vorschau, das Handy merkt sich die Ansicht. „Zuordnung ändern“ gibt es auch für erkannte Zutaten: Die
+  Zuordnung gilt für das Rezept, solange die Zeile gleich bleibt, und der Katalog lernt den Namen als Synonym. Ist der Name
+  schon genau ein Katalogname (etwa „Champignons“), gilt sie nur für dieses Rezept; das Blatt sagt es.
 
 ## Was offen ist
 
@@ -423,13 +429,29 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 80. iPhone: Was passiert bei „Einfügen“? Erwartet wird eine kleine Blase „Einfügen“ von iOS, nach dem Tipp darauf das
   Blatt zum Zuschneiden. Klappt das nicht: lange in ein Textfeld des Editors drücken, „Einfügen“ wählen – kommt das Blatt dann?
 
+**Paket 20, F33 vom 15.12.2026 (Nr. 229–230)**
+
+- [ ] 81. Ein importiertes Rezept bearbeiten. Stehen die Zutaten als Liste, jede mit Menge, Einheit und Name und darunter der
+  Zutat aus dem Katalog oder „Nicht zugeordnet“? Eine Zutat antippen, Menge und Einheit ändern, „Übernehmen“: Stimmt die Zeile?
+- [ ] 82. Eine falsch erkannte Zutat antippen, „Zuordnung ändern“, die richtige Zutat wählen, „Übernehmen“. Steht die neue
+  Zuordnung unter der Zeile? Nach dem Speichern und erneutem Öffnen ist sie noch da. Bei einem Namen, den der Katalog schon
+  kennt (etwa „Champignons“), sagt das Blatt, dass die Zuordnung nur für dieses Rezept gilt.
+- [ ] 83. Eine Zutat löschen und im Hinweis unten „Rückgängig“ tippen: Ist sie wieder an ihrer Stelle? Eine Zutat und eine
+  Überschrift hinzufügen, eine Zeile mit den Pfeilen verschieben, auch über eine Überschrift hinweg. Speichern.
+- [ ] 84. Danach Rezeptansicht und Kochmodus ansehen: Stehen Mengen, Gruppen und Reihenfolge so wie im Editor? Zählt die
+  neu zugeordnete Zutat auf der Einkaufsliste unter dem richtigen Namen?
+- [ ] 85. Größte Systemschrift: Sind Zeilen und Pfeile lesbar und gut zu treffen (die Pfeile stehen dann übereinander), und lässt
+  sich das Blatt bis zu „Übernehmen“ und „Löschen“ bedienen?
+- [ ] 86. „Als Text bearbeiten“: Stehen alle Zeilen im Textfeld, auch Überschriften? Etwas ändern und „Als Liste bearbeiten“:
+  Ist nichts verloren? App schließen und den Editor neu öffnen: Kommt die zuletzt gewählte Ansicht?
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 229–230 (reserviert), Paket 21 (F34) 231, danach ab 232.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, danach ab 232.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

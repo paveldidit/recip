@@ -5,6 +5,11 @@ export interface RecipeIngredient {
   raw: string;
   /** Reference to the ingredient catalog (normalised id). */
   ingredientId?: string;
+  /**
+   * `ingredientId` was chosen by hand in the editor for this recipe (decision 230). It stays while
+   * `raw` is unchanged, even if the catalog would match the line differently.
+   */
+  ingredientIdManual?: boolean;
   /** Display name of the ingredient as parsed (without amount/unit/note). */
   name?: string;
   amount?: number;
