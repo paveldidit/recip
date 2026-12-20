@@ -1,5 +1,6 @@
 import { channelGray } from './import-lib/ocr-gray';
 import { keepOcrLine } from './import-lib/ocr-clean';
+import { abortable, throwIfAborted } from './import-lib/abortable';
 
 /**
  * OCR in the browser with tesseract.js (German + English). The library and the language
@@ -35,21 +36,32 @@ export type OcrEngine = (
 ) => Promise<(string | OcrLine)[][]>;
 
 const tesseractEngine: OcrEngine = async (images, onProgress, signal) => {
+  // A cancel works at once, also while the engine is still loading (decision 241).
+  throwIfAborted(signal);
   let current = 0;
-  const report = (status: string, within: number) =>
+  const report = (status: string, within: number) => {
+    if (signal?.aborted) return;
     onProgress?.({ index: current, total: images.length, ratio: Math.min(1, (current + within) / images.length), status });
-  const { createWorker } = await import('tesseract.js');
+  };
+  const { createWorker } = await abortable(import('tesseract.js'), signal);
   report('loading', 0);
-  const worker = await createWorker(['deu', 'eng'], 1, {
-    logger: (m: { status: string; progress: number }) => report(m.status, m.status === 'recognizing text' ? m.progress : 0),
-  });
+  // A worker that finishes loading after a cancel is terminated right away.
+  const worker = await abortable(
+    createWorker(['deu', 'eng'], 1, {
+      logger: (m: { status: string; progress: number }) => report(m.status, m.status === 'recognizing text' ? m.progress : 0),
+    }),
+    signal,
+    (late) => void late.terminate(),
+  );
   const pages: OcrLine[][] = [];
   try {
     for (current = 0; current < images.length; current++) {
-      if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+      throwIfAborted(signal);
       const { image, size } = await prepareForOcr(images[current]!);
+      throwIfAborted(signal);
       // Line confidences let us drop the letter salad Tesseract reads from food photos.
-      const { data } = await worker.recognize(image, {}, { text: true, blocks: true });
+      // On a cancel the `finally` below terminates the worker, which ends this recognition too.
+      const { data } = await abortable(worker.recognize(image, {}, { text: true, blocks: true }), signal);
       const lines = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines));
       pages.push(
         lines.length > 0
