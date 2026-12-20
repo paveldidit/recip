@@ -2,6 +2,7 @@ import { Check, Monitor, Moon, Sun } from 'lucide-react';
 import { t } from '../../../i18n';
 import { Chip, Section, Toggle, cx } from '../../../ui';
 import { setLocal, useLocalSetting } from '../../../services/settings';
+import { isAndroid, isStandalone } from '../../../services/storage';
 import {
   colorSchemes,
   resolvedScheme,
@@ -90,6 +91,8 @@ export default function DisplaySection() {
             </div>
           ))}
         </div>
+        {/* Android bar colour comes from the manifest, only after a WebAPK update (decision 235) */}
+        {isAndroid() && isStandalone() && <p className="meta mt-3">{T.navBarHint}</p>}
       </Section>
       <Section>
         <Toggle checked={german !== false} label={T.germanIngredients} description={T.germanIngredientsHint} onChange={(on) => void setLocal('germanIngredients', on)} />

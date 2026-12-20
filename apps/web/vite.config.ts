@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { brand, brandCss, themeBootScript } from '@recip/shared/brand';
+import { brand, brandCss, manifestVariants, themeBootScript, webManifest } from '@recip/shared/brand';
 
 /**
  * Base path: GitHub Pages serves the app under https://<user>.github.io/<repo>/.
@@ -12,17 +12,41 @@ const base = process.env.BASE_PATH ?? '/';
 
 /**
  * Injects the design tokens from brand.ts into index.html, plus the script that applies
- * the saved light/dark choice before the first paint (no flash, works offline).
+ * the saved light/dark choice and colour scheme before the first paint (no flash, works offline).
+ * Runs after VitePWA has added `<link rel="manifest">`: the script goes right behind that link,
+ * so it can point it at the manifest variant of this device (decision 235).
  */
 function brandTokens(): Plugin {
   return {
     name: 'recip-brand-tokens',
-    transformIndexHtml(html) {
-      return html
-        .replace('</head>', `<style id="brand-tokens">${brandCss()}</style><script>${themeBootScript()}</script></head>`)
-        .replaceAll('%APP_NAME%', brand.name)
-        .replaceAll('%APP_DESCRIPTION%', brand.description)
-        .replaceAll('%THEME_COLOR%', brand.themeColor);
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const head = `<style id="brand-tokens">${brandCss()}</style><script>${themeBootScript()}</script>`;
+        const link = /<link rel="manifest"[^>]*>/.exec(html);
+        const out = link ? html.replace(link[0], `${link[0]}${head}`) : html.replace('</head>', `${head}</head>`);
+        return out
+          .replaceAll('%APP_NAME%', brand.name)
+          .replaceAll('%APP_DESCRIPTION%', brand.description)
+          .replaceAll('%THEME_COLOR%', brand.themeColor);
+      },
+    },
+  };
+}
+
+/**
+ * Writes one manifest per colour scheme and mode next to the standard one (decision 235). Emitted into the
+ * bundle, so the service worker precaches them (`webmanifest` in `workbox.globPatterns`).
+ */
+function manifestVariantFiles(): Plugin {
+  return {
+    name: 'recip-manifest-variants',
+    apply: 'build',
+    generateBundle() {
+      for (const v of manifestVariants(base)) {
+        this.emitFile({ type: 'asset', fileName: v.fileName, source: JSON.stringify(v.manifest) });
+      }
     },
   };
 }
@@ -30,39 +54,13 @@ function brandTokens(): Plugin {
 export default defineConfig({
   base,
   plugins: [
-    brandTokens(),
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['icons/*.png', 'icons/*.svg'],
-      manifest: {
-        id: base,
-        name: brand.name,
-        short_name: brand.name,
-        description: brand.description,
-        lang: brand.lang,
-        start_url: base,
-        scope: base,
-        display: 'standalone',
-        orientation: 'portrait',
-        theme_color: brand.themeColor,
-        background_color: brand.backgroundColor,
-        icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-        ],
-        // Android: "Teilen → reciP" for links and images. The POST is answered by the
-        // service worker (public/share-target-sw.js), which redirects to ?share-target=1&…
-        share_target: {
-          action: `${base}share-target`,
-          method: 'POST',
-          enctype: 'multipart/form-data',
-          params: { title: 'title', text: 'text', url: 'url', files: [{ name: 'images', accept: ['image/*'] }] },
-        },
-      },
+      manifest: webManifest(base),
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         navigateFallback: `${base}index.html`,
@@ -79,6 +77,9 @@ export default defineConfig({
       },
       devOptions: { enabled: false },
     }),
+    // after VitePWA: its post hook adds <link rel="manifest">, the boot script must follow it
+    brandTokens(),
+    manifestVariantFiles(),
   ],
   build: { target: 'es2022', sourcemap: false },
   server: { port: 5173 },
