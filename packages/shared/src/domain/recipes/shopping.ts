@@ -2,7 +2,7 @@ import type { Ingredient } from '../../models/ingredient';
 import type { ShoppingItem } from '../../models/shopping';
 import { foldText } from '../ingredients/normalize';
 import type { IngredientCatalog } from '../ingredients/catalog';
-import { parseIngredientLine } from '../ingredients/parser';
+import { parseIngredientLine, sizeWord } from '../ingredients/parser';
 import { ingredientCategories } from '../../../config/ingredient-categories';
 import { convertAmount, getUnit, normalizeMetric, toMetric, unitsCompatible } from '../ingredients/units';
 
@@ -95,7 +95,28 @@ export interface ParsedShoppingEntry {
   text: string;
   ingredientId?: string;
   amount?: number;
+  amountMax?: number;
   unit?: string;
+}
+
+/**
+ * Size words typed directly before the name stay in the text ("4 große Kartoffeln" →
+ * "große Kartoffeln", decision 243); the parser had moved them into the note. Size words
+ * before a unit ("1 kl. Bund Koriander") still describe the unit and stay in the note.
+ */
+function typedText(line: string, name: string, note: string | undefined): string {
+  const at = line.lastIndexOf(name);
+  const before = at > 0 ? line.slice(0, at) : '';
+  const words = /\s$/.test(before) ? before.trim().split(/\s+/) : [];
+  const kept: string[] = [];
+  const notes = note ? note.split(', ') : [];
+  for (let w = words.at(-1); w !== undefined && sizeWord(w); w = words.at(-1)) {
+    const i = notes.indexOf(sizeWord(w)!);
+    if (i < 0) break;
+    notes.splice(i, 1);
+    kept.unshift(words.pop()!);
+  }
+  return [[...kept, name].join(' '), ...notes].filter(Boolean).join(', ');
 }
 
 /** Below this catalog score a typed entry is not tied to the ingredient (no merging with recipe items). */
@@ -118,7 +139,7 @@ export function parseShoppingEntry(
   if (!line) return undefined;
   const parsed = parseIngredientLine(line);
   const hasAmount = parsed.amount !== undefined && !!parsed.name;
-  const typed = hasAmount ? [parsed.name, parsed.note].filter(Boolean).join(', ') : line;
+  const typed = hasAmount ? typedText(line, parsed.name, parsed.note) : line;
   let ing: Ingredient | undefined;
   if (forceIngredientId) ing = catalog.get(forceIngredientId);
   else {
@@ -129,10 +150,11 @@ export function parseShoppingEntry(
   if (ing) out.ingredientId = ing.id;
   if (hasAmount) {
     const metric = toMetric(
-      { amount: parsed.amount!, ...(parsed.unit ? { unit: parsed.unit } : {}) },
+      { amount: parsed.amount!, ...(parsed.amountMax !== undefined ? { amountMax: parsed.amountMax } : {}), ...(parsed.unit ? { unit: parsed.unit } : {}) },
       ing?.densityGPerMl !== undefined ? { densityGPerMl: ing.densityGPerMl } : {},
     );
     if (metric.amount !== undefined) out.amount = metric.amount;
+    if (metric.amount !== undefined && metric.amountMax !== undefined) out.amountMax = metric.amountMax;
     if (metric.unit) out.unit = metric.unit;
   }
   return out;
