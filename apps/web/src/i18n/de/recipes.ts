@@ -193,7 +193,6 @@ export const recipes = {
   imageRemove: 'Foto entfernen',
   imagePaste: 'Einfügen',
   imageCrop: 'Zuschneiden',
-  imagePasteHint: 'Die Zwischenablage ist hier nicht lesbar. Drück lange in ein Textfeld und wähle „Einfügen“, am Computer geht Strg+V.',
   imageNotLoaded: 'Das Foto ist auf diesem Handy noch nicht geladen. Versuch es mit Internet noch einmal.',
   cropSheetTitle: 'Rezeptfoto zuschneiden',
   cropSheetTitleStep: 'Foto von Schritt {n} zuschneiden',
