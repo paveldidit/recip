@@ -69,6 +69,8 @@ export const help = {
         'Zutaten aus einem Rezept kommen über den Knopf „Einkaufsliste“ neben „Jetzt kochen“ auf die Liste. Vorratszutaten wie Salz und Öl sind dort zuerst abgewählt.',
         'Antippen hakt einen Eintrag ab. Abgehakte bleiben an ihrem Platz, bis du drei Sekunden nichts antippst, und stehen dann gesammelt unten unter „Erledigt“. Ein Tipp auf „Erledigt“ zeigt sie, ein Tipp auf einen Eintrag dort holt ihn zurück.',
         'Lange drücken öffnet „Eintrag bearbeiten“: Dort lassen sich Menge, Einheit und Name ändern, und dort steht auch „Löschen“. Zum schnellen Löschen einen Eintrag nach links wischen und auf den Mülleimer tippen.',
+        'Wer in mehreren Läden einkauft, legt mit dem Plus neben den Reitern Läden an. Jeder Laden bekommt oben einen Reiter, dazu kommen „Alle“ und „Ohne Laden“. Was du in einem Laden-Reiter eintippst, kommt in diesen Laden. Einträge aus Rezepten stehen unter „Ohne Laden“; lange drücken und im Blatt einen Laden wählen. Die Zuordnung gilt nur für diesen Eintrag, beim nächsten Mal kannst du einen anderen Laden nehmen.',
+        '„Abgehakte entfernen“ und „Reiter leeren“ wirken auf den offenen Reiter, unter „Alle“ auf die ganze Liste. Wird ein Laden gelöscht, stehen seine Einträge danach unter „Ohne Laden“.',
         'Mit Sync sehen beide Handys dieselbe Liste. Ein Wolken-Symbol heißt: Dieser Eintrag ist noch nicht beim anderen Handy.',
       ],
     },

@@ -1,5 +1,16 @@
 import { useMemo } from 'react';
-import { aggregateShopping, matchShoppingText, parseShoppingEntry, splitShoppingInput, uuid, type ShoppingItem, type ShoppingRow } from '@recip/shared';
+import {
+  ALL_STORES_TAB,
+  aggregateShopping,
+  filterByStoreTab,
+  matchShoppingText,
+  parseShoppingEntry,
+  splitShoppingInput,
+  uuid,
+  type ShoppingItem,
+  type ShoppingRow,
+  type ShoppingTab,
+} from '@recip/shared';
 import { repos } from '../repositories';
 import { nowStamp } from '../data/device';
 import { getCatalog } from './catalog';
@@ -13,6 +24,8 @@ export interface NewShoppingEntry {
   amountMax?: number;
   unit?: string;
   recipeId?: string;
+  /** Shop (decision 244); entries from recipes and leftovers come without. */
+  storeId?: string;
 }
 
 /**
@@ -36,6 +49,7 @@ export async function addToShopping(entries: NewShoppingEntry[]): Promise<void> 
           ...(e.amount !== undefined && e.amountMax !== undefined ? { amountMax: e.amountMax } : {}),
           ...(e.unit ? { unit: e.unit } : {}),
           ...(e.recipeId ? { recipeIds: [e.recipeId] } : {}),
+          ...(e.storeId ? { storeId: e.storeId } : {}),
         }) as ShoppingItem,
     ),
   );
@@ -64,17 +78,24 @@ export async function removeShoppingItems(ids: string[]): Promise<void> {
   await repos.shopping.removeMany(ids);
 }
 
-/** Removes all checked items; returns their ids for "Rückgängig". */
-export async function removeChecked(): Promise<string[]> {
+/** Records shown in a tab (decision 244); 'all' = every record. */
+async function itemsOfTab(tab: ShoppingTab): Promise<ShoppingItem[]> {
   const all = await repos.shopping.all();
-  const ids = all.filter((i) => i.checked).map((i) => i.id);
+  if (tab === ALL_STORES_TAB) return all;
+  const storeIds = new Set((await repos.stores.all()).map((s) => s.id));
+  return filterByStoreTab(all, tab, storeIds);
+}
+
+/** Removes the checked items of a tab (all tabs under "Alle"); returns their ids for "Rückgängig". */
+export async function removeChecked(tab: ShoppingTab = ALL_STORES_TAB): Promise<string[]> {
+  const ids = (await itemsOfTab(tab)).filter((i) => i.checked).map((i) => i.id);
   await repos.shopping.removeMany(ids);
   return ids;
 }
 
-/** Empties the list; returns the removed ids for "Rückgängig". */
-export async function clearShopping(): Promise<string[]> {
-  const ids = (await repos.shopping.all()).map((i) => i.id);
+/** Empties a tab (the whole list under "Alle"); returns the removed ids for "Rückgängig". */
+export async function clearShopping(tab: ShoppingTab = ALL_STORES_TAB): Promise<string[]> {
+  const ids = (await itemsOfTab(tab)).map((i) => i.id);
   await repos.shopping.removeMany(ids);
   return ids;
 }
@@ -85,13 +106,19 @@ export interface ShoppingRowChanges {
   amount: number | undefined;
   amountMax: number | undefined;
   unit: string | undefined;
+  /**
+   * Shop of the entry (decision 244). Leave the key out to keep the shop; `undefined` with the key
+   * present means "Ohne Laden".
+   */
+  storeId?: string | undefined;
 }
 
 /**
  * Changes one displayed row (decision 242). The first record gets the new values, copied with
  * spread so unknown fields stay. A combined row becomes one record: it also gets all recipe ids,
  * the other records are deleted (tombstones). A new name is matched in the catalog again, by the
- * same rule as typed entries. Returns the ids of the deleted records.
+ * same rule as typed entries. A combined row never spans shops (decision 244), so the record
+ * keeps the shop unless `changes` sets one. Returns the ids of the deleted records.
  */
 export async function updateShoppingRow(itemIds: string[], changes: ShoppingRowChanges): Promise<string[]> {
   const items = await repos.shopping.getMany(itemIds);
@@ -111,6 +138,7 @@ export async function updateShoppingRow(itemIds: string[], changes: ShoppingRowC
     amountMax: amount !== undefined ? changes.amountMax : undefined,
     unit: changes.unit || undefined,
     ...(recipeIds.length || first.recipeIds ? { recipeIds } : {}),
+    ...('storeId' in changes ? { storeId: changes.storeId || undefined } : {}),
   } as ShoppingItem;
   await repos.shopping.put(next);
   const removed = rest.map((i) => i.id);
@@ -140,13 +168,14 @@ export function useRecipeTitles(): Map<string, string> {
 /**
  * Adds typed text ("200 g Mehl", "Spülmittel"). `ingredientId` is set when the
  * user picked an autocomplete suggestion; otherwise the catalog tries to match.
+ * `storeId`: typed in a shop's tab, the entry belongs to that shop (decision 244).
  */
-export async function addShoppingFromText(text: string, opts: { ingredientId?: string } = {}): Promise<boolean> {
+export async function addShoppingFromText(text: string, opts: { ingredientId?: string; storeId?: string } = {}): Promise<boolean> {
   const catalog = await getCatalog();
   // "milch, brot und eier" → three entries; a picked suggestion is always one entry
   const parts = opts.ingredientId ? [text] : splitShoppingInput(text);
   const entries = parts.map((p) => parseShoppingEntry(p, catalog, opts.ingredientId)).filter((e) => !!e);
   if (entries.length === 0) return false;
-  await addToShopping(entries);
+  await addToShopping(opts.storeId ? entries.map((e) => ({ ...e, storeId: opts.storeId })) : entries);
   return true;
 }

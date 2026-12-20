@@ -18,6 +18,8 @@ export const collections = new Registry<CollectionDescriptor>('collections').reg
   { id: 'collectionEntries', path: 'data/collectionEntries.json', schemaVersion: 1, indexes: 'collectionId,recipeId', order: 30 },
   { id: 'ingredientsCustom', path: 'data/ingredientsCustom.json', schemaVersion: 1, order: 40 },
   { id: 'settingsShared', path: 'data/settingsShared.json', schemaVersion: 1, indexes: 'type', order: 40 },
+  // Shops for the tabs of the shopping list (decision 244), one record per shop.
+  { id: 'stores', path: 'data/stores.json', schemaVersion: 1, indexes: 'order', order: 10 },
   // Planned (no UI yet) – registered so data is already synced/preserved:
   { id: 'mealPlan', path: 'data/mealPlan.json', schemaVersion: 1, indexes: 'date,recipeId', order: 50 },
   { id: 'pantry', path: 'data/pantry.json', schemaVersion: 1, indexes: 'ingredientId', order: 50 },
@@ -27,8 +29,9 @@ export const collections = new Registry<CollectionDescriptor>('collections').reg
  * Increase whenever a collection or a local table (data/db.ts) is added or its indexes change.
  * 2: local table `profileImages`.
  * 3: local table `importDrafts`.
+ * 4: synced collection `stores` (decision 244).
  */
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 export type CollectionId =
   | 'shopping'
@@ -42,4 +45,5 @@ export type CollectionId =
   | 'ingredientsCustom'
   | 'settingsShared'
   | 'mealPlan'
-  | 'pantry';
+  | 'pantry'
+  | 'stores';

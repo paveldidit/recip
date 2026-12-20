@@ -32,6 +32,8 @@ export interface LocalSettings {
   ingredientEditor: 'list' | 'text';
   /** Shopping list: the "Erledigt (n)" section is open (decision 233). */
   shoppingDoneOpen: boolean;
+  /** Shopping list: last open tab, 'all', 'none' or a shop id; only on this phone (decision 244). */
+  shoppingTab?: string;
 }
 
 export const localDefaults: Omit<LocalSettings, 'deviceId'> = {

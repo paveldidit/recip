@@ -201,3 +201,64 @@ test('an unreadable amount is not saved (decision 242)', async ({ page }) => {
   await sheet.getByRole('button', { name: 'Schließen' }).click();
   await expect(page.getByRole('checkbox', { name: '200 g Mehl' })).toBeVisible();
 });
+
+test('shops as tabs: typed in a shop, moved by long press, deleted to "Ohne Laden" (decision 244)', async ({ page }) => {
+  await addShoppingItems(page, ['Brot']);
+  const tabs = page.getByRole('tablist', { name: 'Läden' });
+  // without shops only "Alle" and "+"
+  await expect(tabs.getByRole('tab')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Läden bearbeiten' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Läden' });
+  for (const name of ['Laden A', 'Laden B']) {
+    await sheet.getByLabel('Neuer Laden').fill(name);
+    await sheet.getByRole('button', { name: 'Laden hinzufügen' }).click();
+    await expect(sheet.getByRole('textbox', { name: 'Name des Ladens' }).last()).toHaveValue(name);
+  }
+  await page.keyboard.press('Escape');
+  await expect(tabs.getByRole('tab')).toHaveText(['Alle1', 'Laden A0', 'Laden B0', 'Ohne Laden1']);
+
+  // typed in the tab "Laden A": only there and under "Alle"
+  await tabs.getByRole('tab', { name: /Laden A/ }).click();
+  await expect(tabs.getByRole('tab', { name: /Laden A/ })).toHaveAttribute('aria-selected', 'true');
+  const input = page.getByLabel('Artikel hinzufügen');
+  await input.fill('Milch');
+  await input.press('Enter');
+  await expect(page.getByRole('checkbox')).toHaveCount(1);
+  await expect(page.getByRole('checkbox', { name: /Milch/ })).toBeVisible();
+  await tabs.getByRole('tab', { name: /Laden B/ }).click();
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await tabs.getByRole('tab', { name: /Ohne Laden/ }).click();
+  await expect(page.getByRole('checkbox')).toHaveCount(1);
+  await expect(page.getByRole('checkbox', { name: /Brot/ })).toBeVisible();
+  await tabs.getByRole('tab', { name: /Alle/ }).click();
+  await expect(page.getByRole('checkbox')).toHaveCount(2);
+  await expect(page.getByRole('checkbox', { name: /Milch/ })).toContainText('Laden A');
+
+  // the phone remembers the tab
+  await tabs.getByRole('tab', { name: /Laden A/ }).click();
+  await expect(tabs.getByRole('tab', { name: /Laden A/ })).toHaveAttribute('aria-selected', 'true');
+  await page.reload();
+  await expect(page.getByRole('tab', { name: /Laden A/ })).toHaveAttribute('aria-selected', 'true');
+
+  // long press → "Laden B"
+  await longPress(page.getByRole('checkbox', { name: /Milch/ }));
+  const edit = page.getByRole('dialog', { name: 'Eintrag bearbeiten' });
+  await expect(edit.getByRole('button', { name: 'Laden A' })).toHaveAttribute('aria-pressed', 'true');
+  await edit.getByRole('button', { name: 'Laden B' }).click();
+  await edit.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await tabs.getByRole('tab', { name: /Laden B/ }).click();
+  await expect(page.getByRole('checkbox', { name: /Milch/ })).toBeVisible();
+
+  // delete "Laden B": the entry goes to "Ohne Laden", the open tab falls back to "Alle"
+  await page.getByRole('button', { name: 'Läden bearbeiten' }).click();
+  await sheet.getByRole('button', { name: '„Laden B“ löschen' }).click();
+  const confirm = page.getByRole('dialog', { name: '„Laden B“ löschen?' });
+  await expect(confirm).toContainText('1 Eintrag');
+  await confirm.getByRole('button', { name: 'Löschen' }).click();
+  await page.keyboard.press('Escape');
+  await expect(tabs.getByRole('tab')).toHaveText(['Alle2', 'Laden A0', 'Ohne Laden2']);
+  await expect(tabs.getByRole('tab', { name: /Alle/ })).toHaveAttribute('aria-selected', 'true');
+  await tabs.getByRole('tab', { name: /Ohne Laden/ }).click();
+  await expect(page.getByRole('checkbox', { name: /Milch/ })).toBeVisible();
+});
