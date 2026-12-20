@@ -122,6 +122,21 @@ function typedText(line: string, name: string, note: string | undefined): string
 /** Below this catalog score a typed entry is not tied to the ingredient (no merging with recipe items). */
 const TYPED_MATCH_MIN_SCORE = 0.95;
 
+function matchTyped(name: string, catalog: Pick<IngredientCatalog, 'match'>): Ingredient | undefined {
+  const m = catalog.match(name);
+  return m && m.score >= TYPED_MATCH_MIN_SCORE ? m.ingredient : undefined;
+}
+
+/**
+ * Catalog ingredient for the text of a shopping entry ("große Kartoffeln", "Mehl, gesiebt"), by the
+ * same rule as typed entries: only a clear match counts. Used when an entry is renamed (decision 242).
+ */
+export function matchShoppingText(text: string, catalog: Pick<IngredientCatalog, 'match'>): string | undefined {
+  const line = text.trim();
+  if (!line) return undefined;
+  return matchTyped(parseIngredientLine(line).name || line, catalog)?.id;
+}
+
 /**
  * Turns typed text into a shopping entry: "200 g Mehl", "2 Zwiebeln", "Spülmittel".
  * The typed text is kept as it is (without amount and unit, decision 73). A clear catalog
@@ -140,12 +155,7 @@ export function parseShoppingEntry(
   const parsed = parseIngredientLine(line);
   const hasAmount = parsed.amount !== undefined && !!parsed.name;
   const typed = hasAmount ? typedText(line, parsed.name, parsed.note) : line;
-  let ing: Ingredient | undefined;
-  if (forceIngredientId) ing = catalog.get(forceIngredientId);
-  else {
-    const m = catalog.match(parsed.name || line);
-    if (m && m.score >= TYPED_MATCH_MIN_SCORE) ing = m.ingredient;
-  }
+  const ing = forceIngredientId ? catalog.get(forceIngredientId) : matchTyped(parsed.name || line, catalog);
   const out: ParsedShoppingEntry = { text: forceIngredientId && ing ? ing.name : typed };
   if (ing) out.ingredientId = ing.id;
   if (hasAmount) {

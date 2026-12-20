@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { aggregateShopping, parseShoppingEntry, splitShoppingInput, uuid, type ShoppingItem, type ShoppingRow } from '@recip/shared';
+import { aggregateShopping, matchShoppingText, parseShoppingEntry, splitShoppingInput, uuid, type ShoppingItem, type ShoppingRow } from '@recip/shared';
 import { repos } from '../repositories';
 import { nowStamp } from '../data/device';
 import { getCatalog } from './catalog';
@@ -77,6 +77,45 @@ export async function clearShopping(): Promise<string[]> {
   const ids = (await repos.shopping.all()).map((i) => i.id);
   await repos.shopping.removeMany(ids);
   return ids;
+}
+
+/** New values for a shopping row from "Eintrag bearbeiten"; `undefined` removes the field. */
+export interface ShoppingRowChanges {
+  text: string;
+  amount: number | undefined;
+  amountMax: number | undefined;
+  unit: string | undefined;
+}
+
+/**
+ * Changes one displayed row (decision 242). The first record gets the new values, copied with
+ * spread so unknown fields stay. A combined row becomes one record: it also gets all recipe ids,
+ * the other records are deleted (tombstones). A new name is matched in the catalog again, by the
+ * same rule as typed entries. Returns the ids of the deleted records.
+ */
+export async function updateShoppingRow(itemIds: string[], changes: ShoppingRowChanges): Promise<string[]> {
+  const items = await repos.shopping.getMany(itemIds);
+  const first = items[0];
+  if (!first) return [];
+  const rest = items.slice(1);
+  const text = changes.text.trim();
+  const renamed = text !== first.text;
+  const ingredientId = renamed ? matchShoppingText(text, await getCatalog()) : first.ingredientId;
+  const recipeIds = [...new Set(items.flatMap((i) => i.recipeIds ?? []))];
+  const amount = changes.amount;
+  const next = {
+    ...first,
+    text,
+    ingredientId,
+    amount,
+    amountMax: amount !== undefined ? changes.amountMax : undefined,
+    unit: changes.unit || undefined,
+    ...(recipeIds.length || first.recipeIds ? { recipeIds } : {}),
+  } as ShoppingItem;
+  await repos.shopping.put(next);
+  const removed = rest.map((i) => i.id);
+  await repos.shopping.removeMany(removed);
+  return removed;
 }
 
 /** Undo for removed shopping items (U5). */

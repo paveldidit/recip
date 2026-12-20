@@ -4,6 +4,7 @@ import {
   aggregateShopping,
   groupShoppingRows,
   parseShoppingEntry,
+  matchShoppingText,
   splitShoppingInput,
   pickRandom,
   rankLeftovers,
@@ -115,6 +116,15 @@ describe('splitShoppingInput', () => {
   it('keeps a decimal comma and drops empty parts', () => {
     expect(splitShoppingInput('1,5 kg Mehl, ')).toEqual(['1,5 kg Mehl']);
     expect(splitShoppingInput(' , ')).toEqual([]);
+  });
+});
+
+describe('matchShoppingText', () => {
+  it('finds clear matches only, also with size words and notes (decision 242)', () => {
+    expect(matchShoppingText('große Kartoffeln', catalog)).toBe('potato');
+    expect(matchShoppingText('Mehl, gesiebt', catalog)).toBe('mehl');
+    expect(matchShoppingText('Spülmittel', catalog)).toBeUndefined();
+    expect(matchShoppingText('  ', catalog)).toBeUndefined();
   });
 });
 
