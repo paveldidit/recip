@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 246 (199 frei; 244 ist für Paket 28 reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 246 (199 frei). |
 
 ## Was live ist
 
@@ -159,6 +159,16 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   im Editor und „Aus Zwischenablage einfügen“ auf den Import-Seiten prüfen jetzt jeden Typ in der Zwischenablage, auch
   Einträge ohne Typ und HEIC (wird in JPEG gewandelt, wenn der Browser es kann). Kommt kein Bild, steht darunter der Grund,
   klein „Gefunden: …“ bzw. „Fehler: …“ und ein Feld, in das man lange drückt und „Einfügen“ wählt.
+
+- **Einkaufsliste nach Läden, Paket 28 (F42 vom 20.12.2026)** (Branch `claude/shopping-stores-1797785811`, Nr. 244).
+  Unter Zähler und Balken stehen Reiter: „Alle“, je Laden einer, „Ohne Laden“ und „+“ für das Blatt „Läden“ (anlegen,
+  umbenennen, mit Pfeilen sortieren, löschen). Jeder Reiter zeigt die Zahl offener Einträge, das Handy merkt sich den
+  zuletzt offenen. Was man in einem Laden-Reiter eintippt, kommt in diesen Laden; Einträge aus Rezepten und Resten kommen
+  ohne Laden. Im Blatt „Eintrag bearbeiten“ wählt man den Laden per Chip. Eine Zuordnung Zutat → Laden wird nicht gemerkt.
+  Gleiche Zutaten in zwei Läden bleiben zwei Zeilen. Ein gelöschter Laden schiebt seine Einträge nach „Ohne Laden“
+  (mit „Rückgängig“). „Abgehakte entfernen“ und „Reiter leeren“ wirken auf den offenen Reiter, unter „Alle“ auf alles.
+  Neue Sammlung `stores` (`data/stores.json`); eine ältere App auf dem anderen Handy lässt Läden und Zuordnung in Ruhe,
+  zeigt sie aber nicht.
 
 ## Fertig, aber noch nicht in `main`
 
@@ -551,13 +561,31 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 113. Gegenprobe auf dem Pixel 9: Foto in Google Fotos kopieren, im Editor „Einfügen“ und im Screenshot-Import „Aus
   Zwischenablage einfügen“. Kommt das Bild weiter direkt an, ohne Feld? (Nr. 245)
 
+**Paket 28 vom 20.12.2026 (Nr. 244)**
+
+- [ ] 114. Einkaufsliste, „+“ neben den Reitern: drei Läden anlegen (etwa zwei Supermärkte und eine Drogerie), einen
+  umbenennen und mit den Pfeilen an eine andere Stelle schieben. Stehen die Reiter oben in dieser Reihenfolge, mit „Alle“
+  vorn und „Ohne Laden“ hinten? Zeigt jeder Reiter die Zahl offener Einträge?
+- [ ] 115. Die Reiter von links nach rechts durchtippen. In einem Laden-Reiter etwas eintippen: Steht es nur dort und
+  unter „Alle“ (mit dem Ladennamen klein darunter)? Über die Liste wischen wechselt den Reiter nicht. App schließen und
+  neu öffnen: Ist der zuletzt offene Reiter wieder da?
+- [ ] 116. Zutaten aus einem Rezept auf die Liste schicken: Stehen sie unter „Ohne Laden“? Einen Eintrag lange drücken,
+  im Blatt einen Laden wählen, „Übernehmen“: Steht er im richtigen Reiter? Dasselbe auf dem iPhone.
+- [ ] 117. Mit Sync: Kommen Läden, Reihenfolge und die Zuordnung der Einträge nach dem Sync auf dem zweiten Handy (iPhone)
+  an? Dort einen Eintrag in einen anderen Laden legen: Kommt das auf dem ersten Handy an?
+- [ ] 118. Größte Systemschrift: Lässt sich die Reiterleiste waagerecht scrollen, ohne dass etwas überlappt oder
+  abgeschnitten wird? Lässt sich das Blatt „Läden“ bis zum Knopf „Laden hinzufügen“ bedienen?
+- [ ] 119. Einen Laden mit Einträgen löschen: Nennt die Rückfrage die Zahl, und stehen die Einträge danach unter
+  „Ohne Laden“? „Rückgängig“ holt Laden und Einträge zurück. In einem Laden-Reiter „Abgehakte entfernen“: Bleiben die
+  abgehakten Einträge der anderen Läden stehen?
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 244 (reserviert), Paket 29 (F41) 245, danach ab 246.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, danach ab 246.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

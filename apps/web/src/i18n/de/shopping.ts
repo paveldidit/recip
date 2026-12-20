@@ -50,7 +50,7 @@ export const shopping = {
   tabLabel: '{name}, {n} offen',
   editStores: 'Läden bearbeiten',
   storesTitle: 'Läden',
-  storesHint: 'Die Reihenfolge hier ist die der Reiter von links nach rechts. Was du in einem Laden-Reiter eintippst, kommt in diesen Laden. Einträge aus Rezepten kommen ohne Laden; lange drücken und einen Laden wählen.',
+  storesHint: 'Die Reihenfolge hier ist die der Reiter von links nach rechts.',
   storesEmpty: 'Noch keine Läden angelegt.',
   storeName: 'Name des Ladens',
   storeNew: 'Neuer Laden',

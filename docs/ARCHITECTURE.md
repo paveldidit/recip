@@ -64,7 +64,8 @@ Alle Typen: `packages/shared/src/models/`. Jeder synchronisierte Datensatz erwei
 | Sammlung | Datei im Daten-Repo | Inhalt / ID |
 |---|---|---|
 | `recipes` | `data/recipes.json` | `Recipe` (Zutaten als `RecipeIngredient[]` mit `raw`, `ingredientId`, Menge, Einheit …; Schritte als `string[]`, Fotos dazu in `stepImages`; `inbox: true` = unter „Neu importiert“) |
-| `shopping` | `data/shopping.json` | `ShoppingItem`, ein Datensatz pro hinzugefügtem Eintrag |
+| `shopping` | `data/shopping.json` | `ShoppingItem`, ein Datensatz pro hinzugefügtem Eintrag; optional `storeId` (Laden, Nr. 244) |
+| `stores` | `data/stores.json` | `Store` (Laden mit `name` und `order`), ein Datensatz je Laden, für die Reiter der Einkaufsliste (Nr. 244) |
 | `favorites` | `data/favorites.json` | `Favorite`, ID = Rezept-ID |
 | `ratings` | `data/ratings.json` | `Rating`, ID = `rezeptId:profilId` |
 | `notes` | `data/notes.json` | `Note`, ein Datensatz pro Notiz |
@@ -130,4 +131,4 @@ Tailwind bildet sie in `apps/web/src/styles/index.css` als Klassen ab (`bg-surfa
 - **KI** über `/ai/*` im Worker (Schlüssel nur als Worker-Secret) und `AiService` in der App – siehe `docs/extending/enable-ai.md`.
 - **Vorratsschrank** (`pantry`) fließt über `LeftoverInput.available` in die Resteverwertung ein.
 - **Wochenplaner** (`mealPlan`).
-- Weitere Filter, Einkaufsliste nach Supermarkt-Abteilung (Zutatenkategorie vorhanden), weitere Sync-Adapter.
+- Weitere Filter, weitere Sync-Adapter.
