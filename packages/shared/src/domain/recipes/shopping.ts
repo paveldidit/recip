@@ -19,12 +19,15 @@ export interface ShoppingRow {
   checked: boolean;
   /** Who added the first record of this row (profile id). */
   addedBy?: string;
+  /** Shop of all records of the row; rows never span shops (decision 244). */
+  storeId?: string;
 }
 
 /**
  * Combines items of the same ingredient with compatible units for display
  * (200 g + 100 g Mehl = 300 g Mehl). Records stay separate for clean merging.
- * Checked and unchecked items are never combined. Unchecked rows first.
+ * Checked and unchecked items are never combined, nor items of different shops
+ * (decision 244: "Mehl" in shop A and in shop B stay two rows). Unchecked rows first.
  */
 export function aggregateShopping(items: ShoppingItem[]): ShoppingRow[] {
   const rows: ShoppingRow[] = [];
@@ -34,13 +37,14 @@ export function aggregateShopping(items: ShoppingItem[]): ShoppingRow[] {
     const row = rows.find(
       (r) =>
         r.checked === item.checked &&
+        (r.storeId ?? '') === (item.storeId ?? '') &&
         (r.ingredientId ?? foldText(r.text)) === key &&
         ((r.amount === undefined && item.amount === undefined && r.unit === item.unit) ||
           (r.amount !== undefined && item.amount !== undefined && unitsCompatible(r.unit, item.unit))),
     );
     if (!row) {
       const r: ShoppingRow = {
-        key: `${key}|${item.unit ?? ''}|${item.checked ? 1 : 0}|${item.id}`,
+        key: `${key}|${item.unit ?? ''}|${item.checked ? 1 : 0}|${item.storeId ?? ''}|${item.id}`,
         text: item.text,
         itemIds: [item.id],
         recipeIds: [...(item.recipeIds ?? [])],
@@ -51,6 +55,7 @@ export function aggregateShopping(items: ShoppingItem[]): ShoppingRow[] {
       if (item.amount !== undefined && item.amountMax !== undefined) r.amountMax = item.amountMax;
       if (item.unit) r.unit = item.unit;
       if (item.addedBy) r.addedBy = item.addedBy;
+      if (item.storeId) r.storeId = item.storeId;
       rows.push(r);
       continue;
     }
@@ -220,4 +225,65 @@ export function groupShoppingRows(
     .map(([id, list]) => ({ id, rows: list }));
   if (done.length) groups.push({ id: 'done', rows: done });
   return groups;
+}
+
+/** Tab of the shopping list (decision 244): all entries, entries without a shop, or one shop id. */
+export type ShoppingTab = string;
+export const ALL_STORES_TAB = 'all';
+export const NO_STORE_TAB = 'none';
+
+/** Shops in tab order: `order`, then name, then id (both phones show the same order). */
+export function sortStores<T extends { id: string; name: string; order: number; deleted?: boolean }>(stores: readonly T[]): T[] {
+  return stores
+    .filter((s) => !s.deleted)
+    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'de') || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/**
+ * The tab an entry belongs to besides "Alle": its shop, or 'none' when it has no shop or the
+ * shop no longer exists (deleted on the other phone while the entry was moved there).
+ */
+export function storeTabOf(storeId: string | undefined, storeIds: ReadonlySet<string>): string {
+  return storeId && storeIds.has(storeId) ? storeId : NO_STORE_TAB;
+}
+
+/** The rows (or records) shown in a tab. 'all' shows everything. */
+export function filterByStoreTab<T extends { storeId?: string }>(rows: readonly T[], tab: ShoppingTab, storeIds: ReadonlySet<string>): T[] {
+  if (tab === ALL_STORES_TAB) return [...rows];
+  return rows.filter((r) => storeTabOf(r.storeId, storeIds) === tab);
+}
+
+/** Open (unchecked) rows per tab, including 'all' and 'none'. */
+export function openCountsByTab(rows: readonly ShoppingRow[], storeIds: ReadonlySet<string>): Map<string, number> {
+  const counts = new Map<string, number>([[ALL_STORES_TAB, 0], [NO_STORE_TAB, 0]]);
+  for (const id of storeIds) counts.set(id, 0);
+  for (const r of rows) {
+    if (r.checked) continue;
+    counts.set(ALL_STORES_TAB, counts.get(ALL_STORES_TAB)! + 1);
+    const tab = storeTabOf(r.storeId, storeIds);
+    counts.set(tab, (counts.get(tab) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
+ * The tab to show: the remembered one if it still exists, otherwise "Alle" (decision 244).
+ * "Ohne Laden" only exists while there are shops.
+ */
+export function resolveShoppingTab(remembered: string | undefined, storeIds: ReadonlySet<string>): ShoppingTab {
+  if (!remembered || remembered === ALL_STORES_TAB) return ALL_STORES_TAB;
+  if (remembered === NO_STORE_TAB) return storeIds.size > 0 ? NO_STORE_TAB : ALL_STORES_TAB;
+  return storeIds.has(remembered) ? remembered : ALL_STORES_TAB;
+}
+
+/**
+ * New `order` values after moving the shop at `from` to `to` (list in tab order). Only shops whose
+ * value changes are returned, so a move writes as few records as possible.
+ */
+export function reorderStores<T extends { id: string; order: number }>(sorted: readonly T[], from: number, to: number): { id: string; order: number }[] {
+  if (from === to || from < 0 || to < 0 || from >= sorted.length || to >= sorted.length) return [];
+  const list = [...sorted];
+  const [moved] = list.splice(from, 1);
+  list.splice(to, 0, moved!);
+  return list.map((s, i) => ({ id: s.id, order: i, prev: s.order })).filter((s) => s.order !== s.prev).map(({ id, order }) => ({ id, order }));
 }

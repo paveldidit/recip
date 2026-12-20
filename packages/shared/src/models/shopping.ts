@@ -14,4 +14,19 @@ export interface ShoppingItem extends SyncRecord {
   createdAt?: string;
   /** Profile id of the person who put it on the list (optional, newer app versions). */
   addedBy?: string;
+  /**
+   * Shop the entry is bought in (decision 244). Missing = "Ohne Laden". An id of a shop that no
+   * longer exists also counts as "Ohne Laden". Optional, so older records stay valid.
+   */
+  storeId?: string;
+}
+
+/**
+ * A shop for the tabs of the shopping list (decision 244). One record per shop, so two phones
+ * can add, rename or move shops at the same time; per shop the last change wins.
+ */
+export interface Store extends SyncRecord {
+  name: string;
+  /** Position of the tab, ascending. Ties are sorted by name. */
+  order: number;
 }
