@@ -239,6 +239,7 @@ export const settings = {
     themes: { light: 'Hell', dark: 'Dunkel', system: 'Wie das Handy' },
     colorScheme: 'Farbschema',
     colorSchemeHint: 'Gilt nur für dieses Handy. Jedes Schema gibt es hell und dunkel.',
+    navBarHint: 'Die Leiste unten am Handy übernimmt die Farbe beim nächsten App-Update, das kann bis zu einem Tag dauern.',
     groups: { natural: 'Natürlich', plain: 'Schlicht', bold: 'Bunt' },
     schemes: { forest: 'Wald', earth: 'Erde', graphite: 'Graphit', dove: 'Taube', raspberry: 'Himbeere', cobalt: 'Kobalt' },
     germanIngredients: 'Zutaten auf Deutsch',

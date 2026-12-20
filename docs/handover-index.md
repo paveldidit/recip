@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 235 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 237 (199 frei). |
 
 ## Was live ist
 
@@ -114,10 +114,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Zuordnung gilt für das Rezept, solange die Zeile gleich bleibt, und der Katalog lernt den Namen als Synonym. Ist der Name
   schon genau ein Katalogname (etwa „Champignons“), gilt sie nur für dieses Rezept; das Blatt sagt es.
 
-## Fertig, aber noch nicht in `main`
-
-- **Einkaufsliste wie eine Notiz-Checkliste, Paket 22 (F35 vom 20.12.2026)** auf `claude/shopping-keep-1797751848`
-  (Nr. 232–234). Ein Tipp hakt sofort ab, ohne auf die Datenbank zu warten; ein zweiter Tipp innerhalb von 350 ms zählt nicht.
+- **Einkaufsliste wie eine Notiz-Checkliste, Paket 22 (F35 vom 20.12.2026)** (PR #50, Nr. 232–234). Ein Tipp hakt sofort ab, ohne auf die Datenbank zu warten; ein zweiter Tipp innerhalb von 350 ms zählt nicht.
   Nach einem Wischen oder langem Drücken wird der nächste Tipp nicht mehr verschluckt, und ein Tipp mit etwas seitlicher
   Bewegung zählt als Tipp (Wischen erst ab 16 px). Abgehakte bleiben grau und durchgestrichen an ihrem Platz, bis drei Sekunden
   lang nichts angetippt wurde. Dann rutschen alle gemeinsam unter „Erledigt (n)“ am Ende, das eingeklappt ist; ein Tipp darauf
@@ -125,6 +122,16 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   mit eckigem Kästchen, normalem Text und der Menge grau rechts, ohne Trennlinien. Gruppen stehen klein und grau mit Anzahl
   („Milchprodukte & Eier · 3“). Zähler und Plakette stehen in einer Zeile mit dünnem Balken darunter; „Das andere Handy …“
   steht nur, solange Einträge noch nicht übertragen sind. Wischen und langes Drücken zum Löschen bleiben.
+
+## Fertig, aber noch nicht in `main`
+
+- **Balkenfarbe nach Farbschema, Paket 23 (F36 vom 20.12.2026)** auf `claude/navbar-scheme-manifest-1797754335`
+  (Nr. 235–236). Der Build schreibt neben dem bisherigen Manifest zwölf Varianten, eine je Farbschema und Hell/Dunkel, die
+  sich nur in der Farbe unterscheiden. Beim Start zeigt die App auf die Variante, die zu Schema und Modus des Handys passt
+  (bei „Wie das Handy“ zählt die Einstellung des Handys beim Start), ein Wechsel in den Einstellungen gilt sofort. Die Leiste
+  unten am Android-Handy übernimmt die Farbe erst, wenn Chrome die installierte App aktualisiert, das kann bis zu einem Tag
+  dauern; darauf weist ein Satz unter dem Farbschema hin (nur Android, installierte App). Edge-to-Edge (App zeichnet bis unter
+  die Leiste) ist für installierte Apps nicht dokumentiert und deshalb nicht eingebaut (Nr. 236).
 
 ## Was offen ist
 
@@ -141,8 +148,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
    - **Kochbuchseiten:** Der Kamera-Knopf ist da. Wie gut abfotografierte Buchseiten erkannt werden
      (einspaltig, zweispaltig, schräg, gewölbt, Zierschrift), ist nicht getestet. Erst Ergebnisse von
      echten Fotos sammeln (Prüfliste unten, Punkt 12), dann entscheiden.
-3. **Balkenfarbe unten:** Das Manifest kennt nur eine Farbe. Im Dunkelmodus und bei anderen Farbschemata
-   bleibt die Leiste hell (Nr. 94).
+3. **Balkenfarbe unten:** erledigt durch Paket 23 (Nr. 235–236), auf dem Handy noch zu prüfen (Prüfliste, Punkte 94–97).
 4. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
    Einzelne KptnCook-Links gehen an den Import-Dienst (Nr. 131–133). Prüfwerkzeug unter Einstellungen →
    Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Die geteilte Seite enthält ein JSON-LD-Rezept
@@ -172,9 +178,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 1. Untere Leiste: Unter jedem Symbol steht ein Wort. Alles lesbar, nichts abgeschnitten? (U33)
 - [ ] 2. Größte Systemschrift am Handy einstellen: Editor, Kochmodus mit zwei Timern und untere Leiste
   ansehen. Läuft etwas über den Rand? (U21)
-- [ ] 3. Unterer Balken der installierten App ist cremefarben statt weiß. Wirkt erst nach einem App-Update
-  (bis zu etwa einem Tag) oder nach Löschen und neuem Hinzufügen zum Startbildschirm. Im Dunkelmodus
-  bleibt er hell (Nr. 94).
+- [ ] 3. Unterer Balken der installierten App: siehe Punkte 94–97 (Paket 23).
 
 **Bedienung**
 
@@ -473,13 +477,25 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 93. Himbeere dunkel und ein helles Schema: Sind Kästchen (offen und abgehakt), graue Mengen und Überschriften gut zu sehen?
   Wischen zum Löschen und „Rückgängig“ funktionieren wie bisher, die rote Fläche ist so hoch wie die Zeile.
 
+**Paket 23, F36 vom 20.12.2026 (Nr. 235–236)**
+
+- [ ] 94. Auf dem Pixel 9 in der installierten App Himbeere und „Dunkel“ wählen, die App schließen und am nächsten Tag
+  wieder öffnen (am besten war das Handy über Nacht im WLAN und am Ladekabel). Ist der Balken unten dunkel in der Farbe der App?
+- [ ] 95. Danach ein helles Schema wählen (etwa Taube hell) und einen Tag später wieder prüfen: Ist der Balken jetzt hell
+  in dieser Farbe?
+- [ ] 96. Ist nach zwei Tagen keine Änderung zu sehen: App vom Startbildschirm entfernen und in Chrome neu hinzufügen. Hat
+  der Balken dann die Farbe des gewählten Schemas? (Rezepte bleiben erhalten, wenn der Sync eingerichtet ist; sonst vorher
+  unter Einstellungen eine Sicherung speichern.)
+- [ ] 97. Zeichnet die App bis unter die Leiste unten, also ist dort statt eines Balkens der Inhalt der App zu sehen? Wenn ja:
+  Liegt die Menüleiste unten noch ganz über der Leiste des Handys, nichts verdeckt? (Nr. 236)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, danach ab 235.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, danach ab 237.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

@@ -368,6 +368,25 @@ export function getColorScheme(id: string | null | undefined): ColorScheme {
 
 const defaultScheme = getColorScheme(DEFAULT_COLOR_SCHEME);
 
+/**
+ * Web app manifests (decision 235). Besides the standard manifest (colours of the default scheme, light) the build
+ * writes one variant per scheme and mode that differs only in `theme_color` / `background_color`. The boot script
+ * points `<link rel="manifest">` at the variant of the device's choice, so Chrome's next WebAPK update colours the
+ * Android navigation bar like the app.
+ */
+export const MANIFEST_FILE = 'manifest.webmanifest';
+
+export const manifestFileName = (scheme: ColorSchemeId, mode: 'light' | 'dark') => `manifest-${scheme}-${mode}.webmanifest`;
+
+/**
+ * Manifest file for a stored scheme value and the resolved mode. Nothing stored = default scheme (as the app
+ * colours itself); an unknown value = the standard manifest. `themeBootScript()` does the same inline.
+ */
+export function manifestFileFor(stored: string | null, mode: 'light' | 'dark'): string {
+  if (stored === null) return manifestFileName(DEFAULT_COLOR_SCHEME, mode);
+  return isColorSchemeId(stored) ? manifestFileName(stored, mode) : MANIFEST_FILE;
+}
+
 export const brand = {
   /** Display name. Exact spelling: lower-case "reci", upper-case "P". */
   name: 'reciP',
@@ -392,10 +411,11 @@ export const brand = {
    */
   defaultTheme: 'light',
   /**
-   * Manifest `theme_color` / `background_color`. Chrome colours the Android navigation bar of the installed app
-   * with `theme_color` (the runtime `<meta name="theme-color">` only reaches the status bar), so it is the app
-   * background of the default scheme in the default (light) mode – the bar then does not stand out. The manifest
-   * has one colour only: in dark mode or another scheme the bar stays in this colour.
+   * `theme_color` / `background_color` of the standard manifest and the initial `<meta name="theme-color">`: the app
+   * background of the default scheme in light mode. Chrome colours the Android navigation bar of the installed app
+   * with the manifest's `theme_color` (the runtime meta only reaches the status bar), so the build also writes one
+   * manifest per scheme and mode and the boot script picks the one of this device (decisions 94, 235). The standard
+   * manifest is the fallback for unknown values and the dev server.
    */
   themeColor: defaultScheme.light.bg,
   backgroundColor: defaultScheme.light.bg,
@@ -445,17 +465,69 @@ export function brandCss(): string {
 
 /**
  * Tiny inline script for index.html: applies the saved theme and colour scheme before the
- * first paint (no flash) and sets the matching status bar colour.
+ * first paint (no flash), sets the matching status bar colour and points `<link rel="manifest">`
+ * at the matching manifest variant (decision 235). Must run after that link (vite.config.ts).
  */
 export function themeBootScript(): string {
   const bars = Object.fromEntries(colorSchemes.map((c) => [c.id, [c.light.bg, c.dark.bg]]));
   return `(function(){try{var p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||${JSON.stringify(brand.defaultTheme)};` +
     `if(p!=='light'&&p!=='dark'&&p!=='system')p=${JSON.stringify(brand.defaultTheme)};` +
-    `var b=${JSON.stringify(bars)};var c=localStorage.getItem(${JSON.stringify(COLOR_SCHEME_STORAGE_KEY)});if(!b[c])c=${JSON.stringify(DEFAULT_COLOR_SCHEME)};` +
+    `var b=${JSON.stringify(bars)};var r=localStorage.getItem(${JSON.stringify(COLOR_SCHEME_STORAGE_KEY)});var c=b[r]?r:${JSON.stringify(DEFAULT_COLOR_SCHEME)};` +
     `var d=p==='dark'||(p==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);` +
     `document.documentElement.setAttribute('data-theme',p);document.documentElement.setAttribute('data-color-theme',c);` +
     `var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',b[c][d?1:0]);` +
+    // manifest variant (decision 235), same rule as manifestFileFor(); the link exists in the built index.html
+    `var f=r===null||b[r]?'manifest-'+c+'-'+(d?'dark':'light')+'.webmanifest':${JSON.stringify(MANIFEST_FILE)};` +
+    `var l=document.querySelector('link[rel="manifest"]');if(l)l.setAttribute('href',(l.getAttribute('href')||'').replace(/[^/]*$/,f));` +
     `}catch(e){}})();`;
+}
+
+/**
+ * The web app manifest, defined once (decision 235). `vite.config.ts` passes `webManifest(base)` to VitePWA as the
+ * standard manifest and writes `manifestVariants(base)` next to it. Icon paths are relative to the manifest file,
+ * which lies next to index.html.
+ */
+export function webManifest(base: string, colors: { theme: string; background: string } = { theme: brand.themeColor, background: brand.backgroundColor }) {
+  return {
+    id: base,
+    name: brand.name,
+    short_name: brand.name,
+    description: brand.description,
+    lang: brand.lang,
+    start_url: base,
+    scope: base,
+    display: 'standalone' as const,
+    orientation: 'portrait' as const,
+    theme_color: colors.theme,
+    background_color: colors.background,
+    icons: [
+      { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+    // Android: "Teilen → reciP" for links and images. The POST is answered by the
+    // service worker (public/share-target-sw.js), which redirects to ?share-target=1&…
+    share_target: {
+      action: `${base}share-target`,
+      method: 'POST' as const,
+      enctype: 'multipart/form-data',
+      params: { title: 'title', text: 'text', url: 'url', files: [{ name: 'images', accept: ['image/*'] }] },
+    },
+  };
+}
+
+export type WebManifest = ReturnType<typeof webManifest>;
+
+/** One manifest per colour scheme and mode; only `theme_color` / `background_color` differ (= `bg` of the scheme). */
+export function manifestVariants(base: string): { scheme: ColorSchemeId; mode: 'light' | 'dark'; fileName: string; manifest: WebManifest }[] {
+  return colorSchemes.flatMap((c) =>
+    (['light', 'dark'] as const).map((mode) => ({
+      scheme: c.id,
+      mode,
+      fileName: manifestFileName(c.id, mode),
+      manifest: webManifest(base, { theme: c[mode].bg, background: c[mode].bg }),
+    })),
+  );
 }
 
 /**
