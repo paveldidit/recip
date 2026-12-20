@@ -5,13 +5,14 @@ export const shopping = {
   inputPlaceholder: 'z. B. 200 g Mehl, Spülmittel …',
   addItem: 'Hinzufügen',
   progress: 'Fortschritt beim Einkaufen',
-  /** Sync status of the list (U37). */
-  sharedOk: 'Das andere Handy sieht dieselbe Liste.',
+  /** Sync status of the list (U37); shown only while entries wait (decision 234). */
   sharedPending: { one: '{n} Eintrag ist noch nicht auf dem anderen Handy. Er wird beim nächsten Sync übertragen.', many: '{n} Einträge sind noch nicht auf dem anderen Handy. Sie werden beim nächsten Sync übertragen.' },
   notSynced: 'Noch nicht übertragen',
   checkFailed: 'Der Haken konnte nicht gespeichert werden.',
   /** Collapsed section of ticked entries at the end (decision 233). */
   doneToggle: 'Erledigt ({n})',
+  /** Category heading with the number of entries, e.g. "Obst & Gemüse · 3" (decision 234). */
+  groupHeading: '{name} · {n}',
   showDone: 'Erledigte zeigen',
   hideDone: 'Erledigte ausblenden',
   addedBy: 'von {name}',

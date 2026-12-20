@@ -46,11 +46,11 @@ test('shopping list: categories, and a ticked item stays in place for a moment (
     await input.press('Enter');
   }
   const headings = page.locator('main h2');
-  await expect(headings).toHaveText(['Gemüse', 'Milchprodukte & Eier', 'Sonstiges']);
+  await expect(headings).toHaveText(['Gemüse · 1', 'Milchprodukte & Eier · 1', 'Sonstiges · 1']);
   await page.getByRole('checkbox', { name: /Zwiebel/ }).click();
-  // still under "Gemüse" right after the tap, under "Erledigt" a moment later
-  await expect(headings).toHaveText(['Gemüse', 'Milchprodukte & Eier', 'Sonstiges']);
-  await expect(headings).toHaveText(['Milchprodukte & Eier', 'Sonstiges', 'Erledigt (1)'], { timeout: 5000 });
+  // still under "Gemüse" right after the tap, under "Erledigt" after the pause (decision 233)
+  await expect(headings).toHaveText(['Gemüse · 1', 'Milchprodukte & Eier · 1', 'Sonstiges · 1']);
+  await expect(headings).toHaveText(['Milchprodukte & Eier · 1', 'Sonstiges · 1', 'Erledigt (1)'], { timeout: 5000 });
 });
 
 test('servings can be typed; switching the person of this phone asks first (section 3)', async ({ page }) => {

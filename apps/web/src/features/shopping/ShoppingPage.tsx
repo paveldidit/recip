@@ -16,7 +16,7 @@ import {
   useRecipeTitles,
   useShoppingRows,
 } from '../../services/shopping';
-import { Avatar, Button, CheckCircle, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, Sheet, cx, toast } from '../../ui';
+import { Avatar, Button, CheckSquare, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, Sheet, cx, toast } from '../../ui';
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
 import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, pinTicked, pruneOptimistic, type Optimistic, type Settler } from './lib/settle';
 import { prefersReducedMotion, useFlip } from './useFlip';
@@ -128,7 +128,7 @@ export default function ShoppingPage() {
         title={t.shopping.title}
         actions={<IconButton icon={MoreVertical} label={t.shopping.menu} onClick={() => setMenu(true)} disabled={total === 0} />}
       />
-      <div className="-mt-2 mb-3 flex items-center justify-between gap-2">
+      <div className="-mt-2 mb-1.5 flex items-center justify-between gap-2">
         <p className="meta" aria-live="polite">
           {fmt(t.shopping.counter, { open, done })}
         </p>
@@ -140,16 +140,19 @@ export default function ShoppingPage() {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}
-        className="mb-4 h-1.5 overflow-hidden rounded-full bg-surface"
+        className="mb-3 h-1 overflow-hidden rounded-full bg-surface"
       >
         <div className="h-full rounded-full bg-accent transition-all duration-300" style={{ width: total ? `${(done / total) * 100}%` : '0%' }} />
       </div>
-      {syncOn && total > 0 && (
-        <p className="meta -mt-2 mb-4 flex items-start gap-1.5" aria-live="polite">
-          {pendingRows > 0 && <CloudUpload size={16} aria-hidden className="mt-0.5 shrink-0" />}
-          {pendingRows > 0 ? plural(t.shopping.sharedPending, pendingRows) : t.shopping.sharedOk}
-        </p>
-      )}
+      {/* only while something waits for the other phone (decision 234, Nr. 149) */}
+      <div aria-live="polite">
+        {syncOn && pendingRows > 0 && (
+          <p className="meta -mt-1 mb-3 flex items-start gap-1.5">
+            <CloudUpload size={16} aria-hidden className="mt-0.5 shrink-0" />
+            {plural(t.shopping.sharedPending, pendingRows)}
+          </p>
+        )}
+      </div>
 
       <SuggestInput
         value={text}
@@ -162,18 +165,18 @@ export default function ShoppingPage() {
         submitLabel={t.shopping.addItem}
       />
 
-      <div className="mt-4" ref={listRef}>
+      <div className="mt-2" ref={listRef}>
         {!rows ? (
           <div className="h-40 animate-pulse rounded-card bg-surface" aria-busy="true" />
         ) : rows.length === 0 ? (
           <EmptyState icon={ShoppingBasket} title={t.shopping.emptyTitle} text={t.shopping.emptyText} />
         ) : (
           <>
-            {open === 0 && <p className="meta mb-2 px-1">{t.shopping.allDoneText}</p>}
+            {open === 0 && <p className="meta mt-3 mb-1 px-1">{t.shopping.allDoneText}</p>}
             {(groups ?? []).map((g) => {
               const isDone = g.id === 'done';
               const items = (
-                <ul id={isDone ? 'shop-done-list' : undefined} className="divide-y divide-divider">
+                <ul id={isDone ? 'shop-done-list' : undefined}>
                   {g.rows.map((row) => (
                     <li
                       key={row.key}
@@ -196,10 +199,10 @@ export default function ShoppingPage() {
               if (isDone) {
                 // collapsed "Erledigt (n)" at the end, like a note app's checklist (decision 233)
                 return (
-                  <section key="done" aria-labelledby="shop-done" className="mt-3 mb-2" data-flip-key="h:done">
-                    <div className="relative flex min-h-11 items-center gap-1 px-1">
+                  <section key="done" aria-labelledby="shop-done" className="mt-1" data-flip-key="h:done">
+                    <div className="relative -mx-1 flex min-h-11 items-center gap-2 px-1">
                       <ChevronDown size={18} aria-hidden className={cx('shrink-0 text-muted transition-transform', !doneOpen && '-rotate-90')} />
-                      <h2 id="shop-done" className="meta font-semibold">
+                      <h2 id="shop-done" className={HEADING}>
                         {fmt(t.shopping.doneToggle, { n: g.rows.length })}
                       </h2>
                       <button
@@ -216,15 +219,15 @@ export default function ShoppingPage() {
                 );
               }
               return (
-                <section key={g.id} aria-labelledby={`shop-${g.id}`} className="mb-2">
-                  <h2 id={`shop-${g.id}`} data-flip-key={`h:${g.id}`} className="meta mt-3 mb-1 px-1 font-bold tracking-wide uppercase">
-                    {CATEGORY_LABELS.get(g.id) ?? g.id}
+                <section key={g.id} aria-labelledby={`shop-${g.id}`}>
+                  <h2 id={`shop-${g.id}`} data-flip-key={`h:${g.id}`} className={cx(HEADING, 'mt-3 mb-0.5')}>
+                    {fmt(t.shopping.groupHeading, { name: CATEGORY_LABELS.get(g.id) ?? g.id, n: g.rows.length })}
                   </h2>
                   {items}
                 </section>
               );
             })}
-            <p className="meta mt-3 px-1" data-flip-key="hint">
+            <p className="mt-4 px-1 text-xs text-muted" data-flip-key="hint">
               {t.shopping.deleteHint}
             </p>
           </>
@@ -281,6 +284,8 @@ export default function ShoppingPage() {
   );
 }
 
+/** Group headings: small and quiet, normal case (decision 234). */
+const HEADING = 'px-1 text-[0.8125rem] leading-tight font-semibold text-muted';
 const CATEGORY_LABELS = new Map(ingredientCategories.map((c) => [c.id, c.label]));
 
 function originText(row: ShoppingRow, titles: Map<string, string>): string | undefined {
@@ -344,13 +349,13 @@ function ListRow({
         className="absolute inset-y-0 right-0 flex items-center justify-center bg-danger-soft text-danger"
         style={{ width: REVEAL }}
       >
-        <Trash2 size={22} aria-hidden />
+        <Trash2 size={20} aria-hidden />
       </button>
       <div
         role="checkbox"
         aria-checked={row.checked}
         tabIndex={0}
-        className={cx('relative flex min-h-16 touch-pan-y select-none items-center gap-4 bg-bg py-2.5 pr-1', drag === null && 'transition-transform duration-200')}
+        className={cx('relative flex min-h-11 touch-pan-y select-none items-center gap-3 bg-bg px-1 py-1.5', drag === null && 'transition-transform duration-200')}
         style={{ transform: `translateX(${offset}px)` }}
         onClick={() => {
           // only the click right after a swipe or long press is swallowed (decision 232)
@@ -418,29 +423,29 @@ function ListRow({
           releaseSuppress();
         }}
       >
-        <CheckCircle checked={row.checked} size={30} />
+        <CheckSquare checked={row.checked} />
         <div className="min-w-0 flex-1">
-          <p className={cx('truncate text-[1.02rem] font-bold', row.checked && 'text-muted line-through')}>{row.text}</p>
+          <p className={cx('text-base leading-snug break-words', row.checked && 'text-muted line-through')}>{row.text}</p>
           {subtitle && (
-            <p className={cx('meta flex min-w-0 items-center gap-1', row.checked && 'line-through')}>
+            <p className="flex min-w-0 items-center gap-1 text-xs leading-tight text-muted">
               {subtitle.origin && <span className="truncate">{subtitle.origin}</span>}
               {subtitle.origin && subtitle.by && <span aria-hidden>·</span>}
               {subtitle.by && (
                 <span className="inline-flex shrink-0 items-center gap-1">
-                  <Avatar profileId={subtitle.by.id} size={18} />
+                  <Avatar profileId={subtitle.by.id} size={14} />
                   {fmt(t.shopping.addedBy, { name: subtitle.by.name })}
                 </span>
               )}
             </p>
           )}
         </div>
+        {quantity && <span className={cx('shrink-0 text-sm text-muted tabular-nums', row.checked && 'line-through')}>{quantity}</span>}
         {pending && (
           <span className="shrink-0 text-muted" title={t.shopping.notSynced}>
-            <CloudUpload size={18} aria-hidden />
+            <CloudUpload size={14} aria-hidden />
             <span className="sr-only">{t.shopping.notSynced}</span>
           </span>
         )}
-        {quantity && <span className={cx('shrink-0 pr-2 text-[0.95rem] font-semibold tabular-nums', row.checked ? 'text-muted line-through' : 'text-text')}>{quantity}</span>}
       </div>
     </div>
   );

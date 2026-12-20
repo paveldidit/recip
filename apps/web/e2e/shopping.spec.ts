@@ -122,3 +122,17 @@ test('after a swipe that sends no click the next tap still ticks (decision 232)'
   await milk.click();
   await expect(milk).toHaveAttribute('aria-checked', 'true');
 });
+
+test('compact rows are still at least 44 px high, also the "Erledigt" toggle (decision 234)', async ({ page }) => {
+  await addShoppingItems(page, ITEMS);
+  for (const row of await page.getByRole('checkbox').all()) {
+    const h = (await row.boundingBox())!.height;
+    expect(h).toBeGreaterThanOrEqual(44);
+    expect(h).toBeLessThan(56);
+  }
+  await expect(page.locator('main h2').first()).toHaveText(/^[A-ZÄÖÜ][a-zäöüß& ,]+ · 1$/);
+  await page.getByRole('checkbox', { name: /Milch/ }).click();
+  const toggle = page.getByRole('button', { name: 'Erledigte zeigen' });
+  await expect(toggle).toBeVisible({ timeout: 5000 });
+  expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
