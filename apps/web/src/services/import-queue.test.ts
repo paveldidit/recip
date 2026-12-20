@@ -25,6 +25,7 @@ import { setOcrEngine } from './ocr';
 import { setAiService, ai as defaultAi } from './ai';
 import { setImageService, images } from './images';
 import type { AiService } from '@recip/shared';
+import { t } from '../i18n';
 
 function recipe(title: string, extra: Partial<ImportedRecipe> = {}): ImportedRecipe {
   return {
@@ -286,6 +287,55 @@ describe('import queue', () => {
     const [rec] = await repos.recipes.all();
     expect(rec?.title).toBe('Pilzpfanne');
     expect(rec?.issues).toContain('ocr-unchecked');
+  });
+
+  describe('duplicates of screenshot jobs (decision 239)', () => {
+    const pilzOcr = async () => [['Pilzpfanne', '250 g Champignons', 'Zubereitung', '1. Braten.']];
+
+    it('marks a screenshot job as duplicate when a finished recipe has the title, and drops its images', async () => {
+      importFromUrl.mockResolvedValue(ok('Pilzpfanne'));
+      await enqueueUrls(['https://p.test/pilz']);
+      await whenQueueIdle();
+      expect(await acceptCleanInboxRecipes()).toBe(1);
+      const [finished] = await repos.recipes.all();
+      setOcrEngine(pilzOcr);
+      await enqueueScreenshotGroups([{ blobs: [new Blob(['a'])], photo: new Blob(['p']) }]);
+      await whenQueueIdle();
+      const job = (await db.importJobs.toArray()).find((j) => j.kind === 'screenshots');
+      expect(job?.status).toBe('duplicate');
+      expect(job?.duplicateOf).toBe(finished!.id);
+      expect(job?.title).toBe('Pilzpfanne');
+      expect(job?.images).toBeUndefined();
+      expect(job?.photo).toBeUndefined();
+      expect(job?.recipeId).toBeUndefined();
+      expect(await repos.recipes.count()).toBe(1);
+    });
+
+    it('replaces an unfinished import; a second group with the same title in one batch replaces the first', async () => {
+      setOcrEngine(pilzOcr);
+      await enqueueScreenshotGroups([{ blobs: [new Blob(['a'])] }, { blobs: [new Blob(['b'])] }]);
+      await whenQueueIdle();
+      const jobs = await db.importJobs.toArray();
+      expect(jobs.map((j) => j.status)).toEqual(['review', 'review']);
+      const recipes = await repos.recipes.all();
+      expect(recipes).toHaveLength(1);
+      expect(jobs.every((j) => j.recipeId === recipes[0]!.id)).toBe(true);
+    });
+
+    it('does not compare the placeholder title or an empty title', async () => {
+      const original = defaultAi;
+      const titles = [t.import.untitledOcr, t.import.untitledOcr, '', ''];
+      setAiService({ ...original, recipeFromImages: async () => recipe(titles.shift() ?? '', { extractor: 'ai-images' }) } as AiService);
+      try {
+        await enqueueScreenshotGroups([1, 2, 3, 4].map((n) => ({ blobs: [new Blob([String(n)])], useAi: true })));
+        await whenQueueIdle();
+      } finally {
+        setAiService(original);
+      }
+      const jobs = await db.importJobs.toArray();
+      expect(jobs.every((j) => j.status === 'review')).toBe(true);
+      expect(await repos.recipes.count()).toBe(4);
+    });
   });
 
   it('clears the list', async () => {

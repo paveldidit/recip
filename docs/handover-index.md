@@ -501,6 +501,11 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 99. Flugmodus an („Offline · … Änderungen ausstehend“) und größte Systemschrift: Stehen Zähler und Plakette in einer
   Zeile? Ein langer Eintragsname: Bricht er gleich um, ob das Wolken-Symbol rechts da ist oder nicht?
 
+**Paket 25 vom 20.12.2026 (Nr. 238–240)**
+
+- [ ] 100. Viele Fotos und Screenshots: dieselben Screenshots eines schon gespeicherten Rezepts noch einmal importieren. Steht
+  der Auftrag als „Schon vorhanden“, und gibt es das Rezept nur einmal? (Nr. 239)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
