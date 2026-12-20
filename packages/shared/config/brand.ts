@@ -509,7 +509,7 @@ export function webManifest(base: string, colors: { theme: string; background: s
     // service worker (public/share-target-sw.js), which redirects to ?share-target=1&…
     share_target: {
       action: `${base}share-target`,
-      method: 'POST',
+      method: 'POST' as const,
       enctype: 'multipart/form-data',
       params: { title: 'title', text: 'text', url: 'url', files: [{ name: 'images', accept: ['image/*'] }] },
     },

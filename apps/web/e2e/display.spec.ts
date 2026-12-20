@@ -24,3 +24,39 @@ test('colour scheme and light/dark are chosen per device and kept after a reload
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#22161D');
 });
+
+test('the manifest link points at the variant of the chosen scheme and mode (decision 235)', async ({ page, request }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('recip.colorScheme', 'raspberry');
+    localStorage.setItem('recip.theme', 'dark');
+  });
+  await page.goto('./');
+  const link = page.locator('link[rel="manifest"]');
+  await expect(link).toHaveAttribute('href', /\/manifest-raspberry-dark\.webmanifest$/);
+  expect(await page.locator('link[rel="manifest"]').count()).toBe(1);
+
+  const href = (await link.getAttribute('href'))!;
+  const res = await request.get(new URL(href, page.url()).href);
+  expect(res.ok()).toBe(true);
+  const manifest = (await res.json()) as { theme_color: string; background_color: string; id: string };
+  expect(manifest.theme_color).toBe('#22161D');
+  expect(manifest.background_color).toBe('#22161D');
+  const standard = (await (await request.get(new URL('manifest.webmanifest', page.url()).href)).json()) as { id: string };
+  expect(manifest.id).toBe(standard.id);
+
+  // switching in the settings changes the link right away
+  await page.goto('./#/settings/display');
+  await page.getByRole('radio', { name: 'Taube' }).click();
+  await page.getByRole('radio', { name: 'Hell' }).click();
+  await expect(link).toHaveAttribute('href', /\/manifest-dove-light\.webmanifest$/);
+});
+
+test('the build contains all 12 manifest variants', async ({ request, baseURL }) => {
+  const schemes = ['forest', 'earth', 'graphite', 'dove', 'raspberry', 'cobalt'];
+  for (const s of schemes) {
+    for (const m of ['light', 'dark']) {
+      const res = await request.get(new URL(`manifest-${s}-${m}.webmanifest`, baseURL).href);
+      expect(res.ok(), `${s}-${m}`).toBe(true);
+    }
+  }
+});
