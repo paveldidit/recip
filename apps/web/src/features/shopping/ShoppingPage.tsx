@@ -332,7 +332,7 @@ export default function ShoppingPage() {
         confirmLabel={t.shopping.confirmRemove}
         danger
         // acts on the open tab, under "Alle" on the whole list (decision 244)
-        onConfirm={() => void removeChecked(tab).then((ids) => undoToast(plural(t.shopping.itemsRemoved, ids.length), ids))}
+        onConfirm={() => void removeChecked(tab).then((ids) => undoToast(plural(t.shopping.itemsRemoved, done), ids))}
         onClose={() => setConfirm(null)}
       />
       <ConfirmDialog
@@ -341,7 +341,7 @@ export default function ShoppingPage() {
         text={inStoreTab ? fmt(t.shopping.clearTabText, { name: tabName }) : t.shopping.clearAllText}
         confirmLabel={t.shopping.confirmRemove}
         danger
-        onConfirm={() => void clearShopping(tab).then((ids) => undoToast(plural(t.shopping.itemsRemoved, ids.length), ids))}
+        onConfirm={() => void clearShopping(tab).then((ids) => undoToast(plural(t.shopping.itemsRemoved, total), ids))}
         onClose={() => setConfirm(null)}
       />
     </Page>
