@@ -30,6 +30,8 @@ export interface LocalSettings {
   lastBackupAt?: string;
   /** Ingredients in the editor as a list of rows or as one text field (decision 229). */
   ingredientEditor: 'list' | 'text';
+  /** Shopping list: the "Erledigt (n)" section is open (decision 233). */
+  shoppingDoneOpen: boolean;
 }
 
 export const localDefaults: Omit<LocalSettings, 'deviceId'> = {
@@ -42,6 +44,7 @@ export const localDefaults: Omit<LocalSettings, 'deviceId'> = {
   offlineAllImages: false,
   germanIngredients: true,
   ingredientEditor: 'list',
+  shoppingDoneOpen: false,
 };
 
 export async function getLocal<K extends keyof LocalSettings>(key: K): Promise<LocalSettings[K] | undefined> {

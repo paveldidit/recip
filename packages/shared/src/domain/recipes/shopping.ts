@@ -159,8 +159,9 @@ export interface ShoppingGroup {
 /**
  * Groups the open rows by ingredient category in supermarket order (config
  * `ingredientCategories`); rows without a known category go to 'other'. Checked
- * rows come last in one group 'done', except those in `keepInPlace` (ticked a moment
- * ago): they stay in their category for a short while, so a tap does not make them jump.
+ * rows come last in one group 'done', except those in `keepInPlace` (ticked since the
+ * last pause): they stay in their category until the page lets them all move down
+ * together (decision 233), so a tap does not make anything jump.
  */
 export function groupShoppingRows(
   rows: ShoppingRow[],

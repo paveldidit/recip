@@ -45,10 +45,19 @@ export function useShoppingItems(): ShoppingItem[] | undefined {
   return useLive(() => repos.shopping.all(), []);
 }
 
-/** Sets `checked` on all given records (a combined row may have several). */
-export async function setChecked(ids: string[], checked: boolean): Promise<void> {
-  const items = (await Promise.all(ids.map((id) => repos.shopping.get(id)))).filter((i): i is ShoppingItem => !!i);
-  await repos.shopping.putMany(items.filter((i) => i.checked !== checked).map((i) => ({ ...i, checked })));
+let checkQueue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Sets `checked` on all given records (a combined row may have several). Calls run one
+ * after the other, so quick taps are stored in the order they were made (decision 232).
+ */
+export function setChecked(ids: string[], checked: boolean): Promise<void> {
+  const run = checkQueue.then(async () => {
+    const items = await repos.shopping.getMany(ids);
+    await repos.shopping.putMany(items.filter((i) => i.checked !== checked).map((i) => ({ ...i, checked })));
+  });
+  checkQueue = run.catch(() => undefined);
+  return run;
 }
 
 export async function removeShoppingItems(ids: string[]): Promise<void> {

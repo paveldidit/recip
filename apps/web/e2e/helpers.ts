@@ -124,3 +124,14 @@ export async function chooseInSheet(page: Page, title: string, photo: Buffer) {
   await sheet.getByRole('button', { name: 'Aus Galerie' }).click();
   await (await chooser).setFiles({ name: 'photo.png', mimeType: 'image/png', buffer: photo });
 }
+
+/** Opens the shopping list and types the given entries one by one. */
+export async function addShoppingItems(page: Page, items: string[]) {
+  await page.goto('./#/shopping');
+  const input = page.getByLabel('Artikel hinzufügen');
+  for (const x of items) {
+    await input.fill(x);
+    await input.press('Enter');
+  }
+  await expect(page.getByRole('checkbox')).toHaveCount(items.length);
+}

@@ -238,4 +238,24 @@ describe('groupShoppingRows', () => {
     const groups = groupShoppingRows(rows, (id) => cats[id], new Set(['4']));
     expect(groups.map((g) => g.id)).toEqual(['vegetables', 'fruit', 'dairy', 'other']);
   });
+
+  it('keeps several ticked rows in place until the pause, then all are counted under "done" (decision 233)', () => {
+    const ticked = aggregateShopping([
+      item('1', 'Milch', 'milk', true),
+      item('2', 'Spülmittel', undefined, true),
+      item('3', 'Zwiebel', 'onion', true),
+      item('5', 'Lauch', 'onion'),
+    ]);
+    const pinned = groupShoppingRows(ticked, (id) => cats[id], new Set(['1', '2', '3']));
+    expect(pinned.map((g) => [g.id, g.rows.length])).toEqual([
+      ['vegetables', 2],
+      ['dairy', 1],
+      ['other', 1],
+    ]);
+    const settled = groupShoppingRows(ticked, (id) => cats[id]);
+    expect(settled.map((g) => [g.id, g.rows.length])).toEqual([
+      ['vegetables', 1],
+      ['done', 3],
+    ]);
+  });
 });
