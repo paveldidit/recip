@@ -163,7 +163,7 @@ test('single and batch import offer a camera button that opens the back camera',
   }
 });
 
-test('the progress of the text recognition is a status region with a usable "Abbrechen"', async ({ page }) => {
+test('the progress of the text recognition is a status region whose "Abbrechen" works while loading', async ({ page }) => {
   await skipOnboarding(page);
   // the OCR engine download never answers: the recognition stays in progress
   await page.route(/tesseract|jsdelivr|unpkg|traineddata/, () => undefined);
@@ -174,4 +174,9 @@ test('the progress of the text recognition is a status region with a usable "Abb
   await expect(status).toBeVisible();
   // the cancel button sits inside the region and stays usable
   await expect(status.getByRole('button', { name: 'Abbrechen' })).toBeEnabled();
+  // cancelling works at once, although the engine is still loading (decision 241): back to the picked image, no error
+  await status.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(status).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Text erkennen' })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });
