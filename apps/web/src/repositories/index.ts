@@ -11,6 +11,7 @@ import type {
   RecipeCollection,
   SharedSetting,
   ShoppingItem,
+  Store,
 } from '@recip/shared';
 import { DexieRepository } from './base';
 
@@ -28,6 +29,7 @@ export const repos = {
   settingsShared: new DexieRepository<SharedSetting>('settingsShared'),
   mealPlan: new DexieRepository<MealPlanEntry>('mealPlan'),
   pantry: new DexieRepository<PantryItem>('pantry'),
+  stores: new DexieRepository<Store>('stores'),
 };
 
 export type Repos = typeof repos;
