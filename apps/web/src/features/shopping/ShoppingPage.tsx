@@ -1,7 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { setLocal, useCurrentProfile, useLocalSetting, useProfiles } from '../../services/settings';
-import { ChevronDown, CloudUpload, ListChecks, MoreVertical, ShoppingBasket, Trash2 } from 'lucide-react';
-import { groupShoppingRows, ingredientCategories, parseIngredientLine, type ShoppingRow } from '@recip/shared';
+import { ChevronDown, CloudUpload, ListChecks, MoreVertical, Plus, ShoppingBasket, Store as StoreIcon, Trash2 } from 'lucide-react';
+import {
+  ALL_STORES_TAB,
+  NO_STORE_TAB,
+  filterByStoreTab,
+  groupShoppingRows,
+  ingredientCategories,
+  openCountsByTab,
+  parseIngredientLine,
+  resolveShoppingTab,
+  type ShoppingRow,
+  type Store,
+} from '@recip/shared';
 import { fmt, plural, t } from '../../i18n';
 import { SyncBadge } from '../../app/SyncBadge';
 import { useCatalog } from '../../services/catalog';
@@ -14,13 +25,16 @@ import {
   restoreShoppingItems,
   setChecked,
   useRecipeTitles,
+  useShoppingItems,
   useShoppingRows,
 } from '../../services/shopping';
+import { useStores } from '../../services/stores';
 import { Avatar, Button, CheckSquare, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, Sheet, cx, toast } from '../../ui';
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
 import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, pinTicked, pruneOptimistic, type Optimistic, type Settler } from './lib/settle';
 import { prefersReducedMotion, useFlip } from './useFlip';
 import { ShoppingItemSheet } from './ShoppingItemSheet';
+import { StoresSheet } from './StoresSheet';
 import { rowLabel } from './lib/item-form';
 
 const REVEAL = 88;
@@ -42,7 +56,18 @@ export default function ShoppingPage() {
   useEffect(() => {
     if (stored) setOptimistic((m) => pruneOptimistic(m, stored));
   }, [stored]);
-  const rows = useMemo(() => (stored ? applyOptimistic(stored, optimistic) : undefined), [stored, optimistic]);
+  const allRows = useMemo(() => (stored ? applyOptimistic(stored, optimistic) : undefined), [stored, optimistic]);
+  // shops and tabs (decision 244)
+  const stores = useStores();
+  const items = useShoppingItems();
+  const storeIds = useMemo(() => new Set((stores ?? []).map((s) => s.id)), [stores]);
+  const storeNames = useMemo(() => new Map((stores ?? []).map((s) => [s.id, s.name] as const)), [stores]);
+  const remembered = useLocalSetting('shoppingTab');
+  const tab = stores ? resolveShoppingTab(remembered, storeIds) : ALL_STORES_TAB;
+  const tabName = tab === ALL_STORES_TAB ? t.shopping.tabAll : tab === NO_STORE_TAB ? t.shopping.tabNone : (storeNames.get(tab) ?? '');
+  const rows = useMemo(() => (allRows ? filterByStoreTab(allRows, tab, storeIds) : undefined), [allRows, tab, storeIds]);
+  const tabCounts = useMemo(() => openCountsByTab(allRows ?? [], storeIds), [allRows, storeIds]);
+  const [storesOpen, setStoresOpen] = useState(false);
   const titles = useRecipeTitles();
   const catalog = useCatalog();
   const [text, setText] = useState('');
@@ -51,6 +76,7 @@ export default function ShoppingPage() {
   const [editing, setEditing] = useState<ShoppingRow | null>(null);
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState<'checked' | 'all' | null>(null);
+  const inStoreTab = tab !== ALL_STORES_TAB;
   /**
    * Records ticked since the last pause keep their place (decision 233): one shared timer,
    * restarted by every tap; 3 s after the last tap all of them move down together.
@@ -93,11 +119,15 @@ export default function ShoppingPage() {
       toast(t.shopping.checkFailed, { tone: 'error' });
     });
   };
-  /** Origin and "von …" (only for entries from the other person, with the profile picture). */
+  /**
+   * Origin and "von …" (only for entries from the other person, with the profile picture).
+   * Under "Alle" also the shop (decision 244).
+   */
   const subtitleOf = (row: ShoppingRow): Subtitle | undefined => {
     const origin = originText(row, titles);
     const by = row.addedBy && row.addedBy !== me?.id ? profiles?.find((p) => p.id === row.addedBy) : undefined;
-    return origin || by ? { origin, by } : undefined;
+    const store = tab === ALL_STORES_TAB && row.storeId ? storeNames.get(row.storeId) : undefined;
+    return origin || by || store ? { origin, by, store } : undefined;
   };
   const syncOn = useSyncState().status !== 'disabled';
   const pendingIds = usePendingRecordIds('shopping');
@@ -116,7 +146,9 @@ export default function ShoppingPage() {
 
   const submit = async (value: string, ingredientId?: string) => {
     setText('');
-    await addShoppingFromText(value, ingredientId ? { ingredientId } : {});
+    // typed in a shop's tab, the entry belongs to that shop (decision 244)
+    const storeId = storeIds.has(tab) ? tab : undefined;
+    await addShoppingFromText(value, { ...(ingredientId ? { ingredientId } : {}), ...(storeId ? { storeId } : {}) });
   };
 
   const remove = (row: ShoppingRow) => {
@@ -147,6 +179,13 @@ export default function ShoppingPage() {
       >
         <div className="h-full rounded-full bg-accent transition-all duration-300" style={{ width: total ? `${(done / total) * 100}%` : '0%' }} />
       </div>
+      <StoreTabs
+        stores={stores ?? []}
+        tab={tab}
+        counts={tabCounts}
+        onTab={(id) => void setLocal('shoppingTab', id)}
+        onEdit={() => setStoresOpen(true)}
+      />
       <SuggestInput
         value={text}
         onChange={setText}
@@ -158,11 +197,17 @@ export default function ShoppingPage() {
         submitLabel={t.shopping.addItem}
       />
 
-      <div className="mt-2" ref={listRef}>
+      <div className="mt-2" ref={listRef} role="tabpanel" aria-labelledby={`shop-tab-${tab}`}>
         {!rows ? (
           <div className="h-40 animate-pulse rounded-card bg-surface" aria-busy="true" />
-        ) : rows.length === 0 ? (
+        ) : allRows?.length === 0 ? (
           <EmptyState icon={ShoppingBasket} title={t.shopping.emptyTitle} text={t.shopping.emptyText} />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            icon={StoreIcon}
+            title={t.shopping.tabEmptyTitle}
+            text={tab === NO_STORE_TAB ? t.shopping.tabEmptyNone : t.shopping.tabEmptyStore}
+          />
         ) : (
           <>
             {open === 0 && <p className="meta mt-3 mb-1 px-1">{t.shopping.allDoneText}</p>}
@@ -236,6 +281,7 @@ export default function ShoppingPage() {
         <ShoppingItemSheet
           key={editing.key}
           row={editing}
+          stores={stores ?? []}
           onClose={() => setEditing(null)}
           onDelete={() => {
             setEditing(null);
@@ -267,27 +313,35 @@ export default function ShoppingPage() {
               setConfirm('all');
             }}
           >
-            {t.shopping.clearAll}
+            {inStoreTab ? t.shopping.clearTab : t.shopping.clearAll}
           </Button>
         </div>
       </Sheet>
 
+      <StoresSheet
+        open={storesOpen}
+        stores={stores ?? []}
+        countOf={(id) => (items ?? []).filter((i) => i.storeId === id).length}
+        onClose={() => setStoresOpen(false)}
+      />
+
       <ConfirmDialog
         open={confirm === 'checked'}
         title={t.shopping.removeCheckedTitle}
-        text={plural(t.shopping.removeCheckedText, done)}
+        text={inStoreTab ? plural(t.shopping.removeCheckedTextTab, done, { name: tabName }) : plural(t.shopping.removeCheckedText, done)}
         confirmLabel={t.shopping.confirmRemove}
         danger
-        onConfirm={() => void removeChecked().then((ids) => undoToast(plural(t.shopping.itemsRemoved, done), ids))}
+        // acts on the open tab, under "Alle" on the whole list (decision 244)
+        onConfirm={() => void removeChecked(tab).then((ids) => undoToast(plural(t.shopping.itemsRemoved, ids.length), ids))}
         onClose={() => setConfirm(null)}
       />
       <ConfirmDialog
         open={confirm === 'all'}
-        title={t.shopping.clearAllTitle}
-        text={t.shopping.clearAllText}
+        title={inStoreTab ? fmt(t.shopping.clearTabTitle, { name: tabName }) : t.shopping.clearAllTitle}
+        text={inStoreTab ? fmt(t.shopping.clearTabText, { name: tabName }) : t.shopping.clearAllText}
         confirmLabel={t.shopping.confirmRemove}
         danger
-        onConfirm={() => void clearShopping().then((ids) => undoToast(plural(t.shopping.itemsRemoved, total), ids))}
+        onConfirm={() => void clearShopping(tab).then((ids) => undoToast(plural(t.shopping.itemsRemoved, ids.length), ids))}
         onClose={() => setConfirm(null)}
       />
     </Page>
@@ -306,6 +360,67 @@ function originText(row: ShoppingRow, titles: Map<string, string>): string | und
 interface Subtitle {
   origin?: string;
   by?: { id: string; name: string };
+  /** Shop name, only under "Alle". */
+  store?: string;
+}
+
+/**
+ * Tabs below counter and bar (decision 244): "Alle", one per shop in their order, "Ohne Laden"
+ * (only with shops) and "+" for the sheet "Läden". Scrolls sideways; only a tap changes the tab,
+ * a swipe over the list does not (it deletes an entry).
+ */
+function StoreTabs({
+  stores,
+  tab,
+  counts,
+  onTab,
+  onEdit,
+}: {
+  stores: Store[];
+  tab: string;
+  counts: Map<string, number>;
+  onTab: (id: string) => void;
+  onEdit: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const tabs = [
+    { id: ALL_STORES_TAB, name: t.shopping.tabAll },
+    ...stores.map((s) => ({ id: s.id, name: s.name })),
+    ...(stores.length ? [{ id: NO_STORE_TAB, name: t.shopping.tabNone }] : []),
+  ];
+  useEffect(() => {
+    // keep the open tab in view, e.g. after a restart with a tab far right
+    ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [tab]);
+  return (
+    <div className="-mx-5 mb-3 flex items-center gap-2 overflow-x-auto px-5 py-0.5 [scrollbar-width:none]" ref={ref}>
+      <div role="tablist" aria-label={t.shopping.tabs} className="flex shrink-0 gap-2">
+        {tabs.map((x) => {
+          const active = x.id === tab;
+          const n = counts.get(x.id) ?? 0;
+          return (
+            <button
+              key={x.id}
+              id={`shop-tab-${x.id}`}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-label={fmt(t.shopping.tabLabel, { name: x.name, n })}
+              onClick={() => onTab(x.id)}
+              className={cx(
+                'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-chip border px-3 text-sm font-semibold whitespace-nowrap transition',
+                active ? 'border-accent bg-accent-soft text-accent-strong' : 'border-border bg-bg text-text',
+              )}
+            >
+              <span>{x.name}</span>
+              <span className={cx('tabular-nums', active ? 'text-accent-strong' : 'text-muted')}>{n}</span>
+            </button>
+          );
+        })}
+      </div>
+      <IconButton icon={Plus} label={t.shopping.editStores} variant="secondary" onClick={onEdit} />
+    </div>
+  );
 }
 
 /**
@@ -454,6 +569,8 @@ function ListRow({
           </p>
           {subtitle && (
             <p className="flex min-w-0 items-center gap-1 text-xs leading-tight text-muted">
+              {subtitle.store && <span className="shrink-0 font-semibold">{subtitle.store}</span>}
+              {subtitle.store && (subtitle.origin || subtitle.by) && <span aria-hidden>·</span>}
               {subtitle.origin && <span className="truncate">{subtitle.origin}</span>}
               {subtitle.origin && subtitle.by && <span aria-hidden>·</span>}
               {subtitle.by && (
