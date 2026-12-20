@@ -42,8 +42,9 @@ Noch nicht in `main`. Ein PR wird erst angelegt, wenn die Nutzer es wollen.
   nach einem Seitenwechsel einen Toast erwarten, brauchen einen Knopf im Toast oder müssen schnell sein.
 - „Importieren“ (Link) ist nur ohne eingerichteten Import-Dienst gesperrt. Tests, die das Formular prüfen,
   richten vorher einen Import-Dienst ein (siehe `e2e/import.spec.ts`).
-- Die Einkaufsliste ist nach Kategorien gruppiert (`main h2`). Ein abgehakter Eintrag bleibt 2,5 Sekunden
-  an seiner Stelle.
+- Die Einkaufsliste ist nach Kategorien gruppiert (`main h2`, mit Anzahl: „Gemüse · 1“). Abgehakte Einträge bleiben
+  an ihrer Stelle, bis drei Sekunden lang nichts angetippt wurde, dann stehen sie unter „Erledigt (n)“, eingeklappt
+  (Nr. 233). Hilfe zum Anlegen: `addShoppingItems` in `e2e/helpers.ts`.
 - Die e2e-Tests laufen auf dem fertigen Build. `npx playwright test` in `apps/web` baut neu.
 
 ## Auf einem echten Handy prüfen
