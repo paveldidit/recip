@@ -136,3 +136,68 @@ test('compact rows are still at least 44 px high, also the "Erledigt" toggle (de
   await expect(toggle).toBeVisible({ timeout: 5000 });
   expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
+
+/** A touch long press as the phone sends it: pointer events only, no click afterwards. */
+async function longPress(row: Locator) {
+  const box = (await row.boundingBox())!;
+  const ev = { pointerId: 9, pointerType: 'touch', isPrimary: true, bubbles: true, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+  await row.dispatchEvent('pointerdown', ev);
+  await row.page().waitForTimeout(650);
+  await row.dispatchEvent('pointerup', ev);
+}
+
+test('the quantity stands in front of the entry in the same line (decision 243)', async ({ page }) => {
+  await addShoppingItems(page, ['4 große Kartoffeln', '2–3 Eier', '500 g Mehl', 'Spülmittel']);
+  await expect(page.getByRole('checkbox', { name: '4 große Kartoffeln' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: '2–3 Eier' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: '500 g Mehl' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Spülmittel' })).toBeVisible();
+  // the potatoes are sorted under vegetables
+  const veg = page.locator('section').filter({ has: page.getByRole('heading', { name: /Gemüse/ }) });
+  await expect(veg.getByRole('checkbox', { name: '4 große Kartoffeln' })).toBeVisible();
+});
+
+test('a long press opens "Eintrag bearbeiten", and the next tap still ticks (decision 242)', async ({ page }) => {
+  await addShoppingItems(page, ITEMS);
+  await longPress(page.getByRole('checkbox', { name: /Zwiebeln/ }));
+  const sheet = page.getByRole('dialog', { name: 'Eintrag bearbeiten' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByLabel('Menge')).toHaveValue('2');
+  await expect(sheet.getByLabel(/^Name/)).toHaveValue('Zwiebeln');
+  await sheet.getByLabel('Menge').fill('3');
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(sheet).toBeHidden();
+  const onions = page.getByRole('checkbox', { name: '3 Zwiebeln' });
+  await expect(onions).toBeVisible();
+  await expect(onions).toHaveAttribute('aria-checked', 'false');
+  await onions.click();
+  await expect(onions).toHaveAttribute('aria-checked', 'true');
+});
+
+test('the name can change with the amount, and "Löschen" in the sheet can be undone (decision 242)', async ({ page }) => {
+  await addShoppingItems(page, ITEMS);
+  await longPress(page.getByRole('checkbox', { name: /Spülmittel/ }));
+  const sheet = page.getByRole('dialog', { name: 'Eintrag bearbeiten' });
+  await sheet.getByLabel('Menge').fill('2');
+  await sheet.getByLabel(/^Name/).fill('Flaschen Spülmittel');
+  await sheet.getByLabel(/^Name/).press('Enter');
+  await expect(page.getByRole('checkbox', { name: '2 Flaschen Spülmittel' })).toBeVisible();
+
+  await longPress(page.getByRole('checkbox', { name: /Zwiebeln/ }));
+  await sheet.getByRole('button', { name: 'Löschen' }).click();
+  await expect(page.getByText('„Zwiebeln“ entfernt')).toBeVisible();
+  await expect(page.getByRole('checkbox')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(page.getByRole('checkbox', { name: '2 Zwiebeln' })).toBeVisible();
+});
+
+test('an unreadable amount is not saved (decision 242)', async ({ page }) => {
+  await addShoppingItems(page, ITEMS);
+  await longPress(page.getByRole('checkbox', { name: /Mehl/ }));
+  const sheet = page.getByRole('dialog', { name: 'Eintrag bearbeiten' });
+  await sheet.getByLabel('Menge').fill('etwas');
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(sheet.getByRole('alert')).toHaveText(/Menge ist nicht lesbar/);
+  await sheet.getByRole('button', { name: 'Schließen' }).click();
+  await expect(page.getByRole('checkbox', { name: '200 g Mehl' })).toBeVisible();
+});

@@ -450,7 +450,7 @@ function ListRow({
           {/* quantity first, same size, one paragraph: "4 große Kartoffeln" (decision 243) */}
           <p className={cx('text-base leading-snug break-words', row.checked && 'text-muted line-through')}>
             {quantity && <span className="tabular-nums">{quantity} </span>}
-            {text}
+            <span>{text}</span>
           </p>
           {subtitle && (
             <p className="flex min-w-0 items-center gap-1 text-xs leading-tight text-muted">
