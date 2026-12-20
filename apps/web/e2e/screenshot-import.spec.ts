@@ -162,3 +162,16 @@ test('single and batch import offer a camera button that opens the back camera',
     await expect(page.getByText(/Bild 1|1 Bild/).first()).toBeVisible();
   }
 });
+
+test('the progress of the text recognition is a status region with a usable "Abbrechen"', async ({ page }) => {
+  await skipOnboarding(page);
+  // the OCR engine download never answers: the recognition stays in progress
+  await page.route(/tesseract|jsdelivr|unpkg|traineddata/, () => undefined);
+  await page.goto('./#/import/screenshot');
+  await page.locator('input[type=file]:not([capture])').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: await screenshotPng(page) });
+  await page.getByRole('button', { name: 'Text erkennen' }).click();
+  const status = page.getByRole('status').filter({ hasText: 'Text wird erkannt' });
+  await expect(status).toBeVisible();
+  // the cancel button sits inside the region and stays usable
+  await expect(status.getByRole('button', { name: 'Abbrechen' })).toBeEnabled();
+});

@@ -201,7 +201,7 @@ export default function ScreenshotImportPage() {
         </div>
       )}
 
-      {step === 'ocr' && <OcrProgress className="py-6" progress={progress} onCancel={() => abort.current?.abort()} />}
+      {step === 'ocr' && <OcrProgress className="py-6" role="status" progress={progress} onCancel={() => abort.current?.abort()} />}
 
       {step === 'ai' && (
         <div className="space-y-3 py-6" role="status">

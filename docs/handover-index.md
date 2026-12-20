@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 238 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 241 (199 frei). |
 
 ## Was live ist
 
@@ -131,17 +131,26 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   dauern; darauf weist ein Satz unter dem Farbschema hin (nur Android, installierte App). Edge-to-Edge (App zeichnet bis unter
   die Leiste) ist für installierte Apps nicht dokumentiert und deshalb nicht eingebaut (Nr. 236).
 
+- **Einkaufsliste springt nicht mehr beim Sync, Paket 24 (F37 vom 20.12.2026)** (PR #52, Nr. 237). Die Zeile „n Einträge
+  sind noch nicht auf dem anderen Handy“ ist weg; Plakette und Wolken-Symbol je Eintrag bleiben. Das Symbol hat mit Sync immer
+  einen festen Platz in der Zeile, sodass sich Umbruch und Höhe nicht ändern. Zähler und Plakette stehen auch mit großer Schrift
+  in einer Zeile (die Plakette kürzt ihren Text).
+
+- **Kleine Korrekturen, Paket 25 (20.12.2026)** (Branch `claude/small-fixes-1797771010`, Nr. 238–240). Ein Rezept mit
+  nur einem Schritt, der mit „1.“ beginnt, behält das Präfix beim Speichern ohne Änderung (Nr. 238). Screenshot-Aufträge in
+  der Import-Warteschlange prüfen Dubletten nach dem Titel: ein fertiges Rezept gleichen Titels ergibt „Schon vorhanden“, ein
+  unfertiger Import wird ersetzt (Nr. 239). Eine neue Erkennung im Screenshot-Import ohne Titel übernimmt nicht mehr den Titel
+  der vorigen Erkennung, nur ein getippter Titel bleibt (Nr. 240). Die Fortschrittsanzeige der Texterkennung im
+  Screenshot-Import wird von Screenreadern angesagt (`role="status"`). Der Knopf „Rezept auf Deutsch übersetzen“ ist
+  gestrichen (Nachtrag zu Nr. 152).
+
 ## Fertig, aber noch nicht in `main`
 
-- **Einkaufsliste springt nicht mehr beim Sync, Paket 24 (F37 vom 20.12.2026)** auf `claude/shopping-steady-1797754827`
-  (Nr. 237). Die Zeile „n Einträge sind noch nicht auf dem anderen Handy“ ist weg; Plakette und Wolken-Symbol je Eintrag
-  bleiben. Das Symbol hat mit Sync immer einen festen Platz in der Zeile, sodass sich Umbruch und Höhe nicht ändern. Zähler und
-  Plakette stehen auch mit großer Schrift in einer Zeile (die Plakette kürzt ihren Text).
+Nichts.
 
 ## Was offen ist
 
-1. **Knopf „Rezept auf Deutsch übersetzen“:** vorerst nicht gewünscht (Nutzer am 13.12.2026, Nr. 152).
-2. **Rest der Feedback-Runde (Texterkennung beim Foto- und Screenshot-Import).** Alle drei Punkte brauchen
+1. **Rest der Feedback-Runde (Texterkennung beim Foto- und Screenshot-Import).** Alle drei Punkte brauchen
    zuerst echte Bilder der Nutzer. Ohne sie nicht am Code weiterarbeiten.
    - **Kleine Brüche:** Kann die Erkennung ein klein gedrucktes ¼ oder ⅓ nicht lesen, setzt die App ½ ein und
      markiert die Zeile mit „Menge geraten“. Die Markierung funktioniert, das richtige Lesen der Brüche
@@ -153,23 +162,17 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
    - **Kochbuchseiten:** Der Kamera-Knopf ist da. Wie gut abfotografierte Buchseiten erkannt werden
      (einspaltig, zweispaltig, schräg, gewölbt, Zierschrift), ist nicht getestet. Erst Ergebnisse von
      echten Fotos sammeln (Prüfliste unten, Punkt 12), dann entscheiden.
-3. **Balkenfarbe unten:** erledigt durch Paket 23 (Nr. 235–236), auf dem Handy noch zu prüfen (Prüfliste, Punkte 94–97).
-4. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
+2. **Balkenfarbe unten:** erledigt durch Paket 23 (Nr. 235–236), auf dem Handy noch zu prüfen (Prüfliste, Punkte 94–97).
+3. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
    Einzelne KptnCook-Links gehen an den Import-Dienst (Nr. 131–133). Prüfwerkzeug unter Einstellungen →
    Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Die geteilte Seite enthält ein JSON-LD-Rezept
    mit Zutaten und Schritten samt Fotos, das der Import liest (Nr. 135). Die Seite zeigt nur die ersten
    Schritte; solche Rezepte tragen unter „Neu importiert“ den Hinweis „Schritte unvollständig“ (Nr. 136). Die
    fehlenden Schritte lassen sich jetzt gleich beim Link-Import aus Screenshots anhängen (Nr. 177–181).
    Entscheidungsnummern 130–139 gehören zu Paket A.
-5. **F17, Mengen aus der KptnCook-Zutatenleiste unter einem Schritt:** zurückgestellt. Vor einer Umsetzung prüfen, ob die
+4. **F17, Mengen aus der KptnCook-Zutatenleiste unter einem Schritt:** zurückgestellt. Vor einer Umsetzung prüfen, ob die
    geteilte KptnCook-Seite Zutaten pro Schritt enthält (Prüfwerkzeug „Aufbau einer Rezeptseite prüfen“).
-6. **Kleine bekannte Auffälligkeiten (nicht behoben):**
-   - Ein gespeichertes Rezept mit nur einem Schritt, der mit „1.“ beginnt, verliert das Präfix beim erneuten Speichern
-     (Test in `recipe-form.test.ts`).
-   - Screenshot-Aufträge in der Import-Warteschlange prüfen keine Dubletten.
-   - Eine neue Erkennung im Screenshot-Import ohne Titel behält den alten Titel.
-   - Die Fortschrittsanzeige im Screenshot-Import hat kein `role="status"`.
-7. **Beobachtung im Kochmodus (nicht umgesetzt):** „Dafür brauchst du“ zeigte bei einem Schritt mit „4 EL Olivenöl“ zwei
+5. **Beobachtung im Kochmodus (nicht umgesetzt):** „Dafür brauchst du“ zeigte bei einem Schritt mit „4 EL Olivenöl“ zwei
    Zeilen Olivenöl (5 EL und 4 EL). Unklar, ob das Rezept Olivenöl zweimal enthält. Änderungen am Kochmodus hat der Nutzer
    vorerst abgelehnt.
 
@@ -512,7 +515,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, danach ab 238.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, danach ab 241.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
