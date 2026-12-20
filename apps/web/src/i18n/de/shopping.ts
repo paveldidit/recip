@@ -7,6 +7,7 @@ export const shopping = {
   progress: 'Fortschritt beim Einkaufen',
   notSynced: 'Noch nicht übertragen',
   checkFailed: 'Der Haken konnte nicht gespeichert werden.',
+  editFailed: 'Die Änderung konnte nicht gespeichert werden.',
   /** Collapsed section of ticked entries at the end (decision 233). */
   doneToggle: 'Erledigt ({n})',
   /** Category heading with the number of entries, e.g. "Obst & Gemüse · 3" (decision 234). */
@@ -14,7 +15,15 @@ export const shopping = {
   showDone: 'Erledigte zeigen',
   hideDone: 'Erledigte ausblenden',
   addedBy: 'von {name}',
-  deleteHint: 'Zum Löschen einen Eintrag nach links wischen oder lange drücken.',
+  deleteHint: 'Zum Bearbeiten einen Eintrag lange drücken, zum Löschen nach links wischen.',
+  // "Eintrag bearbeiten" after a long press (decision 242)
+  editTitle: 'Eintrag bearbeiten',
+  editName: 'Name',
+  editNameHint: 'Auch mit Beschreibung, zum Beispiel „große Kartoffeln“',
+  editNameMissing: 'Bitte gib einen Namen ein.',
+  editAmountInvalid: 'Die Menge ist nicht lesbar. Zum Beispiel 3, 1,5 oder 2–3.',
+  editCombined: 'Diese Zeile fasst {n} Einträge zusammen. Beim Übernehmen wird daraus einer.',
+  editApply: 'Übernehmen',
   fromRecipes: 'Aus: {titles}',
   deleteItem: 'Eintrag löschen',
   deleteItemTitle: '„{name}“ löschen?',

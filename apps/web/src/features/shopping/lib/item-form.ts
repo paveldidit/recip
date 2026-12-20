@@ -1,0 +1,62 @@
+import { NUMBER_PATTERN, RANGE_SEPARATOR_PATTERN, findUnit, formatAmount, formatQuantity, getUnit, parseNumber, type ShoppingRow } from '@recip/shared';
+import type { ShoppingRowChanges } from '../../../services/shopping';
+
+/** Fields of "Eintrag bearbeiten" (decision 242), as typed. */
+export interface ShoppingItemFields {
+  /** "2", "1,5", "½", "2–3" or empty. */
+  amount: string;
+  /** Unit id ("g", "Bund") or free text; empty = none. */
+  unit: string;
+  /** Text including descriptive words ("große Kartoffeln"). */
+  name: string;
+}
+
+/** "1 ½", "0,25", "1500" – an amount `parseAmount` reads back (no thousands separator). */
+function amountText(value: number, unit: string | undefined): string {
+  return value >= 1000 ? String(Math.round(value * 100) / 100).replace('.', ',') : formatAmount(value, unit);
+}
+
+export function rowToFields(row: Pick<ShoppingRow, 'text' | 'amount' | 'amountMax' | 'unit'>): ShoppingItemFields {
+  let amount = '';
+  if (row.amount !== undefined) {
+    amount = amountText(row.amount, row.unit);
+    if (row.amountMax !== undefined) amount += `–${amountText(row.amountMax, row.unit)}`;
+  }
+  return { amount, unit: row.unit ?? '', name: row.text };
+}
+
+const AMOUNT_RE = new RegExp(`^(${NUMBER_PATTERN})(?:${RANGE_SEPARATOR_PATTERN}(${NUMBER_PATTERN}))?$`, 'i');
+
+/** "2–3" → {amount 2, amountMax 3}; empty → {}; unreadable → undefined. */
+export function parseAmount(text: string): { amount?: number; amountMax?: number } | undefined {
+  const s = text.trim();
+  if (!s) return {};
+  const m = AMOUNT_RE.exec(s);
+  const amount = m ? parseNumber(m[1]!.trim()) : undefined;
+  if (amount === undefined) return undefined;
+  const max = m?.[2] ? parseNumber(m[2].trim()) : undefined;
+  return max !== undefined && max > amount ? { amount, amountMax: max } : { amount };
+}
+
+export type FieldsResult = { ok: true; changes: ShoppingRowChanges } | { ok: false; error: 'name' | 'amount' };
+
+/** Checks the fields and turns them into changes for `updateShoppingRow`. */
+export function fieldsToChanges(f: ShoppingItemFields): FieldsResult {
+  const text = f.name.replace(/\s+/g, ' ').trim();
+  if (!text) return { ok: false, error: 'name' };
+  const a = parseAmount(f.amount);
+  if (!a) return { ok: false, error: 'amount' };
+  const free = f.unit.replace(/\s+/g, ' ').trim();
+  const unit = free ? (getUnit(free)?.id ?? findUnit(free)?.id ?? free) : undefined;
+  return { ok: true, changes: { text, amount: a.amount, amountMax: a.amountMax, unit } };
+}
+
+/** The row as one line, quantity first: "4 große Kartoffeln", "500 g Mehl", "2–3 Eier" (decision 243). */
+export function rowLabel(row: Pick<ShoppingRow, 'text' | 'amount' | 'amountMax' | 'unit'>): { quantity: string; text: string } {
+  const quantity = formatQuantity({
+    ...(row.amount !== undefined ? { amount: row.amount } : {}),
+    ...(row.amountMax !== undefined ? { amountMax: row.amountMax } : {}),
+    ...(row.unit ? { unit: row.unit } : {}),
+  });
+  return { quantity, text: row.text };
+}

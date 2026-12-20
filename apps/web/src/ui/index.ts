@@ -17,3 +17,4 @@ export * from './StepPhoto';
 export * from './Avatar';
 export * from './CatalogIngredientSheet';
 export * from './PhotoViewer';
+export * from './AmountUnitFields';
