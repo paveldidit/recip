@@ -47,3 +47,62 @@ export function guardTap(lastTaps: Map<string, number>, itemIds: readonly string
   for (const id of itemIds) lastTaps.set(id, now);
   return false;
 }
+
+/** Ticked rows stay in place until there was no tap for this long (decision 233). */
+export const SETTLE_MS = 3000;
+/** Length of the fade before the ticked rows move down together. */
+export const LEAVE_MS = 200;
+
+/** Records ticked since the last settle keep their place: adds the ids of a row just ticked. */
+export function pinTicked(pinned: ReadonlySet<string>, itemIds: readonly string[]): ReadonlySet<string> {
+  return itemIds.every((id) => pinned.has(id)) ? pinned : new Set([...pinned, ...itemIds]);
+}
+
+/** A ticked row that still stands in its category (and moves down at the next settle). */
+export function isPinnedTicked(row: ShoppingRow, pinned: ReadonlySet<string>): boolean {
+  return row.checked && row.itemIds.some((id) => pinned.has(id));
+}
+
+export interface Settler {
+  /** Every tap restarts the pause; a tap during the fade cancels it. */
+  tap(): void;
+  /** Leaving the page: no callback fires afterwards. */
+  dispose(): void;
+}
+
+/**
+ * One shared timer for all ticked rows (decision 233): `SETTLE_MS` after the last tap,
+ * `onLeave` starts the fade, `leaveMs` later `onSettle` moves the rows down. With
+ * `leaveMs` 0 (reduced motion) `onSettle` comes at once. A tap during the fade calls
+ * `onResume` and starts the pause again.
+ */
+export function createSettler(opts: { settleMs?: number; leaveMs: number; onLeave: () => void; onResume: () => void; onSettle: () => void }): Settler {
+  const settleMs = opts.settleMs ?? SETTLE_MS;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let leaving = false;
+  const finish = () => {
+    leaving = false;
+    timer = undefined;
+    opts.onSettle();
+  };
+  return {
+    tap() {
+      clearTimeout(timer);
+      if (leaving) {
+        leaving = false;
+        opts.onResume();
+      }
+      timer = setTimeout(() => {
+        if (opts.leaveMs <= 0) return finish();
+        leaving = true;
+        opts.onLeave();
+        timer = setTimeout(finish, opts.leaveMs);
+      }, settleMs);
+    },
+    dispose() {
+      clearTimeout(timer);
+      timer = undefined;
+      leaving = false;
+    },
+  };
+}

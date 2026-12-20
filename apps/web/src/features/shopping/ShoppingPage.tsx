@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useCurrentProfile, useProfiles } from '../../services/settings';
-import { CloudUpload, ListChecks, MoreVertical, ShoppingBasket, Trash2 } from 'lucide-react';
+import { setLocal, useCurrentProfile, useLocalSetting, useProfiles } from '../../services/settings';
+import { ChevronDown, CloudUpload, ListChecks, MoreVertical, ShoppingBasket, Trash2 } from 'lucide-react';
 import { formatQuantity, groupShoppingRows, ingredientCategories, parseIngredientLine, type ShoppingRow } from '@recip/shared';
 import { fmt, plural, t } from '../../i18n';
 import { SyncBadge } from '../../app/SyncBadge';
@@ -18,7 +18,8 @@ import {
 } from '../../services/shopping';
 import { Avatar, Button, CheckCircle, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, Sheet, cx, toast } from '../../ui';
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
-import { applyOptimistic, guardTap, pruneOptimistic, type Optimistic } from './lib/settle';
+import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, pinTicked, pruneOptimistic, type Optimistic, type Settler } from './lib/settle';
+import { prefersReducedMotion, useFlip } from './useFlip';
 
 const REVEAL = 88;
 const LONG_PRESS_MS = 500;
@@ -46,19 +47,38 @@ export default function ShoppingPage() {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState<'checked' | 'all' | null>(null);
-  /** Items ticked a moment ago stay in place for a short while (section 3: "is it gone now?"). */
-  const [keepInPlace, setKeepInPlace] = useState<ReadonlySet<string>>(new Set());
+  /**
+   * Records ticked since the last pause keep their place (decision 233): one shared timer,
+   * restarted by every tap; 3 s after the last tap all of them move down together.
+   */
+  const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
+  const [leaving, setLeaving] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const flip = useFlip(listRef);
+  const settler = useRef<Settler | null>(null);
+  useEffect(() => {
+    const s = createSettler({
+      leaveMs: prefersReducedMotion() ? 0 : LEAVE_MS,
+      onLeave: () => setLeaving(true),
+      onResume: () => setLeaving(false),
+      onSettle: () => {
+        flip();
+        setPinned(new Set());
+        setLeaving(false);
+      },
+    });
+    settler.current = s;
+    return () => s.dispose();
+  }, [flip]);
+  const doneOpen = useLocalSetting('shoppingDoneOpen') ?? false;
   const profiles = useProfiles();
   const me = useCurrentProfile();
-  const groups = useMemo(() => (rows ? groupShoppingRows(rows, (id) => catalog?.get(id)?.category, keepInPlace) : undefined), [rows, catalog, keepInPlace]);
+  const groups = useMemo(() => (rows ? groupShoppingRows(rows, (id) => catalog?.get(id)?.category, pinned) : undefined), [rows, catalog, pinned]);
   const toggle = (row: ShoppingRow) => {
     if (guardTap(lastTaps.current, row.itemIds, performance.now())) return;
     const next = !row.checked;
-    if (next) {
-      const ids = row.itemIds;
-      setKeepInPlace((s) => new Set([...s, ...ids]));
-      window.setTimeout(() => setKeepInPlace((s) => new Set([...s].filter((x) => !ids.includes(x)))), KEEP_IN_PLACE_MS);
-    }
+    if (next) setPinned((p) => pinTicked(p, row.itemIds));
+    settler.current?.tap();
     setOptimistic((m) => new Map(m).set(row.key, next));
     setChecked(row.itemIds, next).catch(() => {
       setOptimistic((m) => {
@@ -142,7 +162,7 @@ export default function ShoppingPage() {
         submitLabel={t.shopping.addItem}
       />
 
-      <div className="mt-4">
+      <div className="mt-4" ref={listRef}>
         {!rows ? (
           <div className="h-40 animate-pulse rounded-card bg-surface" aria-busy="true" />
         ) : rows.length === 0 ? (
@@ -150,14 +170,16 @@ export default function ShoppingPage() {
         ) : (
           <>
             {open === 0 && <p className="meta mb-2 px-1">{t.shopping.allDoneText}</p>}
-            {(groups ?? []).map((g) => (
-              <section key={g.id} aria-labelledby={`shop-${g.id}`} className="mb-2">
-                <h2 id={`shop-${g.id}`} className="meta mt-3 mb-1 px-1 font-bold tracking-wide uppercase">
-                  {g.id === 'done' ? t.shopping.doneHeading : (CATEGORY_LABELS.get(g.id) ?? g.id)}
-                </h2>
-                <ul className="divide-y divide-divider">
+            {(groups ?? []).map((g) => {
+              const isDone = g.id === 'done';
+              const items = (
+                <ul id={isDone ? 'shop-done-list' : undefined} className="divide-y divide-divider">
                   {g.rows.map((row) => (
-                    <li key={row.key}>
+                    <li
+                      key={row.key}
+                      data-flip-key={row.itemIds[0]}
+                      className={cx('transition-opacity duration-200', leaving && isPinnedTicked(row, pinned) && 'opacity-0')}
+                    >
                       <ListRow
                         row={row}
                         subtitle={subtitleOf(row)}
@@ -170,9 +192,41 @@ export default function ShoppingPage() {
                     </li>
                   ))}
                 </ul>
-              </section>
-            ))}
-            <p className="meta mt-3 px-1">{t.shopping.deleteHint}</p>
+              );
+              if (isDone) {
+                // collapsed "Erledigt (n)" at the end, like a note app's checklist (decision 233)
+                return (
+                  <section key="done" aria-labelledby="shop-done" className="mt-3 mb-2" data-flip-key="h:done">
+                    <div className="relative flex min-h-11 items-center gap-1 px-1">
+                      <ChevronDown size={18} aria-hidden className={cx('shrink-0 text-muted transition-transform', !doneOpen && '-rotate-90')} />
+                      <h2 id="shop-done" className="meta font-semibold">
+                        {fmt(t.shopping.doneToggle, { n: g.rows.length })}
+                      </h2>
+                      <button
+                        type="button"
+                        aria-expanded={doneOpen}
+                        aria-controls="shop-done-list"
+                        aria-label={doneOpen ? t.shopping.hideDone : t.shopping.showDone}
+                        onClick={() => void setLocal('shoppingDoneOpen', !doneOpen)}
+                        className="absolute inset-0 rounded-control"
+                      />
+                    </div>
+                    {doneOpen && items}
+                  </section>
+                );
+              }
+              return (
+                <section key={g.id} aria-labelledby={`shop-${g.id}`} className="mb-2">
+                  <h2 id={`shop-${g.id}`} data-flip-key={`h:${g.id}`} className="meta mt-3 mb-1 px-1 font-bold tracking-wide uppercase">
+                    {CATEGORY_LABELS.get(g.id) ?? g.id}
+                  </h2>
+                  {items}
+                </section>
+              );
+            })}
+            <p className="meta mt-3 px-1" data-flip-key="hint">
+              {t.shopping.deleteHint}
+            </p>
           </>
         )}
       </div>
@@ -227,7 +281,6 @@ export default function ShoppingPage() {
   );
 }
 
-const KEEP_IN_PLACE_MS = 2500;
 const CATEGORY_LABELS = new Map(ingredientCategories.map((c) => [c.id, c.label]));
 
 function originText(row: ShoppingRow, titles: Map<string, string>): string | undefined {

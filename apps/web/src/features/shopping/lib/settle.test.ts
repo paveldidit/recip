@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ShoppingRow } from '@recip/shared';
-import { applyOptimistic, guardTap, pruneOptimistic } from './settle';
+import { applyOptimistic, createSettler, guardTap, isPinnedTicked, pinTicked, pruneOptimistic } from './settle';
 
 const row = (key: string, checked = false, itemIds = [key]): ShoppingRow => ({ key, text: key, itemIds, recipeIds: [], checked });
 
@@ -35,5 +35,57 @@ describe('guardTap', () => {
     expect(guardTap(taps, ['b'], 1200)).toBe(true);
     expect(guardTap(taps, ['c'], 1200)).toBe(false);
     expect(guardTap(taps, ['a'], 1400)).toBe(false);
+  });
+});
+
+describe('settling ticked rows (decision 233)', () => {
+  it('pins ticked records and recognises pinned ticked rows', () => {
+    const pinned = pinTicked(new Set(), ['a', 'b']);
+    expect([...pinned]).toEqual(['a', 'b']);
+    expect(pinTicked(pinned, ['a'])).toBe(pinned);
+    expect(isPinnedTicked(row('x', true, ['a']), pinned)).toBe(true);
+    expect(isPinnedTicked(row('x', false, ['a']), pinned)).toBe(false);
+    expect(isPinnedTicked(row('y', true, ['c']), pinned)).toBe(false);
+  });
+
+  it('settles once, 3 s after the last of several quick taps, after the fade', () => {
+    vi.useFakeTimers();
+    const log: string[] = [];
+    const s = createSettler({ leaveMs: 200, onLeave: () => log.push('leave'), onResume: () => log.push('resume'), onSettle: () => log.push('settle') });
+    s.tap();
+    vi.advanceTimersByTime(1000);
+    s.tap();
+    vi.advanceTimersByTime(1000);
+    s.tap();
+    vi.advanceTimersByTime(2999);
+    expect(log).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(log).toEqual(['leave']);
+    vi.advanceTimersByTime(200);
+    expect(log).toEqual(['leave', 'settle']);
+    vi.useRealTimers();
+  });
+
+  it('a tap during the fade resumes and waits again; reduced motion settles at once; dispose stops it', () => {
+    vi.useFakeTimers();
+    const log: string[] = [];
+    const s = createSettler({ leaveMs: 200, onLeave: () => log.push('leave'), onResume: () => log.push('resume'), onSettle: () => log.push('settle') });
+    s.tap();
+    vi.advanceTimersByTime(3100);
+    s.tap();
+    expect(log).toEqual(['leave', 'resume']);
+    vi.advanceTimersByTime(3200);
+    expect(log).toEqual(['leave', 'resume', 'leave', 'settle']);
+
+    const quick: string[] = [];
+    const r = createSettler({ leaveMs: 0, onLeave: () => quick.push('leave'), onResume: () => quick.push('resume'), onSettle: () => quick.push('settle') });
+    r.tap();
+    vi.advanceTimersByTime(3000);
+    expect(quick).toEqual(['settle']);
+    r.tap();
+    r.dispose();
+    vi.advanceTimersByTime(5000);
+    expect(quick).toEqual(['settle']);
+    vi.useRealTimers();
   });
 });

@@ -50,7 +50,7 @@ test('shopping list: categories, and a ticked item stays in place for a moment (
   await page.getByRole('checkbox', { name: /Zwiebel/ }).click();
   // still under "Gemüse" right after the tap, under "Erledigt" a moment later
   await expect(headings).toHaveText(['Gemüse', 'Milchprodukte & Eier', 'Sonstiges']);
-  await expect(headings).toHaveText(['Milchprodukte & Eier', 'Sonstiges', 'Erledigt'], { timeout: 5000 });
+  await expect(headings).toHaveText(['Milchprodukte & Eier', 'Sonstiges', 'Erledigt (1)'], { timeout: 5000 });
 });
 
 test('servings can be typed; switching the person of this phone asks first (section 3)', async ({ page }) => {
