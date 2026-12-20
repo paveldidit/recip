@@ -125,7 +125,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   const dietLabel = (d: Diet) => t.diet[d];
 
   /** Steps changed in the text field: photos move along with their steps (decision 140). */
-  const realignStepPhotos = (text: string) => setStepPhotos((cur) => realignedStepPhotos(cur, text));
+  const realignStepPhotos = (text: string) => setStepPhotos((cur) => realignedStepPhotos(cur, text, existing));
   const setStepsText = (text: string) => {
     set('stepsText', text);
     realignStepPhotos(text);

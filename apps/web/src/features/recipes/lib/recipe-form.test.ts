@@ -41,7 +41,7 @@ const stored: Recipe = {
 const ings = (r: Recipe): RecipeIngredient[] => r.ingredients;
 
 function draftFor(form: FormState, existing: Recipe | null, over: Partial<DraftInput> = {}) {
-  const stepPhotos = realignStepPhotos(initialStepPhotos(existing), form.stepsText);
+  const stepPhotos = realignStepPhotos(initialStepPhotos(existing), form.stepsText, existing);
   return buildDraft({
     id: existing?.id ?? 'new',
     form,
@@ -268,12 +268,21 @@ describe('step photos', () => {
     expect(realignStepPhotos(s, initialForm(stored).stepsText)).toBe(s);
   });
 
-  // Current behaviour, noted in the R4 report: the photo state starts aligned to the stored
-  // `steps`, the draft uses `parseSteps(stepsText)`. If parsing the joined text changes the steps
-  // (single step with a list marker), saving without touching the steps text changes the step.
-  it('re-parses a stored single step with a list marker on save', () => {
+  // Decision 238: the stored steps stay as they are while the steps text is unchanged.
+  it('keeps a stored single step with a list marker when the steps text is unchanged', () => {
+    const photo = { step: 0, key: stepKey('1. Alles mischen.'), image: 'images/r1-s0.webp', imageThumb: 'images/r1-s0-thumb.webp' };
+    const r: Recipe = { ...stored, steps: ['1. Alles mischen.'], stepImages: [photo] };
+    const s = realignStepPhotos(initialStepPhotos(r), initialForm(r).stepsText, r);
+    expect(s.orphans).toEqual([]);
+    const d = draftFor(initialForm(r), r);
+    expect(d.steps).toEqual(['1. Alles mischen.']);
+    expect(d.stepImages?.map((p) => p.image)).toEqual(['images/r1-s0.webp']);
+    expect(fixImportInput(initialForm(r), r).steps).toEqual(['1. Alles mischen.']);
+  });
+
+  it('parses a changed steps text again', () => {
     const r: Recipe = { ...stored, steps: ['1. Alles mischen.'], stepImages: [] };
-    expect(draftFor(initialForm(r), r).steps).toEqual(['Alles mischen.']);
+    expect(draftFor({ ...initialForm(r), stepsText: '1. Neu' }, r).steps).toEqual(['Neu']);
   });
 });
 
