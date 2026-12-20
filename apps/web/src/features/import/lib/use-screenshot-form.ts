@@ -8,6 +8,7 @@ import {
   fromRecognition,
   setLineKind,
   setPhotoStep,
+  typeTitle,
   updateSteps,
   type PreparedPhoto,
   type ScreenshotForm,
@@ -47,7 +48,7 @@ export function useScreenshotForm() {
         setForm((f) => fromAi(f, recipe, prepared));
       },
       clearAi: () => setForm((f) => ({ ...f, aiRecipe: undefined })),
-      setTitle: (title: string) => setForm((f) => ({ ...f, title })),
+      setTitle: (title: string) => setForm((f) => typeTitle(f, title)),
       setServings: (servings: number) => setForm((f) => ({ ...f, servings })),
       setIngredientsText: (ingredientsText: string) => setForm((f) => ({ ...f, ingredientsText })),
       setStepsText: (text: string) => setForm((f) => updateSteps(f, text)),

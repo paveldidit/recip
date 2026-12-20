@@ -24,6 +24,8 @@ export interface ScreenshotForm {
   /** The recognised lines with their kind ("Zeilen zuordnen"); empty after the AI. */
   lines: ClassifiedLine[];
   title: string;
+  /** True while the title in the field was typed by hand; a new recognition keeps only such a title (decision 240). */
+  titleTyped: boolean;
   /** Title as assembled from the lines, while a title line looked misread (the hint goes once the title is edited). */
   unsureTitle: string | undefined;
   servings: number;
@@ -45,6 +47,7 @@ export function emptyScreenshotForm(): ScreenshotForm {
   return {
     lines: [],
     title: '',
+    titleTyped: false,
     unsureTitle: undefined,
     servings: 2,
     recognizedServings: undefined,
@@ -86,6 +89,7 @@ export function applyLines(form: ScreenshotForm, lines: ClassifiedLine[]): Scree
       lines,
       // a title typed earlier stays when the lines have none
       title: asm.title || form.title,
+      titleTyped: asm.title ? false : form.titleTyped,
       unsureTitle: asm.titleUncertain && asm.title ? asm.title : undefined,
       ingredientsText: asm.ingredients.join('\n'),
       guessedLines: asm.uncertainIngredients,
@@ -120,14 +124,23 @@ export function setPhotoStep(form: ScreenshotForm, id: string, step: number | un
   };
 }
 
-/** The result of the on-device text recognition. A title typed before stays when the lines have none. */
+/** Sets the title typed by hand. */
+export const typeTitle = (form: ScreenshotForm, title: string): ScreenshotForm => ({ ...form, title, titleTyped: true });
+
+/** Title to start a new recognition with: only a typed title is kept, a recognised one is not (decision 240). */
+const keptTitle = (form: ScreenshotForm): string => (form.titleTyped ? form.title : '');
+
+/**
+ * The result of the on-device text recognition. A title typed before stays when the lines have none;
+ * the title of an earlier recognition does not (decision 240).
+ */
 export function fromRecognition(
   form: ScreenshotForm,
   result: { lines: ClassifiedLine[]; servings?: number },
   photos: PreparedPhoto[],
 ): ScreenshotForm {
   const next = applyLines(
-    { ...form, recognizedServings: result.servings, servings: result.servings ?? 2, foundSteps: [], found: [] },
+    { ...form, title: keptTitle(form), recognizedServings: result.servings, servings: result.servings ?? 2, foundSteps: [], found: [] },
     result.lines,
   );
   return takePhotos(next, photos, assembleRecipe(result.lines).steps);
@@ -141,7 +154,9 @@ export function fromAi(form: ScreenshotForm, recipe: ImportedRecipe, photos: Pre
       ...form,
       aiRecipe: recipe,
       lines: [],
-      title: recipe.title,
+      // as with the recognition: a typed title stays only when the answer has none (decision 240)
+      title: recipe.title.trim() || keptTitle(form),
+      titleTyped: recipe.title.trim() ? false : !!form.titleTyped,
       unsureTitle: undefined,
       recognizedServings: recipe.servings,
       servings: recipe.servings ?? 2,
