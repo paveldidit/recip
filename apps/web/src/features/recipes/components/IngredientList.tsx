@@ -2,19 +2,16 @@ import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Heading, Plus, Trash2 } from 'lucide-react';
 import type { IngredientCatalog, RecipeIngredient } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
-import { Button, Sheet, TextField, Toggle, cx, toast } from '../../../ui';
-import { Select } from '../../../ui/Select';
+import { AmountUnitFields, Button, Sheet, TextField, Toggle, cx, toast } from '../../../ui';
 import { displayIngredient } from '../lib/ingredient-display';
 import {
   appendLine,
-  editorUnits,
   emptyFields,
   exactCatalogId,
   fieldsToLine,
   groupHeaderLine,
   ingredientRows,
   insertLine,
-  isListedUnit,
   lineToFields,
   moveLine,
   removeLine,
@@ -268,7 +265,6 @@ function ItemRowContent({
   );
 }
 
-const OTHER_UNIT = '__other';
 
 /** Sheet for one ingredient: amount, unit, name, note, optional, assignment, delete. */
 function IngredientSheet({
@@ -292,7 +288,6 @@ function IngredientSheet({
     row ? lineToFields(row.text, language) : emptyFields,
   );
   const [f, setF] = useState(initial);
-  const [freeUnit, setFreeUnit] = useState(() => !!initial.unit && !isListedUnit(initial.unit));
   const [pick, setPick] = useState<AssignPick>();
   const [assigning, setAssigning] = useState(false);
   const [error, setError] = useState('');
@@ -346,42 +341,7 @@ function IngredientSheet({
         }
       >
         <div className="space-y-4 pb-2">
-          <div className="flex flex-wrap gap-3">
-            <div className="min-w-0 flex-1 basis-28">
-              <TextField
-                label={t.recipes.ingredientAmount}
-                hint={t.recipes.ingredientAmountHint}
-                value={f.amount}
-                onChange={(e) => set('amount', e.target.value)}
-              />
-            </div>
-            <div className="min-w-0 flex-1 basis-36">
-              <Select
-                label={t.recipes.ingredientUnit}
-                value={freeUnit ? OTHER_UNIT : f.unit}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setFreeUnit(v === OTHER_UNIT);
-                  set('unit', v === OTHER_UNIT ? '' : v);
-                }}
-              >
-                <option value="">{t.recipes.ingredientUnitNone}</option>
-                {editorUnits.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.label.one}
-                  </option>
-                ))}
-                <option value={OTHER_UNIT}>{t.recipes.ingredientUnitOther}</option>
-              </Select>
-            </div>
-          </div>
-          {freeUnit && (
-            <TextField
-              label={t.recipes.ingredientUnitFree}
-              value={f.unit}
-              onChange={(e) => set('unit', e.target.value)}
-            />
-          )}
+          <AmountUnitFields amount={f.amount} unit={f.unit} onAmount={(v) => set('amount', v)} onUnit={(v) => set('unit', v)} />
           <div>
             <TextField
               label={t.recipes.ingredientName}

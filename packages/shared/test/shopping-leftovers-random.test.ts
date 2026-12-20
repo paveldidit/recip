@@ -4,6 +4,7 @@ import {
   aggregateShopping,
   groupShoppingRows,
   parseShoppingEntry,
+  matchShoppingText,
   splitShoppingInput,
   pickRandom,
   rankLeftovers,
@@ -100,6 +101,9 @@ const ings: Ingredient[] = [
   { id: 'sahne', name: 'Sahne', synonyms: [], category: 'dairy', diet: 'vegetarian', isStaple: false },
   { id: 'salz', name: 'Salz', synonyms: [], category: 'spice', diet: 'vegan', isStaple: true },
   { id: 'mehl', name: 'Mehl', synonyms: [], category: 'baking', diet: 'vegan', isStaple: false, densityGPerMl: 0.55 },
+  { id: 'potato', name: 'Kartoffel', synonyms: ['kartoffeln'], category: 'vegetables', diet: 'vegan', isStaple: false },
+  { id: 'cilantro', name: 'Koriander', synonyms: [], category: 'herbs', diet: 'vegan', isStaple: false },
+  { id: 'egg', name: 'Ei', synonyms: ['eier'], category: 'dairy', diet: 'vegetarian', isStaple: false },
 ];
 const catalog = new IngredientCatalog(ings);
 
@@ -112,6 +116,15 @@ describe('splitShoppingInput', () => {
   it('keeps a decimal comma and drops empty parts', () => {
     expect(splitShoppingInput('1,5 kg Mehl, ')).toEqual(['1,5 kg Mehl']);
     expect(splitShoppingInput(' , ')).toEqual([]);
+  });
+});
+
+describe('matchShoppingText', () => {
+  it('finds clear matches only, also with size words and notes (decision 242)', () => {
+    expect(matchShoppingText('große Kartoffeln', catalog)).toBe('potato');
+    expect(matchShoppingText('Mehl, gesiebt', catalog)).toBe('mehl');
+    expect(matchShoppingText('Spülmittel', catalog)).toBeUndefined();
+    expect(matchShoppingText('  ', catalog)).toBeUndefined();
   });
 });
 
@@ -129,6 +142,18 @@ describe('parseShoppingEntry', () => {
     expect(parseShoppingEntry('Spülmittel', catalog)).toEqual({ text: 'Spülmittel' });
     expect(parseShoppingEntry('1 lb Mehl', catalog)).toMatchObject({ ingredientId: 'mehl', unit: 'g' });
     expect(parseShoppingEntry('   ', catalog)).toBeUndefined();
+  });
+  it('keeps size words before the name in the text (decision 243)', () => {
+    expect(parseShoppingEntry('4 große Kartoffeln', catalog)).toEqual({ text: 'große Kartoffeln', ingredientId: 'potato', amount: 4 });
+    expect(parseShoppingEntry('2 kleine Zwiebeln', catalog)).toEqual({ text: 'kleine Zwiebeln', ingredientId: 'zwiebel', amount: 2 });
+    expect(parseShoppingEntry('3 große Kartoffeln, festkochend', catalog)?.text).toBe('große Kartoffeln, festkochend');
+  });
+  it('keeps other notes and size words before a unit as before (decisions 73, 203)', () => {
+    expect(parseShoppingEntry('1 kl. Bund Koriander', catalog)).toEqual({ text: 'Koriander, klein', ingredientId: 'cilantro', amount: 1, unit: 'Bund' });
+    expect(parseShoppingEntry('200 g Mehl, gesiebt', catalog)).toEqual({ text: 'Mehl, gesiebt', ingredientId: 'mehl', amount: 200, unit: 'g' });
+  });
+  it('keeps a range (decision 243)', () => {
+    expect(parseShoppingEntry('2–3 Eier', catalog)).toEqual({ text: 'Eier', ingredientId: 'egg', amount: 2, amountMax: 3 });
   });
   it('honours a picked suggestion', () => {
     expect(parseShoppingEntry('3 fe', catalog, 'feta')).toMatchObject({ text: 'Feta', ingredientId: 'feta', amount: 3 });

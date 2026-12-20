@@ -6,7 +6,7 @@ test('"Mehr" leads to a help page with topics that open on tap (U46)', async ({ 
   await page.goto('./#/more');
   await page.getByRole('link', { name: 'Hilfe' }).click();
   await expect(page.getByRole('heading', { name: 'Hilfe', level: 1 })).toBeVisible();
-  const text = page.getByText('Zum Löschen einen Eintrag nach links wischen', { exact: false });
+  const text = page.getByText('Lange drücken öffnet „Eintrag bearbeiten“', { exact: false });
   await expect(text).toBeHidden();
   await page.getByText('Einkaufsliste', { exact: true }).click();
   await expect(text).toBeVisible();

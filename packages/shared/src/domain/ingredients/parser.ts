@@ -51,6 +51,10 @@ const SIZE_MODS: Record<string, string> = {
   small: 'small', large: 'large', medium: 'medium', big: 'large', heaping: 'heaping', heaped: 'heaped', level: 'level', scant: 'scant',
   rounded: 'rounded', generous: 'generous',
 };
+/** Canonical size word ("große" → "groß"), or undefined when the word is none. */
+export function sizeWord(word: string): string | undefined {
+  return SIZE_MODS[word.toLowerCase()];
+}
 const MOD_RE = new RegExp(`^(${Object.keys(SIZE_MODS).map(escapeRe).join('|')})\\s+`, 'i');
 
 const unitRe = new RegExp(`^(${allUnitAliases().map(escapeRe).join('|')})(?=[\\s,.)(/]|$)\\.?\\s*`, 'i');

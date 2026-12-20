@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { setLocal, useCurrentProfile, useLocalSetting, useProfiles } from '../../services/settings';
 import { ChevronDown, CloudUpload, ListChecks, MoreVertical, ShoppingBasket, Trash2 } from 'lucide-react';
-import { formatQuantity, groupShoppingRows, ingredientCategories, parseIngredientLine, type ShoppingRow } from '@recip/shared';
+import { groupShoppingRows, ingredientCategories, parseIngredientLine, type ShoppingRow } from '@recip/shared';
 import { fmt, plural, t } from '../../i18n';
 import { SyncBadge } from '../../app/SyncBadge';
 import { useCatalog } from '../../services/catalog';
@@ -20,6 +20,8 @@ import { Avatar, Button, CheckSquare, ConfirmDialog, EmptyState, IconButton, Pag
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
 import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, pinTicked, pruneOptimistic, type Optimistic, type Settler } from './lib/settle';
 import { prefersReducedMotion, useFlip } from './useFlip';
+import { ShoppingItemSheet } from './ShoppingItemSheet';
+import { rowLabel } from './lib/item-form';
 
 const REVEAL = 88;
 const LONG_PRESS_MS = 500;
@@ -45,6 +47,8 @@ export default function ShoppingPage() {
   const catalog = useCatalog();
   const [text, setText] = useState('');
   const [openKey, setOpenKey] = useState<string | null>(null);
+  /** Row in "Eintrag bearbeiten" (decision 242). */
+  const [editing, setEditing] = useState<ShoppingRow | null>(null);
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState<'checked' | 'all' | null>(null);
   /**
@@ -178,6 +182,10 @@ export default function ShoppingPage() {
                         revealed={openKey === row.key}
                         onReveal={(v) => setOpenKey(v ? row.key : null)}
                         onDelete={() => remove(row)}
+                        onEdit={() => {
+                          setOpenKey(null);
+                          setEditing(row);
+                        }}
                         onToggle={() => toggle(row)}
                         pending={isPending(row)}
                         syncOn={syncOn}
@@ -223,6 +231,18 @@ export default function ShoppingPage() {
           </>
         )}
       </div>
+
+      {editing && (
+        <ShoppingItemSheet
+          key={editing.key}
+          row={editing}
+          onClose={() => setEditing(null)}
+          onDelete={() => {
+            setEditing(null);
+            remove(editing);
+          }}
+        />
+      )}
 
       <Sheet open={menu} onClose={() => setMenu(false)} title={t.shopping.menu}>
         <div className="space-y-2 pb-2">
@@ -290,7 +310,8 @@ interface Subtitle {
 
 /**
  * One list row. Tap = check/uncheck all records of the row.
- * Swipe left or long-press reveals the delete button (Delete/Backspace works too).
+ * Long press (or the context menu) opens "Eintrag bearbeiten" (decision 242).
+ * Swipe left reveals the delete button (Delete/Backspace works too).
  */
 function ListRow({
   row,
@@ -298,6 +319,7 @@ function ListRow({
   revealed,
   onReveal,
   onDelete,
+  onEdit,
   onToggle,
   pending,
   syncOn,
@@ -310,6 +332,7 @@ function ListRow({
   revealed: boolean;
   onReveal: (v: boolean) => void;
   onDelete: () => void;
+  onEdit: () => void;
 }) {
   const [drag, setDrag] = useState<number | null>(null);
   const start = useRef<{ x: number; y: number; swiping: boolean } | null>(null);
@@ -317,7 +340,7 @@ function ListRow({
   const suppressClick = useRef(false);
 
   const offset = drag ?? (revealed ? -REVEAL : 0);
-  const quantity = formatQuantity({ ...(row.amount !== undefined ? { amount: row.amount } : {}), ...(row.amountMax !== undefined ? { amountMax: row.amountMax } : {}), ...(row.unit ? { unit: row.unit } : {}) });
+  const { quantity, text } = rowLabel(row);
 
   const cancelLongPress = () => {
     window.clearTimeout(longPress.current);
@@ -347,7 +370,11 @@ function ListRow({
         role="checkbox"
         aria-checked={row.checked}
         tabIndex={0}
-        className={cx('relative flex min-h-11 touch-pan-y select-none items-center gap-3 bg-bg px-1 py-1.5', drag === null && 'transition-transform duration-200')}
+        // no text selection or callout menu on a long press (iPhone)
+        className={cx(
+          'relative flex min-h-11 touch-pan-y select-none items-center gap-3 bg-bg px-1 py-1.5 [-webkit-touch-callout:none]',
+          drag === null && 'transition-transform duration-200',
+        )}
         style={{ transform: `translateX(${offset}px)` }}
         onClick={() => {
           // only the click right after a swipe or long press is swallowed (decision 232)
@@ -369,7 +396,10 @@ function ListRow({
         }}
         onContextMenu={(e) => {
           e.preventDefault();
-          onReveal(true);
+          // Android sends this after the long press timer has already opened the sheet
+          if (suppressClick.current) return;
+          cancelLongPress();
+          onEdit();
         }}
         onPointerDown={(e) => {
           suppressClick.current = false;
@@ -378,7 +408,7 @@ function ListRow({
           longPress.current = window.setTimeout(() => {
             suppressClick.current = true;
             start.current = null;
-            onReveal(true);
+            onEdit();
           }, LONG_PRESS_MS);
         }}
         onPointerMove={(e) => {
@@ -417,7 +447,11 @@ function ListRow({
       >
         <CheckSquare checked={row.checked} />
         <div className="min-w-0 flex-1">
-          <p className={cx('text-base leading-snug break-words', row.checked && 'text-muted line-through')}>{row.text}</p>
+          {/* quantity first, same size, one paragraph: "4 große Kartoffeln" (decision 243) */}
+          <p className={cx('text-base leading-snug break-words', row.checked && 'text-muted line-through')}>
+            {quantity && <span className="tabular-nums">{quantity} </span>}
+            <span>{text}</span>
+          </p>
           {subtitle && (
             <p className="flex min-w-0 items-center gap-1 text-xs leading-tight text-muted">
               {subtitle.origin && <span className="truncate">{subtitle.origin}</span>}
@@ -431,7 +465,6 @@ function ListRow({
             </p>
           )}
         </div>
-        {quantity && <span className={cx('shrink-0 text-sm text-muted tabular-nums', row.checked && 'line-through')}>{quantity}</span>}
         {/* fixed slot while sync is on, so the wrapping never changes when the entry gets uploaded (decision 237) */}
         {syncOn && (
           <span className="w-3.5 shrink-0 text-muted" title={pending ? t.shopping.notSynced : undefined}>

@@ -68,7 +68,7 @@ export const help = {
       text: [
         'Zutaten aus einem Rezept kommen über den Knopf „Einkaufsliste“ neben „Jetzt kochen“ auf die Liste. Vorratszutaten wie Salz und Öl sind dort zuerst abgewählt.',
         'Antippen hakt einen Eintrag ab. Abgehakte bleiben an ihrem Platz, bis du drei Sekunden nichts antippst, und stehen dann gesammelt unten unter „Erledigt“. Ein Tipp auf „Erledigt“ zeigt sie, ein Tipp auf einen Eintrag dort holt ihn zurück.',
-        'Zum Löschen einen Eintrag nach links wischen oder lange drücken, dann auf den Mülleimer tippen.',
+        'Lange drücken öffnet „Eintrag bearbeiten“: Dort lassen sich Menge, Einheit und Name ändern, und dort steht auch „Löschen“. Zum schnellen Löschen einen Eintrag nach links wischen und auf den Mülleimer tippen.',
         'Mit Sync sehen beide Handys dieselbe Liste. Ein Wolken-Symbol heißt: Dieser Eintrag ist noch nicht beim anderen Handy.',
       ],
     },
