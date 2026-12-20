@@ -67,9 +67,18 @@ export function initialStepPhotos(r: Recipe | null): StepPhotoState {
 
 const sameSteps = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
+/**
+ * Steps for the steps text. While the text is exactly what the editor showed for the stored recipe,
+ * the stored steps are kept as they are; only a changed text is parsed again (decision 238).
+ */
+export function stepsFromText(stepsText: string, existing: Recipe | null): string[] {
+  if (existing && stepsText === initialForm(existing).stepsText) return existing.steps;
+  return parseSteps(stepsText);
+}
+
 /** Steps changed in the text field: photos move along with their steps (decision 140). */
-export function realignStepPhotos(cur: StepPhotoState, stepsText: string): StepPhotoState {
-  const next = parseSteps(stepsText);
+export function realignStepPhotos(cur: StepPhotoState, stepsText: string, existing: Recipe | null = null): StepPhotoState {
+  const next = stepsFromText(stepsText, existing);
   if (sameSteps(cur.steps, next)) return cur;
   const { kept, orphaned } = moveStepImages(cur.list, cur.steps, next);
   return { steps: next, list: kept, orphans: [...cur.orphans, ...orphaned] };
@@ -81,7 +90,7 @@ export function fixImportInput(form: FormState, existing: Recipe | null): Import
     title: form.title.trim() || '?',
     language: form.language,
     ingredients: textToImportedLines(form.ingredientsText),
-    steps: parseSteps(form.stepsText),
+    steps: stepsFromText(form.stepsText, existing),
     extractor: existing?.sourceUrl ? 'url' : 'ocr',
     ...(form.description.trim() ? { description: form.description.trim() } : {}),
     ...((parseServingsText(form.servings) ?? 0) > 0 ? { servings: parseServingsText(form.servings)! } : {}),
@@ -149,7 +158,7 @@ export function buildDraft({ id, form, ingredients, derivedDiet, image: img, ste
     language: form.language,
     servings: Math.round(parseServingsText(form.servings) ?? 1),
     ingredients,
-    steps: parseSteps(form.stepsText),
+    steps: stepsFromText(form.stepsText, existing),
     diet: form.dietManual ? form.diet : derivedDiet,
     temperature: form.temperature,
     tags: parseTags(form.tagsText),

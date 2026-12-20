@@ -11,6 +11,7 @@ import {
   setLineKind,
   setPhotoStep,
   splitSteps,
+  typeTitle,
   updateSteps,
   type PreparedPhoto,
   type ScreenshotForm,
@@ -81,11 +82,44 @@ describe('fromRecognition', () => {
 
   it('keeps a title from before when the lines have none, and marks a misread title', () => {
     const noTitle = lines.map((l) => (l.kind === 'title' ? { ...l, kind: 'ignore' as const } : l));
-    expect(fromRecognition({ ...emptyScreenshotForm(), title: 'Getippt' }, { lines: noTitle }, []).title).toBe('Getippt');
+    expect(fromRecognition(typeTitle(emptyScreenshotForm(), 'Getippt'), { lines: noTitle }, []).title).toBe('Getippt');
     const misread = [{ text: 'Erfundene Linsenpfanne', kind: 'title' as const, textUncertain: true }, ...lines.slice(1)];
     const f = fromRecognition(emptyScreenshotForm(), { lines: misread }, []);
     expect(f.unsureTitle).toBe('Erfundene Linsenpfanne');
     expect(f.title).toBe(f.unsureTitle);
+  });
+});
+
+describe('title of a new recognition (decision 240)', () => {
+  const noTitle = lines.map((l) => (l.kind === 'title' ? { ...l, kind: 'ignore' as const } : l));
+  const other = [{ text: 'Erfundener Bohneneintopf', kind: 'title' as const }, ...lines.slice(1)];
+
+  it('drops the title of an earlier recognition when the new one has none', () => {
+    const first = fromRecognition(emptyScreenshotForm(), { lines }, []);
+    expect(first.title).toBe('Erfundene Linsenpfanne');
+    const again = fromRecognition(first, { lines: noTitle }, []);
+    expect(again.title).toBe('');
+    expect(screenshotSaveInput(again)).toEqual({ error: 'needTitle' });
+  });
+
+  it('keeps a typed title when the new recognition has none', () => {
+    const typed = typeTitle(fromRecognition(emptyScreenshotForm(), { lines }, []), 'Von Hand');
+    expect(fromRecognition(typed, { lines: noTitle }, []).title).toBe('Von Hand');
+  });
+
+  it('takes the title of the new recognition', () => {
+    const first = fromRecognition(emptyScreenshotForm(), { lines }, []);
+    const again = fromRecognition(first, { lines: other }, []);
+    expect(again.title).toBe('Erfundener Bohneneintopf');
+    expect(again.titleTyped).toBe(false);
+  });
+
+  it('treats the AI answer the same way', () => {
+    const recipe: ImportedRecipe = { title: '', extractor: 'ai', ingredients: [{ text: '1 Zwiebel' }], steps: ['Braten.'] };
+    const first = fromRecognition(emptyScreenshotForm(), { lines }, []);
+    expect(fromAi(first, recipe, []).title).toBe('');
+    expect(fromAi(typeTitle(first, 'Von Hand'), recipe, []).title).toBe('Von Hand');
+    expect(fromAi(typeTitle(first, 'Von Hand'), { ...recipe, title: 'Erfundene KI-Pfanne' }, []).title).toBe('Erfundene KI-Pfanne');
   });
 });
 

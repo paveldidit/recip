@@ -198,9 +198,17 @@ async function runScreenshots(job: ImportJob): Promise<void> {
   }
   let layout: TextBox[][] | undefined;
   if (!imported) ({ imported, layout } = await recognizeOnDevice(job, blobs));
+  // same rule as the link import, by title only (decisions 196, 239); the placeholder title matches nothing
+  const title = imported.title.trim();
+  const existing = title && title !== t.import.untitledOcr ? await findExistingRecipe({ title }) : undefined;
+  if (existing && !existing.draft) {
+    await finish(job.id, 'duplicate', { attempts, duplicateOf: existing.id, title: imported.title }, ['images', 'photo', 'error', 'errorCode']);
+    return;
+  }
   // photos inside the screenshots go to the step below them, or by number when that fits (decisions 142, 189)
   const stepImageBlobs = await stepPhotosFromScreenshots(blobs, imported.steps, layout);
   const rec = await saveImportedRecipe(imported, {
+    ...(existing ? { replaceId: existing.id } : {}),
     extraIssues: [issue],
     ...(job.photo ? { imageBlob: job.photo } : {}),
     ...(stepImageBlobs.length ? { stepImageBlobs } : {}),
