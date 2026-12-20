@@ -31,6 +31,12 @@ export class DexieRepository<T extends SyncRecord> implements Repository<T> {
     return r && !r.deleted ? r : undefined;
   }
 
+  /** Several records in one read (bulkGet); missing and deleted ones are left out. */
+  async getMany(ids: string[]): Promise<T[]> {
+    if (ids.length === 0) return [];
+    return (await this.table.bulkGet(ids)).filter((r): r is T => !!r && !r.deleted);
+  }
+
   /** Including tombstones (for sync/debug). */
   async getRaw(id: string): Promise<T | undefined> {
     return this.table.get(id);

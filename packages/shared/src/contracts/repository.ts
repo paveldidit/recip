@@ -11,6 +11,8 @@ export interface Unsubscribe {
 export interface Repository<T extends SyncRecord> {
   readonly collection: string;
   get(id: string): Promise<T | undefined>;
+  /** Several records in one read; missing and deleted ones are left out. */
+  getMany(ids: string[]): Promise<T[]>;
   /** All non-deleted records. */
   all(): Promise<T[]>;
   where(field: string, value: string | number): Promise<T[]>;

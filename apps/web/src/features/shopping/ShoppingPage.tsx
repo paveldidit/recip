@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCurrentProfile, useProfiles } from '../../services/settings';
 import { CloudUpload, ListChecks, MoreVertical, ShoppingBasket, Trash2 } from 'lucide-react';
 import { formatQuantity, groupShoppingRows, ingredientCategories, parseIngredientLine, type ShoppingRow } from '@recip/shared';
@@ -18,9 +18,12 @@ import {
 } from '../../services/shopping';
 import { Avatar, Button, CheckCircle, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, Sheet, cx, toast } from '../../ui';
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
+import { applyOptimistic, guardTap, pruneOptimistic, type Optimistic } from './lib/settle';
 
 const REVEAL = 88;
 const LONG_PRESS_MS = 500;
+/** Horizontal movement before a touch counts as a swipe (decision 232). */
+const SWIPE_PX = 16;
 
 /** Removal message with "Rückgängig" (U5). */
 function undoToast(text: string, ids: string[]) {
@@ -29,7 +32,14 @@ function undoToast(text: string, ids: string[]) {
 }
 
 export default function ShoppingPage() {
-  const rows = useShoppingRows();
+  const stored = useShoppingRows();
+  /** Ticks shown at once, before the database has them (decision 232). */
+  const [optimistic, setOptimistic] = useState<Optimistic>(new Map());
+  const lastTaps = useRef(new Map<string, number>());
+  useEffect(() => {
+    if (stored) setOptimistic((m) => pruneOptimistic(m, stored));
+  }, [stored]);
+  const rows = useMemo(() => (stored ? applyOptimistic(stored, optimistic) : undefined), [stored, optimistic]);
   const titles = useRecipeTitles();
   const catalog = useCatalog();
   const [text, setText] = useState('');
@@ -42,12 +52,22 @@ export default function ShoppingPage() {
   const me = useCurrentProfile();
   const groups = useMemo(() => (rows ? groupShoppingRows(rows, (id) => catalog?.get(id)?.category, keepInPlace) : undefined), [rows, catalog, keepInPlace]);
   const toggle = (row: ShoppingRow) => {
-    if (!row.checked) {
+    if (guardTap(lastTaps.current, row.itemIds, performance.now())) return;
+    const next = !row.checked;
+    if (next) {
       const ids = row.itemIds;
       setKeepInPlace((s) => new Set([...s, ...ids]));
       window.setTimeout(() => setKeepInPlace((s) => new Set([...s].filter((x) => !ids.includes(x)))), KEEP_IN_PLACE_MS);
     }
-    void setChecked(row.itemIds, !row.checked);
+    setOptimistic((m) => new Map(m).set(row.key, next));
+    setChecked(row.itemIds, next).catch(() => {
+      setOptimistic((m) => {
+        const n = new Map(m);
+        n.delete(row.key);
+        return n;
+      });
+      toast(t.shopping.checkFailed, { tone: 'error' });
+    });
   };
   /** Origin and "von …" (only for entries from the other person, with the profile picture). */
   const subtitleOf = (row: ShoppingRow): Subtitle | undefined => {
@@ -253,6 +273,13 @@ function ListRow({
     window.clearTimeout(longPress.current);
     longPress.current = undefined;
   };
+  /**
+   * After a swipe or long press the browser often sends no click (pointer capture, context menu).
+   * The lock must then not swallow the next real tap: it ends once this gesture is over.
+   */
+  const releaseSuppress = () => {
+    if (suppressClick.current) window.setTimeout(() => (suppressClick.current = false), 0);
+  };
 
   return (
     <div className="relative overflow-hidden">
@@ -273,6 +300,7 @@ function ListRow({
         className={cx('relative flex min-h-16 touch-pan-y select-none items-center gap-4 bg-bg py-2.5 pr-1', drag === null && 'transition-transform duration-200')}
         style={{ transform: `translateX(${offset}px)` }}
         onClick={() => {
+          // only the click right after a swipe or long press is swallowed (decision 232)
           if (suppressClick.current) {
             suppressClick.current = false;
             return;
@@ -294,6 +322,7 @@ function ListRow({
           onReveal(true);
         }}
         onPointerDown={(e) => {
+          suppressClick.current = false;
           start.current = { x: e.clientX, y: e.clientY, swiping: false };
           cancelLongPress();
           longPress.current = window.setTimeout(() => {
@@ -308,9 +337,13 @@ function ListRow({
           const dx = e.clientX - s.x;
           const dy = e.clientY - s.y;
           if (!s.swiping && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) cancelLongPress();
-          if (!s.swiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+          if (!s.swiping && Math.abs(dx) > SWIPE_PX && Math.abs(dx) > 1.5 * Math.abs(dy)) {
             s.swiping = true;
-            e.currentTarget.setPointerCapture(e.pointerId);
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {
+              // pointer already gone (lifted between the events): the swipe still works without capture
+            }
           }
           if (s.swiping) setDrag(Math.max(-REVEAL, Math.min(0, (revealed ? -REVEAL : 0) + dx)));
         }}
@@ -323,11 +356,13 @@ function ListRow({
             onReveal((drag ?? 0) < -REVEAL / 2);
             setDrag(null);
           }
+          releaseSuppress();
         }}
         onPointerCancel={() => {
           cancelLongPress();
           start.current = null;
           setDrag(null);
+          releaseSuppress();
         }}
       >
         <CheckCircle checked={row.checked} size={30} />
