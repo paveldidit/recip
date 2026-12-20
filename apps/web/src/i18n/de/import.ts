@@ -259,6 +259,16 @@ Alles auf Deutsch. Keine Bilder, keine Links.`,
     paste: 'Aus Zwischenablage einfügen',
     empty: 'In der Zwischenablage ist kein Bild.',
     denied: 'reciP darf die Zwischenablage nicht lesen. Erlaube den Zugriff in den Browser-Einstellungen oder wähle das Bild als Datei.',
+    /** Fallback field when reading did not work (decision 245). */
+    heic: 'Das Bild ist im HEIC-Format, und dieser Browser kann es nicht öffnen. Füg es im Feld unten ein oder speichere es und wähle es über „Aus Galerie“.',
+    unsupported: 'Dieser Browser kann die Zwischenablage nicht direkt lesen.',
+    field: 'Hier lange drücken und „Einfügen“ wählen',
+    fieldHint: 'Am Computer: hier klicken und Strg+V drücken.',
+    found: 'Gefunden: {types}',
+    foundNothing: 'Gefunden: nichts',
+    noType: '(ohne Typ)',
+    error: 'Fehler: {name}',
+    close: 'Einfügen-Feld schließen',
   },
 
   /** A started import kept on this phone (decisions 185–187). */
