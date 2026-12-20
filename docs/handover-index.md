@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 246 (199 frei; 244–245 sind für Paket 28 und 29 reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 246 (199 frei; 244 ist für Paket 28 reserviert). |
 
 ## Was live ist
 
@@ -154,6 +154,11 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Zeile wird beim Übernehmen zu einem Eintrag. Ein neuer Name wird neu im Katalog gesucht (Nr. 242). Die Menge steht vorn in
   gleicher Größe („4 große Kartoffeln“, „500 g Mehl“, „2–3 Eier“), Größenwörter vor dem Namen bleiben im Text, und eine
   getippte Spanne bleibt erhalten (Nr. 243).
+
+- **Foto einfügen auf dem iPhone, Paket 29 (20.12.2026)** (Branch `claude/ios-paste-1797783958`, Nr. 245, F41). „Einfügen“
+  im Editor und „Aus Zwischenablage einfügen“ auf den Import-Seiten prüfen jetzt jeden Typ in der Zwischenablage, auch
+  Einträge ohne Typ und HEIC (wird in JPEG gewandelt, wenn der Browser es kann). Kommt kein Bild, steht darunter der Grund,
+  klein „Gefunden: …“ bzw. „Fehler: …“ und ein Feld, in das man lange drückt und „Einfügen“ wählt.
 
 ## Fertig, aber noch nicht in `main`
 
@@ -534,13 +539,25 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   der Text sauber um, ohne in das Wolken-Symbol zu laufen? (Nr. 243)
 - [ ] 104. „4 große Kartoffeln“ eintippen. Steht die Zeile „4 große Kartoffeln“ in der Gruppe Gemüse? (Nr. 243)
 
+**Paket 29 vom 20.12.2026 (Nr. 245)**
+
+- [ ] 110. iPhone, in Safari und als installierte App: ein Foto in Apple Fotos kopieren, im Editor beim Rezeptfoto auf
+  „Einfügen“ tippen. Kommt das Bild direkt ins Blatt zum Zuschneiden? Wenn nicht: Was steht unter der Meldung bei
+  „Gefunden“ bzw. „Fehler“ (bitte abschreiben), und kommt das Bild an, wenn man lange in das Feld darunter drückt und
+  „Einfügen“ wählt? (Nr. 245)
+- [ ] 111. Dasselbe mit einem Foto, das in Google Fotos kopiert wurde. (Nr. 245)
+- [ ] 112. Dasselbe im Screenshot-Import mit „Aus Zwischenablage einfügen“: Kommt das Bild direkt oder über das Feld in die
+  Liste? Text, der in das Feld eingefügt wird, darf nirgends auftauchen. (Nr. 245)
+- [ ] 113. Gegenprobe auf dem Pixel 9: Foto in Google Fotos kopieren, im Editor „Einfügen“ und im Screenshot-Import „Aus
+  Zwischenablage einfügen“. Kommt das Bild weiter direkt an, ohne Feld? (Nr. 245)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 244 (reserviert), Paket 29 245 (reserviert), danach ab 246.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 244 (reserviert), Paket 29 (F41) 245, danach ab 246.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

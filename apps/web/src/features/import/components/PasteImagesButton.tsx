@@ -1,9 +1,12 @@
 import { ClipboardPaste } from 'lucide-react';
 import { t } from '../../../i18n';
-import { canReadClipboard, readClipboardImages } from '../../../services/clipboard';
-import { Button, toast } from '../../../ui';
+import { canReadClipboard } from '../../../services/clipboard';
+import { Button, useClipboardPaste } from '../../../ui';
 
-/** Reads screenshots from the clipboard. Hidden where the browser cannot read images from it. */
+/**
+ * Reads screenshots from the clipboard. Hidden where the browser cannot read images from it. When reading
+ * gives no image, the fallback field below the button takes a long-press paste (decision 245).
+ */
 export function PasteImagesButton({
   onImages,
   block,
@@ -11,18 +14,14 @@ export function PasteImagesButton({
   onImages: (files: File[]) => void;
   block?: boolean;
 }) {
+  const { paste, fallback } = useClipboardPaste(onImages);
   if (!canReadClipboard()) return null;
-  async function paste() {
-    const r = await readClipboardImages();
-    if ('files' in r) onImages(r.files);
-    else
-      toast(r.error === 'denied' ? t.import.clipboard.denied : t.import.clipboard.empty, {
-        tone: 'error',
-      });
-  }
   return (
-    <Button variant="secondary" icon={ClipboardPaste} block={block} onClick={() => void paste()}>
-      {t.import.clipboard.paste}
-    </Button>
+    <>
+      <Button variant="secondary" icon={ClipboardPaste} block={block} onClick={() => void paste()}>
+        {t.import.clipboard.paste}
+      </Button>
+      {fallback}
+    </>
   );
 }

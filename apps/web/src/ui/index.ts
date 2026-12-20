@@ -18,3 +18,4 @@ export * from './Avatar';
 export * from './CatalogIngredientSheet';
 export * from './PhotoViewer';
 export * from './AmountUnitFields';
+export * from './ClipboardPaste';
