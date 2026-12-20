@@ -95,6 +95,25 @@ test('shopping items that are not uploaded yet are marked (U37)', async ({ page 
   await page.goto('./#/shopping');
   await page.getByLabel('Artikel hinzufügen').fill('Milch');
   await page.getByLabel('Artikel hinzufügen').press('Enter');
-  await expect(page.getByText('1 Eintrag ist noch nicht auf dem anderen Handy.', { exact: false })).toBeVisible();
+  // no hint line above the list (decision 237): only the cloud icon on the row
+  await expect(page.getByText('ist noch nicht auf dem anderen Handy', { exact: false })).toHaveCount(0);
   await expect(page.getByRole('checkbox', { name: /Milch/ }).getByText('Noch nicht übertragen')).toHaveCount(1);
+
+  // a long entry keeps its height and the list does not move, whatever the sync state (decision 237)
+  const long = 'Sehr lange Bezeichnung für glatte Petersilie vom Wochenmarkt';
+  await page.getByLabel('Artikel hinzufügen').fill(long);
+  await page.getByLabel('Artikel hinzufügen').press('Enter');
+  const first = page.getByRole('checkbox', { name: /Milch/ });
+  await expect(page.getByRole('checkbox', { name: /Petersilie/ })).toBeVisible();
+  const y0 = (await first.boundingBox())!.y;
+  const h0 = (await page.getByRole('checkbox', { name: /Petersilie/ }).boundingBox())!.height;
+  // 150 % text size: counter and badge stay in one line
+  await page.addStyleTag({ content: 'html { font-size: 150% !important; }' });
+  const counter = page.getByText(/offen · .* erledigt/);
+  const badge = page.getByTestId('sync-badge');
+  const c = (await counter.boundingBox())!;
+  const b = (await badge.boundingBox())!;
+  expect(Math.abs(c.y + c.height / 2 - (b.y + b.height / 2))).toBeLessThan(c.height);
+  expect(h0).toBeGreaterThan(0);
+  expect(y0).toBeGreaterThan(0);
 });

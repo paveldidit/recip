@@ -98,7 +98,6 @@ export default function ShoppingPage() {
   const syncOn = useSyncState().status !== 'disabled';
   const pendingIds = usePendingRecordIds('shopping');
   const isPending = (row: ShoppingRow) => syncOn && !!pendingIds && row.itemIds.some((id) => pendingIds.has(id));
-  const pendingRows = rows?.filter(isPending).length ?? 0;
 
   const open = rows?.filter((r) => !r.checked).length ?? 0;
   const done = rows?.filter((r) => r.checked).length ?? 0;
@@ -129,10 +128,10 @@ export default function ShoppingPage() {
         actions={<IconButton icon={MoreVertical} label={t.shopping.menu} onClick={() => setMenu(true)} disabled={total === 0} />}
       />
       <div className="-mt-2 mb-1.5 flex items-center justify-between gap-2">
-        <p className="meta" aria-live="polite">
+        <p className="meta shrink-0 whitespace-nowrap" aria-live="polite">
           {fmt(t.shopping.counter, { open, done })}
         </p>
-        <SyncBadge />
+        <SyncBadge className="min-w-0" />
       </div>
       <div
         role="progressbar"
@@ -144,16 +143,6 @@ export default function ShoppingPage() {
       >
         <div className="h-full rounded-full bg-accent transition-all duration-300" style={{ width: total ? `${(done / total) * 100}%` : '0%' }} />
       </div>
-      {/* only while something waits for the other phone (decision 234, Nr. 149) */}
-      <div aria-live="polite">
-        {syncOn && pendingRows > 0 && (
-          <p className="meta -mt-1 mb-3 flex items-start gap-1.5">
-            <CloudUpload size={16} aria-hidden className="mt-0.5 shrink-0" />
-            {plural(t.shopping.sharedPending, pendingRows)}
-          </p>
-        )}
-      </div>
-
       <SuggestInput
         value={text}
         onChange={setText}
@@ -191,6 +180,7 @@ export default function ShoppingPage() {
                         onDelete={() => remove(row)}
                         onToggle={() => toggle(row)}
                         pending={isPending(row)}
+                        syncOn={syncOn}
                       />
                     </li>
                   ))}
@@ -310,10 +300,12 @@ function ListRow({
   onDelete,
   onToggle,
   pending,
+  syncOn,
 }: {
   row: ShoppingRow;
   onToggle: () => void;
   pending: boolean;
+  syncOn: boolean;
   subtitle: Subtitle | undefined;
   revealed: boolean;
   onReveal: (v: boolean) => void;
@@ -440,10 +432,15 @@ function ListRow({
           )}
         </div>
         {quantity && <span className={cx('shrink-0 text-sm text-muted tabular-nums', row.checked && 'line-through')}>{quantity}</span>}
-        {pending && (
-          <span className="shrink-0 text-muted" title={t.shopping.notSynced}>
-            <CloudUpload size={14} aria-hidden />
-            <span className="sr-only">{t.shopping.notSynced}</span>
+        {/* fixed slot while sync is on, so the wrapping never changes when the entry gets uploaded (decision 237) */}
+        {syncOn && (
+          <span className="w-3.5 shrink-0 text-muted" title={pending ? t.shopping.notSynced : undefined}>
+            {pending && (
+              <>
+                <CloudUpload size={14} aria-hidden />
+                <span className="sr-only">{t.shopping.notSynced}</span>
+              </>
+            )}
           </span>
         )}
       </div>
