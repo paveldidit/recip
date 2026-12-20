@@ -5,6 +5,7 @@ import {
   colorSchemes,
   DEFAULT_COLOR_SCHEME,
   isColorSchemeId,
+  manifestFileFor,
   THEME_STORAGE_KEY,
   themeBarColor,
   type ColorScheme,
@@ -65,6 +66,19 @@ export function applyTheme(pref: ThemePreference = getThemePreference(), scheme:
     document.head.appendChild(meta);
   }
   meta.content = color;
+  applyManifest(pref, scheme);
+}
+
+/**
+ * Points `<link rel="manifest">` at the manifest of this scheme and mode (decision 235). Chrome reads it at its next
+ * WebAPK update check and then colours the Android navigation bar. Only the file name changes; without a link
+ * (dev server) nothing happens.
+ */
+function applyManifest(pref: ThemePreference, scheme: ColorSchemeId): void {
+  const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+  const href = link?.getAttribute('href');
+  if (!link || !href) return;
+  link.setAttribute('href', href.replace(/[^/]*$/, manifestFileFor(scheme, resolvedScheme(pref))));
 }
 
 export function setThemePreference(pref: ThemePreference): void {
