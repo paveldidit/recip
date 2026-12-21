@@ -130,3 +130,54 @@ export function useColorSchemeId(): ColorSchemeId {
     getColorSchemeId,
   );
 }
+
+/**
+ * What reciP itself reports for the Android bar colour (decision 246): the manifest file `<link rel="manifest">` points
+ * at, `theme_color` read from exactly that file, the status-bar meta colour, the build time and whether a service
+ * worker update is waiting. Only read locally, nothing is sent anywhere. Every value that cannot be read stays
+ * `undefined`.
+ */
+export interface NavBarProbe {
+  /** File name the manifest link points at, e.g. "manifest-cobalt-dark.webmanifest". */
+  manifestFile?: string;
+  /** `theme_color` from that file. */
+  themeColor?: string;
+  /** Content of `<meta name="theme-color">`. */
+  metaColor?: string;
+  /** Build time of the running app (ISO string, from `__BUILD_TIME__`). */
+  buildTime?: string;
+  /** A new app version is installed but not yet active. */
+  updateWaiting: boolean;
+}
+
+export async function readNavBarProbe(): Promise<NavBarProbe> {
+  const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+  const href = link?.getAttribute('href') ?? undefined;
+  const manifestFile = href ? (/[^/?#]+(?=[?#]|$)/.exec(href)?.[0] ?? undefined) : undefined;
+  const [themeColor, updateWaiting] = await Promise.all([link && href ? readThemeColor(link.href) : undefined, readUpdateWaiting()]);
+  const metaColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content || undefined;
+  const buildTime = typeof __BUILD_TIME__ === 'string' ? __BUILD_TIME__ : undefined;
+  return { manifestFile, themeColor, metaColor, buildTime, updateWaiting };
+}
+
+/** Fetches the manifest (answered by the service worker when it is precached) and returns its theme_color. */
+async function readThemeColor(url: string): Promise<string | undefined> {
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) return undefined;
+    const json: unknown = await res.json();
+    const color = json && typeof json === 'object' ? (json as { theme_color?: unknown }).theme_color : undefined;
+    return typeof color === 'string' && color ? color : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function readUpdateWaiting(): Promise<boolean> {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    return Boolean(reg?.waiting);
+  } catch {
+    return false;
+  }
+}

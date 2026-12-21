@@ -18,6 +18,8 @@ export default defineConfig({
         },
       },
       {
+        // fixed build time for the bar colour probe (decision 246)
+        define: { __BUILD_TIME__: JSON.stringify('2026-12-21T13:03:00.000Z') },
         test: {
           name: 'web',
           include: ['apps/web/src/**/*.test.{ts,tsx}', 'apps/web/test/**/*.test.{ts,tsx}'],

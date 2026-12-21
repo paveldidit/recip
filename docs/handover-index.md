@@ -1,4 +1,4 @@
-# Übergabe: Gesamtüberblick (Stand 20.12.2026)
+# Übergabe: Gesamtüberblick (Stand 21.12.2026)
 
 Diese Datei sagt, was live ist, was offen ist und wo die Einzelheiten stehen. Sie ist der Einstieg für
 einen neuen Chat. Die Einzelübergaben stehen daneben:
@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 246 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 247 (199 frei). |
 
 ## Was live ist
 
@@ -169,6 +169,11 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   (mit „Rückgängig“). „Abgehakte entfernen“ und „Reiter leeren“ wirken auf den offenen Reiter, unter „Alle“ auf alles.
   Neue Sammlung `stores` (`data/stores.json`); eine ältere App auf dem anderen Handy lässt Läden und Zuordnung in Ruhe,
   zeigt sie aber nicht.
+- **Prüfzeile zur Balkenfarbe, Paket 30 (F44 vom 21.12.2026)** (Branch `claude/navbar-probe-1797892474`, Nr. 246).
+  Nur in der installierten App auf Android steht unter Einstellungen → Darstellung unter dem Hinweis zur Balkenfarbe eine
+  kleine graue Zeile: welche Manifest-Datei die App gerade nennt, deren `theme_color` mit Farbfeld, die Farbe der
+  Statusleiste (nur wenn sie abweicht), der App-Stand (Build-Datum und Uhrzeit) und „Update wartet“. Damit lässt sich
+  klären, ob reciP die richtige Farbe meldet und Chrome sie ignoriert, oder ob reciP selbst etwas Falsches meldet.
 
 ## Fertig, aber noch nicht in `main`
 
@@ -188,7 +193,7 @@ Nichts.
    - **Kochbuchseiten:** Der Kamera-Knopf ist da. Wie gut abfotografierte Buchseiten erkannt werden
      (einspaltig, zweispaltig, schräg, gewölbt, Zierschrift), ist nicht getestet. Erst Ergebnisse von
      echten Fotos sammeln (Prüfliste unten, Punkt 12), dann entscheiden.
-2. **Balkenfarbe unten:** erledigt durch Paket 23 (Nr. 235–236), auf dem Handy noch zu prüfen (Prüfliste, Punkte 94–97).
+2. **Balkenfarbe unten:** Paket 23 (Nr. 235–236). Auf dem Pixel 9 mit Kobalt dunkel bleibt der Balken weiß (F44). Paket 30 (Nr. 246) zeigt dazu eine Prüfzeile; je nach Ergebnis (Prüfliste, Punkt 120) entscheiden die Nutzer, wie es weitergeht.
 3. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
    Einzelne KptnCook-Links gehen an den Import-Dienst (Nr. 131–133). Prüfwerkzeug unter Einstellungen →
    Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Die geteilte Seite enthält ein JSON-LD-Rezept
@@ -515,13 +520,15 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 
 - [ ] 94. Auf dem Pixel 9 in der installierten App Himbeere und „Dunkel“ wählen, die App schließen und am nächsten Tag
   wieder öffnen (am besten war das Handy über Nacht im WLAN und am Ladekabel). Ist der Balken unten dunkel in der Farbe der App?
+  Ist er es nicht: die graue Prüfzeile unter dem Hinweis zur Balkenfarbe ablesen (Punkt 120).
 - [ ] 95. Danach ein helles Schema wählen (etwa Taube hell) und einen Tag später wieder prüfen: Ist der Balken jetzt hell
-  in dieser Farbe?
+  in dieser Farbe? Sonst die Prüfzeile ablesen (Punkt 120).
 - [ ] 96. Ist nach zwei Tagen keine Änderung zu sehen: App vom Startbildschirm entfernen und in Chrome neu hinzufügen. Hat
   der Balken dann die Farbe des gewählten Schemas? (Rezepte bleiben erhalten, wenn der Sync eingerichtet ist; sonst vorher
-  unter Einstellungen eine Sicherung speichern.)
+  unter Einstellungen eine Sicherung speichern.) Danach die Prüfzeile ablesen (Punkt 120).
 - [ ] 97. Zeichnet die App bis unter die Leiste unten, also ist dort statt eines Balkens der Inhalt der App zu sehen? Wenn ja:
-  Liegt die Menüleiste unten noch ganz über der Leiste des Handys, nichts verdeckt? (Nr. 236)
+  Liegt die Menüleiste unten noch ganz über der Leiste des Handys, nichts verdeckt? (Nr. 236) Die Prüfzeile (Punkt 120) betrifft nur
+  die Farbe, nicht diese Frage.
 
 **Paket 24, F37 vom 20.12.2026 (Nr. 237)**
 
@@ -579,13 +586,19 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   „Ohne Laden“? „Rückgängig“ holt Laden und Einträge zurück. In einem Laden-Reiter „Abgehakte entfernen“: Bleiben die
   abgehakten Einträge der anderen Läden stehen?
 
+**Paket 30 vom 21.12.2026 (Nr. 246)**
+
+- [ ] 120. Pixel 9, installierte App, Kobalt dunkel: Einstellungen → Darstellung, die graue Prüfzeile unter dem Hinweis
+  zur Balkenfarbe ablesen (Farbe, Datei, App-Stand) und zusammen mit einem Screenshot vom Balken unten an den
+  Feedback-Chat geben. Steht dort „Update wartet“, das bitte mit angeben. (Nr. 246)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, danach ab 246.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, danach ab 247.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

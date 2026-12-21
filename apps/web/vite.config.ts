@@ -53,6 +53,8 @@ function manifestVariantFiles(): Plugin {
 
 export default defineConfig({
   base,
+  // shown in the bar colour probe under Settings → Darstellung (decision 246)
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     tailwindcss(),
