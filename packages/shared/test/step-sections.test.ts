@@ -55,6 +55,7 @@ describe('same ingredient in several sections (F65, decision 279)', () => {
   it('shows the same ingredient without amounts only once', () => {
     const list = [...section('Für den Teig', '250 g Mehl', 'Salz'), ...section('Für den Guss', '200 g Schmand', 'Salz')];
     expect(run(list, 'Salz bereitstellen.')).toEqual(['Salz list']);
+    expect(run(cake, 'Etwas Zucker bereitstellen.')).toEqual(['100 g Zucker some']);
   });
   it('keeps both when the step names own ingredients of both sections', () => {
     expect(run(cake, 'Mehl sieben.', 'Mehl, Schmand und Zucker abwiegen.')).toEqual(['250 g Mehl list', '100 g Zucker list [Für den Teig]', '200 g Schmand list', '30 g Zucker list [Für den Guss]']);
@@ -121,5 +122,29 @@ describe('what runs on its own meanwhile (F66, decision 280)', () => {
   });
   it('gives no hint for the section', () => {
     expect(run(salad, 'Während die Kartoffeln backen, Senf und Olivenöl verrühren.')).toEqual(['5 EL Olivenöl list', '1 TL Senf list']);
+  });
+});
+
+describe('"etwas Olivenöl" shows only the name (F67, decision 280)', () => {
+  const list = section(undefined, '5 EL Olivenöl', '2 EL Zitronensaft', '1 TL Salz', '1 TL Pfeffer', '100 g Butter');
+  it('has no amount after "etwas", "ein wenig", "some"', () => {
+    for (const w of ['Etwas', 'Ein wenig', 'Ein bisschen', 'Etwas gutes', 'Some', 'A little']) expect(run(list, `${w} Olivenöl erhitzen.`), w).toEqual(['5 EL Olivenöl some']);
+  });
+  it('is about the next ingredient only', () => {
+    expect(run(list, 'Mit etwas Zitronensaft, Salz und Pfeffer abschmecken.')).toEqual(['2 EL Zitronensaft some', '1 TL Salz list', '1 TL Pfeffer list']);
+  });
+  it('gives way to an amount in the same step', () => {
+    expect(run(list, '2 EL Olivenöl erhitzen, später etwas Olivenöl nachgießen.')).toEqual(['5 EL Olivenöl step 2 EL']);
+    expect(run(list, 'Die Hälfte der Butter schmelzen, etwas Butter dazugeben.')).toEqual(['100 g Butter half 50 g']);
+  });
+  it('is no amount as an adverb', () => {
+    expect(run(list, 'Etwas später Butter zugeben.')).toEqual(['100 g Butter list']);
+    expect(run(list, 'Die etwas weiche Butter zugeben.')).toEqual(['100 g Butter list']);
+    expect(run(list, 'Etwas ruhen lassen die Butter zugeben.')).toEqual(['100 g Butter list']);
+    expect(run(list, 'Bei Bedarf Butter zugeben.')).toEqual(['100 g Butter list']);
+  });
+  it('does not change the rest in later steps', () => {
+    expect(run(list, 'Etwas Olivenöl erhitzen.', 'Das restliche Olivenöl dazu.')).toEqual(['5 EL Olivenöl list']);
+    expect(run(list, 'Etwas Olivenöl erhitzen.', '2 EL Olivenöl dazu.', 'Das restliche Olivenöl dazu.')).toEqual(['5 EL Olivenöl rest 3 EL']);
   });
 });

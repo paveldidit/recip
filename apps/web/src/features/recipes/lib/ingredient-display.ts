@@ -98,7 +98,7 @@ export interface StepIngredientDisplay extends IngredientDisplay {
 
 /**
  * "Dafür brauchst du" for one step (decision 166): the part the step names ("2 EL Öl"), half or the rest,
- * only the name for water and salt used as a tool (F20), otherwise the whole list amount. Scaled by `factor` like the ingredient list.
+ * only the name for water and salt used as a tool (F20) and for "etwas Öl" (F67), otherwise the whole list amount. Scaled by `factor` like the ingredient list.
  * Salt, pepper, oil and water the list lacks come last, by name or with the amount the step names (F48); with
  * `rename` (German names for English recipes) in German.
  */
@@ -121,8 +121,8 @@ export function displayStepIngredients(
     }
     const whole = displayIngredient(ingredient, factor, rename);
     const heading = section ? { section } : {};
-    // water or salt as a tool ("in Salzwasser kochen"): name only, no amount, no "von …" (F20)
-    if (source === 'utility') return { ...whole, ...heading, quantity: '', guessed: false, source };
+    // water or salt as a tool ("in Salzwasser kochen") and "etwas Öl": name only, no amount, no "von …" (F20, F67)
+    if (source === 'utility' || source === 'some') return { ...whole, ...heading, quantity: '', guessed: false, source };
     if (!quantity) return { ...whole, ...heading, source };
     const { amount: _a, amountMax: _m, unit: _u, amountUncertain: _g, ...rest } = ingredient;
     const part = displayIngredient({ ...rest, ...quantity }, factor, rename);

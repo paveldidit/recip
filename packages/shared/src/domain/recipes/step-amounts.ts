@@ -9,6 +9,7 @@ import { foldText } from '../ingredients/normalize';
 import { measuredWaterFoods } from '../../../config/measured-water-foods';
 import { rinsePhrases, utilityIngredients, utilityPhrases, type UtilityKind } from '../../../config/step-utility-phrases';
 import { impliedIngredients, impliedJoiners, impliedNegation, type ImpliedKind } from '../../../config/implied-step-ingredients';
+import { stepVagueAdverbs, stepVagueAmounts } from '../../../config/step-vague-amounts';
 import { blankSideClauses } from './step-side-clauses';
 import { pickSections, scoreSections, sectionOf, sectionOfStep } from './step-sections';
 import { stepAmountLeadWords, stepCounterArticles, stepCounterWords } from '../../../config/step-counter-words';
@@ -41,10 +42,11 @@ export interface StepAmountSpan extends StepQuantity {
  * - `half`: "die Hälfte der Butter" / "half of the butter"
  * - `rest`: "das restliche Öl": the list amount minus what earlier steps named
  * - `utility`: water or salt used as a tool ("in Salzwasser kochen"): show the name only, no amount (F20)
+ * - `some`: "etwas Olivenöl": show the name only, no amount (F67)
  * - `implied`: salt, pepper, oil or water that the step names but the list lacks (F48): the name, with the amount
  *   only when the step names one ("2 EL Öl erhitzen")
  */
-export type StepAmountSource = 'list' | 'step' | 'half' | 'rest' | 'utility' | 'implied';
+export type StepAmountSource = 'list' | 'step' | 'half' | 'rest' | 'utility' | 'some' | 'implied';
 
 export interface StepIngredientAmount {
   /** For `implied`: a made-up line with the name only (not part of the recipe). */
@@ -53,7 +55,8 @@ export interface StepIngredientAmount {
   ingredientIndex: number;
   source: StepAmountSource;
   /**
-   * What this step needs, in base servings. Undefined for `list` (use the ingredient itself), `utility` (no amount) and `implied` without an amount in the step.
+   * What this step needs, in base servings. Undefined for `list` (use the ingredient itself), `utility` and `some` (no
+   * amount) and `implied` without an amount in the step.
    */
   quantity?: StepQuantity;
   /** Which basic an `implied` item is. */
@@ -420,6 +423,20 @@ function ingredientsAfterPhrase(step: string, re: RegExp, matcher: Matcher): num
   return out;
 }
 
+const VAGUE_RE = new RegExp(String.raw`(?<!\p{L})(?:${stepVagueAmounts.map((w) => w.replace(/ /g, String.raw`\s+`)).join('|')})\s+(?!(?:${stepVagueAdverbs.join('|')})(?!\p{L}))`, 'giu');
+
+/** Ingredients named right after "etwas", "ein wenig", "some" (F67); not "die etwas abgekühlte Butter". */
+function vagueIn(step: string, matcher: Matcher): number[] {
+  return [...step.matchAll(VAGUE_RE)].flatMap((m) => {
+    const before = wordsBefore(step.slice(0, m.index)).at(-1)?.toLowerCase();
+    if (before && stepCounterArticles.includes(before)) return [];
+    const words = wordsAfter(step.slice(m.index + m[0].length));
+    // "etwas ruhen lassen die Butter …": an article later on starts something new
+    const cut = words.findIndex((w, i) => i > 0 && ARTICLES.has(w.toLowerCase()) && !LINK_WORDS.has(words[i - 1]!.toLowerCase()));
+    return ingredientsAfter(cut > 0 ? words.slice(0, cut) : words, matcher);
+  });
+}
+
 /** Sum of amounts in the unit of the first one; undefined when the units do not fit together. */
 function sumQuantities(qs: StepQuantity[]): StepQuantity | undefined {
   const first = qs[0];
@@ -468,6 +485,7 @@ interface StepUses {
   spans: StepAmountSpan[];
   half: number[];
   rest: number[];
+  vague: number[];
 }
 
 function usesOf({ text: step, matcher }: StepContext): StepUses {
@@ -475,6 +493,7 @@ function usesOf({ text: step, matcher }: StepContext): StepUses {
     spans: spansIn(step, matcher),
     half: ingredientsAfterPhrase(step, HALF_RE, matcher),
     rest: ingredientsAfterPhrase(step, REST_RE, matcher),
+    vague: vagueIn(step, matcher),
   };
 }
 
@@ -487,6 +506,8 @@ function partOf(ing: RecipeIngredient, index: number, uses: StepUses): { source:
   const halves = uses.half.filter((i) => i === index).length;
   const rest = uses.rest.includes(index);
   const kinds = (own.length > 0 ? 1 : 0) + (halves > 0 ? 1 : 0) + (rest ? 1 : 0);
+  // "etwas Olivenöl": a bit of it, how much is up to the cook (F67)
+  if (kinds === 0 && uses.vague.includes(index) && !unclearAmount(uses, index)) return { source: 'some' };
   // mixed hints in one step ("2 EL Öl … das restliche Öl"): the step uses everything
   if (kinds !== 1) return { source: 'list' };
   if (rest) return { source: 'rest' };
@@ -631,6 +652,8 @@ function restOf(ing: RecipeIngredient, index: number, earlier: StepUses[]): Step
   for (const uses of earlier) {
     if (unclearAmount(uses, index)) return undefined;
     const part = partOf(ing, index, uses);
+    // "etwas Öl" took a bit nobody measured; like an ingredient named without an amount it does not count
+    if (part.source === 'some') continue;
     if (part.source === 'list') {
       // an earlier step that named the ingredient without an amount: unknown how much it took
       if (uses.spans.some((s) => s.ingredientIndex === index) || uses.half.includes(index) || uses.rest.includes(index)) return undefined;

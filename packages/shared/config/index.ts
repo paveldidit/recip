@@ -12,4 +12,5 @@ export * from './buy-as';
 export * from './step-counter-words';
 export * from './palette-swatches';
 export * from './step-side-clauses';
+export * from './step-vague-amounts';
 export * from './step-sections';
