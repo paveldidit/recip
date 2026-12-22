@@ -1,4 +1,5 @@
-import { NUMBER_PATTERN, RANGE_SEPARATOR_PATTERN, findUnit, formatAmount, formatQuantity, getUnit, parseNumber, type ShoppingRow } from '@recip/shared';
+import { NUMBER_PATTERN, RANGE_SEPARATOR_PATTERN, findUnit, formatAmount, formatQuantity, getUnit, parseNumber, type ShoppingRow, type ShoppingRowBuyAs } from '@recip/shared';
+import { fmt, t } from '../../../i18n';
 import type { ShoppingRowChanges } from '../../../services/shopping';
 
 /** Fields of "Eintrag bearbeiten" (decision 242), as typed. */
@@ -59,4 +60,30 @@ export function rowLabel(row: Pick<ShoppingRow, 'text' | 'amount' | 'amountMax' 
     ...(row.unit ? { unit: row.unit } : {}),
   });
   return { quantity, text: row.text };
+}
+
+/**
+ * Changes from "Eintrag bearbeiten" for a product row (decision 253). `move`: only the shop may
+ * have changed, the records stay as they are. Otherwise the row becomes one entry of the product
+ * (same name as shown) that is not converted again; a new name is matched in the catalog.
+ */
+export function productRowChanges(
+  row: Pick<ShoppingRow, 'text' | 'amount' | 'amountMax' | 'unit' | 'ingredientId'>,
+  changes: ShoppingRowChanges,
+): { move: true } | { move: false; changes: ShoppingRowChanges } {
+  const same =
+    changes.text === row.text && changes.amount === row.amount && changes.amountMax === row.amountMax && (changes.unit ?? '') === (row.unit ?? '');
+  if (same) return { move: true };
+  return { move: false, changes: changes.text === row.text && row.ingredientId ? { ...changes, ingredientId: row.ingredientId } : changes };
+}
+
+/** Small line under a product row: "für 2 EL Saft, Schale", "für 3 ganze, 2 Eigelb" (decision 253). */
+export function buyForText(b: ShoppingRowBuyAs | undefined): string | undefined {
+  if (!b || b.parts.length === 0) return undefined;
+  const parts = b.parts.map((p) => {
+    const q = p.amount !== undefined ? formatQuantity({ amount: p.amount, ...(p.amountMax !== undefined ? { amountMax: p.amountMax } : {}), ...(p.unit ? { unit: p.unit } : {}) }) : '';
+    return q ? `${q} ${p.label}` : p.label;
+  });
+  if (b.whole) parts.unshift(fmt(t.shopping.buyWhole, { n: b.whole }));
+  return fmt(t.shopping.buyFor, { parts: parts.join(', ') });
 }

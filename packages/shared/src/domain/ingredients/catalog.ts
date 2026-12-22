@@ -58,6 +58,9 @@ export class IngredientCatalog {
       const density = c.densityGPerMl ?? prev?.densityGPerMl;
       if (density !== undefined) merged.densityGPerMl = density;
       if (prev?.pieceWeightG !== undefined) merged.pieceWeightG = prev.pieceWeightG;
+      // "Einkaufen als" (decision 253): false switches a preset off
+      const buyAs = c.buyAs === undefined ? prev?.buyAs : c.buyAs || undefined;
+      if (buyAs) merged.buyAs = { ...buyAs, ...(buyAs.perPiece ? { perPiece: { ...buyAs.perPiece } } : {}) };
       this.byId.set(c.id, merged);
     }
     this.buildIndex();

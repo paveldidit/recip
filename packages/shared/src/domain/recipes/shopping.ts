@@ -5,6 +5,7 @@ import type { IngredientCatalog } from '../ingredients/catalog';
 import { parseIngredientLine, sizeWord } from '../ingredients/parser';
 import { ingredientCategories } from '../../../config/ingredient-categories';
 import { convertAmount, getUnit, normalizeMetric, toMetric, unitsCompatible } from '../ingredients/units';
+import { buyAsRows, type ShoppingRowBuyAs } from './buy-as';
 
 /** One displayed shopping list row; may combine several records. */
 export interface ShoppingRow {
@@ -21,6 +22,11 @@ export interface ShoppingRow {
   addedBy?: string;
   /** Shop of all records of the row; rows never span shops (decision 244). */
   storeId?: string;
+  /**
+   * Set when the row shows pieces of a product bought for parts ("1 Zitrone" for juice and zest,
+   * decision 253); `ingredientId` is then the product and `amount` the piece count.
+   */
+  buyAs?: ShoppingRowBuyAs;
 }
 
 /**
@@ -28,14 +34,27 @@ export interface ShoppingRow {
  * (200 g + 100 g Mehl = 300 g Mehl). Records stay separate for clean merging.
  * Checked and unchecked items are never combined, nor items of different shops
  * (decision 244: "Mehl" in shop A and in shop B stay two rows). Unchecked rows first.
+ * With a catalog, parts of a product ("Zitronensaft") are shown as pieces of it (decision 253,
+ * `buyAsRows`); the rows of one product and shop stand together, the organic row first.
  */
-export function aggregateShopping(items: ShoppingItem[]): ShoppingRow[] {
+export function aggregateShopping(items: ShoppingItem[], catalog?: Pick<IngredientCatalog, 'get'>): ShoppingRow[] {
   const rows: ShoppingRow[] = [];
+  const buy = catalog ? buyAsRows(items, catalog) : undefined;
+  const emitted = new Set<number>();
   for (const item of items) {
     if (item.deleted) continue;
+    const block = buy?.blockOf.get(item.id);
+    if (block !== undefined) {
+      if (!emitted.has(block)) {
+        emitted.add(block);
+        rows.push(...buy!.blocks[block]!.map((r) => ({ ...r, itemIds: [...r.itemIds], recipeIds: [...r.recipeIds] })));
+      }
+      continue;
+    }
     const key = item.ingredientId ?? foldText(item.text);
     const row = rows.find(
       (r) =>
+        !r.buyAs &&
         r.checked === item.checked &&
         (r.storeId ?? '') === (item.storeId ?? '') &&
         (r.ingredientId ?? foldText(r.text)) === key &&

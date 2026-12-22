@@ -13,7 +13,7 @@ import {
 } from '@recip/shared';
 import { repos } from '../repositories';
 import { nowStamp } from '../data/device';
-import { getCatalog } from './catalog';
+import { getCatalog, useCatalog } from './catalog';
 import { getLocal } from '../data/kv';
 import { useLive } from './live';
 
@@ -111,6 +111,11 @@ export interface ShoppingRowChanges {
    * present means "Ohne Laden".
    */
   storeId?: string | undefined;
+  /**
+   * Ingredient of the entry. Leave the key out to keep it, or to match a new name in the catalog.
+   * Used for a product row (decision 253): the entry becomes the product and is not converted again.
+   */
+  ingredientId?: string;
 }
 
 /**
@@ -127,7 +132,7 @@ export async function updateShoppingRow(itemIds: string[], changes: ShoppingRowC
   const rest = items.slice(1);
   const text = changes.text.trim();
   const renamed = text !== first.text;
-  const ingredientId = renamed ? matchShoppingText(text, await getCatalog()) : first.ingredientId;
+  const ingredientId = changes.ingredientId ?? (renamed ? matchShoppingText(text, await getCatalog()) : first.ingredientId);
   const recipeIds = [...new Set(items.flatMap((i) => i.recipeIds ?? []))];
   const amount = changes.amount;
   const next = {
@@ -146,15 +151,30 @@ export async function updateShoppingRow(itemIds: string[], changes: ShoppingRowC
   return removed;
 }
 
+/**
+ * Moves all records of a row to a shop (`undefined` = "Ohne Laden") and keeps them as they are.
+ * Used when only the shop of a product row changes (decision 253), so its parts stay separate records.
+ */
+export async function moveShoppingItems(itemIds: string[], storeId: string | undefined): Promise<void> {
+  const items = await repos.shopping.getMany(itemIds);
+  await repos.shopping.putMany(
+    items.filter((i) => (i.storeId ?? undefined) !== storeId).map((i) => ({ ...i, storeId }) as ShoppingItem),
+  );
+}
+
 /** Undo for removed shopping items (U5). */
 export async function restoreShoppingItems(ids: string[]): Promise<void> {
   await repos.shopping.restoreMany(ids);
 }
 
-/** Rows for display: combined per ingredient/unit, unchecked first. */
+/**
+ * Rows for display: combined per ingredient/unit, unchecked first. Parts like lemon juice are shown
+ * as pieces of the product with the current catalog (decision 253).
+ */
 export function useShoppingRows(): ShoppingRow[] | undefined {
   const items = useShoppingItems();
-  return useMemo(() => (items ? aggregateShopping(items) : undefined), [items]);
+  const catalog = useCatalog();
+  return useMemo(() => (items && catalog ? aggregateShopping(items, catalog) : undefined), [items, catalog]);
 }
 
 const EMPTY_TITLES = new Map<string, string>();

@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { addShoppingItems, skipOnboarding } from './helpers';
+import { addShoppingItems, createRecipe, skipOnboarding } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await skipOnboarding(page);
@@ -261,4 +261,37 @@ test('shops as tabs: typed in a shop, moved by long press, deleted to "Ohne Lade
   await expect(tabs.getByRole('tab', { name: /Alle/ })).toHaveAttribute('aria-selected', 'true');
   await tabs.getByRole('tab', { name: /Ohne Laden/ }).click();
   await expect(page.getByRole('checkbox', { name: /Milch/ })).toBeVisible();
+});
+
+test('lemon juice and zest from a recipe are bought as one organic lemon; "Wie im Rezept" shows them again (decision 253)', async ({ page }) => {
+  await createRecipe(page, { title: 'Zitronenkuchen', ingredients: '2 EL Zitronensaft\n1 TL Zitronenschale', steps: 'Alles verrühren.' });
+  await page.getByRole('button', { name: 'Zur Einkaufsliste' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: /Zutaten hinzufügen/ }).click();
+  await expect(page.getByText(/auf die Einkaufsliste gesetzt/)).toBeVisible();
+  await page.goto('./#/shopping');
+  const lemon = page.getByRole('checkbox', { name: /1 Bio-Zitrone/ });
+  await expect(lemon).toBeVisible();
+  await expect(lemon).toContainText('für Schale, 2 EL Saft');
+  await expect(lemon).toContainText('Aus: Zitronenkuchen');
+  await expect(page.getByRole('checkbox')).toHaveCount(1);
+  // tick and bring back: still one row
+  await lemon.click();
+  await expect(page.getByText(/0 offen · 1 erledigt/)).toBeVisible();
+  await page.waitForTimeout(400); // past the double-tap guard (decision 232)
+  await lemon.click();
+  await expect(page.getByText(/1 offen · 0 erledigt/)).toBeVisible();
+
+  for (const name of ['Zitronensaft', 'Zitronenschale']) {
+    await page.goto('./#/settings/catalog');
+    await page.getByPlaceholder('Zutat suchen').fill(name);
+    await page.locator('main li').getByRole('button', { name: new RegExp(`^${name}`) }).first().click();
+    const sheet = page.getByRole('dialog');
+    await sheet.getByRole('button', { name: 'Wie im Rezept' }).click();
+    await sheet.getByRole('button', { name: 'Speichern' }).click();
+    await expect(sheet).toBeHidden();
+  }
+  await page.goto('./#/shopping');
+  await expect(page.getByRole('checkbox')).toHaveCount(2);
+  await expect(page.getByRole('checkbox', { name: /2 EL Zitronensaft/ })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /1 TL Zitronenschale/ })).toBeVisible();
 });
