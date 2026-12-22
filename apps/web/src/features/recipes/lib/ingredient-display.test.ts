@@ -67,3 +67,25 @@ describe('water and salt as a tool (F20)', () => {
     expect(d.map((x) => x.name)).toEqual(['Kartoffeln']);
   });
 });
+
+describe('salt, pepper, oil and water the list lacks (F48)', () => {
+  const list: RecipeIngredient[] = [{ raw: '50 g Nüsse', name: 'Nüsse', amount: 50, unit: 'g' }];
+  const none = () => undefined;
+  it('shows them last, by name or with the amount from the step, scaled', () => {
+    const d = displayStepIngredients(['Gehackte Nüsse und Salz dazugeben.'], 0, 'de', list, 1, none);
+    expect(d.map((x) => [x.name, x.quantity, x.total])).toEqual([
+      ['Nüsse', '50 g', undefined],
+      ['Salz', '', undefined],
+    ]);
+    const oil = displayStepIngredients(['2 EL Öl erhitzen.'], 0, 'de', list, 2, none);
+    expect(oil.map((x) => [x.name, x.quantity, x.total, x.source])).toEqual([['Öl', '4 EL', undefined, 'implied']]);
+    expect(displayScaledStep('2 EL Öl erhitzen.', 'de', list, 2, none)).toBe('4 EL Öl erhitzen.');
+  });
+  it('names them in German for English recipes when "Zutaten auf Deutsch" is on', () => {
+    const en: RecipeIngredient[] = [{ raw: '50 g walnuts', name: 'walnuts', amount: 50, unit: 'g' }];
+    const step = ['Add the walnuts and season with salt and pepper.'];
+    expect(displayStepIngredients(step, 0, 'en', en, 1, none).map((x) => x.name)).toEqual(['walnuts', 'salt', 'pepper']);
+    const rename = (ing: RecipeIngredient) => (ing.name === 'walnuts' ? 'Walnüsse' : undefined);
+    expect(displayStepIngredients(step, 0, 'en', en, 1, none, rename).map((x) => x.name)).toEqual(['Walnüsse', 'Salz', 'Pfeffer']);
+  });
+});

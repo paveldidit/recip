@@ -6,21 +6,22 @@ also automatisch überall.
 
 ## Schritte
 
-1. **Text** in `apps/web/src/i18n/de/filters.ts` ergänzen, z. B. `mealType: 'Mahlzeit'`.
+1. **Text** in `apps/web/src/i18n/de/filters.ts` ergänzen, z. B. `cooked: 'Schon gekocht'`.
 2. **Filter registrieren** in `apps/web/src/domain/filters/index.ts`:
 
    ```ts
-   register<string[]>({
-     id: 'mealType',            // englische ID
-     label: t.filters.mealType,
-     type: 'multi',             // 'toggle' | 'single' | 'multi' | 'range'
+   register<boolean>({
+     id: 'cooked',              // englische ID
+     label: t.filters.cooked,
+     type: 'toggle',            // 'toggle' | 'single' | 'multi' | 'range'
      order: 60,                 // Position in der Filterleiste
-     options: () => mealTypes.map((m) => ({ value: m.id, label: m.label })),
-     isActive: (v) => Array.isArray(v) && v.length > 0,
-     predicate: (view, value) => (view.recipe.mealType ?? []).some((m) => value.includes(m)),
-     chipLabel: (value) => value.map((id) => mealTypes.find((m) => m.id === id)?.label ?? id).join(', '),
+     isActive: (v) => v === true,
+     predicate: (view) => view.cookCount > 0,
+     chipLabel: () => t.filters.cooked,
    });
    ```
+
+   Ein Beispiel mit Mehrfachauswahl ist der Filter „Gerichtart“ (`mealType`) in derselben Datei.
 
    - `predicate` bekommt ein `RecipeView` (Rezept + Favorit, Bewertungen, zuletzt gekocht, Sammlungen) und den Filterwert.
    - Braucht der Filter Zusatzdaten (z. B. Zutatenkatalog), stehen sie im `FilterContext` (`ctx.ingredient(id)`, `ctx.cuisines`, `ctx.collections`).

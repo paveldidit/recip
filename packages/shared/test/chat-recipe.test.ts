@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { containsRecipeJson, jsonCandidates, recipeFromChatText } from '../src/domain/import/chat-recipe';
 import { groupIngredientLines } from '../src/domain/ingredients/groups';
+import { IngredientCatalog, cuisines, draftFromImported, type Ingredient } from '../src';
+import base from '../data/ingredients.base.json';
 
 // Self-written answers that imitate what chat apps return for the fixed prompt (decision 223).
 // No real chat answers, no third-party recipe texts.
@@ -137,5 +139,42 @@ describe('containsRecipeJson', () => {
     expect(containsRecipeJson('```json\n' + recipeJson + '\n```')).toBe(true);
     expect(containsRecipeJson('Schau mal: https://example.com/rezept')).toBe(false);
     expect(containsRecipeJson('{ "@type": "Recipe" }')).toBe(false);
+  });
+});
+
+describe('times from the chat answer (F50, decision 251)', () => {
+  const catalog = new IngredientCatalog(base as Ingredient[]);
+  const answer = (times: Record<string, string>) =>
+    '```json\n' +
+    JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Recipe',
+      name: 'Bunter Testsalat',
+      recipeYield: 2,
+      ...times,
+      recipeIngredient: ['1 Gurke', '200 g Tomaten', '2 EL Olivenöl'],
+      recipeInstructions: [{ '@type': 'HowToStep', text: 'Gurke und Tomaten schneiden und mit dem Olivenöl mischen.' }],
+    }) +
+    '\n```';
+  const draft = (times: Record<string, string>) => draftFromImported(recipeFromChatText(answer(times))!, { catalog, cuisineIds: cuisines.map((c) => c.id) });
+
+  it('reads all three times', () => {
+    const r = recipeFromChatText(answer({ prepTime: 'PT20M', cookTime: 'PT25M', totalTime: 'PT1H' }))!;
+    expect([r.prepTimeMin, r.cookTimeMin, r.totalTimeMin]).toEqual([20, 25, 60]);
+    const d = draft({ prepTime: 'PT20M', cookTime: 'PT25M', totalTime: 'PT1H' });
+    expect([d.prepTimeMin, d.totalTimeMin]).toEqual([20, 60]);
+  });
+
+  it('reads PT1H30M as 90 minutes', () => {
+    expect(draft({ prepTime: 'PT30M', cookTime: 'PT1H', totalTime: 'PT1H30M' }).totalTimeMin).toBe(90);
+  });
+
+  it('gives no wrong total time for a salad with PT0M cooking time', () => {
+    const r = recipeFromChatText(answer({ prepTime: 'PT15M', cookTime: 'PT0M', totalTime: 'PT15M' }))!;
+    expect(r.cookTimeMin).toBeUndefined();
+    expect(draft({ prepTime: 'PT15M', cookTime: 'PT0M', totalTime: 'PT15M' }).totalTimeMin).toBe(15);
+    // without totalTime: work time plus nothing
+    expect(draft({ prepTime: 'PT15M', cookTime: 'PT0M' }).totalTimeMin).toBe(15);
+    expect(draft({ prepTime: 'PT0M', cookTime: 'PT0M' }).totalTimeMin).toBeUndefined();
   });
 });

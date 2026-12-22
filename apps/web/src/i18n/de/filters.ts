@@ -4,6 +4,8 @@ export const filters = {
   cuisine: 'Landesküche',
   temperature: 'Warm / kalt',
   favorites: 'Favoriten',
+  mealType: 'Gerichtart',
+  noMealType: 'Ohne Angabe',
   maxTime: 'Max. Zeit',
   collection: 'Sammlung',
   quickKeyword: 'Schnell (bis 30 Min.)',
