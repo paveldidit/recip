@@ -187,12 +187,16 @@ test('font 200 %, 360 px: nothing runs over, the preview stays small, touch targ
   const width = () => page.evaluate(() => document.documentElement.scrollWidth);
   await openNew(page);
   await page.getByLabel('Farbcode').fill('FFE500');
+  await expect(page.getByLabel('Helligkeit')).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Farbe dunkler machen' })).toBeVisible();
   expect(await width()).toBeLessThanOrEqual(360);
   expect((await page.getByTestId('palette-preview').boundingBox())!.height).toBeLessThanOrEqual(640 / 3);
   for (const [field, name] of [['second', /Zweite Farbe/], ['base', /Seitenton/], ['nav', /Leiste unten/]] as const) {
     await page.getByTestId(`palette-${field}`).getByRole('button', { name }).click();
-    await page.getByLabel('Helligkeit').fill('0.3');
+    await page.getByLabel('Kräftigkeit').fill('0.1');
+    // no slider where it would change nothing (decision 274)
+    await expect(page.getByLabel('Helligkeit')).toHaveCount(field === 'nav' ? 1 : 0);
+    await expect(page.getByText(/bestimmt reciP, damit alles lesbar bleibt/)).toHaveCount(field === 'nav' ? 0 : 1);
     expect(await width(), field).toBeLessThanOrEqual(360);
   }
   await page.getByLabel('Name').fill('Donaudampfschifffahrtsge');

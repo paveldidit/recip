@@ -277,7 +277,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   nicht geprüft (Punkte 166–167).
 - **Eigene Farbpaletten, Paket 48 (F60, F63 vom 22.12.2026)** (Branch `claude/custom-palettes-1797947426`, Nr. 271–274). Unter
   „Darstellung“ gibt es nach „Bunt“ die Gruppe „Eigene“ mit „Palette anlegen“. Man wählt eine Hauptfarbe, die drei anderen
-  schlägt reciP vor (jede änderbar): 24 Farbfelder, drei Regler oder ein Farbcode. Die Vorschau in hell und dunkel bleibt
+  schlägt reciP vor (jede änderbar): 24 Farbfelder, Regler oder ein Farbcode. Die Vorschau in hell und dunkel bleibt
   oben stehen. reciP leitet alle übrigen Farben ab und hält die Kontraste ein (Nr. 271); bei sehr hellen Farben wie Gelb
   erscheint die Wahl zwischen dunklerer Farbe und dunklen Knöpfen (Nr. 272). Paletten werden synchronisiert, die Auswahl
   bleibt je Handy; eine ältere App zeigt sie nicht und lässt sie in Ruhe (Nr. 273). Ändern und Löschen über den Stift an der

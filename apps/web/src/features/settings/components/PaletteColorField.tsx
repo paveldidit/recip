@@ -38,7 +38,7 @@ function ColorRange({ label, value, min, max, step, text, track, onChange }: { l
   );
 }
 
-/** Colour fields, three sliders and the colour code for one colour (decision 274). */
+/** Colour fields, sliders and the colour code for one colour (decision 274). `lightnessFixed`: reciP sets it, no slider. */
 function ColorPicker({ color, onChange, onCodeValid, lightnessFixed }: { color: PickedColor; onChange: (c: PickedColor) => void; onCodeValid: (ok: boolean) => void; lightnessFixed: boolean }) {
   /** What is being typed; undefined = the field shows the colour. */
   const [code, setCode] = useState<string>();
@@ -98,16 +98,18 @@ function ColorPicker({ color, onChange, onCodeValid, lightnessFixed }: { color: 
         track={gradient((x) => oklchToHex(color.l, x * MAX_CHROMA, color.h))}
         onChange={(c) => set(slideColor(color, { c }))}
       />
-      <ColorRange
-        label={T.lightness}
-        value={color.l}
-        min={MIN_LIGHTNESS}
-        max={1}
-        step={0.01}
-        text={percent(color.l)}
-        track={gradient((x) => oklchToHex(MIN_LIGHTNESS + x * (1 - MIN_LIGHTNESS), color.c, color.h))}
-        onChange={(l) => set(slideColor(color, { l }))}
-      />
+      {!lightnessFixed && (
+        <ColorRange
+          label={T.lightness}
+          value={color.l}
+          min={MIN_LIGHTNESS}
+          max={1}
+          step={0.01}
+          text={percent(color.l)}
+          track={gradient((x) => oklchToHex(MIN_LIGHTNESS + x * (1 - MIN_LIGHTNESS), color.c, color.h))}
+          onChange={(l) => set(slideColor(color, { l }))}
+        />
+      )}
       <TextField
         id={PALETTE_CODE_ID}
         className="scroll-mt-[210px]" // not under the preview when it gets the focus

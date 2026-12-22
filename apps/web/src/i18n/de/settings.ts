@@ -293,7 +293,7 @@ export const settings = {
       base: { label: 'Seitenton', hint: 'Leichte Tönung von Seiten und Kästen' },
       nav: { label: 'Leiste unten', hint: 'Hintergrund der Leiste' },
     },
-    lightnessFixed: 'Hier wirken nur Farbton und Kräftigkeit. Wie hell die Farbe ist, bestimmt reciP: Helle Seiten bleiben hell, dunkle dunkel.',
+    lightnessFixed: 'Wie hell diese Farbe in der App ist, bestimmt reciP, damit alles lesbar bleibt.',
     swatches: 'Farbfelder',
     swatchHues: { red: 'Rot', orange: 'Orange', yellow: 'Gelb', green: 'Grün', teal: 'Türkis', blue: 'Blau', violet: 'Violett', pink: 'Rosa' },
     swatchTones: { dark: 'Dunkles {hue}', medium: 'Mittleres {hue}', light: 'Helles {hue}' },
