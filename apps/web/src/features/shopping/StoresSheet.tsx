@@ -7,7 +7,8 @@ import { Button, ConfirmDialog, IconButton, Sheet, TextField, toast } from '../.
 
 /**
  * "Läden" (decision 244): add, rename, sort and delete the shops of the shopping list.
- * The order top to bottom is the order of the tabs left to right.
+ * The order here decides between tabs with the same number of open entries (decision 278) and is
+ * the order of the chips in "Eintrag bearbeiten".
  */
 export function StoresSheet({
   open,

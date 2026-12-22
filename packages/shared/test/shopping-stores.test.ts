@@ -3,6 +3,7 @@ import {
   ALL_STORES_TAB,
   NO_STORE_TAB,
   aggregateShopping,
+  extendTabOrder,
   filterByStoreTab,
   groupShoppingRows,
   mergeRecords,
@@ -10,6 +11,7 @@ import {
   reorderStores,
   resolveShoppingTab,
   sortStores,
+  storeTabOrder,
   type ShoppingItem,
   type Store,
 } from '../src';
@@ -80,6 +82,24 @@ describe('shops on the shopping list (decision 244)', () => {
   it('sorts shops by order, then name, and leaves deleted ones out', () => {
     const list = sortStores([store('x', 'Drogerie', 2), store('y', 'Laden B', 1), store('z', 'Laden A', 1), store('w', 'Alt', 0, { deleted: true })]);
     expect(list.map((s) => s.name)).toEqual(['Laden A', 'Laden B', 'Drogerie']);
+  });
+
+  it('sorts the tabs by open entries, "Ohne Laden" like a shop (decision 278)', () => {
+    const list = [store('a', 'A', 0), store('b', 'B', 1), store('c', 'C', 2)];
+    expect(storeTabOrder(list, new Map([['a', 0], ['b', 1], ['c', 4], ['none', 2]]))).toEqual(['c', 'none', 'b', 'a']);
+  });
+
+  it('equal counts keep the order of the shops, with "Ohne Laden" after them (decision 278)', () => {
+    const list = [store('b', 'B', 0), store('a', 'A', 1), store('c', 'C', 2)];
+    expect(storeTabOrder(list, new Map([['a', 2], ['b', 2], ['c', 3], ['none', 2]]))).toEqual(['c', 'b', 'a', 'none']);
+    expect(storeTabOrder(list, new Map([['all', 0], ['none', 0]]))).toEqual(['b', 'a', 'c', 'none']);
+    expect(storeTabOrder([], new Map([['none', 3]]))).toEqual(['none']);
+  });
+
+  it('keeps places while the list is open: new shops at the end, deleted ones keep their slot (decision 278)', () => {
+    const order = ['c', 'none', 'a', 'b'];
+    expect(extendTabOrder(order, [store('a', 'A', 0), store('b', 'B', 1)])).toBe(order);
+    expect(extendTabOrder(order, [store('d', 'D', 0), store('a', 'A', 1)])).toEqual(['c', 'none', 'a', 'b', 'd']);
   });
 
   it('moving a shop writes only the shops whose position changes', () => {

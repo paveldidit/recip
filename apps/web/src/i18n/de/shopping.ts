@@ -56,7 +56,7 @@ export const shopping = {
   tabLabel: '{name}, {n} offen',
   editStores: 'Läden bearbeiten',
   storesTitle: 'Läden',
-  storesHint: 'Die Reihenfolge hier ist die der Reiter von links nach rechts.',
+  storesHint: 'Vorn stehen die Läden mit den meisten offenen Einträgen. Die Reihenfolge hier gilt bei gleicher Anzahl.',
   storesEmpty: 'Noch keine Läden angelegt.',
   storeName: 'Name des Ladens',
   storeNew: 'Neuer Laden',

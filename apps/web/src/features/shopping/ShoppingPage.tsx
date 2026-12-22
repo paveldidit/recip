@@ -5,14 +5,15 @@ import { ChevronDown, CloudUpload, ListChecks, MoreVertical, Plus, ShoppingBaske
 import {
   ALL_STORES_TAB,
   NO_STORE_TAB,
+  extendTabOrder,
   filterByStoreTab,
   groupShoppingRows,
   ingredientCategories,
   openCountsByTab,
   parseIngredientLine,
   resolveShoppingTab,
+  storeTabOrder,
   type ShoppingRow,
-  type Store,
 } from '@recip/shared';
 import { fmt, plural, t } from '../../i18n';
 import { SyncBadge } from '../../app/SyncBadge';
@@ -65,11 +66,21 @@ export default function ShoppingPage() {
   const items = useShoppingItems();
   const storeIds = useMemo(() => new Set((stores ?? []).map((s) => s.id)), [stores]);
   const storeNames = useMemo(() => new Map((stores ?? []).map((s) => [s.id, s.name] as const)), [stores]);
+  const tabCounts = useMemo(() => openCountsByTab(allRows ?? [], storeIds), [allRows, storeIds]);
+  /**
+   * Order of the tabs (decision 278): sorted once per visit, as soon as shops and entries are loaded;
+   * afterwards only new shops are added. Set while rendering, so no other order is ever painted.
+   */
+  const [tabOrder, setTabOrder] = useState<readonly string[]>();
+  if (stores && allRows) {
+    const next = tabOrder ? extendTabOrder(tabOrder, stores) : storeTabOrder(stores, tabCounts);
+    if (next !== tabOrder) setTabOrder(next);
+  }
   const remembered = useLocalSetting('shoppingTab');
-  const tab = stores ? resolveShoppingTab(remembered, storeIds) : ALL_STORES_TAB;
+  // "Alle" until the tabs are there: the remembered tab is then selected with its button present and scrolls into view
+  const tab = tabOrder ? resolveShoppingTab(remembered, storeIds) : ALL_STORES_TAB;
   const tabName = tab === ALL_STORES_TAB ? t.shopping.tabAll : tab === NO_STORE_TAB ? t.shopping.tabNone : (storeNames.get(tab) ?? '');
   const rows = useMemo(() => (allRows ? filterByStoreTab(allRows, tab, storeIds) : undefined), [allRows, tab, storeIds]);
-  const tabCounts = useMemo(() => openCountsByTab(allRows ?? [], storeIds), [allRows, storeIds]);
   const [storesOpen, setStoresOpen] = useState(false);
   const recipeRefs = useRecipeRefs();
   const navigate = useNavigate();
@@ -185,7 +196,8 @@ export default function ShoppingPage() {
         <div className="h-full rounded-full bg-accent transition-all duration-300" style={{ width: total ? `${(done / total) * 100}%` : '0%' }} />
       </div>
       <StoreTabs
-        stores={stores ?? []}
+        order={tabOrder ?? []}
+        names={storeNames}
         tab={tab}
         counts={tabCounts}
         onTab={(id) => void setLocal('shoppingTab', id)}
@@ -378,18 +390,22 @@ interface Subtitle {
 }
 
 /**
- * Tabs below counter and bar (decision 244): "Alle", one per shop in their order, "Ohne Laden"
- * (only with shops) and "+" for the sheet "Läden". Scrolls sideways; only a tap changes the tab,
+ * Tabs below counter and bar (decision 244): "Alle", then the shops and "Ohne Laden" (only with
+ * shops) in the order fixed when the list was opened (decision 278), and "+" for the sheet "Läden". Scrolls sideways; only a tap changes the tab,
  * a swipe over the list does not (it deletes an entry).
  */
 function StoreTabs({
-  stores,
+  order,
+  names,
   tab,
   counts,
   onTab,
   onEdit,
 }: {
-  stores: Store[];
+  /** Shop ids and 'none'; ids of deleted shops are skipped. */
+  order: readonly string[];
+  /** Names of the existing shops. */
+  names: ReadonlyMap<string, string>;
   tab: string;
   counts: Map<string, number>;
   onTab: (id: string) => void;
@@ -397,8 +413,10 @@ function StoreTabs({
 }) {
   const tabs = [
     { id: ALL_STORES_TAB, name: t.shopping.tabAll },
-    ...stores.map((s) => ({ id: s.id, name: s.name })),
-    ...(stores.length ? [{ id: NO_STORE_TAB, name: t.shopping.tabNone }] : []),
+    ...order.flatMap((id) => {
+      const name = id === NO_STORE_TAB ? (names.size ? t.shopping.tabNone : undefined) : names.get(id);
+      return name === undefined ? [] : [{ id, name }];
+    }),
   ].map((x) => {
     const n = counts.get(x.id) ?? 0;
     return { ...x, count: n, label: fmt(t.shopping.tabLabel, { name: x.name, n }) };

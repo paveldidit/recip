@@ -16,6 +16,15 @@ export interface ChangelogEntry {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: 'paket-51',
+    date: '2026-12-22',
+    title: 'Läden auf der Einkaufsliste',
+    items: [
+      'Auf der Einkaufsliste stehen die Läden mit den meisten offenen Einträgen vorn, Läden ohne Einträge hinten. „Ohne Laden“ wird mitsortiert.',
+      'Sortiert wird beim Öffnen der Einkaufsliste. Beim Abhaken bleiben die Reiter an ihrem Platz.',
+    ],
+  },
+  {
     id: 'paket-48',
     date: '2026-12-22',
     title: 'Eigene Farbpaletten',
