@@ -27,6 +27,16 @@ export const changelogEntries: ChangelogEntry[] = [
     ],
   },
   {
+    id: 'paket-50',
+    date: '2026-12-22',
+    title: 'Fotos zu den Schritten und große Schrift',
+    items: [
+      'Im Editor stehen die Knöpfe bei „Fotos zu den Schritten“ jetzt unter dem Text, damit er lesbar ist.',
+      'Behoben: Mit großer Schrift ragten in der Rezeptliste, auf der Rezeptseite und am Ende des Kochmodus einzelne Texte über den Rand.',
+      'Mit großer Schrift trennt der Titel auf der Rezeptseite lange Wörter mit Trennstrich.',
+    ],
+  },
+  {
     id: 'paket-49',
     date: '2026-12-22',
     title: 'Große Schrift',

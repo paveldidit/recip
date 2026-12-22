@@ -64,7 +64,8 @@ export function StepPhotosEditor({
             {steps.map((text, i) => {
               const photo = byStep.get(i);
               return (
-                // with large text the buttons move below the text as a group instead of running off the screen (decision 247)
+                // with a photo the three buttons always stand below the text, otherwise it has hardly any room (decision 276);
+                // with large text it also moves below the photo
                 <li key={i} className="flex flex-wrap items-center gap-3 rounded-control bg-bg p-2">
                   {photo ? (
                     <StepPhoto photo={photo} lazy className="h-12 w-16 shrink-0 rounded-chip" />
@@ -76,12 +77,12 @@ export function StepPhotosEditor({
                       <ImageIcon size={20} strokeWidth={1.5} />
                     </span>
                   )}
-                  <span className="line-clamp-2 min-w-0 flex-1 text-sm">
+                  <span className={cx('line-clamp-2 min-w-0 text-sm', photo ? 'flex-[1_1_6rem] break-words' : 'flex-1')}>
                     <span className="font-bold">{fmt('{n}. ', { n: i + 1 })}</span>
                     {text}
                   </span>
                   {photo ? (
-                    <span className="ml-auto flex shrink-0 items-center gap-3">
+                    <span className="flex w-full items-center justify-end gap-[min(0.75rem,12px)]">
                       <IconButton
                         icon={RefreshCw}
                         label={fmt(t.recipes.stepPhotoReplace, { n: i + 1 })}

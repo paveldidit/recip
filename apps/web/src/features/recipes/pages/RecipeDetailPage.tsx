@@ -104,8 +104,10 @@ export default function RecipeDetailPage() {
       </div>
 
       <div className="px-5">
-        {/* a single long word breaks instead of running off the screen with large text (decision 247) */}
-        <h1 className="page-title mt-5 break-words">{recipe.title}</h1>
+        {/* a long word breaks with large text, with a hyphen in the language of the recipe (decisions 247, 276) */}
+        <div className="@container mt-5">
+          <h1 lang={recipe.language} className={cx('page-title', longWords)}>{recipe.title}</h1>
+        </div>
         {(cuisine || recipe.description) && (
           <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{recipe.description ?? cuisine}</p>
         )}

@@ -16,12 +16,13 @@ export function Stepper({ value, onChange, min = 1, max = 99, label, format }: {
     setDraft(null);
   };
   return (
-    <div className="inline-flex items-center gap-1 rounded-control bg-surface p-1" role="group" aria-label={label}>
+    // gaps and padding keep their pixel size with large text, so that it fits on a 360 px phone (decision 276)
+    <div className="inline-flex items-center gap-[min(0.25rem,4px)] rounded-control bg-surface p-[min(0.25rem,4px)]" role="group" aria-label={label}>
       <IconButton icon={Minus} label={fmt(t.common.stepperDecrease, { label })} size={44} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))} />
       {draft === null ? (
         <button
           type="button"
-          className="min-h-11 min-w-10 rounded-control px-1 text-center font-bold tabular-nums"
+          className="min-h-11 min-w-10 rounded-control px-[min(0.25rem,4px)] text-center font-bold tabular-nums"
           aria-label={fmt(t.common.stepperValue, { label, value: shown })}
           aria-live="polite"
           onClick={() => setDraft(String(value))}
