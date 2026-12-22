@@ -55,6 +55,16 @@ describe('amountUncertain', () => {
   });
 });
 
+describe('carryOverIngredients: a recipe saved before a parser fix (F68, decision 281)', () => {
+  it('takes name, note and ingredient of the new reading for an unchanged line', () => {
+    const cat = catalog;
+    const raw = '3 kleine, feste Tomaten';
+    const prev = [{ raw, name: 'kleine', amount: 3, note: 'feste Tomaten' }];
+    expect(carryOverIngredients([buildIngredient(raw, cat)], prev)).toEqual([buildIngredient(raw, cat)]);
+    expect(buildIngredient(raw, cat).name).toBe('feste Tomaten');
+  });
+});
+
 describe('carryOverIngredients: assignment by hand (decision 230)', () => {
   const cat = catalog;
   const manual = (line: string, ingredientId: string) => ({ ...buildIngredient(line, cat), ingredientId, ingredientIdManual: true });
