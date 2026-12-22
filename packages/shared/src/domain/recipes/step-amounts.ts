@@ -11,7 +11,7 @@ import { rinsePhrases, utilityIngredients, utilityPhrases, type UtilityKind } fr
 import { impliedIngredients, impliedJoiners, impliedNegation, type ImpliedKind } from '../../../config/implied-step-ingredients';
 import { stepVagueAdverbs, stepVagueAmounts } from '../../../config/step-vague-amounts';
 import { blankSideClauses } from './step-side-clauses';
-import { clearSection, scoreSections, sectionNouns, sectionOf } from './step-sections';
+import { hintedSections, pickSections, sectionNouns, sectionOf } from './step-sections';
 import { stepAmountLeadWords, stepCounterArticles, stepCounterWords } from '../../../config/step-counter-words';
 
 /** An amount as written in a step ("2 EL", "1–2 TL", "3" for "3 Eier"). `unit` is a unit id or undefined. */
@@ -192,26 +192,42 @@ interface StepContext {
 }
 
 /**
- * Prepares the steps of one recipe. Without an ingredient that several sections share, every step uses the plain
- * matcher.
+ * Prepares the steps of one recipe. `earlier` are the steps before: an ingredient of a side clause goes only when one
+ * of them names it, so that none is missing everywhere (F66). Without `earlier` all of them go, which is enough for
+ * the amounts, because a clause with an amount always stays. Without an ingredient that several sections share, every
+ * step uses the plain matcher.
  */
-function contextReader(base: Matcher): (step: string) => StepContext {
-  const plain = (step: string) => blankSideClauses(step, (clause) => spansIn(clause, base).length > 0);
+function contextReader(base: Matcher): (step: string, earlier?: string[]) => StepContext {
+  const keysOf = (text: string) => base.find(text).flatMap((i) => base.keys[i] ?? [`implied:${i}`]);
+  const blank = (step: string, known?: Set<string>) =>
+    blankSideClauses(step, (clause) => {
+      if (spansIn(clause, base).length > 0) return clause;
+      const all = ' '.repeat(clause.length);
+      if (!known || keysOf(clause).every((k) => known.has(k))) return all;
+      return clause.replace(/[\p{L}-]+/gu, (word) => {
+        const keys = keysOf(word);
+        return keys.length > 0 && keys.every((k) => known.has(k)) ? ' '.repeat(word.length) : word;
+      });
+    });
+  const read = (step: string, hints: string, earlier?: string[]) => {
+    const known = earlier && hints !== step ? new Set(earlier.flatMap((s) => keysOf(blank(s)))) : undefined;
+    return known ? blank(step, known) : hints;
+  };
   const list = base.all.slice(0, base.listCount);
   const sectionsByKey = new Map<string, Set<string>>();
   base.keys.forEach((keys, i) => {
     for (const k of keys) sectionsByKey.set(k, (sectionsByKey.get(k) ?? new Set()).add(sectionOf(list[i])));
   });
-  if (![...sectionsByKey.values()].some((s) => s.size > 1)) return (step) => ({ text: plain(step), matcher: base });
+  const shared = [...sectionsByKey.values()].some((s) => s.size > 1);
   const nouns = sectionNouns([...new Set(list.map(sectionOf))]);
-  return (step) => {
-    const text = plain(step);
-    const named = new Set(base.find(text).flatMap((i) => base.keys[i] ?? []));
-    const only = [...named].map((k) => [...sectionsByKey.get(k)!]).filter((s) => s.length === 1).map((s) => s[0]!);
-    const scores = scoreSections(text, nouns, only);
-    const clear = clearSection(scores);
-    const matcher = inSection(base, (candidates) => (clear !== undefined && candidates.includes(clear) ? [clear] : candidates));
-    return { text, matcher, ...([...scores.values()].filter((n) => n > 0).length > 1 ? { several: true as const } : {}) };
+  return (step, earlier) => {
+    // a side clause gives no hint for the section, even when its ingredient stays
+    const hints = blank(step);
+    const text = read(step, hints, earlier);
+    if (!shared) return { text, matcher: base };
+    const only = [...new Set(keysOf(hints))].map((k) => [...(sectionsByKey.get(k) ?? [])]).filter((s) => s.length === 1).map((s) => s[0]!);
+    const hinted = hintedSections(hints, nouns, only);
+    return { text, matcher: inSection(base, (candidates) => pickSections(candidates, hinted)), ...(hinted.length > 1 ? { several: true as const } : {}) };
   };
 }
 
@@ -588,7 +604,7 @@ export function stepIngredientAmounts(
   language?: Language,
 ): StepAmounts {
   const read = contextReader(matcherFor(ingredients, lookup, language));
-  const context = read(steps[stepIndex] ?? '');
+  const context = read(steps[stepIndex] ?? '', steps.slice(0, stepIndex));
   const { text: step, matcher } = context;
   const uses = usesOf(context);
   const tools = utilityUses(step);
@@ -627,7 +643,7 @@ export function stepIngredientAmounts(
     if (!named.has(ingredientIndex)) return;
     const part = partOf(ingredient, ingredientIndex, uses);
     if (part.source === 'rest') {
-      earlier ??= steps.slice(0, stepIndex).map((s) => usesOf(read(s)));
+      earlier ??= steps.slice(0, stepIndex).map((s, i) => usesOf(read(s, steps.slice(0, i))));
       const quantity = restOf(ingredient, ingredientIndex, earlier);
       items.push(quantity ? { ingredient, ingredientIndex, source: 'rest', quantity } : { ingredient, ingredientIndex, source: 'list' });
       return;

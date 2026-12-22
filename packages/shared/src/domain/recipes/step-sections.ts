@@ -28,31 +28,26 @@ function sameNoun(word: string[], noun: string[]): boolean {
   return word.some((w) => noun.some((n) => w === n || (w.length >= 4 && n.endsWith(w)) || (n.length >= 4 && w.endsWith(n))));
 }
 
-/** The nouns of each heading with their singular forms, for {@link scoreSections}. */
+/** The nouns of each heading with their singular forms, for {@link hintedSections}. */
 export function sectionNouns(sections: readonly string[]): Map<string, string[][]> {
   return new Map(sections.map((s) => [s, headingNouns(s).map(singularCandidates)]));
 }
 
 /**
- * How strongly one step points to each section (F65, decision 279): 1 for each named ingredient that only this
- * section has (`only` holds the section of each), 2 when the step names what the section is about ("das Dressing").
+ * The sections one step points to (F65, decision 279): it names an ingredient that only this section has (`only` holds
+ * the section of each), or what the section is about ("das Dressing"). The step before is no hint, because an amount
+ * of the wrong section is worse than two lines.
  */
-export function scoreSections(step: string, nouns: Map<string, string[][]>, only: readonly string[]): Map<string, number> {
+export function hintedSections(step: string, nouns: Map<string, string[][]>, only: readonly string[]): string[] {
   const words = [...new Set(wordsOf(step))].filter((w) => w.length >= 3).map(singularCandidates);
-  return new Map(
-    [...nouns].map(([section, own]) => {
-      const named = own.some((noun) => words.some((w) => sameNoun(w, noun)));
-      return [section, only.filter((s) => s === section).length + (named ? 2 : 0)];
-    }),
-  );
+  return [...nouns].filter(([section, own]) => only.includes(section) || own.some((noun) => words.some((w) => sameNoun(w, noun)))).map(([section]) => section);
 }
 
 /**
- * The section a step is clearly about: alone in front, with a hint of its own. Otherwise undefined; the section of
- * the step before is no hint, because an amount of the wrong section is worse than two lines.
+ * Which of `candidates` a step means: the one section all hints point to. With hints for several of them these are
+ * left, otherwise all.
  */
-export function clearSection(scores: Map<string, number>): string | undefined {
-  const max = Math.max(...scores.values());
-  const top = [...scores].filter(([, n]) => n === max);
-  return max > 0 && top.length === 1 ? top[0]![0] : undefined;
+export function pickSections(candidates: readonly string[], hinted: readonly string[]): string[] {
+  const own = candidates.filter((s) => hinted.includes(s));
+  return own.length > 0 && (hinted.length === 1 || own.length > 1) ? own : [...candidates];
 }

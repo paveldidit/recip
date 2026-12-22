@@ -20,9 +20,9 @@ const ACTORS = new RegExp(String.raw`^(?:${alt(sideClauseActors)})${E}`, 'iu');
 
 /**
  * The step text with clauses like "während die Kartoffeln backen" replaced by as many spaces (F66, decision 280), so
- * that positions stay valid. `keep` may hold a clause back. For matching ingredients only, never for display.
+ * that positions stay valid. `mask` may keep all or some words of a clause (same length). For matching ingredients only, never for display.
  */
-export function blankSideClauses(step: string, keep: (clause: string) => boolean = () => false): string {
+export function blankSideClauses(step: string, mask: (clause: string) => string = (clause) => ' '.repeat(clause.length)): string {
   let out = step;
   for (const m of step.matchAll(STARTS)) {
     const from = m.index + m[0].length;
@@ -35,9 +35,9 @@ export function blankSideClauses(step: string, keep: (clause: string) => boolean
     const opens = /(?:^|[.!?:;\n])[\s–-]*$/.test(step.slice(0, m.index));
     if (opens && !next.startsWith(',')) continue;
     // "solange die Kartoffeln kochen, bis sie weich sind" is an instruction
-    if (/^,?\s*bis(?!\p{L})/iu.test(next) || keep(clause)) continue;
+    if (/^,?\s*bis(?!\p{L})/iu.test(next)) continue;
     const end = from + clause.length;
-    out = out.slice(0, m.index) + ' '.repeat(end - m.index) + out.slice(end);
+    out = out.slice(0, from) + mask(clause) + out.slice(end);
   }
   return out;
 }
