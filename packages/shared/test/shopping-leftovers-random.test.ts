@@ -19,6 +19,22 @@ const item = (p: Partial<ShoppingItem> & { text: string }): ShoppingItem =>
   ({ id: `i${++n}`, checked: false, updatedAt: '', updatedBy: 'd', ...p }) as ShoppingItem;
 
 describe('aggregateShopping', () => {
+  it('adds a plain number and "Stk." of the same ingredient (decision 260)', () => {
+    const three = item({ text: 'Eier', ingredientId: 'egg', amount: 3, unit: 'Stk', recipeIds: ['a'] });
+    const one = item({ text: 'Ei', ingredientId: 'egg', amount: 1, recipeIds: ['b'] });
+    for (const list of [[three, one], [one, three]]) {
+      const rows = aggregateShopping(list);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ text: 'Eier', amount: 4 });
+      expect(rows[0]!.unit).toBeUndefined();
+      expect(rows[0]!.recipeIds).toHaveLength(2);
+    }
+    // both with "Stk." keep it; other units stay apart
+    expect(aggregateShopping([three, item({ ...three, id: 'x2' })])[0]).toMatchObject({ amount: 6, unit: 'Stk' });
+    const garlic = { text: 'Knoblauch', ingredientId: 'garlic', amount: 1 };
+    expect(aggregateShopping([item(garlic), item({ ...garlic, unit: 'Knolle' }), item({ ...garlic, unit: 'g' })])).toHaveLength(3);
+  });
+
   it('sums the same ingredient with the same unit', () => {
     const rows = aggregateShopping([
       item({ text: 'Mehl', ingredientId: 'mehl', amount: 200, unit: 'g' }),
