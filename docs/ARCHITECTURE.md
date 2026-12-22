@@ -82,7 +82,7 @@ Alle Typen: `packages/shared/src/models/`. Jeder synchronisierte Datensatz erwei
 | `collections` | `data/collections.json` | `RecipeCollection` |
 | `collectionEntries` | `data/collectionEntries.json` | `CollectionEntry`, ID = `sammlungId:rezeptId` |
 | `ingredientsCustom` | `data/ingredientsCustom.json` | eigene Zutaten/Synonyme/Vorrats-Markierungen, ID = Zutat-ID |
-| `settingsShared` | `data/settingsShared.json` | Profile (`profile:<id>`), Küchen-Anpassungen (`cuisine:<id>`) |
+| `settingsShared` | `data/settingsShared.json` | Profile (`profile:<id>`), Küchen-Anpassungen (`cuisine:<id>`), eigene Farbpaletten (`palette:<id>`, Nr. 273): `name`, `main`, optional `second`, `base`, `nav`, `lightMode`, dazu `order`; nie die abgeleiteten Farben |
 | `mealPlan` | `data/mealPlan.json` | `MealPlanEntry`, ein Datensatz je geplantem Gericht (Wochenplan, Nr. 264): `date` (`YYYY-MM-DD`, Tag auf dem Handy), `slot` (`breakfast`, `lunch`, `dinner`), `recipeId` oder `text`, optional `servings`, `order` (Reihenfolge in der Mahlzeit) und `shoppingAddedAt` (schon auf die Einkaufsliste gesetzt, Nr. 266) |
 | `pantry` | `data/pantry.json` | vorbereitet für den Vorratsschrank |
 
@@ -136,6 +136,15 @@ Alle Farben, Radien und die Schrift kommen aus `packages/shared/config/brand.ts`
 daraus CSS-Variablen (`--recip-*`, hell + dunkel) erzeugt und in `index.html` eingefügt;
 Tailwind bildet sie in `apps/web/src/styles/index.css` als Klassen ab (`bg-surface`, `text-muted`,
 `bg-accent` …). Manifest-Farben und App-Icon (`pnpm icons`) kommen ebenfalls aus `brand.ts`.
+
+**Eigene Farbpaletten** (Nr. 271–274): Gespeichert und synchronisiert werden nur die ein bis vier gewählten Farben
+(`services/palettes.ts`). `packages/shared/src/domain/palette/` leitet daraus die 18 Farben je Modus ab und verschiebt
+die Helligkeit, bis alle Kontraste erreicht sind. Die Auswahl bleibt je Handy in `localStorage`: `recip.colorScheme` =
+`custom:<id>`, `recip.customPalette` = fertige CSS, Balkenfarben und Manifest-Dateien. Das Boot-Skript setzt beides vor dem
+ersten Zeichnen (`data-color-theme="custom"`); fehlt die Kopie, erscheint Wald, bis die Datenbank gelesen ist. Nach dem
+Start beobachtet `watchChosenPalette` den Datensatz und erneuert Farben und Kopie bei einer Änderung. Ist er gelöscht,
+bleibt die Kopie. Feste und eigene Schemata laufen durch dieselbe Funktion `schemeCss`. Die angebotenen Farbfelder stehen
+in `packages/shared/config/palette-swatches.ts`.
 
 ## Später geplant (vorbereitet)
 

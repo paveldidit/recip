@@ -90,3 +90,39 @@
     display: none;
   }
 }
+/* slider on a colour gradient (`--track`, set by the component); 44 px high to touch */
+@utility color-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  background: none;
+  &::-webkit-slider-runnable-track {
+    height: 20px;
+    border-radius: 10px;
+    background: var(--track);
+    box-shadow: inset 0 0 0 1px var(--recip-border);
+  }
+  &::-moz-range-track {
+    height: 20px;
+    border-radius: 10px;
+    background: var(--track);
+    box-shadow: inset 0 0 0 1px var(--recip-border);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    margin-top: -5px;
+    border-radius: 50%;
+    border: 3px solid var(--recip-text);
+    background: var(--recip-bg);
+  }
+  &::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3px solid var(--recip-text);
+    background: var(--recip-bg);
+  }
+}

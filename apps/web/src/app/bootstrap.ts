@@ -6,6 +6,7 @@ import { expireDeletedRecipes, reclassifyDiets } from '../services/recipes';
 import { pruneImportDrafts } from '../services/import-draft';
 import { requestPersistentStorage } from '../services/storage';
 import { initTheme } from '../services/theme';
+import { watchChosenPalette } from '../services/palettes';
 
 /**
  * App start-up: device id + clock, then image layer, sync engine and the
@@ -16,6 +17,8 @@ import { initTheme } from '../services/theme';
 export async function bootstrap(): Promise<void> {
   initTheme();
   await initDevice();
+  // changes of the custom palette in use, e.g. from the other phone (decision 273)
+  watchChosenPalette();
   void requestPersistentStorage();
   // Image layer first: it registers its after-sync hook before the first sync runs.
   initImageLayer();

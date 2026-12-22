@@ -81,7 +81,7 @@ test('the settings page shows the app version at the bottom, the display setting
   await expect(page.getByText(/Gemeldete Balkenfarbe|App-Stand/)).toHaveCount(0);
 });
 
-test('font 200 %, 360 px: the scheme cards stand below each other and every name fits its card (decision 270)', async ({ page }) => {
+test('font 200 %, 360 px: the scheme cards stand below each other and every name fits its card (decisions 270, 277)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
@@ -94,7 +94,7 @@ test('font 200 %, 360 px: the scheme cards stand below each other and every name
 
   const check = async (selected: string) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), selected).toBeLessThanOrEqual(360);
-    // name (its text, not the box) and check mark stay inside the coloured preview of the card
+    // the name (its text, not the box) stays inside the coloured preview of the card, the check mark on its corner inside the page
     const outside = await cards.evaluateAll((els) =>
       els.flatMap((el) => {
         const name = el.getAttribute('aria-label')!;
@@ -103,8 +103,10 @@ test('font 200 %, 360 px: the scheme cards stand below each other and every name
         range.selectNodeContents(text);
         const preview = el.firstElementChild!;
         const box = preview.getBoundingClientRect();
-        const parts = [range.getBoundingClientRect(), ...[...el.querySelectorAll('svg')].map((s) => s.parentElement!.getBoundingClientRect())];
-        return parts.some((r) => r.width === 0 || r.left < box.left || r.right > box.right) ? [name] : [];
+        const shown = range.getBoundingClientRect();
+        const checks = [...el.querySelectorAll('svg')].map((s) => s.parentElement!.getBoundingClientRect());
+        const bad = shown.width === 0 || shown.left < box.left || shown.right > box.right || checks.some((r) => r.width === 0 || r.right > innerWidth);
+        return bad ? [name] : [];
       }),
     );
     expect(outside, selected).toEqual([]);
@@ -116,3 +118,41 @@ test('font 200 %, 360 px: the scheme cards stand below each other and every name
   await expect(tangerine.locator('svg')).toBeVisible();
   await check('Mandarine');
 });
+
+for (const width of [412, 360]) {
+  test(`${width} px: three scheme cards per row, names whole, a chosen card on the right does not widen the page (decision 277)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('./#/settings/display');
+    const cards = page.getByRole('radiogroup', { name: 'Farbschema' }).getByRole('radio');
+    await expect(cards).toHaveCount(10);
+    const info = await cards.evaluateAll((els) =>
+      els.map((el) => {
+        const name = el.getAttribute('aria-label')!;
+        const text = [...el.querySelectorAll('span')].find((s) => s.childElementCount === 0 && s.textContent === name)!;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const box = el.getBoundingClientRect();
+        const r = range.getBoundingClientRect();
+        return { name, top: Math.round(box.top), oneLine: range.getClientRects().length === 1, inside: r.left >= box.left && r.right <= box.right };
+      }),
+    );
+    expect(info.filter((x) => !x.oneLine || !x.inside)).toEqual([]);
+    const rows = [...new Set(info.map((x) => x.top))].map((top) => info.filter((x) => x.top === top).length);
+    expect(rows).toEqual([3, 3, 3, 1]);
+
+    for (const name of ['Fjord', 'Leinen', 'Veilchen']) {
+      const card = page.getByRole('radio', { name });
+      await card.click();
+      await expect(card).toHaveAttribute('aria-checked', 'true');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(width);
+      const check = (await card.locator('svg').locator('..').boundingBox())!;
+      expect(check.x + check.width).toBeLessThanOrEqual(width);
+    }
+    // the keyboard focus stays visible on the chosen card
+    const outline = () => page.getByRole('radio', { name: 'Veilchen' }).evaluate((el) => getComputedStyle(el).outlineWidth);
+    await page.keyboard.press('Shift+Tab');
+    expect(await outline()).toBe('2px');
+    await page.keyboard.press('Tab');
+    expect(await outline()).toBe('4px');
+  });
+}

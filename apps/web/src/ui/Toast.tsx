@@ -46,7 +46,8 @@ export function ToastHost() {
             t.tone === 'error' ? 'bg-danger text-bg' : 'bg-nav text-white',
           )}
         >
-          <span className="flex-1">{t.text}</span>
+          {/* a long name breaks instead of pushing the message off the screen (large text) */}
+          <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{t.text}</span>
           {t.action && (
             <button
               type="button"

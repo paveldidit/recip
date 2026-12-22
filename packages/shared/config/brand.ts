@@ -554,6 +554,47 @@ export function isColorSchemeId(v: unknown): v is ColorSchemeId {
   return colorSchemes.some((c) => c.id === v);
 }
 
+/**
+ * Custom palettes (decision 273): the stored choice is `custom:<id>`, the page gets `data-color-theme="custom"` and one
+ * extra `<style>` with the derived colours. The finished CSS is kept in localStorage, so the first paint needs neither the
+ * database nor the derivation (`domain/palette`).
+ */
+const CUSTOM_PREFIX = 'custom:';
+export type CustomSchemeId = `custom:${string}`;
+/** What a phone can have chosen: a fixed scheme or a custom palette. */
+export type SchemeChoice = ColorSchemeId | CustomSchemeId;
+export const CUSTOM_COLOR_THEME = 'custom';
+export const CUSTOM_PALETTE_STYLE_ID = 'custom-palette';
+export const CUSTOM_PALETTE_STORAGE_KEY = 'recip.customPalette';
+export const customSchemeSelector = `:root[data-color-theme="${CUSTOM_COLOR_THEME}"]`;
+
+export const customSchemeId = (paletteId: string): CustomSchemeId => `${CUSTOM_PREFIX}${paletteId}`;
+
+/** Palette id of a stored choice; `undefined` for fixed schemes and unknown values. */
+export function customPaletteId(stored: string | null | undefined): string | undefined {
+  return stored?.startsWith(CUSTOM_PREFIX) ? stored.slice(CUSTOM_PREFIX.length) || undefined : undefined;
+}
+
+/** The chosen custom palette, ready to apply. Pairs are [light, dark]. */
+export interface CachedPalette {
+  id: string;
+  name: string;
+  css: string;
+  bars: [string, string];
+  manifests: [string, string];
+}
+
+/** Reads the stored palette; `undefined` when missing, broken or of another palette. `themeBootScript()` does the same inline. */
+export function parseCachedPalette(raw: string | null, paletteId: string | undefined): CachedPalette | undefined {
+  if (!raw || !paletteId) return undefined;
+  try {
+    const p = JSON.parse(raw) as Partial<CachedPalette> | null;
+    return p && p.id === paletteId && p.css && p.bars && p.manifests ? { ...(p as CachedPalette), name: String(p.name ?? '') } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function getColorScheme(id: string | null | undefined): ColorScheme {
   return colorSchemes.find((c) => c.id === id) ?? colorSchemes.find((c) => c.id === DEFAULT_COLOR_SCHEME)!;
 }
@@ -572,10 +613,13 @@ export const manifestFileName = (scheme: ColorSchemeId, mode: 'light' | 'dark') 
 
 /**
  * Manifest file for a stored scheme value and the resolved mode. Nothing stored = default scheme (as the app
- * colours itself); an unknown value = the standard manifest. `themeBootScript()` does the same inline.
+ * colours itself); an unknown value = the standard manifest. A custom palette brings its files along (`cached`); without
+ * them the app shows the default scheme, so its manifest is used. `themeBootScript()` does the same inline.
  */
-export function manifestFileFor(stored: string | null, mode: 'light' | 'dark'): string {
-  if (stored === null) return manifestFileName(DEFAULT_COLOR_SCHEME, mode);
+export function manifestFileFor(stored: string | null, mode: 'light' | 'dark', cached?: CachedPalette): string {
+  const custom = customPaletteId(stored);
+  if (custom && cached?.id === custom) return cached.manifests[mode === 'dark' ? 1 : 0];
+  if (stored === null || custom) return manifestFileName(DEFAULT_COLOR_SCHEME, mode);
   return isColorSchemeId(stored) ? manifestFileName(stored, mode) : MANIFEST_FILE;
 }
 
@@ -620,8 +664,38 @@ export type ThemePreference = 'light' | 'dark' | 'system';
 /** localStorage key of the per-device theme choice (read synchronously before the first paint). */
 export const THEME_STORAGE_KEY = 'recip.theme';
 
-/** Browser/status bar colour for a resolved mode and colour scheme. */
-export const themeBarColor = (mode: 'light' | 'dark', scheme: string | null = DEFAULT_COLOR_SCHEME) => getColorScheme(scheme)[mode].bg;
+/** Browser/status bar colour for a resolved mode and colour scheme (a custom palette brings its colours along). */
+export function themeBarColor(mode: 'light' | 'dark', scheme: string | null = DEFAULT_COLOR_SCHEME, cached?: CachedPalette): string {
+  const custom = customPaletteId(scheme);
+  if (custom && cached?.id === custom) return cached.bars[mode === 'dark' ? 1 : 0];
+  return getColorScheme(scheme)[mode].bg;
+}
+
+type SchemeTokens = Pick<ColorScheme, 'light' | 'dark' | 'placeholders'>;
+
+/** The CSS variables of one mode, also usable as an inline style (preview of a palette). */
+export function schemeVars(colors: BrandColors, placeholders: readonly string[]): Record<string, string> {
+  return Object.fromEntries([
+    ...Object.entries(colors).map(([k, v]) => [`--recip-${kebab(k)}`, v] as const),
+    ...placeholders.map((p, i) => [`--recip-placeholder-${i + 1}`, p] as const),
+  ]);
+}
+
+const cssVars = (c: BrandColors, ph: readonly string[]) =>
+  Object.entries(schemeVars(c, ph))
+    .map(([k, v]) => `${k}:${v};`)
+    .join('');
+const lightCss = (c: SchemeTokens) => `${cssVars(c.light, c.placeholders.light)}color-scheme:light;`;
+const darkCss = (c: SchemeTokens) => `${cssVars(c.dark, c.placeholders.dark)}color-scheme:dark;`;
+
+/** The rules of one scheme: light, dark and "follow the phone". Used for fixed schemes and custom palettes. */
+export function schemeCss(selector: string, scheme: SchemeTokens): string {
+  return (
+    `${selector}{${lightCss(scheme)}}` +
+    `${selector}[data-theme="dark"]{${darkCss(scheme)}}` +
+    `@media (prefers-color-scheme: dark){${selector}[data-theme="system"]{${darkCss(scheme)}}}`
+  );
+}
 
 /**
  * Renders the design tokens as CSS custom properties. The default scheme in light is the
@@ -630,46 +704,39 @@ export const themeBarColor = (mode: 'light' | 'dark', scheme: string | null = DE
  * scheme (0,2,0) beats base.
  */
 export function brandCss(): string {
-  const vars = (c: BrandColors, ph: readonly string[]) =>
-    Object.entries(c)
-      .map(([k, v]) => `--recip-${kebab(k)}:${v};`)
-      .concat(ph.map((p, i) => `--recip-placeholder-${i + 1}:${p};`))
-      .join('');
   const radii = Object.entries(brand.radius)
     .map(([k, v]) => `--recip-radius-${kebab(k)}:${v};`)
     .join('');
   const font = `--recip-font:${brand.font.family}, ${brand.font.fallback};`;
-  const dark = (c: ColorScheme) => `${vars(c.dark, c.placeholders.dark)}color-scheme:dark;`;
-  const light = (c: ColorScheme) => `${vars(c.light, c.placeholders.light)}color-scheme:light;`;
-  let css =
-    `:root{${light(defaultScheme)}${radii}${font}}` +
-    `:root[data-theme="dark"]{${dark(defaultScheme)}}` +
-    `@media (prefers-color-scheme: dark){:root[data-theme="system"]{${dark(defaultScheme)}}}`;
-  for (const c of colorSchemes) {
-    const sel = `:root[data-color-theme="${c.id}"]`;
-    css +=
-      `${sel}{${light(c)}}` +
-      `${sel}[data-theme="dark"]{${dark(c)}}` +
-      `@media (prefers-color-scheme: dark){${sel}[data-theme="system"]{${dark(c)}}}`;
-  }
-  return css;
+  const css =
+    `:root{${lightCss(defaultScheme)}${radii}${font}}` +
+    `:root[data-theme="dark"]{${darkCss(defaultScheme)}}` +
+    `@media (prefers-color-scheme: dark){:root[data-theme="system"]{${darkCss(defaultScheme)}}}`;
+  return css + colorSchemes.map((c) => schemeCss(`:root[data-color-theme="${c.id}"]`, c)).join('');
 }
 
 /**
  * Tiny inline script for index.html: applies the saved theme and colour scheme before the
  * first paint (no flash), sets the matching status bar colour and points `<link rel="manifest">`
  * at the matching manifest variant (decision 235). Must run after that link (vite.config.ts).
+ * A custom palette comes finished from localStorage (decision 273); if that copy is missing, broken or of another
+ * palette, the default scheme is shown until the app has read the database.
  */
 export function themeBootScript(): string {
   const bars = Object.fromEntries(colorSchemes.map((c) => [c.id, [c.light.bg, c.dark.bg]]));
   return `(function(){try{var p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||${JSON.stringify(brand.defaultTheme)};` +
     `if(p!=='light'&&p!=='dark'&&p!=='system')p=${JSON.stringify(brand.defaultTheme)};` +
     `var b=${JSON.stringify(bars)};var r=localStorage.getItem(${JSON.stringify(COLOR_SCHEME_STORAGE_KEY)});var c=b[r]?r:${JSON.stringify(DEFAULT_COLOR_SCHEME)};` +
+    // custom palette, same rule as parseCachedPalette(); textContent, never HTML
+    `var u=!!r&&r.indexOf(${JSON.stringify(CUSTOM_PREFIX)})===0&&r.length>${CUSTOM_PREFIX.length},k=null;` +
+    `if(u)try{var q=JSON.parse(localStorage.getItem(${JSON.stringify(CUSTOM_PALETTE_STORAGE_KEY)}));` +
+    `if(q&&q.id===r.slice(${CUSTOM_PREFIX.length})&&q.css&&q.bars&&q.manifests){` +
+    `var s=document.createElement('style');s.id=${JSON.stringify(CUSTOM_PALETTE_STYLE_ID)};s.textContent=q.css;document.head.appendChild(s);k=q}}catch(e){}` +
     `var d=p==='dark'||(p==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);` +
-    `document.documentElement.setAttribute('data-theme',p);document.documentElement.setAttribute('data-color-theme',c);` +
-    `var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',b[c][d?1:0]);` +
+    `document.documentElement.setAttribute('data-theme',p);document.documentElement.setAttribute('data-color-theme',k?${JSON.stringify(CUSTOM_COLOR_THEME)}:c);` +
+    `var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',(k?k.bars:b[c])[d?1:0]);` +
     // manifest variant (decision 235), same rule as manifestFileFor(); the link exists in the built index.html
-    `var f=r===null||b[r]?'manifest-'+c+'-'+(d?'dark':'light')+'.webmanifest':${JSON.stringify(MANIFEST_FILE)};` +
+    `var f=k?k.manifests[d?1:0]:r===null||u||b[r]?'manifest-'+c+'-'+(d?'dark':'light')+'.webmanifest':${JSON.stringify(MANIFEST_FILE)};` +
     `var l=document.querySelector('link[rel="manifest"]');if(l)l.setAttribute('href',(l.getAttribute('href')||'').replace(/[^/]*$/,f));` +
     `}catch(e){}})();`;
 }

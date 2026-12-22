@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 278 (199 frei, 271–274 und 277 reserviert für Paket 48). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 278 (199 frei). |
 
 ## Was live ist
 
@@ -275,6 +275,15 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   die Farbkarten untereinander, damit jeder Name in seine Karte passt; bei normaler Schrift bleiben es zwei Spalten mit
   gleichem Abstand (Nr. 270). Mit diesem Paket erscheint „Neu in reciP“ nach dem Update zum ersten Mal. Auf dem Handy noch
   nicht geprüft (Punkte 166–167).
+- **Eigene Farbpaletten, Paket 48 (F60, F63 vom 22.12.2026)** (Branch `claude/custom-palettes-1797947426`, Nr. 271–274). Unter
+  „Darstellung“ gibt es nach „Bunt“ die Gruppe „Eigene“ mit „Palette anlegen“. Man wählt eine Hauptfarbe, die drei anderen
+  schlägt reciP vor (jede änderbar): 24 Farbfelder, Regler oder ein Farbcode. Die Vorschau in hell und dunkel bleibt
+  oben stehen. reciP leitet alle übrigen Farben ab und hält die Kontraste ein (Nr. 271); bei sehr hellen Farben wie Gelb
+  erscheint die Wahl zwischen dunklerer Farbe und dunklen Knöpfen (Nr. 272). Paletten werden synchronisiert, die Auswahl
+  bleibt je Handy; eine ältere App zeigt sie nicht und lässt sie in Ruhe (Nr. 273). Ändern und Löschen über den Stift an der
+  Karte, höchstens 12; eine gelöschte Palette bleibt auf dem Handy, das sie benutzt, bis dort ein anderes Schema gewählt wird
+  (Nr. 274). Die Farben der zehn festen Schemata sind unverändert. Die Farbkarten stehen
+  enger, drei je Reihe (F63, Nr. 277). Auf dem Handy noch nicht geprüft (Punkte 168–173, 178).
 - **Lange Wörter bei großer Schrift, Paket 49 (F61 vom 22.12.2026)** (Branch `claude/large-text-words-1797946840`, Nr. 275).
   Mit großer Schrift brechen lange Wörter im Kochmodus, auf der Rezeptseite und in der Vorschau des Editors mit Trennstrich
   um, statt über den Rand zu laufen. Unter „Dafür brauchst du“ rutscht die Menge unter den Namen, wenn der Platz fehlt, bei
@@ -1020,7 +1029,54 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   3. „Mandarine“ antippen, danach die Schrift zurückstellen.
 
   Passt, wenn: Jeder Name ganz in seiner Karte steht, die Seite sich nicht seitlich schieben lässt und bei normaler
-  Schrift wieder zwei Karten nebeneinander stehen. (Nr. 270)
+  Schrift wieder drei Karten nebeneinander stehen. (Nr. 270, 277)
+
+**Paket 48 vom 22.12.2026 (F60, Nr. 271–274)**
+
+- [ ] 168. Einstellungen → Darstellung: Lässt sich eine eigene Palette anlegen?
+  1. Mehr → Einstellungen → Darstellung, unter „Eigene“ auf „Palette anlegen“ tippen.
+  2. Hauptfarbe wählen, die Regler bewegen, danach „Zweite Farbe“ ändern.
+  3. Einen Namen eingeben und „Speichern“ tippen.
+  4. Startseite, ein Rezept, Einkaufsliste und „Mehr“ ansehen, hell und dunkel.
+
+  Passt, wenn: Die Vorschau sofort folgt, die Palette nach dem Speichern gewählt ist und alles gut lesbar ist. (Nr. 271, 274)
+- [ ] 169. Palette anlegen: Bleibt bei Gelb alles lesbar?
+  1. „Palette anlegen“, bei der Hauptfarbe den Farbcode FFE500 eingeben.
+  2. Den Hinweis lesen und beide Möglichkeiten antippen.
+  3. Mit „Dunkle Knöpfe, Farbe als Fläche“ speichern, hell und dunkel ansehen.
+
+  Passt, wenn: Der Hinweis verständlich ist, die Vorschau sich mit der Wahl ändert und kein Text und kein Symbol schlecht
+  zu sehen ist. (Nr. 272)
+- [ ] 170. Start: Erscheint die eigene Palette sofort?
+  1. Eine eigene Palette und „Dunkel“ wählen, reciP ganz schließen.
+  2. Flugmodus einschalten, reciP öffnen.
+
+  Passt, wenn: Gleich die eigenen Farben erscheinen und nicht kurz andere. Auf beiden Handys. (Nr. 273)
+- [ ] 171. Zwei Handys: Kommt die Palette auf dem anderen Handy an?
+  1. Auf Handy A eine Palette anlegen, auf Handy B reciP öffnen und den Sync abwarten.
+  2. Auf B unter „Darstellung“ die Palette wählen.
+  3. Auf A die Hauptfarbe ändern und speichern, auf B den Sync abwarten.
+
+  Passt, wenn: Die Palette auf B erst nach dem Antippen benutzt wird und die Änderung danach auch dort erscheint. (Nr. 273)
+- [ ] 172. Zwei Handys: Was passiert beim Löschen?
+  1. Auf B die Palette benutzen, auf A über den Stift löschen.
+  2. Auf B den Sync abwarten, „Darstellung“ öffnen.
+  3. Auf A „Rückgängig“ mit einer zweiten Palette ausprobieren.
+
+  Passt, wenn: B die Farben behält, die Karte dort „Gelöscht“ zeigt und nach der Wahl eines anderen Schemas verschwindet,
+  und „Rückgängig“ die Palette zurückbringt. (Nr. 274)
+- [ ] 173. Palette anlegen: Passt die Seite bei großer Schrift?
+  1. In den Handy-Einstellungen die größte Schrift wählen, „Palette anlegen“ öffnen.
+  2. Alle vier Farben aufklappen, die Regler benutzen, danach die Schrift zurückstellen.
+
+  Passt, wenn: Nichts abgeschnitten ist, sich nichts seitlich schieben lässt und „Speichern“ erreichbar ist. (Nr. 271)
+- [ ] 178. Einstellungen → Darstellung: Sind die Farbkarten zu dritt gut lesbar und zu treffen?
+  1. Mehr → Einstellungen → Darstellung öffnen.
+  2. Nacheinander „Fjord“, „Veilchen“ und „Mandarine“ antippen.
+  3. Bei einer eigenen Palette auf den Stift unter der Karte tippen.
+
+  Passt, wenn: Drei Karten nebeneinander stehen, jeder Name ganz zu lesen ist, die gewählte Karte Rahmen und Häkchen hat und
+  der Stift die richtige Palette öffnet. (Nr. 277)
 
 **Paket 49 vom 22.12.2026 (Nr. 275)**
 
@@ -1063,7 +1119,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, 271–274 reserviert für Paket 48 (F60), Paket 49 (F61) 275, Paket 50 (F62) 276, 277 reserviert für Paket 48 (F63), danach ab 278 (als Nächstes F64, Paket 51). Handy-Prüfpunkte: 166–167 Paket 47, 168–175 reserviert für Paket 48, 176 Paket 49, 177 Paket 50, 178 reserviert für Paket 48, danach ab 179.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, Paket 48 (F60, F63) 271–274 und 277, Paket 49 (F61) 275, Paket 50 (F62) 276, danach ab 278. Handy-Prüfpunkte: 166–167 Paket 47, 168–173 und 178 Paket 48 (174–175 frei), 176 Paket 49, 177 Paket 50, danach ab 179. Nächste Rückmeldung F64, nächstes Paket 51.
 - Mit `/whats-new` (in jedem Chat mit diesem Repository) fasst Claude zusammen, was sich an der App seit einem
   Zeitpunkt geändert hat, z. B. `/whats-new seit gestern Abend` oder `/whats-new seit Paket 40`. Ohne Zeitangabe fragt
   der Chat nach. Der Befehl ändert nichts im Repository.
