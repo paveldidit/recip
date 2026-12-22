@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 275 (199 frei, 271–274 reserviert für Paket 48). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 277 (199 frei, 271–274 reserviert für Paket 48). |
 
 ## Was live ist
 
@@ -280,6 +280,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   um, statt über den Rand zu laufen. Unter „Dafür brauchst du“ rutscht die Menge unter den Namen, wenn der Platz fehlt, bei
   den Notizen der Knopf „Hinzufügen“ unter das Feld. In der Ansicht „Liste“ zeigt der Titel dann bis zu drei Zeilen.
   Mit der Standard-Schriftgröße sieht alles aus wie vorher (Screenshot-Vergleich mit `main`). Auf dem Handy noch nicht geprüft (Punkt 176, danach Punkt 2 erneut).
+- **Reste bei großer Schrift und Knöpfe bei den Schrittfotos, Paket 50 (F62 vom 22.12.2026)** (Branch `claude/large-text-leftovers-1797947959`,
+  Nr. 276). Im Editor stehen bei „Fotos zu den Schritten“ die Knöpfe zum Tauschen, Zuschneiden und Löschen unter dem Text,
+  auf allen Handys und bei jeder Schriftgröße. Mit großer Schrift passen außerdem das Schild „Pescetarisch“ in der
+  Rezeptliste (auch im Auswahlmodus und in Sammlungen), der Rezepttitel (mit Trennstrich), die Portionen-Auswahl neben
+  „Zutaten“ und die Überschrift am Ende des Kochmodus. Sonst sieht mit der Standard-Schriftgröße alles aus wie vorher
+  (Screenshot-Vergleich). Auf dem Handy noch nicht geprüft (Punkt 177).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -1034,13 +1040,30 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Wörter sind mit Trennstrich getrennt. Mit der Standard-Schriftgröße sieht alles aus wie vorher.
   (Nr. 275)
 
+**Paket 50 vom 22.12.2026 (Nr. 276)**
+
+- [ ] 177. Schrittfotos im Editor, danach große Schrift: Ist der Text lesbar und bleibt alles im Bildschirm?
+  1. Mit der Standard-Schriftgröße ein Rezept mit mindestens zwei Schrittfotos öffnen, auf „Bearbeiten“ tippen und zu
+     „Fotos zu den Schritten“ scrollen.
+  2. Bei einem der Fotos nacheinander auf Zuschneiden und Tauschen tippen und jeweils abbrechen. Danach das Foto löschen
+     und den Editor mit „Abbrechen“ verlassen.
+  3. Am Handy die größte Schriftgröße einstellen, reciP ganz schließen und neu öffnen.
+  4. Auf der Startseite in der Ansicht „Liste“ auf „Auswählen“ tippen und ein Rezept mit dem Schild „Pescetarisch“ ansehen.
+  5. Ein Rezept mit einem langen Wort im Titel öffnen, Titel und die Zeile „Zutaten“ mit den Portionen ansehen.
+  6. Auf „Jetzt kochen“ tippen und bis zur letzten Seite „Fertig – als gekocht markieren?“ gehen.
+  7. Am Handy wieder die Standard-Schriftgröße einstellen.
+
+  Passt, wenn: Im Editor neben dem Foto zwei Zeilen Text stehen, die drei Knöpfe rechts darunter liegen und jeder das
+  richtige Foto trifft. Mit der größten Schrift ragt nichts über den Rand, nichts lässt sich seitlich schieben, lange
+  Wörter im Titel haben einen Trennstrich, und das Fragezeichen steht nicht allein in einer Zeile. (Nr. 276)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, 271–274 reserviert für Paket 48 (F60), Paket 49 (F61) 275, danach ab 276. Handy-Prüfpunkte: 166–167 Paket 47, 168–175 reserviert für Paket 48, 176 Paket 49, danach ab 177.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, 271–274 reserviert für Paket 48 (F60), Paket 49 (F61) 275, Paket 50 (F62) 276, danach ab 277 (als Nächstes F63, Paket 51). Handy-Prüfpunkte: 166–167 Paket 47, 168–175 reserviert für Paket 48, 176 Paket 49, 177 Paket 50, danach ab 178.
 - Mit `/whats-new` (in jedem Chat mit diesem Repository) fasst Claude zusammen, was sich an der App seit einem
   Zeitpunkt geändert hat, z. B. `/whats-new seit gestern Abend` oder `/whats-new seit Paket 40`. Ohne Zeitangabe fragt
   der Chat nach. Der Befehl ändert nichts im Repository.
