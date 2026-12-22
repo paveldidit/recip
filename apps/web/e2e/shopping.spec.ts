@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { addShoppingItems, createRecipe, skipOnboarding } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -242,7 +242,8 @@ test('shops as tabs: typed in a shop, moved by long press, deleted to "Ohne Lade
     await expect(sheet.getByRole('textbox', { name: 'Name des Ladens' }).last()).toHaveValue(name);
   }
   await page.keyboard.press('Escape');
-  await expect(tabs.getByRole('tab')).toHaveText(['Alle1', 'Laden A0', 'Laden B0', 'Ohne Laden1']);
+  // shops added while the list is open stand at the end (decision 278)
+  await expect(tabs.getByRole('tab')).toHaveText(['Alle1', 'Ohne Laden1', 'Laden A0', 'Laden B0']);
 
   // typed in the tab "Laden A": only there and under "Alle"
   await tabs.getByRole('tab', { name: /Laden A/ }).click();
@@ -387,4 +388,126 @@ test('new entries stand on top of their group; a recipe adds its ingredients in 
     '1 Lauch',
     '2 Zwiebeln',
   ]);
+});
+
+/** Adds shops through the sheet "Läden" and closes it. */
+async function addStores(page: Page, names: string[]) {
+  await page.getByRole('button', { name: 'Läden bearbeiten' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Läden' });
+  for (const name of names) {
+    await sheet.getByLabel('Neuer Laden').fill(name);
+    await sheet.getByRole('button', { name: 'Laden hinzufügen' }).click();
+    await expect(sheet.getByRole('textbox', { name: 'Name des Ladens' }).last()).toHaveValue(name);
+  }
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+}
+
+/** Selects a tab and types entries there. */
+async function typeInTab(page: Page, tab: RegExp, items: string[]) {
+  const button = page.getByRole('tablist', { name: 'Läden' }).getByRole('tab', { name: tab });
+  await button.click();
+  await expect(button).toHaveAttribute('aria-selected', 'true');
+  const input = page.getByLabel('Artikel hinzufügen');
+  for (const x of items) {
+    await input.fill(x);
+    await input.press('Enter');
+    await expect(page.getByRole('checkbox', { name: new RegExp(x) })).toBeVisible();
+  }
+}
+
+/** Leaves the shopping list and opens it again through the bar at the bottom. */
+async function reopenList(page: Page, whileAway?: () => Promise<void>) {
+  const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
+  await nav.getByRole('link', { name: 'Plan' }).click();
+  await expect(page).toHaveURL(/#\/plan/);
+  await expect(page.getByLabel('Artikel hinzufügen')).toHaveCount(0);
+  await whileAway?.();
+  await nav.getByRole('link', { name: 'Einkauf' }).click();
+  await expect(page.getByLabel('Artikel hinzufügen')).toBeVisible();
+}
+
+test('shops with the most open entries come first when the list opens; ticking keeps the places (decision 278)', async ({ page }) => {
+  await page.goto('./#/shopping');
+  await addStores(page, ['Laden A', 'Laden B', 'Laden C']);
+  await typeInTab(page, /Laden C/, ['Milch', 'Brot']);
+  await typeInTab(page, /Ohne Laden/, ['Reis']);
+  const tabs = page.getByRole('tablist', { name: 'Läden' }).getByRole('tab');
+  // nothing moves while the list is open
+  await expect(tabs).toHaveText(['Alle3', 'Ohne Laden1', 'Laden A0', 'Laden B0', 'Laden C2']);
+  await tabs.filter({ hasText: 'Alle' }).click();
+
+  // every order that is ever in the page: "Alle" alone while loading, then the final one
+  await reopenList(page, () =>
+    page.evaluate(() => {
+      const seen = new Set<string>();
+      (window as unknown as { seenTabs: Set<string> }).seenTabs = seen;
+      new MutationObserver(() => {
+        const names = [...document.querySelectorAll('[id^="shop-tab-"]')].map((e) => e.firstElementChild?.textContent);
+        if (names.length > 1) seen.add(names.join(','));
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }),
+  );
+  await expect(tabs).toHaveText(['Alle3', 'Laden C2', 'Ohne Laden1', 'Laden A0', 'Laden B0']);
+  expect(await page.evaluate(() => [...(window as unknown as { seenTabs: Set<string> }).seenTabs])).toEqual([
+    'Alle,Laden C,Ohne Laden,Laden A,Laden B',
+  ]);
+
+  // ticked down to 0 and moved to "Erledigt": still the same place
+  await page.getByRole('checkbox', { name: /Milch/ }).click();
+  await page.getByRole('checkbox', { name: /Brot/ }).click();
+  await expect(page.getByRole('heading', { name: 'Erledigt (2)' })).toBeVisible({ timeout: 5000 });
+  await expect(tabs).toHaveText(['Alle1', 'Laden C0', 'Ohne Laden1', 'Laden A0', 'Laden B0']);
+  await reopenList(page);
+  await expect(tabs).toHaveText(['Alle1', 'Ohne Laden1', 'Laden A0', 'Laden B0', 'Laden C0']);
+
+  // sorting in the sheet counts for equal numbers, from the next opening on
+  await page.getByRole('button', { name: 'Läden bearbeiten' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Läden' });
+  await sheet.getByRole('button', { name: '„Laden B“ nach vorn' }).click();
+  await expect(sheet.getByRole('textbox', { name: 'Name des Ladens' }).first()).toHaveValue('Laden B');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(tabs).toHaveText(['Alle1', 'Ohne Laden1', 'Laden A0', 'Laden B0', 'Laden C0']);
+  await reopenList(page);
+  await expect(tabs).toHaveText(['Alle1', 'Ohne Laden1', 'Laden B0', 'Laden A0', 'Laden C0']);
+});
+
+test('"Rückgängig" puts a deleted shop back in its place among the tabs (decision 278)', async ({ page }) => {
+  await page.goto('./#/shopping');
+  await addStores(page, ['Laden A', 'Laden B', 'Laden C']);
+  await typeInTab(page, /Laden B/, ['Milch', 'Brot']);
+  await typeInTab(page, /Laden C/, ['Reis']);
+  await reopenList(page);
+  const tabs = page.getByRole('tablist', { name: 'Läden' }).getByRole('tab');
+  await expect(tabs).toHaveText(['Alle3', 'Laden B2', 'Laden C1', 'Laden A0', 'Ohne Laden0']);
+
+  await page.getByRole('button', { name: 'Läden bearbeiten' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Läden' });
+  await sheet.getByRole('button', { name: '„Laden B“ löschen' }).click();
+  await page.getByRole('dialog', { name: '„Laden B“ löschen?' }).getByRole('button', { name: 'Löschen' }).click();
+  // the open sheet covers the message with "Rückgängig"
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(tabs).toHaveText(['Alle3', 'Laden C1', 'Laden A0', 'Ohne Laden2']);
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(tabs).toHaveText(['Alle3', 'Laden B2', 'Laden C1', 'Laden A0', 'Ohne Laden0']);
+});
+
+test('the remembered tab stays selected and in view, wherever it stands (decision 278)', async ({ page }) => {
+  await page.goto('./#/shopping');
+  const names = ['Laden A', 'Laden B', 'Laden C', 'Laden D', 'Laden E', 'Laden F'];
+  await addStores(page, names);
+  await typeInTab(page, /Laden A/, ['Milch']);
+  // "Laden F" has no entries, so it ends up far right
+  const last = page.getByRole('tab', { name: /Laden F/ });
+  await last.click();
+  await expect(last).toHaveAttribute('aria-selected', 'true');
+  const reopen = [() => reopenList(page), () => page.reload()];
+  for (const open of reopen) {
+    await open();
+    await expect(page.getByRole('tab')).toHaveText(['Alle1', 'Laden A1', ...names.slice(1).map((n) => `${n}0`), 'Ohne Laden0']);
+    await expect(last).toHaveAttribute('aria-selected', 'true');
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+  }
 });

@@ -306,3 +306,4 @@ Einzelheiten stehen in `handover-index.md` unter „Was live ist“, dort auch d
 | F61 | Lange Wörter bei großer Schrift, drei Zeilen Titel in der Rezeptliste | 49 | umgesetzt |
 | F62 | Reste bei großer Schrift, Knöpfe unter dem Text bei den Schrittfotos im Editor | 50 | umgesetzt |
 | F63 | Farbkarten unter „Darstellung“ enger, drei je Reihe | 48 | umgesetzt |
+| F64 | Läden auf der Einkaufsliste nach Zahl der offenen Einträge sortieren | 51 | umgesetzt |
