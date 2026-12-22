@@ -18,8 +18,9 @@ const screens = [
 async function noSideways(page: Page, where = '') {
   const vw = page.viewportSize()!.width;
   const [inner, scroll] = await page.evaluate(() => [window.innerWidth, document.documentElement.scrollWidth]);
-  expect(inner, `layout width ${where}`).toBe(vw);
-  expect(scroll, `page width ${where}`).toBeLessThanOrEqual(vw);
+  // soft: a failure does not hide the places checked after it
+  expect.soft(inner, `layout width ${where}`).toBe(vw);
+  expect.soft(scroll, `page width ${where}`).toBeLessThanOrEqual(vw);
 }
 
 async function largeFont(page: Page, size: string) {
@@ -415,7 +416,7 @@ test('text at 200 % on 360 px: recipe title, head of the ingredients and last pa
   await largeFont(page, '200%');
   await page.goto(path);
   await page.reload();
-  await expect(title).toHaveAttribute('lang', 'de');
+  await expect.soft(title).toHaveAttribute('lang', 'de');
   await expect.soft(title, 'recipe title is hyphenated').toHaveCSS('hyphens', 'auto');
   await expect.soft(async () => nothingRunsOut(title, 'recipe title'), 'recipe title').toPass({ timeout: 2000 });
   const ingredients = page.locator('main section').filter({ has: page.getByRole('heading', { name: 'Zutaten', exact: true }) });
