@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 256 (199 frei; 249 und 254 Paket 33+38, 255 Paket 39 reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 258 (199 frei; 249 und 254 Paket 33+38, 255 Paket 39 reserviert; 256–257 Paket 40). |
 
 ## Was live ist
 
@@ -206,6 +206,14 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   nicht für den Saft, stehen „1 Bio-Zitrone“ und „2 Zitronen“ direkt untereinander, und Abhaken oder ein anderer Laden für
   eine der beiden ändert die Zahl der anderen nicht. Im Zutatenkatalog stellt „Einkaufen als“ das um („Wie im Rezept“,
   „Ein Stück ergibt“, „Bio kaufen“). Neu im Katalog: Limettenschale.
+- **Einkaufsliste: Platz beim Abhaken, Rezept aus dem Eintrag, Paket 40 (F55, F56 vom 22.12.2026)** (Branch
+  `claude/shopping-place-1797930482`, Nr. 256–257). F56: Ein abgehakter Eintrag bleibt an seinem genauen Platz in der
+  Gruppe, bis drei Sekunden nach dem letzten Tipp alle Abgehakten zusammen nach „Erledigt“ gehen. Vorher rutschte er
+  sofort ans Ende seiner Gruppe. Gilt auch für zusammengefasste Zeilen und Kaufprodukte („1 Bio-Zitrone“ bleibt über
+  „2 Zitronen“). Aus „Erledigt“ zurückgeholt, steht er wieder am alten Platz (Nr. 256). F55: Im Blatt „Eintrag
+  bearbeiten“ (lange drücken) steht „Aus dem Rezept“ bzw. „Aus den Rezepten“ mit je einer Zeile pro Rezept. Ein Tipp
+  öffnet das Rezept, Zurück führt auf die Liste im selben Reiter. Gelöschte Rezepte und selbst eingetippte Einträge
+  haben keinen Bereich (Nr. 257).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -726,13 +734,36 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Nach Schritt 2 steht der Zitronensaft auf beiden Handys wieder als „… EL Zitronensaft“ auf der Liste, und
   im Katalog des zweiten Handys ist „Wie im Rezept“ gewählt; nach Schritt 5 wieder als Zitrone. (Nr. 253)
 
+**Paket 40 vom 22.12.2026 (Nr. 256–257)**
+
+- [ ] 143. Einkaufsliste: Bleibt ein abgehakter Eintrag oben in seiner Gruppe, bis alle zusammen nach „Erledigt“ gehen?
+  1. Unter „Einkauf“ vier Gemüse eintippen, jeweils mit „Hinzufügen“: „2 Zwiebeln“, „3 Karotten“, „1 Lauch“, „2 Zucchini“.
+  2. Prüfen, dass alle vier unter einer Überschrift „Gemüse“ stehen.
+  3. Den obersten Eintrag antippen (abhaken), kurz danach den dritten.
+  4. Zwei Sekunden auf die Liste schauen, ohne etwas anzutippen.
+  5. Warten, bis „Erledigt (2)“ erscheint, „Erledigt (2)“ antippen und den ersten Eintrag dort wieder antippen.
+
+  Passt, wenn: Nach Schritt 3 und 4 stehen alle vier Einträge unverändert an ihrem Platz, die abgehakten grau und
+  durchgestrichen; erst nach etwa drei Sekunden gehen beide zusammen unter „Erledigt (2)“; nach Schritt 5 steht der
+  zurückgeholte Eintrag wieder ganz oben unter „Gemüse“. (Nr. 256)
+- [ ] 144. Einkaufsliste: Führt „Eintrag bearbeiten“ bei einem Eintrag aus zwei Rezepten zu beiden Rezepten? (Pixel und iPhone)
+  1. Zwei Rezepte nehmen, die beide Zwiebeln enthalten. In beiden „Zur Einkaufsliste“ und „Zutaten hinzufügen“ tippen.
+  2. „Einkauf“ öffnen und den Eintrag „… Zwiebeln“ lange drücken.
+  3. Unter „Aus den Rezepten“ das erste Rezept antippen, dann oben „Zurück“ (oder die Zurück-Geste).
+  4. Den Eintrag wieder lange drücken und das zweite Rezept antippen, dann zurück.
+  5. Einen selbst eingetippten Eintrag (etwa „Spülmittel“) lange drücken.
+
+  Passt, wenn: Im Blatt stehen beide Rezepte untereinander, lange Titel brechen um; jeder Tipp öffnet das richtige
+  Rezept; Zurück führt auf die Einkaufsliste im selben Reiter und an dieselbe Stelle, das Blatt ist zu; bei „Spülmittel“
+  gibt es keinen Bereich „Aus dem Rezept“. (Nr. 257)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 249 (reserviert), Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 33+38 254 (reserviert), Paket 39 255 (reserviert), danach ab 256.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 249 (reserviert), Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 33+38 254 (reserviert), Paket 39 255 (reserviert), Paket 40 (F55, F56) 256–257, danach ab 258.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
