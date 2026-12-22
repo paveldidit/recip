@@ -25,6 +25,9 @@ export const shopping = {
   editCombined: 'Diese Zeile fasst {n} Einträge zusammen. Beim Übernehmen wird daraus einer.',
   editApply: 'Übernehmen',
   fromRecipes: 'Aus: {titles}',
+  /** Small line under a product row bought for parts (decision 253): "für 2 EL Saft, Schale". */
+  buyFor: 'für {parts}',
+  buyWhole: '{n} ganze',
   deleteItem: 'Eintrag löschen',
   deleteItemTitle: '„{name}“ löschen?',
   deleteItemText: 'Der Eintrag wird von der Liste entfernt.',

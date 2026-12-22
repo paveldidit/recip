@@ -159,3 +159,33 @@ for (const width of [412, 360]) {
     expect(view.y >= mark.y + mark.height - 1 || view.x >= mark.x + mark.width - 1).toBe(true);
   });
 }
+
+test('text at 200 % on 360 px: product rows of the shopping list and "Einkaufen als" in the catalog fit (decision 253)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pixel', 'Android only: Safari does not pass the text size on');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await skipOnboarding(page);
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('e2e.largeFont')) document.documentElement.style.fontSize = '200%';
+    });
+  });
+  await createRecipe(page, { title: 'Zitronenkuchen mit Glasur', ingredients: '9 EL Zitronensaft\n1 TL Zitronenschale\n2 Eigelb\n1 Eiweiß', steps: 'Alles verrühren.' });
+  await page.getByRole('button', { name: 'Zur Einkaufsliste' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: /Zutaten hinzufügen/ }).click();
+  await expect(page.getByText(/auf die Einkaufsliste gesetzt/)).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('e2e.largeFont', '1'));
+  await page.goto('./#/shopping');
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: /1 Bio-Zitrone/ })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /2 Zitronen/ })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /2 Eier/ })).toBeVisible();
+  await page.waitForTimeout(300);
+  await noSideways(page, 'shopping with product rows');
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shopping-200.png`, fullPage: true });
+  await page.goto('./#/settings/catalog');
+  await page.getByPlaceholder('Zutat suchen').fill('Zitronenschale');
+  await page.locator('main li').getByRole('button', { name: /^Zitronenschale/ }).first().click();
+  await expect(page.getByRole('switch', { name: /Bio kaufen/ })).toBeAttached();
+  await noSideways(page, 'catalog sheet');
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/catalog-200.png`, fullPage: true });
+});

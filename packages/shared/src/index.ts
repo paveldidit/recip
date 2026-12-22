@@ -34,3 +34,4 @@ export * from './domain/recipes/step-amounts';
 export * from './domain/import/merge-steps';
 export * from './domain/import/recipe-jsonld';
 export * from './domain/import/chat-recipe';
+export * from './domain/recipes/buy-as';

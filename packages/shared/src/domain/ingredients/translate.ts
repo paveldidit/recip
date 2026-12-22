@@ -39,7 +39,7 @@ function capitalizeGerman(s: string): string {
 }
 
 /** "Kirschtomate" → "Kirschtomaten" when the catalog knows that plural form. */
-function germanPlural(ing: Ingredient): string | undefined {
+export function germanPlural(ing: Ingredient): string | undefined {
   const base = foldText(ing.name);
   for (const s of ing.synonyms) {
     const f = foldText(s);

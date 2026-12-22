@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import type { ShoppingRow, Store } from '@recip/shared';
 import { fmt, t } from '../../i18n';
-import { updateShoppingRow } from '../../services/shopping';
+import { moveShoppingItems, updateShoppingRow } from '../../services/shopping';
 import { AmountUnitFields, Button, Chip, Sheet, TextField, toast } from '../../ui';
-import { fieldsToChanges, rowToFields, type ShoppingItemFields } from './lib/item-form';
+import { fieldsToChanges, productRowChanges, rowToFields, type ShoppingItemFields } from './lib/item-form';
 
 /**
  * "Eintrag bearbeiten" after a long press on a row (decision 242): amount, unit, name and
@@ -24,7 +24,8 @@ export function ShoppingItemSheet({
 }) {
   const [f, setF] = useState<ShoppingItemFields>(() => rowToFields(row));
   // a shop that no longer exists counts as "Ohne Laden"
-  const [storeId, setStoreId] = useState<string | undefined>(() => (stores.some((s) => s.id === row.storeId) ? row.storeId : undefined));
+  const initialStore = stores.some((s) => s.id === row.storeId) ? row.storeId : undefined;
+  const [storeId, setStoreId] = useState<string | undefined>(initialStore);
   const [error, setError] = useState<'name' | 'amount' | null>(null);
   const set = <K extends keyof ShoppingItemFields>(k: K, v: ShoppingItemFields[K]) => {
     setF((cur) => ({ ...cur, [k]: v }));
@@ -38,7 +39,18 @@ export function ShoppingItemSheet({
       return;
     }
     onClose();
-    updateShoppingRow(row.itemIds, stores.length ? { ...r.changes, storeId } : r.changes).catch(() => toast(t.shopping.editFailed, { tone: 'error' }));
+    const failed = () => toast(t.shopping.editFailed, { tone: 'error' });
+    if (row.buyAs) {
+      // a product row ("2 Zitronen" for juice and zest, decision 253): only a new shop keeps the records
+      const p = productRowChanges(row, r.changes);
+      if (p.move) {
+        if (stores.length && storeId !== initialStore) moveShoppingItems(row.itemIds, storeId).catch(failed);
+        return;
+      }
+      updateShoppingRow(row.itemIds, stores.length ? { ...p.changes, storeId } : p.changes).catch(failed);
+      return;
+    }
+    updateShoppingRow(row.itemIds, stores.length ? { ...r.changes, storeId } : r.changes).catch(failed);
   };
 
   return (

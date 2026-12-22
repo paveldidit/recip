@@ -41,3 +41,28 @@ describe('item form (decision 242)', () => {
     expect(fieldsToChanges({ amount: 'ein paar', unit: '', name: 'Äpfel' })).toEqual({ ok: false, error: 'amount' });
   });
 });
+
+describe('product rows (decision 253)', () => {
+  it('writes what the row is for', async () => {
+    const { buyForText } = await import('./item-form');
+    expect(buyForText({ organic: false, parts: [{ part: 'juice', label: 'Saft', amount: 2, unit: 'EL' }, { part: 'zest', label: 'Schale' }] })).toBe('für 2 EL Saft, Schale');
+    expect(buyForText({ organic: false, whole: 3, parts: [{ part: 'yolk', label: 'Eigelb', amount: 2 }] })).toBe('für 3 ganze, 2 Eigelb');
+    expect(buyForText({ organic: true, whole: 1, parts: [] })).toBeUndefined();
+    expect(buyForText(undefined)).toBeUndefined();
+  });
+
+  it('keeps the records when nothing but the shop changes, otherwise one entry of the product', async () => {
+    const { productRowChanges } = await import('./item-form');
+    const row = { text: 'Zitronen', amount: 2, ingredientId: 'lemon' };
+    expect(productRowChanges(row, { text: 'Zitronen', amount: 2, amountMax: undefined, unit: undefined })).toEqual({ move: true });
+    expect(productRowChanges(row, { text: 'Zitronen', amount: 3, amountMax: undefined, unit: undefined })).toEqual({
+      move: false,
+      changes: { text: 'Zitronen', amount: 3, amountMax: undefined, unit: undefined, ingredientId: 'lemon' },
+    });
+    // a new name is matched in the catalog as usual
+    expect(productRowChanges(row, { text: 'Limetten', amount: 2, amountMax: undefined, unit: undefined })).toEqual({
+      move: false,
+      changes: { text: 'Limetten', amount: 2, amountMax: undefined, unit: undefined },
+    });
+  });
+});
