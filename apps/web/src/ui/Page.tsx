@@ -45,7 +45,7 @@ export function Section({ title, action, children, className }: { title?: ReactN
   return (
     <section className={cx('py-3', className)}>
       {(title || action) && (
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="section-title">{title}</h2>}
           {action}
         </div>

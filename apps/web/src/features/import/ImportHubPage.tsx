@@ -40,7 +40,7 @@ export default function ImportHubPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold">{p.label}</span>
-                  <span className="meta block">{p.description}</span>
+                  <span className="meta block break-words hyphens-auto">{p.description}</span>
                 </span>
                 <ChevronRight size={16} className="shrink-0 text-muted" aria-hidden />
               </Link>

@@ -26,7 +26,7 @@ function SyncStatus() {
     <div className="space-y-3">
       <dl className="divide-y divide-divider rounded-card bg-surface px-4">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex min-h-11 items-center justify-between gap-3 py-2">
+          <div key={k} className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 py-2">
             <dt className="text-muted">{k}</dt>
             <dd className="font-semibold">{v}</dd>
           </div>

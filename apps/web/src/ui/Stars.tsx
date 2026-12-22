@@ -15,7 +15,8 @@ export function Stars({ value, onChange, size = 28, label = t.common.rating }: {
             role="radio"
             aria-checked={n === value}
             aria-label={plural(t.common.stars, n)}
-            className="flex h-11 w-11 items-center justify-center"
+            // 44 px like at normal text size, so five stars stay in one row with large text (decision 247)
+            className="flex h-[min(2.75rem,44px)] w-[min(2.75rem,44px)] items-center justify-center"
             onClick={() => onChange(n === value ? 0 : n)}
           >
             {star}

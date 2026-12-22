@@ -1,15 +1,33 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { createRecipe, skipOnboarding } from './helpers';
+import { addStepPhoto, createRecipe, drawPng, skipOnboarding } from './helpers';
 
-/** Large system text (Android "Schriftgröße" at maximum) on a 360 px phone and an iPhone SE (U21). */
+/**
+ * Large system text (Android "Schriftgröße", U21). Since decision 247 Chrome on Android passes the phone's text size
+ * to the page (`<meta name="text-scale">`): 1rem grows with it, up to 200 % at the largest setting. The tests
+ * emulate that with the font size of the root element.
+ */
 const screens = [
   { name: '360 px', width: 360, height: 740 },
   { name: 'iPhone SE', width: 375, height: 667 },
 ];
 
-/** Nothing is wider than the screen (a wider page also moves fixed bars off the screen on phones). */
-async function noSideways(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+/**
+ * Nothing is wider than the screen (a wider page also moves fixed bars off the screen on phones). With phone
+ * emulation the browser widens the layout to the widest content (innerWidth grows), so compare with the screen.
+ */
+async function noSideways(page: Page, where = '') {
+  const vw = page.viewportSize()!.width;
+  const [inner, scroll] = await page.evaluate(() => [window.innerWidth, document.documentElement.scrollWidth]);
+  expect(inner, `layout width ${where}`).toBe(vw);
+  expect(scroll, `page width ${where}`).toBeLessThanOrEqual(vw);
+}
+
+async function largeFont(page: Page, size: string) {
+  await page.addInitScript((s) => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.fontSize = s;
+    });
+  }, size);
 }
 
 async function inViewport(page: Page, el: Locator) {
@@ -21,15 +39,12 @@ async function inViewport(page: Page, el: Locator) {
   expect(box!.y + box!.height).toBeLessThanOrEqual(vp.height + 1);
 }
 
-for (const s of screens) {
-  test(`large text on ${s.name}: buttons and timers stay on screen (U21)`, async ({ page }) => {
+for (const s of screens) for (const font of ['150%', '200%']) {
+  test(`large text ${font} on ${s.name}: buttons and timers stay on screen (U21, decision 247)`, async ({ page }, info) => {
+    test.skip(font === '200%' && info.project.name === 'iphone', 'Safari does not pass the text size on (decision 247)');
     await page.setViewportSize({ width: s.width, height: s.height });
     await skipOnboarding(page);
-    await page.addInitScript(() => {
-      document.addEventListener('DOMContentLoaded', () => {
-        document.documentElement.style.fontSize = '150%';
-      });
-    });
+    await largeFont(page, font);
     await createRecipe(page, {
       title: 'Kürbissuppe mit Ingwer',
       ingredients: '1 Hokkaido-Kürbis\n1 Zwiebel\n1 Stück Ingwer',
@@ -69,5 +84,78 @@ for (const s of screens) {
     for (const button of await page.getByRole('button', { name: 'Timer entfernen' }).all()) await inViewport(page, button);
     await inViewport(page, page.getByRole('button', { name: 'Weiter' }));
     await noSideways(page);
+  });
+}
+
+test('the built page passes the phone text size on and keeps 16 px at normal size (decision 247)', async ({ page, request }) => {
+  // the served index.html (not the service worker copy) carries the opt-in in its head
+  const html = await (await request.get('./index.html')).text();
+  expect(html).toMatch(/<head>[\s\S]*<meta name="text-scale" content="scale" \/>[\s\S]*<\/head>/);
+  // no second scaling through env(preferred-text-scale) anywhere in the styles
+  await page.goto('./');
+  const css = await page.evaluate(async () => {
+    const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
+    return (await Promise.all(links.map(async (l) => (await fetch(l.href)).text()))).join('\n');
+  });
+  expect(css.length).toBeGreaterThan(1000);
+  expect(css).not.toContain('preferred-text-scale');
+  await expect(page.locator('meta[name="text-scale"]')).toHaveAttribute('content', 'scale');
+  // at normal text size the root stays 16 px and nothing on the root sets its own size
+  const root = await page.evaluate(() => ({ size: getComputedStyle(document.documentElement).fontSize, inline: document.documentElement.style.fontSize }));
+  expect(root).toEqual({ size: '16px', inline: '' });
+});
+
+for (const width of [412, 360]) {
+  test(`text at 200 % on ${width} px: no page is wider than the screen (decision 247)`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'pixel', 'Android only: Safari does not pass the text size on');
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width, height: 800 });
+    await skipOnboarding(page);
+    // test data first at normal size, then the large text for every page that follows
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('e2e.largeFont')) document.documentElement.style.fontSize = '200%';
+      });
+    });
+    await createRecipe(page, {
+      title: 'Kürbissuppe mit Ingwer',
+      ingredients: '1 Hokkaido-Kürbis\n400 ml Kokosmilch\nSalz und Pfeffer',
+      steps: 'Kürbis würfeln und 20 Minuten kochen.\nMit der Kokosmilch pürieren.',
+    });
+    const id = page.url().split('/recipes/')[1]!.split(/[/?]/)[0]!;
+    await addStepPhoto(page, 1, await drawPng(page, { width: 640, height: 480, photos: [{ y: 0, h: 480, seed: 1 }] }));
+    await page.evaluate(() => localStorage.setItem('e2e.largeFont', '1'));
+
+    const pages = ['/', `/recipes/${id}`, `/recipes/${id}/cook`, `/recipes/${id}/edit`, '/shopping', '/more', '/import', '/import/url',
+      '/import/chat', '/import/screenshot', '/settings', '/settings/sync', '/settings/worker', '/settings/display', '/random', '/help'];
+    for (const path of pages) {
+      await page.goto(`./#${path}`);
+      await page.reload();
+      await expect(page.locator('main')).toBeVisible();
+      await page.waitForTimeout(300);
+      await noSideways(page, path);
+    }
+    // editor with the ingredient list (and the step photo row with its three buttons)
+    await page.goto(`./#/recipes/${id}/edit`);
+    await page.reload();
+    const toList = page.getByRole('button', { name: 'Als Liste bearbeiten' });
+    await expect(toList.or(page.getByRole('button', { name: 'Als Text bearbeiten' }))).toBeVisible();
+    if (await toList.isVisible()) await toList.dispatchEvent('click');
+    await expect(page.getByRole('button', { name: 'Zutat hinzufügen' })).toBeVisible();
+    await page.getByRole('button', { name: 'Foto von Schritt 1 entfernen' }).waitFor();
+    await noSideways(page, 'editor list');
+    // selection mode on the start page: the bin stays beside „Zu Sammlung hinzufügen“
+    await page.goto('./#/');
+    await page.reload();
+    await page.getByRole('button', { name: 'Auswählen', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Zu Sammlung hinzufügen' })).toBeVisible();
+    await noSideways(page, 'selection');
+    const add = (await page.getByRole('button', { name: 'Zu Sammlung hinzufügen' }).boundingBox())!;
+    const bin = (await page.getByRole('button', { name: 'Löschen', exact: true }).boundingBox())!;
+    expect(Math.abs(add.y + add.height / 2 - (bin.y + bin.height / 2))).toBeLessThan(2);
+    // the header buttons do not cover the wordmark
+    const mark = (await page.locator('main header h1').boundingBox())!;
+    const view = (await page.locator('main header').getByRole('button', { name: /^Ansicht: / }).boundingBox())!;
+    expect(view.y >= mark.y + mark.height - 1 || view.x >= mark.x + mark.width - 1).toBe(true);
   });
 }

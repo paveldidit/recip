@@ -11,9 +11,9 @@ export const TextField = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
     const fid = id ?? auto;
     return (
       <label htmlFor={fid} className="block">
-        {label && <span className="mb-2 block text-sm leading-snug font-semibold">{label}</span>}
+        {label && <span className="mb-2 block text-sm leading-snug font-semibold break-words">{label}</span>}
         <input ref={ref} id={fid} className={cx(fieldCls, 'min-h-12', className)} {...rest} />
-        {hint && <span className="meta mt-1.5 block leading-snug">{hint}</span>}
+        {hint && <span className="meta mt-1.5 block leading-snug break-words">{hint}</span>}
       </label>
     );
   },
@@ -25,9 +25,9 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
     const fid = id ?? auto;
     return (
       <label htmlFor={fid} className="block">
-        {label && <span className="mb-2 block text-sm leading-snug font-semibold">{label}</span>}
+        {label && <span className="mb-2 block text-sm leading-snug font-semibold break-words">{label}</span>}
         <textarea ref={ref} id={fid} className={cx(fieldCls, 'min-h-28 leading-relaxed', className)} {...rest} />
-        {hint && <span className="meta mt-1.5 block leading-snug">{hint}</span>}
+        {hint && <span className="meta mt-1.5 block leading-snug break-words">{hint}</span>}
       </label>
     );
   },
@@ -36,7 +36,8 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 export function SearchField({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder: string; label?: string }) {
   return (
     <div className="relative">
-      <Search size={20} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" aria-hidden />
+      {/* icon room keeps its pixel size with large text (decision 247) */}
+      <Search size={20} className="pointer-events-none absolute top-1/2 left-[min(1rem,16px)] -translate-y-1/2 text-muted" aria-hidden />
       <input
         type="search"
         enterKeyHint="search"
@@ -44,7 +45,7 @@ export function SearchField({ value, onChange, placeholder, label }: { value: st
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className={cx(fieldCls, 'min-h-12 pr-12 pl-12 [&::-webkit-search-cancel-button]:hidden')}
+        className={cx(fieldCls, 'min-h-12 pr-[min(3rem,48px)] pl-[min(3rem,48px)] [&::-webkit-search-cancel-button]:hidden')}
       />
       {value && (
         <button
@@ -64,7 +65,7 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
   const id = useId();
   return (
     <label htmlFor={id} className="flex min-h-12 items-center gap-3 py-2">
-      <span className="flex-1">
+      <span className="min-w-0 flex-1 break-words">
         <span className="block font-semibold">{label}</span>
         {description && <span className="meta block">{description}</span>}
       </span>

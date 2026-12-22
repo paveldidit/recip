@@ -51,8 +51,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       className={cx(
         'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition disabled:pointer-events-none select-none',
-        // less padding on narrow screens, for large text (U21)
-        size === 'lg' && 'min-h-14 px-4 text-base min-[400px]:px-6',
+        // less padding on narrow screens, for large text (U21); the padding does not grow beyond its pixel size at
+        // normal text size (decision 247)
+        size === 'lg' && 'min-h-14 px-[min(1rem,16px)] text-base min-[400px]:px-[min(1.5rem,24px)]',
         size === 'md' && 'min-h-11 px-4 text-[0.95rem]',
         size === 'sm' && 'min-h-11 px-3 text-sm', // 44 px touch target also for small buttons (U44)
         block && 'w-full',

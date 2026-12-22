@@ -32,7 +32,7 @@ async function contentEnd(page: Page): Promise<number> {
   return page.locator('[data-bottom-bar-spacer]').evaluate((el) => el.previousElementSibling!.getBoundingClientRect().bottom);
 }
 
-for (const fontSize of ['100%', '150%']) {
+for (const fontSize of ['100%', '150%', '200%']) {
   test(`selection mode: the last recipe scrolls fully above the bar in every view, font ${fontSize} (F19)`, async ({ page }) => {
     await largeFont(page, fontSize);
     await page.goto('./#/?seed=14');

@@ -72,7 +72,7 @@ test('one button cycles grid → list → compact → text; each view renders an
   expect(await height()).toBe(48);
 });
 
-for (const fontSize of ['100%', '150%']) {
+for (const fontSize of ['100%', '150%', '200%']) {
   test(`select circle is round in every view and sits left of the row outside the grid, font ${fontSize} (F11, decision 194)`, async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 915 });
     await createRecipe(page, { title: 'Kreis Eintopf', ingredients: '1 Kartoffel', steps: 'Kochen.' });

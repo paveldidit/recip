@@ -340,7 +340,8 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
               />
             </Field>
             <TextArea label={t.recipes.fieldDescription} rows={4} value={form.description} onChange={(e) => set('description', e.target.value)} />
-            <div className="grid grid-cols-3 items-start gap-3">
+            {/* three columns on every phone at normal text size; with large text fewer, as many as fit (decision 247) */}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))] items-start gap-3 [&_label>span:first-child]:hyphens-auto">
               <Field error={err('servings')}>
                 <TextField id="field-servings" label={t.recipes.fieldServings} inputMode="numeric" value={form.servings} onChange={(e) => set('servings', e.target.value)} aria-invalid={!!err('servings')} />
               </Field>

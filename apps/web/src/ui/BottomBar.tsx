@@ -42,7 +42,8 @@ export function BottomBar({ children, bare }: { children: ReactNode; bare?: bool
       <div
         ref={bar}
         data-bottom-bar
-        className="fixed inset-x-0 z-30 mx-auto flex max-w-2xl bg-bg flex-wrap items-center gap-3 px-4 [&>.w-full]:w-auto! [&>.w-full]:grow"
+        // gap and padding stay at their pixel size with large text, so the buttons keep the room (decision 247)
+        className="fixed inset-x-0 z-30 mx-auto flex max-w-2xl bg-bg flex-wrap items-center gap-[min(0.75rem,12px)] px-[min(1rem,16px)] [&>.w-full]:w-auto! [&>.w-full]:grow"
         style={{ bottom }}
       >
         {children}

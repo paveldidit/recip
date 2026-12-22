@@ -184,7 +184,8 @@ export default function ChatImportPage() {
             }}
           />
           {canPaste && (
-            <Button variant="secondary" icon={ClipboardPaste} onClick={() => void paste()}>
+            // with large text on a narrow phone "Zwischenablage" alone is wider than the screen (decision 247)
+            <Button variant="secondary" icon={ClipboardPaste} className="hyphens-auto [overflow-wrap:anywhere]" onClick={() => void paste()}>
               {T.paste}
             </Button>
           )}
