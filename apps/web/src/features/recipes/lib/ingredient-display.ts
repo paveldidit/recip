@@ -5,6 +5,7 @@ import {
   formatAmount,
   formatQuantity,
   impliedIngredients,
+  nameForCount,
   scaleIngredient,
   scaleStepText,
   stepIngredientAmounts,
@@ -28,9 +29,16 @@ export interface IngredientDisplay {
 
 /**
  * Display parts of one ingredient scaled by `factor` (servings / base servings).
- * `rename` may replace the name (German names for English recipes).
+ * `rename` may replace the name (German names for English recipes). With `words` the name follows the scaled number
+ * ("2 Zwiebeln", decision 283), only for changed servings and without a unit. The shopping sheet leaves `words` out:
+ * its names are stored on the list.
  */
-export function displayIngredient(ing: RecipeIngredient, factor = 1, rename?: (ing: RecipeIngredient) => string | undefined): IngredientDisplay {
+export function displayIngredient(
+  ing: RecipeIngredient,
+  factor = 1,
+  rename?: (ing: RecipeIngredient) => string | undefined,
+  words?: { lookup: Lookup; language: Language | undefined },
+): IngredientDisplay {
   const scaled = scaleIngredient(ing, factor);
   const renamed = rename?.(ing);
   const out: IngredientDisplay = {
@@ -39,6 +47,9 @@ export function displayIngredient(ing: RecipeIngredient, factor = 1, rename?: (i
     optional: !!scaled.optional,
     guessed: !!ing.amountUncertain && ing.amount !== undefined,
   };
+  if (words && factor !== 1 && scaled.amount !== undefined && !scaled.unit && ing.ingredientId) {
+    out.name = nameForCount(out.name, (scaled.amountMax ?? scaled.amount) > 1, words.lookup(ing.ingredientId), renamed ? 'de' : words.language);
+  }
   if (renamed) out.renamed = true;
   if (scaled.note) out.note = scaled.note;
   return out;
@@ -121,13 +132,14 @@ export function displayStepIngredients(
       // the step's own amount ("2 EL Öl erhitzen") scales with the servings; otherwise the name only
       return { ...displayIngredient(quantity ? { ...shownLine, ...quantity } : shownLine, factor), ...(name ? { renamed: true as const } : {}), source };
     }
-    const whole = displayIngredient(ingredient, factor, rename);
+    const words = { lookup, language };
+    const whole = displayIngredient(ingredient, factor, rename, words);
     const heading = section ? { section } : {};
     // water or salt as a tool ("in Salzwasser kochen") and "etwas Öl": name only, no amount, no "von …" (F20, F67)
-    if (source === 'utility' || source === 'some') return { ...whole, ...heading, quantity: '', guessed: false, source };
+    if (source === 'utility' || source === 'some') return { ...displayIngredient(ingredient, factor, rename), ...heading, quantity: '', guessed: false, source };
     if (!quantity) return { ...whole, ...heading, source };
     const { amount: _a, amountMax: _m, unit: _u, amountUncertain: _g, ...rest } = ingredient;
-    const part = displayIngredient({ ...rest, ...quantity }, factor, rename);
+    const part = displayIngredient({ ...rest, ...quantity }, factor, rename, words);
     return { ...part, ...heading, source, ...(whole.quantity && !unclear ? { total: whole.quantity } : {}) };
   });
 }

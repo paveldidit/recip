@@ -19,7 +19,7 @@ export const changelogEntries: ChangelogEntry[] = [
     id: 'paket-54',
     date: '2026-12-22',
     title: 'Mengen im Schritt',
-    items: ['Behoben: Änderst du die Portionen, steht im Schritt jetzt „2 Zwiebeln“ statt „2 Zwiebel“.'],
+    items: ['Behoben: Änderst du die Portionen, steht im Schritt und in der Zutatenliste jetzt „2 Zwiebeln“ statt „2 Zwiebel“.'],
   },
   {
     id: 'paket-53',

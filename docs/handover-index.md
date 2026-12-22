@@ -315,8 +315,8 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 - **Mehrzahl im Schritt, Paket 54 (F70 vom 22.12.2026)** (Branch `claude/step-plurals-1797968473`, Nr. 283). Änderst du die Portionen, geht
   im Schritt das Wort nach der Zahl mit: „2 Zwiebeln“ statt „2 Zwiebel“, „1 Ei“ statt „1 Eier“, „2 Dosen Tomaten“, auch
   „2 große Eier“ und „mit 2 Eiern“. Kennt reciP die Form nicht sicher, bleibt das Wort wie im Rezept. In der
-  Zutatenliste und unter „Dafür brauchst du“ gehen die Namen weiter nicht mit. Auf dem Handy noch nicht geprüft
-  (Punkt 183).
+  Zutatenliste der Rezeptseite und unter „Dafür brauchst du“ gehen die Namen ebenso mit. Was auf die Einkaufsliste kommt,
+  ist unverändert. Auf dem Handy noch nicht geprüft (Punkt 183).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -1192,13 +1192,13 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 - [ ] 183. Schritte: Passt das Wort zur Zahl, wenn du die Portionen änderst?
   1. Ein Rezept öffnen, in dessen Schritten „1 Zwiebel“ oder „1 Ei“ steht. Gibt es keins, den Satz in einem Rezept
      ergänzen.
-  2. Die Portionen verdoppeln und die Schritte auf der Rezeptseite lesen.
-  3. „Jetzt kochen“ tippen und mit „Weiter“ durch alle Schritte gehen.
+  2. Die Portionen verdoppeln, auf der Rezeptseite die Zutatenliste und die Schritte lesen.
+  3. „Jetzt kochen“ tippen, mit „Weiter“ durch alle Schritte gehen und Text und „Dafür brauchst du“ vergleichen.
   4. Zurück auf der Rezeptseite die Portionen auf die Hälfte der ursprünglichen Zahl stellen und beides noch einmal
      ansehen.
 
-  Passt, wenn: Bei doppelten Portionen „2 Zwiebeln“ oder „2 Eier“ steht und bei halben „½ Zwiebel“ oder „½ Ei“, auf der
-  Rezeptseite und im Kochmodus gleich. Mit den ursprünglichen Portionen steht der Text wie im Rezept. Manche Wörter
+  Passt, wenn: Bei doppelten Portionen „2 Zwiebeln“ oder „2 Eier“ steht und bei halben „½ Zwiebel“ oder „½ Ei“, in
+  der Zutatenliste, im Schritt und unter „Dafür brauchst du“ gleich. Mit den ursprünglichen Portionen steht der Text wie im Rezept. Manche Wörter
   bleiben absichtlich unverändert. Bitte falsche Wörter mit dem ganzen Satz notieren. (Nr. 283)
 
 ## So geht es weiter

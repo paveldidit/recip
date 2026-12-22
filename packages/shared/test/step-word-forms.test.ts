@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import baseData from '../data/ingredients.base.json';
-import { IngredientCatalog, buildIngredient, findStepAmountSpans, formatAmount, germanFormPairs, scaleStepText, type Ingredient, type Language } from '../src';
+import { IngredientCatalog, buildIngredient, findStepAmountSpans, formatAmount, germanFormPairs, nameForCount, scaleStepText, type Ingredient, type Language } from '../src';
 
 const catalog = new IngredientCatalog(baseData as Ingredient[]);
 const lookup = (id: string) => catalog.get(id);
@@ -149,5 +149,39 @@ describe('words after a scaled number (F70, decision 283)', () => {
     // a plural that is itself a singular ("melon" → "melone" → "melonen") would block the real one
     expect(pairs.filter((p) => singulars.has(p.many))).toEqual([]);
     expect(pairs.length).toBeGreaterThan(100);
+  });
+});
+
+describe('ingredient names next to a number (F70, decision 283)', () => {
+  const name = (written: string, many: boolean, language: Language = 'de') =>
+    nameForCount(written, many, lookup(buildIngredient(`1 ${written}`, catalog).ingredientId ?? ''), language);
+
+  it('uses the same forms as the step text', () => {
+    expect(name('Zwiebel', true)).toBe('Zwiebeln');
+    expect(name('Zwiebeln', false)).toBe('Zwiebel');
+    expect(name('Äpfel', false)).toBe('Apfel');
+    expect(name('Ei', true)).toBe('Eier');
+    expect(name('Zucchini', true)).toBe('Zucchini');
+    expect(name('Zwiebeln', true)).toBe('Zwiebeln');
+  });
+
+  it('inflects an adjective only when sure, also a capitalised one', () => {
+    expect(name('rote Zwiebel', true)).toBe('rote Zwiebeln');
+    expect(name('Rote Zwiebeln', false)).toBe('Rote Zwiebel');
+    expect(nameForCount('große Eier', false, lookup('egg'))).toBe('großes Ei');
+    expect(nameForCount('Große Eier', false, lookup('egg'))).toBe('Großes Ei');
+    expect(nameForCount('reife Avocados', false, lookup('avocado'))).toBe('reife Avocados');
+    expect(nameForCount('Schweizer Apfel', true, lookup('apple'))).toBe('Schweizer Apfel');
+  });
+
+  it('keeps unknown names and split words', () => {
+    expect(name('Pomelo', true)).toBe('Pomelo');
+    expect(nameForCount('Zwiebel(n)', true, lookup('onion'))).toBe('Zwiebel(n)');
+    expect(nameForCount('Zwiebel', true, undefined)).toBe('Zwiebel');
+  });
+
+  it('changes English names', () => {
+    expect(name('red onion', true, 'en')).toBe('red onions');
+    expect(name('eggs, beaten', false, 'en')).toBe('egg, beaten');
   });
 });

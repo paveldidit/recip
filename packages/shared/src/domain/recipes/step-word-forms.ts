@@ -337,6 +337,32 @@ export function stepWordEdits(
   return language === 'en' ? englishEdits(text, span.end, pairs, many.after) : germanEdits(text, span.start, span.end, pairs, many.after);
 }
 
+/**
+ * An ingredient name next to a number without unit, in the ingredient list and under "Dafür brauchst du": "Zwiebel" →
+ * "Zwiebeln" for more than one, "große Eier" → "großes Ei" for one. The same forms and rules as in the step text, but
+ * no sentence around it. Without a sure form the name stays as written.
+ */
+export function nameForCount(name: string, many: boolean, entry: Ingredient | undefined, language?: Language): string {
+  if (!entry) return name;
+  const pairs = pairsOf([entry.name, ...entry.synonyms], language);
+  const change = (text: string) => {
+    const spaced = ` ${text}`;
+    let out = spaced;
+    const edits = language === 'en' ? englishEdits(spaced, 0, pairs, many) : germanEdits(spaced, 0, 0, pairs, many);
+    for (const e of edits.sort((a, b) => b.start - a.start)) out = out.slice(0, e.start) + e.text + out.slice(e.end);
+    return out.slice(1);
+  };
+  const changed = change(name);
+  // "Große Eier": the adjective is capitalised only because it comes first
+  const first = /^\p{Lu}\p{Ll}+(?=\s+\p{Lu})/u.exec(name)?.[0];
+  if (changed !== name || language === 'en' || !first || !ADJECTIVE.test(lower(first))) return changed;
+  // endings in e stay in the plural ("Rote Zwiebeln"); others only for known adjectives (not "Schweizer")
+  if (!first.endsWith('e') && !STOP_WORDS.has(lower(first))) return name;
+  const small = lower(first) + name.slice(first.length);
+  const next = change(small);
+  return next === small ? name : next.charAt(0).toUpperCase() + next.slice(1);
+}
+
 /** All German singular/plural pairs of an entry, for tests that look through the whole catalog. */
 export function germanFormPairs(entry: Pick<Ingredient, 'name' | 'synonyms'>): { one: string; many: string }[] {
   return pairsOf([entry.name, ...entry.synonyms], 'de');
