@@ -85,3 +85,59 @@ describe('ticked rows keep their place (decision 256)', () => {
     ]);
   });
 });
+
+describe('newest entries first in their group (decision 256)', () => {
+  const at = (s: number) => `2026-12-22T10:00:0${s}.000Z`;
+  const veg = (text: string, ingredientId: string, createdAt: string, p: Partial<ShoppingItem> = {}) =>
+    item({ text, ingredientId, amount: 1, createdAt, ...p });
+  const rowsOf = (items: ShoppingItem[]) => groupShoppingRows(aggregateShopping(items, catalog), categoryOf)[0]!.rows.map((r) => r.text);
+
+  it('typed one after the other: the last one is on top', () => {
+    const items = [veg('Zwiebeln', 'onion', at(1)), veg('Lauch', 'leek', at(2)), veg('Zucchini', 'zucchini', at(3))];
+    expect(rowsOf(items)).toEqual(['Zucchini', 'Lauch', 'Zwiebeln']);
+  });
+
+  it('several ingredients of a recipe at once: in the recipe order, above the older entries', () => {
+    const recipe = ['Karotten:carrot', 'Lauch:leek', 'Zucchini:zucchini'].map((x, i) => {
+      const [text, id] = x.split(':') as [string, string];
+      return veg(text, id, at(5), { addedIndex: i, recipeIds: ['r1'] });
+    });
+    // stored in any order (random ids)
+    expect(rowsOf([recipe[2]!, veg('Zwiebeln', 'onion', at(1)), recipe[0]!, recipe[1]!])).toEqual(['Karotten', 'Lauch', 'Zucchini', 'Zwiebeln']);
+  });
+
+  it('a combined row stays at its oldest record when the same ingredient comes again', () => {
+    const items = [veg('Zwiebeln', 'onion', at(1)), veg('Lauch', 'leek', at(2))];
+    expect(rowsOf(items)).toEqual(['Lauch', 'Zwiebeln']);
+    const more = [...items, veg('Zwiebeln', 'onion', at(3), { recipeIds: ['r2'] })];
+    const rows = aggregateShopping(more, catalog);
+    expect(rows.map(label)).toEqual(['1 Lauch', '2 Zwiebeln']);
+    expect(rows[1]!.itemIds[0]).toBe(items[0]!.id);
+  });
+
+  it('ticking, editing (spread keeps createdAt) and another shop do not move a row', () => {
+    const items = [veg('Zwiebeln', 'onion', at(1)), veg('Lauch', 'leek', at(2)), veg('Zucchini', 'zucchini', at(3))];
+    const before = rowsOf(items);
+    const lauch = items[1]!;
+    const changed = items.map((i) => (i.id === lauch.id ? { ...i, text: 'Porree', amount: 3, updatedAt: at(9) } : i));
+    expect(rowsOf(changed)).toEqual(['Zucchini', 'Porree', 'Zwiebeln']);
+    expect(aggregateShopping(tick(items, [lauch.id]), catalog).map((r) => r.text)).toEqual(before);
+    expect(aggregateShopping(items.map((i) => (i.id === lauch.id ? { ...i, storeId: 's1' } : i)), catalog).map((r) => r.text)).toEqual(before);
+  });
+
+  it('organic row and the other lemons stay together, organic first, at the oldest part', () => {
+    const items = [
+      item({ text: 'Zitronensaft', ingredientId: 'lemon-juice', amount: 9, unit: 'EL', createdAt: at(1) }),
+      item({ text: 'Äpfel', ingredientId: 'apple', amount: 4, createdAt: at(2) }),
+      item({ text: 'Zitronenschale', ingredientId: 'lemon-zest', amount: 1, unit: 'TL', createdAt: at(3) }),
+    ];
+    expect(aggregateShopping(items, catalog).map(label)).toEqual(['4 Äpfel', '1 Bio-Zitrone', '2 Zitronen']);
+    expect(aggregateShopping(tick(items, [items[2]!.id]), catalog).map(label)).toEqual(['4 Äpfel', '1 Bio-Zitrone', '2 Zitronen']);
+  });
+
+  it('entries of older app versions (no createdAt) come last, in the order as before', () => {
+    const old = [item({ text: 'Salz', ingredientId: 'salt' }), item({ text: 'Pfeffer' })];
+    const rows = aggregateShopping([old[1]!, item({ text: 'Zucker', ingredientId: 'sugar', createdAt: at(1) }), old[0]!], catalog);
+    expect(rows.map((r) => r.text)).toEqual(['Zucker', 'Salz', 'Pfeffer']);
+  });
+});
