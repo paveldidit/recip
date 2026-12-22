@@ -1,8 +1,7 @@
-import { useRef } from 'react';
 import { History } from 'lucide-react';
-import { useBlocker } from 'react-router-dom';
 import { fmt, t } from '../../../i18n';
 import type { ImportDraft } from '../../../services/import-draft';
+import { useLeaveGuard } from '../../../services/leave-guard';
 import { Button, ConfirmDialog } from '../../../ui';
 
 const when = (iso: string) => new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -27,38 +26,30 @@ export function DraftNotice({ draft, onDiscard }: { draft: ImportDraft; onDiscar
 }
 
 /**
- * Back arrow (to `backPath`) and the phone's back button ask "Import verwerfen?" while a draft exists
- * (decision 187, like the editor, decision 58). "Behalten" leaves and keeps the draft, "Verwerfen" removes
- * it and leaves; closing the sheet stays on the page. Other ways out (links on the page) keep the draft.
+ * Back arrow (to `backPath`) and the phone's back gesture ask "Import verwerfen?" while a draft exists
+ * (decision 187, like the editor, decision 58). The gesture asks on the page itself (decision 249, `useLeaveGuard`).
+ * "Behalten" leaves and keeps the draft, "Verwerfen" removes it and leaves; closing the sheet stays on the page and the
+ * next back asks again. Other ways out (links on the page) keep the draft. `pass` runs an intended navigation.
  */
 export function useDraftLeaveGuard(active: boolean, backPath: string, discard: () => Promise<void>) {
-  /** Set right before an intended navigation (saved recipe) so the guard lets it pass. */
-  const leaving = useRef(false);
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation, historyAction }) =>
-      active && !leaving.current && currentLocation.pathname !== nextLocation.pathname && (historyAction === 'POP' || nextLocation.pathname === backPath),
-  );
-  const proceed = () => {
-    leaving.current = true;
-    if (blocker.state === 'blocked') blocker.proceed();
-  };
+  const guard = useLeaveGuard({
+    active,
+    fallbackPath: backPath,
+    shouldBlock: ({ nextLocation, historyAction }) => historyAction === 'POP' || nextLocation.pathname === backPath,
+  });
   const dialog = (
     <ConfirmDialog
-      open={blocker.state === 'blocked'}
+      open={guard.asking}
       title={t.import.draft.askTitle}
       text={t.import.draft.askText}
       cancelLabel={t.import.draft.keep}
       confirmLabel={t.import.draft.discard}
       danger
-      onCancel={proceed}
-      onConfirm={() => {
-        leaving.current = true;
-        void discard().finally(() => {
-          if (blocker.state === 'blocked') blocker.proceed();
-        });
-      }}
-      onClose={() => !leaving.current && blocker.state === 'blocked' && blocker.reset()}
+      onCancel={() => guard.leave()}
+      onConfirm={() => guard.leave(discard)}
+      // ConfirmDialog also calls onClose after both buttons; `stay` does nothing once leaving
+      onClose={guard.stay}
     />
   );
-  return { leaving, dialog };
+  return { pass: guard.pass, dialog };
 }
