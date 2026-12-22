@@ -61,12 +61,15 @@ register<boolean>({
   chipLabel: () => t.filters.favorites,
 });
 
+/** Id of the meal type filter; the start page shows it as tabs (decision 259). */
+export const MEAL_TYPE_FILTER = 'mealType';
+
 /** "Ohne Angabe" in the meal type filter: recipes without a meal type. Not a meal type itself. */
 export const NO_MEAL_TYPE = 'none';
 
 // "Gerichtart" right after "Favoriten" (F51, decision 252); a recipe fits when one of its meal types is chosen
 register<string[]>({
-  id: 'mealType',
+  id: MEAL_TYPE_FILTER,
   label: t.filters.mealType,
   type: 'multi',
   order: 7,

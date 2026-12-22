@@ -253,3 +253,15 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   geändert wird (Nr. 86). Bereits importierte Rezepte haben die Markierung nicht; dort die
   Mengen einmal von Hand prüfen und das Rezept mit Cashewmus einmal im Editor speichern, damit
   sie neu zugeordnet wird.
+
+## 9. Wochenplan mit Kalender
+
+- **Status:** offen (für später gewünscht)
+- **Datum:** 2026-12-22
+- **Bereich:** neue Seite, eigener Eintrag in der Menüleiste unten
+- **Wunsch:** Rezepte auswählen und in einem Kalender eintragen, zum Beispiel heute Mittagessen
+  und Abendessen, morgen Mittagessen und Abendessen.
+- **Vorbereitet:** Die Sammlung `mealPlan` ist im Datenmodell vorgesehen (`ARCHITECTURE.md`).
+- **Zu klären:** Die Menüleiste hat schon fünf Einträge. Passt ein sechster, oder rückt einer (etwa
+  „Zufall“ oder „Reste“) unter „Mehr“? Gibt es nur Mittag- und Abendessen oder auch Frühstück?
+  Sollen die Zutaten einer Woche auf einmal auf die Einkaufsliste?

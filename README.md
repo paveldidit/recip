@@ -13,7 +13,7 @@ auch ohne Internet und gleicht die Daten automatisch zwischen beiden Handys ab.
   **Neu importiert**, damit du sie in Ruhe prüfen kannst.
 - **Ansehen:** große Bilder, klare Schrift, Salbeitöne. Hell, dunkel oder wie am Handy eingestellt
   (**Mehr → Einstellungen → Darstellung**). Rezepte ohne Bild bekommen einen Platzhalter.
-- **Finden:** Suche (verzeiht Tippfehler), Filter (vegan/vegetarisch, Landesküche, warm/kalt,
+- **Finden:** Suche (Lupe oben rechts, verzeiht Tippfehler), Reiter für die Gerichtart (Frühstück, Hauptgericht, Salat …), Filter (vegan/vegetarisch, Landesküche, warm/kalt,
   Favoriten, Zeit, Sammlung) und Sortierung (zuletzt hinzugefügt, alphabetisch, zuletzt gekocht,
   lange nicht gekocht, Bewertung).
 - **Kochen:** Portionen umrechnen, Zutaten abhaken, **Kochmodus** Schritt für Schritt mit großer

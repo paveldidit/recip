@@ -172,6 +172,12 @@ export default function ChatImportPage() {
         )}
 
         <section className="space-y-3">
+          {canPaste && (
+            // with large text on a narrow phone "Zwischenablage" alone is wider than the screen (decision 247)
+            <Button variant="secondary" icon={ClipboardPaste} className="hyphens-auto [overflow-wrap:anywhere]" onClick={() => void paste()}>
+              {T.paste}
+            </Button>
+          )}
           <TextArea
             label={T.answerLabel}
             hint={T.answerHint}
@@ -183,12 +189,6 @@ export default function ChatImportPage() {
               setDuplicate(undefined);
             }}
           />
-          {canPaste && (
-            // with large text on a narrow phone "Zwischenablage" alone is wider than the screen (decision 247)
-            <Button variant="secondary" icon={ClipboardPaste} className="hyphens-auto [overflow-wrap:anywhere]" onClick={() => void paste()}>
-              {T.paste}
-            </Button>
-          )}
         </section>
 
         <section className="space-y-3" aria-labelledby="chat-photo-title">

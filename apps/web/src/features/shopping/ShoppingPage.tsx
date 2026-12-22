@@ -31,6 +31,7 @@ import {
 import { useStores } from '../../services/stores';
 import { Avatar, Button, CheckSquare, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, Sheet, cx, toast } from '../../ui';
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
+import { Tabs } from '../../ui/Tabs';
 import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, pinTicked, pruneOptimistic, type Optimistic, type Settler } from './lib/settle';
 import { prefersReducedMotion, useFlip } from './useFlip';
 import { ShoppingItemSheet } from './ShoppingItemSheet';
@@ -385,44 +386,18 @@ function StoreTabs({
   onTab: (id: string) => void;
   onEdit: () => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
   const tabs = [
     { id: ALL_STORES_TAB, name: t.shopping.tabAll },
     ...stores.map((s) => ({ id: s.id, name: s.name })),
     ...(stores.length ? [{ id: NO_STORE_TAB, name: t.shopping.tabNone }] : []),
-  ];
-  useEffect(() => {
-    // keep the open tab in view, e.g. after a restart with a tab far right
-    ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }, [tab]);
+  ].map((x) => {
+    const n = counts.get(x.id) ?? 0;
+    return { ...x, count: n, label: fmt(t.shopping.tabLabel, { name: x.name, n }) };
+  });
   return (
-    <div className="-mx-5 mb-3 flex items-center gap-2 overflow-x-auto px-5 py-0.5 [scrollbar-width:none]" ref={ref}>
-      <div role="tablist" aria-label={t.shopping.tabs} className="flex shrink-0 gap-2">
-        {tabs.map((x) => {
-          const active = x.id === tab;
-          const n = counts.get(x.id) ?? 0;
-          return (
-            <button
-              key={x.id}
-              id={`shop-tab-${x.id}`}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-label={fmt(t.shopping.tabLabel, { name: x.name, n })}
-              onClick={() => onTab(x.id)}
-              className={cx(
-                'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-chip border px-3 text-sm font-semibold whitespace-nowrap transition',
-                active ? 'border-accent bg-accent-soft text-accent-strong' : 'border-border bg-bg text-text',
-              )}
-            >
-              <span>{x.name}</span>
-              <span className={cx('tabular-nums', active ? 'text-accent-strong' : 'text-muted')}>{n}</span>
-            </button>
-          );
-        })}
-      </div>
+    <Tabs idPrefix="shop" label={t.shopping.tabs} tabs={tabs} active={[tab]} onSelect={onTab} className="mb-3">
       <IconButton icon={Plus} label={t.shopping.editStores} variant="secondary" onClick={onEdit} />
-    </div>
+    </Tabs>
   );
 }
 

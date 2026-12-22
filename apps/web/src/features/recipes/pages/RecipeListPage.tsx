@@ -1,21 +1,23 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { AlignJustify, BookOpen, ChevronRight, Inbox, LayoutGrid, List, ListChecks, Plus, PencilLine, Rows3, SearchX, Trash2, X, type LucideIcon } from 'lucide-react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { AlignJustify, BookOpen, ChevronRight, Inbox, LayoutGrid, List, ListChecks, Plus, PencilLine, Rows3, Search, SearchX, Trash2, X, type LucideIcon } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, plural, t } from '../../../i18n';
-import { setFilter, resetFilters, setQuery, useFilterContext, useFilterState } from '../../../services/filter-state';
+import { setFilter, resetFilters, resetFiltersExcept, setQuery, useFilterContext, useFilterState } from '../../../services/filter-state';
 import { deleteRecipes, restoreRecipes, useRecipeViews } from '../../../services/recipes';
 import { useInboxCount } from '../../../services/import';
 import { useSearchIndex } from '../../../services/search';
 import { setLocal, useCurrentProfile, useCuisines, useLocalSetting } from '../../../services/settings';
 import { Avatar, Button, ConfirmDialog, EmptyState, IconButton, Page, SearchField, Wordmark, toast } from '../../../ui';
 import { BottomBar } from '../../../ui/BottomBar';
+import { Tabs, tabDomId } from '../../../ui/Tabs';
 import { VirtualList } from '../../../ui/VirtualList';
 import { AddToCollectionSheet } from '../../collections/CollectionSheets';
 import { Notice } from '../../settings/components/Notice';
 import { FilterBar } from '../components/FilterBar';
 import { RecipeRow, rowGapFor, rowHeightFor } from '../components/RecipeRow';
-import { queryRecipes } from '../lib/list-model';
-import { activeFilterCount } from '../../../domain/filters';
+import { ALL_MEAL_TYPES_TAB, queryRecipesByTab } from '../lib/list-model';
+import { MEAL_TYPE_FILTER, activeFilterCount } from '../../../domain/filters';
 import { nextListView, type ListView } from '../../../domain/list-views';
 
 /** The view button shows the current view (decision 170). */
@@ -53,13 +55,29 @@ export default function RecipeListPage() {
   const [toDelete, setToDelete] = useState<string[] | null>(null);
 
   const listResult = useMemo(
-    () => (views && ctx ? queryRecipes({ views, filters, ctx, query: deferredQuery, index, sortId }) : undefined),
+    () => (views && ctx ? queryRecipesByTab({ views, filters, ctx, query: deferredQuery, index, sortId }) : undefined),
     [views, ctx, filters, deferredQuery, index, sortId],
   );
   const result = listResult?.views ?? [];
   const cuisineLabels = useMemo(() => new Map(cuisines?.map((c) => [c.id, c.label])), [cuisines]);
   const grid = layout === 'grid';
   const nextLayout = nextListView(layout);
+  /** Filters in the bar; the meal type is a tab (decision 259). */
+  const barFilterCount = activeFilterCount({ ...filters, [MEAL_TYPE_FILTER]: undefined });
+  const activeTabs = listResult?.activeTabs ?? [ALL_MEAL_TYPES_TAB];
+  // the search field only shows after a tap on the icon, or while a search is active (decision 258)
+  const [searchOpen, setSearchOpen] = useState(query !== '');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const toggleSearch = () => {
+    if (searchOpen) {
+      setQuery('');
+      setSearchOpen(false);
+      return;
+    }
+    // focus within the tap: iOS only opens the keyboard then
+    flushSync(() => setSearchOpen(true));
+    searchRef.current?.focus();
+  };
   const hasFilter = activeFilterCount(filters) > 0 || query.trim().length > 0;
 
   /** "Alle auswählen" means the visible recipes (after search and filters), decision 169. */
@@ -75,19 +93,24 @@ export default function RecipeListPage() {
 
   return (
     <Page>
-      {/* with large text the buttons move below the wordmark instead of covering it (decision 247); the greeting
-          does not count for that (contain), it is truncated as before */}
-      <header className="flex flex-wrap items-center gap-1.5 pt-5 pb-4">
-        <div className="min-w-min flex-1">
-          <p className="meta flex min-w-0 items-center gap-1.5 [contain:inline-size]" data-testid="home-greeting">
-            {profile && <Avatar profileId={profile.id} size={22} />}
-            <span className="truncate">{greeting(profile?.name)}</span>
-          </p>
-          <h1 className="page-title text-[2rem]">
-            <Wordmark />
-          </h1>
-        </div>
+      {/* the greeting has its own line, four buttons beside it would cut it off (decision 258); with large text
+          the buttons move below the wordmark instead of covering it (decision 247) */}
+      <header className="flex flex-wrap items-center gap-x-1.5 pt-5 pb-4">
+        <p className="meta flex w-full min-w-0 items-center gap-1.5" data-testid="home-greeting">
+          {profile && <Avatar profileId={profile.id} size={22} />}
+          <span className="truncate">{greeting(profile?.name)}</span>
+        </p>
+        <h1 className="page-title min-w-min flex-1 text-[2rem]">
+          <Wordmark />
+        </h1>
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <IconButton
+            icon={searchOpen ? X : Search}
+            label={searchOpen ? t.recipes.searchClose : t.recipes.searchOpen}
+            aria-expanded={searchOpen}
+            variant="secondary"
+            onClick={toggleSearch}
+          />
           <IconButton
             icon={viewIcons[layout]}
             label={fmt(t.recipes.viewSwitch, { current: t.recipes.viewNames[layout], next: t.recipes.viewNames[nextLayout] })}
@@ -99,7 +122,23 @@ export default function RecipeListPage() {
         </div>
       </header>
 
-      <SearchField value={query} onChange={setQuery} placeholder={t.recipes.searchPlaceholder} label={t.recipes.searchLabel} />
+      {searchOpen && (
+        <div className="mb-3">
+          <SearchField inputRef={searchRef} value={query} onChange={setQuery} placeholder={t.recipes.searchPlaceholder} label={t.recipes.searchLabel} />
+        </div>
+      )}
+
+      {listResult ? (
+        <Tabs
+          idPrefix="meal"
+          label={t.recipes.mealTypeTabs}
+          tabs={listResult.tabs.map((x) => ({ ...x, label: fmt(t.recipes.mealTypeTab, { name: x.name, count: plural(t.recipes.resultCount, x.count) }) }))}
+          active={activeTabs}
+          onSelect={(id) => setFilter(MEAL_TYPE_FILTER, id === ALL_MEAL_TYPES_TAB ? undefined : [id])}
+        />
+      ) : (
+        <div className="h-12" />
+      )}
 
       {listResult && listResult.keywords.length > 0 && (
         <p className="meta mt-2 px-1">{fmt(t.recipes.searchKeywords, { list: listResult.keywords.map((k) => k.label).join(', ') })}</p>
@@ -107,15 +146,15 @@ export default function RecipeListPage() {
 
       <div className="mt-3">
         {ctx ? (
-          <FilterBar ctx={ctx} state={filters} onChange={setFilter} sortId={sortId} onSort={(id) => void setLocal('sortId', id)} />
+          <FilterBar ctx={ctx} state={filters} onChange={setFilter} sortId={sortId} onSort={(id) => void setLocal('sortId', id)} hiddenId={MEAL_TYPE_FILTER} />
         ) : (
           <div className="h-[3.25rem]" />
         )}
       </div>
-      {activeFilterCount(filters) > 0 && (
+      {barFilterCount > 0 && (
         <div className="mt-1 flex items-center justify-between gap-2 px-1">
-          <span className="meta font-semibold">{plural(t.filters.activeCount, activeFilterCount(filters))}</span>
-          <Button size="sm" variant="ghost" onClick={resetFilters}>
+          <span className="meta font-semibold">{plural(t.filters.activeCount, barFilterCount)}</span>
+          <Button size="sm" variant="ghost" onClick={() => resetFiltersExcept(MEAL_TYPE_FILTER)}>
             {t.recipes.filterReset}
           </Button>
         </div>
@@ -154,7 +193,7 @@ export default function RecipeListPage() {
           }
         />
       ) : (
-        <>
+        <div role="tabpanel" aria-labelledby={activeTabs.map((id) => tabDomId('meal', id)).join(' ')}>
           {/* wraps with large system text: "Alle auswählen" moves to the next line */}
           <div className="mt-5 mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-2" aria-live="polite">
             <span className="meta flex items-center gap-2 font-semibold">
@@ -218,7 +257,7 @@ export default function RecipeListPage() {
               )}
             />
           )}
-        </>
+        </div>
       )}
 
       {selection && (

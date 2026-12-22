@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FilterContext, Recipe, RecipeView } from '@recip/shared';
 import { buildSearchIndex } from '../../../services/search';
-import { queryRecipes } from './list-model';
+import { queryRecipes, queryRecipesByTab } from './list-model';
 import { generateViews } from './sample-data';
 
 const ctx: FilterContext = {
@@ -18,6 +18,28 @@ const small: RecipeView[] = [
   { ...base, id: 'u', title: 'Linsensalat', diet: 'vegan', dietUnsure: true, ingredients: [], tags: ['quick'] },
   { ...base, id: 'p', title: 'Kürbissuppe', diet: 'vegan', ingredients: [{ raw: '1 Kürbis', name: 'Kürbis' }], tags: [] },
 ].map((recipe) => ({ recipe: recipe as Recipe, isFavorite: false }) as RecipeView);
+
+describe('meal types as tabs (decision 259)', () => {
+  const types: Record<string, string[]> = { v: ['main', 'soup'], m: ['main'], u: ['salad'], p: [] };
+  const views = small.map((v) => ({ ...v, recipe: { ...v.recipe, mealType: types[v.recipe.id]! } }));
+  const index = buildSearchIndex(views.map((v) => v.recipe));
+  const run = (filters: Record<string, unknown>, query = '') => queryRecipesByTab({ views, filters, ctx, query, index, sortId: 'alpha' });
+  const counts = (r: ReturnType<typeof run>) => Object.fromEntries(r.tabs.filter((x) => x.count > 0).map((x) => [x.id, x.count]));
+
+  it('counts per tab with search and the other filters, whichever tab is open', () => {
+    expect(counts(run({}))).toEqual({ all: 4, main: 2, soup: 1, salad: 1, none: 1 });
+    expect(counts(run({ mealType: ['soup'] }))).toEqual(counts(run({})));
+    expect(counts(run({ mealType: ['soup'], diet: 'vegan' }))).toEqual({ all: 2, main: 1, soup: 1, none: 1 });
+    expect(counts(run({}, 'speck'))).toEqual({ all: 1, main: 1 });
+  });
+
+  it('shows the recipes of the open tab; several when the filter has more than one', () => {
+    expect(run({}).activeTabs).toEqual(['all']);
+    expect(run({ mealType: ['main'] }).views.map((v) => v.recipe.id).sort()).toEqual(['m', 'v']);
+    expect(run({ mealType: ['salad', 'none'] }).activeTabs).toEqual(['salad', 'none']);
+    expect(run({ mealType: ['salad', 'none'] }).views.map((v) => v.recipe.id).sort()).toEqual(['p', 'u']);
+  });
+});
 
 describe('search words (decisions 82, 83)', () => {
   const index = buildSearchIndex(small.map((v) => v.recipe));
