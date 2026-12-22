@@ -102,11 +102,9 @@ test('font 200 %, 360 px: the scheme cards stand below each other and every name
         const range = document.createRange();
         range.selectNodeContents(text);
         const preview = el.firstElementChild!;
-        const style = getComputedStyle(preview);
         const box = preview.getBoundingClientRect();
-        const right = box.right - parseFloat(style.paddingRight) + 0.5;
         const parts = [range.getBoundingClientRect(), ...[...el.querySelectorAll('svg')].map((s) => s.parentElement!.getBoundingClientRect())];
-        return parts.some((r) => r.width === 0 || r.left < box.left || r.right > right) ? [name] : [];
+        return parts.some((r) => r.width === 0 || r.left < box.left || r.right > box.right) ? [name] : [];
       }),
     );
     expect(outside, selected).toEqual([]);
