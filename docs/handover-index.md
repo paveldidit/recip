@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 255 (199 frei; 253 Paket 37). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 256 (199 frei; 253 Paket 37). |
 
 ## Was live ist
 
@@ -209,6 +209,11 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Auf dem Handy noch nicht geprüft (Punkte 126–128). F53: Die Prüfzeile unter „Darstellung“ ist weg, der Hinweis zur
   Balkenfarbe bleibt. Ganz unten auf „Einstellungen“ steht klein „App-Stand …“, mit „· Update wartet“, wenn ein Update
   wartet, auf allen Geräten (Punkt 129).
+- **Symbole in den Rezept-Kacheln, Paket 39 (F54 vom 22.12.2026)** (Branch `claude/leave-guard-1797928318`, Nr. 255).
+  Uhr, Blatt und Stern in den Kacheln „Zeit“, „Ernährung“ und „Bewertung“ auf der Rezeptseite werden auf schmalen Handys
+  nicht mehr zusammengedrückt. Unter 400 px dürfen die Kacheln verschieden breit sein, Polster und Lücke sind kleiner;
+  alle drei bleiben in einer Reihe, kein Wort wird gekürzt. Bei 412 px (Pixel 9) ist die Reihe pixelgleich mit vorher
+  (Punkt 130).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -689,7 +694,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Oben steht Sortierung, Favoriten, Gerichtart, Ernährung; bei „Salat“ stehen nur Salate da; das bearbeitete
   Rezept ist aus „Ohne Angabe“ verschwunden; „Zufall“ zeigt nur Desserts. (Nr. 252)
 
-**Paket 33 und 38 vom 22.12.2026 (Nr. 249, 254)**
+**Paket 33, 38 und 39 vom 22.12.2026 (Nr. 249, 254, 255)**
 
 - [ ] 126. Pixel 9, Import: Kommt „Import verwerfen?“, während die Bilder noch zu sehen sind?
   1. In reciP „Rezept importieren“ → „Per Link“ tippen, einen Link einfügen, „Screenshots hinzufügen“ und zwei
@@ -731,6 +736,13 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Ganz unten auf „Einstellungen“ steht klein und grau „App-Stand“ mit Datum und Uhrzeit (bei einem
   wartenden Update dahinter „· Update wartet“), auf „Mehr“ steht er nicht. Unter „Darstellung“ steht auf dem Pixel nur
   noch der Satz zur Leiste unten, keine Zeile „Gemeldete Balkenfarbe“. (Nr. 254)
+- [ ] 130. Rezeptseite: Sind Uhr, Blatt und Stern in den drei Kacheln gleich groß und ganz zu sehen?
+  1. iPhone, ein Rezept mit Gesamtzeit über einer Stunde öffnen, am besten eins mit „Pescetarisch“ (z. B. mit Lachs).
+  2. Die Kacheln „Zeit“, „Ernährung“ und „Bewertung“ unter „Bearbeiten“ ansehen.
+  3. Auf dem Pixel 9 dasselbe Rezept öffnen.
+
+  Passt, wenn: Auf dem iPhone sind die drei Symbole gleich groß und vollständig, die drei Kacheln stehen in einer Reihe
+  und kein Wort ragt aus seiner Kachel. Auf dem Pixel 9 sieht die Reihe aus wie vorher. (Nr. 255)
 
 ## So geht es weiter
 
@@ -738,7 +750,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 253, Paket 38 (F53) 254, danach ab 255.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 253, Paket 38 (F53) 254, Paket 39 (F54) 255, danach ab 256.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
