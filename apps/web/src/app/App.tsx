@@ -9,6 +9,7 @@ import { ToastHost } from '../ui';
 import { NotFound } from './NotFound';
 import { consumeShareTarget } from './share-target';
 import { OnboardingGuard } from '../features/onboarding/OnboardingGuard';
+import { ChangelogPrompt } from '../features/changelog/ChangelogPrompt';
 
 function Loading() {
   return <div className="min-h-dvh" aria-busy="true" />;
@@ -31,6 +32,7 @@ function Shell({ fullscreen }: { fullscreen?: boolean }) {
       {!fullscreen && <BottomNav />}
       <ToastHost />
       <UpdatePrompt />
+      <ChangelogPrompt />
     </>
   );
 }

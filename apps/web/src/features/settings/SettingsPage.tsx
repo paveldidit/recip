@@ -6,15 +6,23 @@ import { Page, PageHeader } from '../../ui';
 import { allSettingsSections } from './all-sections';
 import { HomeScreenHint } from './components/HomeScreenHint';
 
-/** Which version runs, small and grey at the very bottom (decision 254). */
+/**
+ * Which version runs, small and grey at the very bottom (decision 254). A tap opens "Neu in reciP" (decision 268);
+ * the link is 44 px high, the smaller top margin keeps the text where it was.
+ */
 function AppVersionLine() {
   const { built, updateWaiting } = useAppVersion();
   if (!built) return null;
+  const line = fmt(t.settings.appVersion.built, { date: built }) + (updateWaiting ? ` · ${t.settings.appVersion.updateWaiting}` : '');
   return (
-    <p className="meta mt-6 text-xs" data-testid="app-version">
-      {fmt(t.settings.appVersion.built, { date: built })}
-      {updateWaiting && ` · ${t.settings.appVersion.updateWaiting}`}
-    </p>
+    <Link
+      to="/changelog"
+      className="meta mt-2.5 flex min-h-11 items-center text-xs"
+      data-testid="app-version"
+      aria-label={fmt(t.changelog.versionLink, { line })}
+    >
+      {line}
+    </Link>
   );
 }
 

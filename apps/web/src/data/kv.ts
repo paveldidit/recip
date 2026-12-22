@@ -34,6 +34,8 @@ export interface LocalSettings {
   shoppingDoneOpen: boolean;
   /** Shopping list: last open tab, 'all', 'none' or a shop id; only on this phone (decision 244). */
   shoppingTab?: string;
+  /** "Neu in reciP": id of the newest changelog entry this phone has shown; only on this phone (decision 268). */
+  changelogSeen?: string;
 }
 
 export const localDefaults: Omit<LocalSettings, 'deviceId'> = {
