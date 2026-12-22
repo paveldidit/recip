@@ -80,5 +80,10 @@ export interface Recipe extends SyncRecord {
   inbox?: boolean;
   /** Review hints for the inbox, e.g. "unmatched-ingredients". */
   issues?: string[];
+  /**
+   * Gaps marked with "Fehlt nichts" on "Angaben ergänzen" (decision 258), e.g. ["cuisine"].
+   * They no longer count for this recipe. Ids from `gapRegistry`; unknown ones are kept.
+   */
+  gapsDismissed?: string[];
   createdAt: string;
 }

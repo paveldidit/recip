@@ -105,10 +105,10 @@ describe('shopping list buys parts as pieces (decision 253)', () => {
     expect(agg([juice(), juice(2)])[0]!.buyAs?.parts[0]).toEqual({ part: 'juice', label: 'Saft' });
   });
 
-  it('keeps shops and open/ticked apart', () => {
+  it('keeps shops and open/ticked apart; rows of one shop stand together (decision 256)', () => {
     const rows = agg([juice(2, 'EL', { storeId: 'a' }), juice(2, 'EL', { storeId: 'b' }), juice(2, 'EL', { checked: true, storeId: 'a' })]);
     expect(labels(rows)).toEqual(['1 Zitrone', '1 Zitrone', '1 Zitrone']);
-    expect(rows.map((r) => [r.storeId, r.checked])).toEqual([['a', false], ['b', false], ['a', true]]);
+    expect(rows.map((r) => [r.storeId, r.checked])).toEqual([['a', false], ['a', true], ['b', false]]);
     expect(new Set(rows.map((r) => r.key)).size).toBe(3);
   });
 
@@ -166,8 +166,9 @@ describe('organic zest in its own row (decision 253)', () => {
   it('ticking the organic row leaves "2 Zitronen" as it is; ticking it back joins them again', () => {
     const [j, z] = nine();
     const ticked = agg([j!, { ...z!, checked: true }]);
-    expect(ticked.map((r) => [label(r), r.checked])).toEqual([['2 Zitronen', false], ['1 Bio-Zitrone', true]]);
-    expect(ticked[1]!.itemIds).toEqual([z!.id]);
+    // the organic row stays above (decision 256)
+    expect(ticked.map((r) => [label(r), r.checked])).toEqual([['1 Bio-Zitrone', true], ['2 Zitronen', false]]);
+    expect(ticked[0]!.itemIds).toEqual([z!.id]);
     const both = agg([{ ...j!, checked: true }, { ...z!, checked: true }]);
     expect(both.map((r) => [label(r), r.checked])).toEqual([['1 Bio-Zitrone', true], ['2 Zitronen', true]]);
     expect(labels(agg([j!, z!]))).toEqual(['1 Bio-Zitrone', '2 Zitronen']);

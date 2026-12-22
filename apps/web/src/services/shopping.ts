@@ -37,12 +37,13 @@ export async function addToShopping(entries: NewShoppingEntry[]): Promise<void> 
   const addedBy = await getLocal('profileId');
   await repos.shopping.putMany(
     entries.map(
-      (e) =>
+      (e, addedIndex) =>
         ({
           id: uuid(),
           text: e.text,
           checked: false,
           createdAt,
+          addedIndex,
           ...(addedBy ? { addedBy } : {}),
           ...(e.ingredientId ? { ingredientId: e.ingredientId } : {}),
           ...(e.amount !== undefined ? { amount: e.amount } : {}),
@@ -177,12 +178,21 @@ export function useShoppingRows(): ShoppingRow[] | undefined {
   return useMemo(() => (items && catalog ? aggregateShopping(items, catalog) : undefined), [items, catalog]);
 }
 
-const EMPTY_TITLES = new Map<string, string>();
+/** What the shopping list needs to know about a recipe: its title and whether it still waits under "Neu importiert". */
+export interface RecipeRef {
+  title: string;
+  inbox: boolean;
+}
 
-/** recipeId → title, for "from recipe …" captions. */
-export function useRecipeTitles(): Map<string, string> {
-  const map = useLive(async () => new Map((await repos.recipes.all()).map((r) => [r.id, r.title] as const)), []);
-  return map ?? EMPTY_TITLES;
+const EMPTY_REFS = new Map<string, RecipeRef>();
+
+/**
+ * recipeId → title and inbox flag, for "Aus: …" captions and the recipes in "Eintrag bearbeiten"
+ * (decision 257). Deleted recipes are not in the map.
+ */
+export function useRecipeRefs(): Map<string, RecipeRef> {
+  const map = useLive(async () => new Map((await repos.recipes.all()).map((r) => [r.id, { title: r.title, inbox: !!r.inbox }] as const)), []);
+  return map ?? EMPTY_REFS;
 }
 
 /**

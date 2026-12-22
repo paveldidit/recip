@@ -1,24 +1,30 @@
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { ChevronRight, Trash2 } from 'lucide-react';
 import type { ShoppingRow, Store } from '@recip/shared';
 import { fmt, t } from '../../i18n';
 import { moveShoppingItems, updateShoppingRow } from '../../services/shopping';
 import { AmountUnitFields, Button, Chip, Sheet, TextField, toast } from '../../ui';
-import { fieldsToChanges, productRowChanges, rowToFields, type ShoppingItemFields } from './lib/item-form';
+import { fieldsToChanges, productRowChanges, rowToFields, type RowRecipeLink, type ShoppingItemFields } from './lib/item-form';
 
 /**
  * "Eintrag bearbeiten" after a long press on a row (decision 242): amount, unit, name and
- * "Löschen". A combined row becomes one record when it is saved.
+ * "Löschen". A combined row becomes one record when it is saved. Below, the recipes the entry
+ * comes from (decision 257); a tap opens one, unsaved changes are dropped as on closing.
  */
 export function ShoppingItemSheet({
   row,
   stores,
+  recipes = [],
+  onOpenRecipe,
   onDelete,
   onClose,
 }: {
   row: ShoppingRow;
   /** Shops for the chips (decision 244); without shops there are no chips. */
   stores: Store[];
+  /** Recipes of the row that still exist; none = no section. */
+  recipes?: RowRecipeLink[];
+  onOpenRecipe?: (link: RowRecipeLink) => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
@@ -114,6 +120,27 @@ export function ShoppingItemSheet({
           </fieldset>
         )}
         {row.itemIds.length > 1 && <p className="meta">{fmt(t.shopping.editCombined, { n: row.itemIds.length })}</p>}
+        {recipes.length > 0 && (
+          <section aria-labelledby="shop-edit-recipes">
+            <h3 id="shop-edit-recipes" className="mb-2 block text-sm leading-snug font-semibold">
+              {recipes.length === 1 ? t.shopping.editRecipe : t.shopping.editRecipes}
+            </h3>
+            <ul className="space-y-2">
+              {recipes.map((r) => (
+                <li key={r.id}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenRecipe?.(r)}
+                    className="flex min-h-11 w-full items-center gap-2 rounded-control bg-surface px-3 py-2 text-left"
+                  >
+                    <span className="min-w-0 flex-1 hyphens-auto break-words">{r.title}</span>
+                    <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {/* Enter in a field saves */}
         <button type="submit" hidden />
       </form>

@@ -38,21 +38,34 @@ const canSum = (a: string | undefined, b: string | undefined) => unitsCompatible
  * (200 g + 100 g Mehl = 300 g Mehl). Records stay separate for clean merging.
  * A plain number and "Stk." are the same unit (decision 262).
  * Checked and unchecked items are never combined, nor items of different shops
- * (decision 244: "Mehl" in shop A and in shop B stay two rows). Unchecked rows first.
+ * (decision 244: "Mehl" in shop A and in shop B stay two rows).
+ * Order (decision 256): newest first, entries added together in the order they were added
+ * (`addedIndex`, the recipe's order); rows of records without `createdAt` (older app versions) last,
+ * in the order of their ids as before.
+ * A combined row stands at its oldest record, so it does not move when the same ingredient comes
+ * from another recipe. The order does not depend on ticks: ticking or unticking a row does not move
+ * it; `groupShoppingRows` puts the checked rows under "Erledigt".
  * With a catalog, parts of a product ("Zitronensaft") are shown as pieces of it (decision 253,
- * `buyAsRows`); the rows of one product and shop stand together, the organic row first.
+ * `buyAsRows`); the rows of one product stand together, per shop the organic row first.
  */
 export function aggregateShopping(items: ShoppingItem[], catalog?: Pick<IngredientCatalog, 'get'>): ShoppingRow[] {
+  // oldest first: a row is made at its oldest record and shows that record's text
+  const ordered = items.filter((i) => !i.deleted).sort(olderFirst);
+  /** Rows in the order they were made; a product's rows stay one unit. */
+  const units: ShoppingRow[][] = [];
+  const undated: ShoppingRow[][] = [];
+  const unitsOf = (anchor: ShoppingItem) => (anchor.createdAt ? units : undated);
   const rows: ShoppingRow[] = [];
-  const buy = catalog ? buyAsRows(items, catalog) : undefined;
+  const buy = catalog ? buyAsRows(ordered, catalog) : undefined;
   const emitted = new Set<number>();
-  for (const item of items) {
-    if (item.deleted) continue;
+  for (const item of ordered) {
     const block = buy?.blockOf.get(item.id);
     if (block !== undefined) {
       if (!emitted.has(block)) {
         emitted.add(block);
-        rows.push(...buy!.blocks[block]!.map((r) => ({ ...r, itemIds: [...r.itemIds], recipeIds: [...r.recipeIds] })));
+        const list = buy!.blocks[block]!.map((r) => ({ ...r, itemIds: [...r.itemIds], recipeIds: [...r.recipeIds] }));
+        rows.push(...list);
+        unitsOf(item).push(list);
       }
       continue;
     }
@@ -81,6 +94,7 @@ export function aggregateShopping(items: ShoppingItem[], catalog?: Pick<Ingredie
       if (item.addedBy) r.addedBy = item.addedBy;
       if (item.storeId) r.storeId = item.storeId;
       rows.push(r);
+      unitsOf(item).push([r]);
       continue;
     }
     row.itemIds.push(item.id);
@@ -117,7 +131,24 @@ export function aggregateShopping(items: ShoppingItem[], catalog?: Pick<Ingredie
       if (n.unit) row.unit = n.unit;
     }
   }
-  return rows.sort((a, b) => Number(a.checked) - Number(b.checked));
+  // newest first: the reverse of the order the rows were made in; undated rows after them
+  return [...units.reverse(), ...undated].flat();
+}
+
+/**
+ * Age order of records, oldest first (decision 256): without `createdAt` first, by id; then by
+ * `createdAt`; entries added together by `addedIndex` descending, so that newest-first shows them
+ * in the order they were added.
+ */
+function olderFirst(a: ShoppingItem, b: ShoppingItem): number {
+  const ca = a.createdAt ?? '';
+  const cb = b.createdAt ?? '';
+  if (ca !== cb) return ca < cb ? -1 : 1;
+  const ia = a.addedIndex ?? 0;
+  const ib = b.addedIndex ?? 0;
+  if (ia !== ib) return ib - ia;
+  if (!a.createdAt) return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  return a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
 }
 
 /** Avoids float noise like 0.30000000000000004 after summing. */
@@ -227,7 +258,8 @@ export interface ShoppingGroup {
  * `ingredientCategories`); rows without a known category go to 'other'. Checked
  * rows come last in one group 'done', except those in `keepInPlace` (ticked since the
  * last pause): they stay in their category until the page lets them all move down
- * together (decision 233), so a tap does not make anything jump.
+ * together (decision 233), so a tap does not make anything jump. Rows keep the order of `rows`,
+ * which does not depend on ticks (decision 256): a pinned row stays at its exact place.
  */
 export function groupShoppingRows(
   rows: ShoppingRow[],

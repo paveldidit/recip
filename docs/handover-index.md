@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 264 (199 frei; 256–257 Paket 40, 258 Paket 41, 259 Paket 42 reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 264 (199 frei). |
 
 ## Was live ist
 
@@ -221,14 +221,38 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   nicht mehr zusammengedrückt. Unter 400 px dürfen die Kacheln verschieden breit sein, Polster und Lücke sind kleiner;
   alle drei bleiben in einer Reihe, kein Wort wird gekürzt. Bei 412 px (Pixel 9) ist die Reihe pixelgleich mit vorher
   (Punkt 130).
-
-## Fertig, aber noch nicht in `main`
-
+- **Einkaufsliste: Platz beim Abhaken, Rezept aus dem Eintrag, Paket 40 (F55, F56 vom 22.12.2026)** (Branch
+  `claude/shopping-place-1797930482`, Nr. 256–257). F56: Ein abgehakter Eintrag bleibt an seinem genauen Platz in der
+  Gruppe, bis drei Sekunden nach dem letzten Tipp alle Abgehakten zusammen nach „Erledigt“ gehen. Vorher rutschte er
+  sofort ans Ende seiner Gruppe. Gilt auch für zusammengefasste Zeilen und Kaufprodukte („1 Bio-Zitrone“ bleibt über
+  „2 Zitronen“). Aus „Erledigt“ zurückgeholt, steht er wieder am alten Platz. Neue Einträge stehen oben in ihrer
+  Gruppe, Zutaten eines Rezepts in der Reihenfolge des Rezepts; eine zusammengefasste Zeile bleibt am Platz ihres
+  ältesten Eintrags (Nr. 256). F55: Im Blatt „Eintrag
+  bearbeiten“ (lange drücken) steht „Aus dem Rezept“ bzw. „Aus den Rezepten“ mit je einer Zeile pro Rezept. Ein Tipp
+  öffnet das Rezept, Zurück führt auf die Liste im selben Reiter. Gelöschte Rezepte und selbst eingetippte Einträge
+  haben keinen Bereich (Nr. 257).
+- **Angaben ergänzen, Paket 41 (F57 vom 22.12.2026)** (Branch `claude/recipe-gaps-1797931603`, Nr. 258). Unter „Mehr“
+  steht nach „Neu importiert“ die Karte „Angaben ergänzen“ mit der Zahl der Rezepte, bei denen etwas fehlt: Ernährung
+  („Ernährung prüfen“), Landesküche, Gerichtart, Foto, eine nicht zugeordnete Zutat oder eine geratene Menge. Die Seite
+  filtert oben nach Angabe; Ernährung, Küche und Gerichtart werden in einem kleinen Blatt direkt gesetzt, Foto, Zutaten und
+  Menge im Editor („Im Editor öffnen“ springt an die Stelle, nach dem Speichern zurück in die Liste). „Fehlt nichts“ hakt eine
+  Angabe für das Rezept ab (neues Feld `gapsDismissed`, synchronisiert), nach jeder Änderung steht „Rückgängig“ da. Damit
+  fünf Karten auf „Mehr“ ohne Scrollen passen, sind die Karten etwas flacher (56 statt 64 px, halbe Karten 48 px) und die
+  Abstände etwas kleiner. Auf dem Handy noch nicht geprüft (Punkte 147–149).
+- **Zählwörter vor Zahlen im Schritt, Paket 42 (F58 vom 22.12.2026)** (Branch `claude/step-counters-1797936122`,
+  Nr. 259). Im Kochmodus gilt eine Zahl hinter „Variante“, „Teig“, „Blech“, „Topf“ und ähnlichen Wörtern nicht mehr als
+  Menge der nächsten Zutat: „Für Variante 1 Kakaopulver sieben“ zeigt die 25 g aus der Liste, und „Variante 1“ bleibt
+  beim Ändern der Portionen stehen. Zahlen mit Einheit und nach einem Artikel („Für den Teig 2 Eier“) bleiben Mengen
+  (Punkt 151).
 - **Startseite, Eier, KI-Chat, Paket 43 (Wünsche vom 22.12.2026)** (Branch `claude/gracious-einstein-htpbpo`, Nr. 260–263).
   Die Suche ist ein Symbol oben rechts und öffnet das Feld erst beim Antippen (Nr. 260). Wo das Suchfeld war, stehen
   Reiter für die Gerichtarten mit Anzahl, der gewählte gilt auch bei Zufall und Reste (Nr. 261). Auf der Einkaufsliste
   zählen „1 Ei“ und „3 Stk. Eier“ zusammen (Nr. 262). Beim KI-Chat-Import steht „Aus Zwischenablage einfügen“ über dem
   Feld (Nr. 263). Auf dem Handy noch nicht geprüft (Punkte 152–154).
+
+## Fertig, aber noch nicht in `main`
+
+Nichts.
 
 ## Was offen ist
 
@@ -789,6 +813,84 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Nach Schritt 2 steht der Zitronensaft auf beiden Handys wieder als „… EL Zitronensaft“ auf der Liste, und
   im Katalog des zweiten Handys ist „Wie im Rezept“ gewählt; nach Schritt 5 wieder als Zitrone. (Nr. 253)
 
+**Paket 40 vom 22.12.2026 (Nr. 256–257)**
+
+- [ ] 143. Einkaufsliste: Bleibt ein abgehakter Eintrag oben in seiner Gruppe, bis alle zusammen nach „Erledigt“ gehen?
+  1. Unter „Einkauf“ vier Gemüse eintippen, jeweils mit „Hinzufügen“: „2 Zwiebeln“, „3 Karotten“, „1 Lauch“, „2 Zucchini“.
+  2. Prüfen, dass alle vier unter einer Überschrift „Gemüse“ stehen.
+  3. Den obersten Eintrag antippen (abhaken), kurz danach den dritten.
+  4. Zwei Sekunden auf die Liste schauen, ohne etwas anzutippen.
+  5. Warten, bis „Erledigt (2)“ erscheint, „Erledigt (2)“ antippen und den ersten Eintrag dort wieder antippen.
+
+  Passt, wenn: Nach Schritt 3 und 4 stehen alle vier Einträge unverändert an ihrem Platz, die abgehakten grau und
+  durchgestrichen; erst nach etwa drei Sekunden gehen beide zusammen unter „Erledigt (2)“; nach Schritt 5 steht der
+  zurückgeholte Eintrag wieder ganz oben unter „Gemüse“. (Nr. 256)
+- [ ] 144. Einkaufsliste: Führt „Eintrag bearbeiten“ bei einem Eintrag aus zwei Rezepten zu beiden Rezepten? (Pixel und iPhone)
+  1. Zwei Rezepte nehmen, die beide Zwiebeln enthalten. In beiden „Zur Einkaufsliste“ und „Zutaten hinzufügen“ tippen.
+  2. „Einkauf“ öffnen und den Eintrag „… Zwiebeln“ lange drücken.
+  3. Unter „Aus den Rezepten“ das erste Rezept antippen, dann oben „Zurück“ (oder die Zurück-Geste).
+  4. Den Eintrag wieder lange drücken und das zweite Rezept antippen, dann zurück.
+  5. Einen selbst eingetippten Eintrag (etwa „Spülmittel“) lange drücken.
+
+  Passt, wenn: Im Blatt stehen beide Rezepte untereinander, lange Titel brechen um; jeder Tipp öffnet das richtige
+  Rezept; Zurück führt auf die Einkaufsliste im selben Reiter und an dieselbe Stelle, das Blatt ist zu; bei „Spülmittel“
+  gibt es keinen Bereich „Aus dem Rezept“. (Nr. 257)
+- [ ] 145. Einkaufsliste: Steht ein neuer Eintrag oben in seiner Gruppe, und kommen Rezept-Zutaten in Rezeptreihenfolge?
+  1. Unter „Einkauf“ nacheinander „2 Zwiebeln“, „1 Lauch“ und „2 Zucchini“ eintippen, jeweils mit „Hinzufügen“.
+  2. Ein Rezept mit mindestens drei Gemüsen öffnen (nicht Zwiebeln, Lauch oder Zucchini), „Zur Einkaufsliste“ und
+     „Zutaten hinzufügen“ tippen.
+  3. „Einkauf“ öffnen und die Gruppe „Gemüse“ ansehen.
+  4. Ein weiteres Rezept mit Zwiebeln auf die Liste setzen und wieder unter „Gemüse“ nachsehen.
+
+  Passt, wenn: Nach Schritt 1 steht „2 Zucchini“ oben, darunter „1 Lauch“, dann „2 Zwiebeln“; nach Schritt 3 stehen die
+  Gemüse des Rezepts darüber, in derselben Reihenfolge wie im Rezept; nach Schritt 4 sind die Zwiebeln zu einer Zeile
+  zusammengezählt und stehen weiter ganz unten. (Nr. 256)
+
+**Paket 41 vom 22.12.2026 (Nr. 258)**
+
+- [ ] 147. Mehr: Passen alle Karten ohne Scrollen auf den Bildschirm?
+  1. Pixel 9, installierte App: unten „Mehr“ tippen.
+  2. Nachsehen, ob „Zuletzt gesichert …“ bzw. der Hinweis zur Sicherung über der Leiste unten zu sehen ist, ohne zu scrollen.
+  3. Dasselbe auf dem iPhone, in der installierten App und in Safari.
+
+  Passt, wenn: Auf dem Pixel und in der installierten App auf dem iPhone stehen die drei Zahlen, die Karten Sammlungen,
+  Rezept importieren, Neu importiert, Angaben ergänzen und Zuletzt gelöscht, Einstellungen und Hilfe und die Zeile zur
+  Sicherung ohne Scrollen über der Leiste; „Angaben ergänzen“ hat eine Zahl, wenn bei einem Rezept etwas fehlt. In Safari
+  mit Adressleiste darf man scrollen müssen (das war vorher auch so). (Nr. 258)
+- [ ] 148. Angaben ergänzen: Lassen sich fünf Rezepte abarbeiten?
+  1. „Mehr“ → „Angaben ergänzen“ öffnen und die Zahl auf der Karte merken.
+  2. Oben „Landesküche“ tippen, bei einem Rezept „Küche fehlt“ tippen und eine Küche wählen.
+  3. Unten „Rückgängig“ tippen, dann die Küche noch einmal wählen.
+  4. „Alle“ tippen, bei einem Rezept „Ernährung prüfen“ tippen, die genannten Zutaten lesen und eine Ernährung wählen.
+  5. Bei einem Rezept „Gerichtart fehlt“ tippen, zwei Arten wählen und „Fertig“.
+  6. Bei einem Rezept „Foto fehlt“ tippen, „Im Editor öffnen“, ein Foto hinzufügen und „Speichern“.
+  7. Bei einem fünften Rezept eine Angabe mit „Fehlt nichts“ abhaken.
+  8. Zurück zu „Mehr“ und die Zahl ansehen.
+
+  Passt, wenn: Jede Wahl schließt das Blatt und der Hinweis verschwindet aus der Zeile, ohne dass die Liste springt; eine
+  Zeile ohne offene Angabe klappt kurz danach zu. Nach „Rückgängig“ steht „Küche fehlt“ wieder da. Nach „Speichern“ ist man
+  wieder in der Liste an derselben Stelle. Die Zahl auf „Mehr“ ist um die fertigen Rezepte kleiner, auf der Startseite
+  bleibt die Reihenfolge unter „Zuletzt hinzugefügt“ gleich. (Nr. 258)
+- [ ] 149. Angaben ergänzen: Zeigt das zweite Handy nach dem Sync dieselbe Liste?
+  1. Nach Punkt 148 auf dem ersten Handy warten, bis oben rechts auf „Mehr“ der Sync durch ist.
+  2. Auf dem zweiten Handy reciP öffnen (oder in den Vordergrund holen) und „Mehr“ → „Angaben ergänzen“ öffnen.
+  3. Das Rezept aus Schritt 7 suchen.
+
+  Passt, wenn: Die Zahl auf „Mehr“ und die Liste sind auf beiden Handys gleich, und die mit „Fehlt nichts“ abgehakte Angabe
+  steht auch auf dem zweiten Handy nicht mehr. Hat das zweite Handy noch die alte App, fehlt dort die Karte; das Abhaken geht
+  beim Bearbeiten dort nicht verloren. (Nr. 258)
+
+**Paket 42 vom 22.12.2026 (Nr. 259)**
+
+- [ ] 151. Kochmodus: Zeigt „Für Variante 1 Kakaopulver …“ die 25 g aus der Liste statt „1“?
+  1. Das Rezept öffnen, dessen Schritte „Für Variante 1 Kakaopulver …“ und „Für Variante 2 Cranberrys …“ sagen.
+  2. „Jetzt kochen“ tippen und mit „Weiter“ bis zu diesen Schritten gehen; unter „Dafür brauchst du“ nachsehen.
+  3. Den Kochmodus schließen, auf der Rezeptseite die Portionen verdoppeln.
+  4. Wieder „Jetzt kochen“ tippen und dieselben Schritte ansehen.
+
+  Passt, wenn: Bei Schritt 2 steht „Kakaopulver 25 g“ und „Cranberrys 30 g“, ohne „von …“; nach dem Verdoppeln 50 g
+  und 60 g, und im Schritt-Text stehen weiter „Variante 1“ und „Variante 2“. (Nr. 259)
+
 **Paket 43 vom 22.12.2026 (Nr. 260–263)**
 
 - [ ] 152. Startseite: Öffnet das Suchsymbol das Feld samt Tastatur?
@@ -816,7 +918,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 256–257 (reserviert), Paket 41 258 (reserviert), Paket 42 259 (reserviert), Paket 43 260–263, danach ab 264.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, danach ab 264.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

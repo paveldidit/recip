@@ -53,6 +53,7 @@ Alle nutzen `Registry<T>` aus `packages/shared/src/registry/registry.ts` (`regis
 | Klassifizierer | `packages/shared/src/domain/classify/rules.ts` (`defaultClassifiers`) | `Classifier` |
 | Sync-Sammlungen | `apps/web/src/data/collections.ts` | `CollectionDescriptor` |
 | Features | `apps/web/src/features/index.ts` | `FeatureManifest` |
+| Fehlende Angaben („Angaben ergänzen“) | `packages/shared/src/domain/recipes/gaps.ts` (`gapRegistry`) | `GapDefinition` |
 
 Filterleiste, „Überrasch mich“ und „Was muss weg?“ lesen dieselben Filter und denselben Filterzustand (`services/filter-state.ts`).
 
@@ -63,7 +64,7 @@ Alle Typen: `packages/shared/src/models/`. Jeder synchronisierte Datensatz erwei
 
 | Sammlung | Datei im Daten-Repo | Inhalt / ID |
 |---|---|---|
-| `recipes` | `data/recipes.json` | `Recipe` (Zutaten als `RecipeIngredient[]` mit `raw`, `ingredientId`, Menge, Einheit …; Schritte als `string[]`, Fotos dazu in `stepImages`; `inbox: true` = unter „Neu importiert“) |
+| `recipes` | `data/recipes.json` | `Recipe` (Zutaten als `RecipeIngredient[]` mit `raw`, `ingredientId`, Menge, Einheit …; Schritte als `string[]`, Fotos dazu in `stepImages`; `inbox: true` = unter „Neu importiert“; `gapsDismissed` = unter „Angaben ergänzen“ mit „Fehlt nichts“ abgehakte Lücken, Nr. 258) |
 | `shopping` | `data/shopping.json` | `ShoppingItem`, ein Datensatz pro hinzugefügtem Eintrag; optional `storeId` (Laden, Nr. 244) |
 | `stores` | `data/stores.json` | `Store` (Laden mit `name` und `order`), ein Datensatz je Laden, für die Reiter der Einkaufsliste (Nr. 244) |
 | `favorites` | `data/favorites.json` | `Favorite`, ID = Rezept-ID |

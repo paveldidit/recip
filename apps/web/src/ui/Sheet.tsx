@@ -15,7 +15,11 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      // the close event comes a moment after close(): when the sheet was opened again in between (a quick second
+      // back gesture asks again, decision 249), it belongs to the earlier closing and must not close the new one
+      onClose={() => {
+        if (!ref.current?.open) onClose();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

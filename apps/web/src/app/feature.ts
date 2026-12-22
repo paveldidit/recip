@@ -31,6 +31,8 @@ export interface FeatureNav {
   tone?: NavTone;
   /** "Mehr": hook with the number shown as a badge (nothing at 0 or while loading). */
   useBadge?: () => number | undefined;
+  /** "Mehr": what the badge number means, read by screen readers (default: recipes to check). */
+  badgeLabel?: { one: string; many: string };
   /** "Mehr": half-width card without the round symbol, next to the other compact items. */
   compact?: boolean;
 }

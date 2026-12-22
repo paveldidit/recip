@@ -11,7 +11,7 @@ export const help = {
         'Zufall: schlägt ein Rezept vor, wenn du nicht weißt, was du kochen sollst.',
         'Reste: Tippe ein, was weg muss, zum Beispiel „Reis, Paprika“. reciP zeigt Rezepte, die dazu passen, und was noch fehlt.',
         'Einkauf: die Einkaufsliste.',
-        'Mehr: oben die Zahl der Rezepte, Sammlungen und der importierten Rezepte, die noch zu prüfen sind; darunter Sammlungen, Import, „Neu importiert“, „Zuletzt gelöscht“, Einstellungen und diese Hilfe. Ganz unten steht, wann zuletzt gesichert wurde.',
+        'Mehr: oben die Zahl der Rezepte, Sammlungen und der importierten Rezepte, die noch zu prüfen sind; darunter Sammlungen, Import, „Neu importiert“, „Angaben ergänzen“, „Zuletzt gelöscht“, Einstellungen und diese Hilfe. Ganz unten steht, wann zuletzt gesichert wurde.',
       ],
     },
     {
@@ -80,6 +80,15 @@ export const help = {
       text: [
         'In der Rezeptliste auf „Auswählen“ tippen oder ein Rezept lange drücken. Dann weitere Rezepte antippen.',
         'Unten erscheinen „Zu Sammlung hinzufügen“ und der rote Mülleimer zum Löschen.',
+      ],
+    },
+    {
+      id: 'gaps',
+      title: 'Fehlende Angaben ergänzen',
+      text: [
+        'Unter Mehr → Angaben ergänzen stehen alle Rezepte, bei denen Ernährung, Landesküche, Gerichtart oder Foto fehlen, eine Zutat nicht zugeordnet ist oder eine Menge beim Import geraten wurde. Die Zahl auf der Karte sagt, wie viele Rezepte es sind.',
+        'Oben wählst du, welche Angabe du abarbeiten willst. Ein Tipp auf einen Hinweis wie „Küche fehlt“ öffnet eine Auswahl, die sofort speichert. Foto, Zutaten und Menge ergänzt du im Editor, „Im Editor öffnen“ springt an die richtige Stelle.',
+        '„Fehlt nichts“ nimmt die Angabe für dieses Rezept aus der Liste, auch auf dem anderen Handy. Nach jeder Änderung steht unten „Rückgängig“. Rezepte unter „Neu importiert“ stehen erst nach dem Übernehmen in der Liste.',
       ],
     },
     {

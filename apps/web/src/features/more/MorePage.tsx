@@ -42,7 +42,7 @@ export default function MorePage() {
 
       <StatsBar />
 
-      <ul className="mt-4 space-y-2">
+      <ul className="mt-3 space-y-2">
         {full.map((item) => (
           <li key={item.path}>
             <AreaCard item={item} />
@@ -56,7 +56,7 @@ export default function MorePage() {
             const Icon = item.icon;
             return (
               <li key={item.path} className="min-w-0">
-                <Link to={item.path} className="flex h-full min-h-14 items-center gap-2.5 rounded-card bg-surface px-3.5 py-3 font-bold">
+                <Link to={item.path} className="flex h-full min-h-12 items-center gap-2.5 rounded-card bg-surface px-3.5 py-2 font-bold">
                   <Icon size={22} className="shrink-0 text-accent-strong" aria-hidden />
                   <span className="min-w-0 hyphens-auto break-words">{item.label}</span>
                 </Link>
@@ -110,26 +110,27 @@ function StatsBar() {
 function AreaCard({ item }: { item: FeatureNav }) {
   const Icon = item.icon;
   return (
-    // circle, gap and padding keep their pixel size with large text, so the label keeps its room (decision 247)
-    <Link to={item.path} className="flex min-h-16 items-center gap-[min(0.875rem,14px)] rounded-card bg-surface px-[min(0.875rem,14px)] py-2.5">
+    // circle, gap and padding keep their pixel size with large text, so the label keeps its room (decision 247);
+    // 56 px high so five cards fit without scrolling (decision 258)
+    <Link to={item.path} className="flex min-h-14 items-center gap-[min(0.875rem,14px)] rounded-card bg-surface px-[min(0.875rem,14px)] py-1.5">
       <span className={cx('flex h-[min(2.75rem,44px)] w-[min(2.75rem,44px)] shrink-0 items-center justify-center rounded-full', navToneClass[item.tone ?? 'accent'])}>
         <Icon size={22} strokeWidth={2.3} aria-hidden />
       </span>
       <span className="min-w-0 flex-1 font-bold hyphens-auto break-words">{item.label}</span>
-      {item.useBadge && <CountBadge useCount={item.useBadge} />}
+      {item.useBadge && <CountBadge useCount={item.useBadge} label={item.badgeLabel ?? M.badge} />}
       <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden />
     </Link>
   );
 }
 
 /** Own component so the badge hook of a nav item is always called the same way. */
-function CountBadge({ useCount }: { useCount: () => number | undefined }) {
+function CountBadge({ useCount, label }: { useCount: () => number | undefined; label: { one: string; many: string } }) {
   const n = useCount();
   if (!n) return null;
   return (
     <span data-testid="more-badge" className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-sm font-extrabold text-on-accent">
       <span aria-hidden>{n}</span>
-      <span className="sr-only">{plural(M.badge, n)}</span>
+      <span className="sr-only">{plural(label, n)}</span>
     </span>
   );
 }
@@ -139,7 +140,7 @@ function BackupLine() {
   const b = useBackupStatus();
   if (!b) return null;
   const when = b.last ? fmt(M.backupLast, { date: new Date(b.last).toLocaleDateString('de-DE') }) : M.backupNever;
-  return <div className="mt-auto pt-6">{b.due ? <DueLink when={when} /> : <PlainLink when={when} />}</div>;
+  return <div className="mt-auto pt-4">{b.due ? <DueLink when={when} /> : <PlainLink when={when} />}</div>;
 }
 
 function DueLink({ when }: { when: string }) {

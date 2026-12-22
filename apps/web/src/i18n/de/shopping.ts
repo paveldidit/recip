@@ -15,7 +15,7 @@ export const shopping = {
   showDone: 'Erledigte zeigen',
   hideDone: 'Erledigte ausblenden',
   addedBy: 'von {name}',
-  deleteHint: 'Zum Bearbeiten einen Eintrag lange drücken, zum Löschen nach links wischen.',
+  deleteHint: 'Zum Bearbeiten oder für das Rezept einen Eintrag lange drücken, zum Löschen nach links wischen.',
   // "Eintrag bearbeiten" after a long press (decision 242)
   editTitle: 'Eintrag bearbeiten',
   editName: 'Name',
@@ -24,6 +24,9 @@ export const shopping = {
   editAmountInvalid: 'Die Menge ist nicht lesbar. Zum Beispiel 3, 1,5 oder 2–3.',
   editCombined: 'Diese Zeile fasst {n} Einträge zusammen. Beim Übernehmen wird daraus einer.',
   editApply: 'Übernehmen',
+  /** Recipes of the entry in "Eintrag bearbeiten" (decision 257). */
+  editRecipe: 'Aus dem Rezept',
+  editRecipes: 'Aus den Rezepten',
   fromRecipes: 'Aus: {titles}',
   /** Small line under a product row bought for parts (decision 253): "für 2 EL Saft, Schale". */
   buyFor: 'für {parts}',

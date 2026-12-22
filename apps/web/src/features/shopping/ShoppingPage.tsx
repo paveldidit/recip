@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { setLocal, useCurrentProfile, useLocalSetting, useProfiles } from '../../services/settings';
 import { ChevronDown, CloudUpload, ListChecks, MoreVertical, Plus, ShoppingBasket, Store as StoreIcon, Trash2 } from 'lucide-react';
 import {
@@ -24,7 +25,8 @@ import {
   removeShoppingItems,
   restoreShoppingItems,
   setChecked,
-  useRecipeTitles,
+  type RecipeRef,
+  useRecipeRefs,
   useShoppingItems,
   useShoppingRows,
 } from '../../services/shopping';
@@ -36,7 +38,7 @@ import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, pin
 import { prefersReducedMotion, useFlip } from './useFlip';
 import { ShoppingItemSheet } from './ShoppingItemSheet';
 import { StoresSheet } from './StoresSheet';
-import { buyForText, rowLabel } from './lib/item-form';
+import { buyForText, rowLabel, rowRecipeLinks } from './lib/item-form';
 
 const REVEAL = 88;
 const LONG_PRESS_MS = 500;
@@ -69,7 +71,8 @@ export default function ShoppingPage() {
   const rows = useMemo(() => (allRows ? filterByStoreTab(allRows, tab, storeIds) : undefined), [allRows, tab, storeIds]);
   const tabCounts = useMemo(() => openCountsByTab(allRows ?? [], storeIds), [allRows, storeIds]);
   const [storesOpen, setStoresOpen] = useState(false);
-  const titles = useRecipeTitles();
+  const recipeRefs = useRecipeRefs();
+  const navigate = useNavigate();
   const catalog = useCatalog();
   const [text, setText] = useState('');
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -125,7 +128,7 @@ export default function ShoppingPage() {
    * Under "Alle" also the shop (decision 244).
    */
   const subtitleOf = (row: ShoppingRow): Subtitle | undefined => {
-    const origin = originText(row, titles);
+    const origin = originText(row, recipeRefs);
     const by = row.addedBy && row.addedBy !== me?.id ? profiles?.find((p) => p.id === row.addedBy) : undefined;
     const store = tab === ALL_STORES_TAB && row.storeId ? storeNames.get(row.storeId) : undefined;
     const buyFor = buyForText(row.buyAs);
@@ -284,6 +287,12 @@ export default function ShoppingPage() {
           key={editing.key}
           row={editing}
           stores={stores ?? []}
+          recipes={rowRecipeLinks(editing.recipeIds, recipeRefs)}
+          onOpenRecipe={(r) => {
+            // unsaved changes are dropped as on closing; back leads to the same tab and place (decision 257)
+            setEditing(null);
+            navigate(r.to);
+          }}
           onClose={() => setEditing(null)}
           onDelete={() => {
             setEditing(null);
@@ -354,8 +363,8 @@ export default function ShoppingPage() {
 const HEADING = 'px-1 text-[0.8125rem] leading-tight font-semibold text-muted';
 const CATEGORY_LABELS = new Map(ingredientCategories.map((c) => [c.id, c.label]));
 
-function originText(row: ShoppingRow, titles: Map<string, string>): string | undefined {
-  const names = row.recipeIds.map((id) => titles.get(id)).filter((x): x is string => !!x);
+function originText(row: ShoppingRow, refs: Map<string, RecipeRef>): string | undefined {
+  const names = row.recipeIds.map((id) => refs.get(id)?.title).filter((x): x is string => !!x);
   return names.length ? fmt(t.shopping.fromRecipes, { titles: names.join(', ') }) : undefined;
 }
 
