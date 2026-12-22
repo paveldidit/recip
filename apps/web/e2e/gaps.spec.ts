@@ -79,6 +79,14 @@ test('"Angaben ergänzen": fill in, "Fehlt nichts", undo, badge under "Mehr" and
   await expect(page.locator('#editor-section-ingredients')).toBeInViewport();
   await page.goBack();
   await expect(page).toHaveURL(/#\/gaps$/);
+  // after saving in the editor the list is shown again (leave guard, decision 249)
+  await row(page, 'Bohnensalat').getByRole('button', { name: 'Foto fehlt' }).click();
+  await sheet.getByRole('button', { name: 'Im Editor öffnen' }).click();
+  await expect(page).toHaveURL(/focus=image$/);
+  await page.getByLabel('Beschreibung').fill('Schnell gemacht.');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page).toHaveURL(/#\/gaps$/);
+  await expect(row(page, 'Bohnensalat').getByRole('button', { name: 'Foto fehlt' })).toBeVisible();
 
   // meal type: several, saved with "Fertig"; then the rest with "Fehlt nichts"
   await row(page, 'Bohnensalat').getByRole('button', { name: 'Gerichtart fehlt' }).click();
@@ -117,7 +125,7 @@ for (const s of [
     for (const b of bottoms) expect(b).toBeLessThanOrEqual(barTop);
     expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
     for (const name of ['Sammlungen', 'Rezept importieren', 'Neu importiert', 'Angaben ergänzen', 'Zuletzt gelöscht', 'Einstellungen', 'Hilfe']) {
-      expect((await page.getByRole('link', { name: new RegExp(name) }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect((await page.getByRole('link', { name: new RegExp(`^${name}`) }).last().boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
   });
 }
