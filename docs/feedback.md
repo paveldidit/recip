@@ -302,3 +302,4 @@ Einzelheiten stehen in `handover-index.md` unter „Was live ist“, dort auch d
 | F57 | Angaben ergänzen | 41 | umgesetzt |
 | F58 | Zählwörter vor Zahlen im Schritt | 42 | umgesetzt |
 | F59 | Vier weitere Farbschemata | 47 | umgesetzt |
+| F61 | Lange Wörter bei großer Schrift, drei Zeilen Titel in der Rezeptliste | 49 | umgesetzt |

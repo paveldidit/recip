@@ -17,6 +17,8 @@ export interface IngredientDisplay {
   /** "200 g" – empty when the ingredient has no amount. */
   quantity: string;
   name: string;
+  /** The name was replaced by `rename` (German name in an English recipe); otherwise it is in the recipe's language. */
+  renamed?: true;
   note?: string;
   optional: boolean;
   /** The import guessed the amount (RecipeIngredient.amountUncertain) – show "Menge geraten". */
@@ -29,12 +31,14 @@ export interface IngredientDisplay {
  */
 export function displayIngredient(ing: RecipeIngredient, factor = 1, rename?: (ing: RecipeIngredient) => string | undefined): IngredientDisplay {
   const scaled = scaleIngredient(ing, factor);
+  const renamed = rename?.(ing);
   const out: IngredientDisplay = {
     quantity: formatQuantity(scaled),
-    name: rename?.(ing) || scaled.name?.trim() || scaled.raw.trim(),
+    name: renamed || scaled.name?.trim() || scaled.raw.trim(),
     optional: !!scaled.optional,
     guessed: !!ing.amountUncertain && ing.amount !== undefined,
   };
+  if (renamed) out.renamed = true;
   if (scaled.note) out.note = scaled.note;
   return out;
 }
@@ -103,7 +107,7 @@ export function displayStepIngredients(
       const name = rename ? impliedIngredients.find((d) => d.kind === implied)?.name.de : undefined;
       const shownLine = name ? { ...ingredient, name, raw: name } : ingredient;
       // the step's own amount ("2 EL Öl erhitzen") scales with the servings; otherwise the name only
-      return { ...displayIngredient(quantity ? { ...shownLine, ...quantity } : shownLine, factor), source };
+      return { ...displayIngredient(quantity ? { ...shownLine, ...quantity } : shownLine, factor), ...(name ? { renamed: true as const } : {}), source };
     }
     const whole = displayIngredient(ingredient, factor, rename);
     // water or salt as a tool ("in Salzwasser kochen"): name only, no amount, no "von …" (F20)

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Check, Plus } from 'lucide-react';
-import { ingredientCategories, diets, type Diet, type Ingredient, type IngredientCatalog, type RecipeIngredient } from '@recip/shared';
+import { ingredientCategories, diets, type Diet, type Ingredient, type IngredientCatalog, type Language, type RecipeIngredient } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
 import { createIngredient, getCatalog, learnSynonym } from '../../../services/catalog';
 import { Button, CatalogIngredientSheet, Sheet, TextField, Toggle, cx, dismissToast, toast } from '../../../ui';
 import { Select } from '../../../ui/Select';
 import { displayIngredient, groupIngredients } from '../lib/ingredient-display';
 import { exactCatalogId } from '../lib/ingredient-rows';
+import { longWords } from '../lib/long-words';
 import { GuessedMark } from './GuessedMark';
 
 /** What was chosen in the AssignSheet. */
@@ -57,10 +58,12 @@ export function useAssignedToast() {
 export function IngredientPreview({
   ingredients,
   catalog,
+  language,
   onManual,
 }: {
   ingredients: RecipeIngredient[];
   catalog: IngredientCatalog;
+  language: Language;
   /** The line `raw` was assigned by hand to catalog ingredient `id` (kept for this recipe, decision 230). */
   onManual: (raw: string, id: string) => void;
 }) {
@@ -86,7 +89,7 @@ export function IngredientPreview({
       {groups.map((g, gi) => (
         <div key={gi}>
           {g.group && <h4 className="meta mt-3 mb-1 font-bold">{g.group}</h4>}
-          <ul className="space-y-1.5">
+          <ul className="@container space-y-1.5">
             {g.items.map(({ item, index }) => {
               const d = displayIngredient(item);
               const ok = !!item.ingredientId;
@@ -96,10 +99,10 @@ export function IngredientPreview({
                   <span className={cx('flex h-6 w-6 shrink-0 items-center justify-center rounded-full', ok ? 'bg-accent-soft text-accent-strong' : 'text-warning')}>
                     {ok ? <Check size={15} strokeWidth={3} aria-label={t.recipes.matchOk} /> : <AlertTriangle size={18} aria-label={t.recipes.matchMissing} />}
                   </span>
-                  <span className="min-w-0 flex-1 text-[0.95rem]">
-                    <span className="font-bold tabular-nums">{d.quantity}</span> {d.name}
+                  <span className={cx('min-w-0 flex-1 text-[0.95rem]', longWords)}>
+                    <span className="font-bold tabular-nums">{d.quantity}</span> <span lang={language}>{d.name}</span>
                     {d.guessed && <GuessedMark />}
-                    {d.note && <span className="text-muted">, {d.note}</span>}
+                    {d.note && <span lang={language} className="text-muted">, {d.note}</span>}
                     {catName && catName.toLowerCase() !== d.name.toLowerCase() && <span className="meta block">→ {catName}</span>}
                   </span>
                   {!ok && (
