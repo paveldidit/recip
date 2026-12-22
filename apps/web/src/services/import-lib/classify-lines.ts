@@ -1,4 +1,4 @@
-import { foldText, isStepTransition, type ImportedIngredientLine } from '@recip/shared';
+import { foldText, isGroupHeader, isStepTransition, type ImportedIngredientLine } from '@recip/shared';
 import { looksGarbled, repairOcrLine } from './ocr-clean';
 import { sameLine } from './ocr-merge';
 
@@ -40,8 +40,48 @@ const endsWithAmount = new RegExp(`^(.*?\\S)\\s+(${AMOUNT})\\s*(${UNITS})?\\.?$`
 const HEADING_INGREDIENTS = /^(zutaten|vorrat|aus (dem|deinem) vorrat|grundzutaten|basiszutaten|ingredients)\s*(?:\(.*\)|(?:für|for)\b.*)?\s*:?$/i;
 /** Kitchen equipment is listed like ingredients ("1 Backblech") but is none. */
 const HEADING_EQUIPMENT = /^(utensilien|küchenutensilien|kochutensilien|küchenhelfer|equipment|das brauchst du an utensilien)\s*:?$/i;
-const HEADING_STEPS = /^(zubereitung|anleitung|schritte?|so geht'?s|kochen)$/i;
-const SERVINGS = /(?:für\s+)?(\d{1,2})\s*(?:portion(?:en)?|personen|pers\.?)\b/i;
+const HEADING_STEPS = /^(zubereitung|anleitung|schritte?|so geht'?s|kochen)\s*:?$/i;
+/** Number words for servings ("Zutaten für die Pfanne (zwei Personen)"), decision 248. */
+const NUMBER_WORDS: Record<string, number> = {
+  ein: 1, eine: 1, eins: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwölf: 12,
+};
+const SERVINGS = new RegExp(
+  `(?:für\\s+)?(\\d{1,2}|(?<!\\p{L})(?:${Object.keys(NUMBER_WORDS).join('|')}))\\s*(?:portion(?:en)?|personen|pers\\.?)(?!\\p{L})`,
+  'iu',
+);
+const servingsOf = (m: RegExpExecArray) => NUMBER_WORDS[m[1]!.toLowerCase()] ?? Number(m[1]);
+
+/** An account name as social networks show it: with a dot, underscore or digit ("koch.beispiel", "testkonto_"). */
+const ACCOUNT = '(?=[\\p{L}\\d._]*[._\\d])[\\p{L}\\d._]{3,30}';
+/** "16 Wo.", "3 Tage", "2 Std." – the age of a post or comment. */
+const AGE = '\\d{1,3}\\s*(?:sek|min|std|h|t|tag|tage|wo|woche|wochen|w|mon|monat|monate|j|jahr|jahre|d|y)\\.?';
+const MONTHS_DE = 'jan(?:uar)?|feb(?:ruar)?|mär(?:z)?|märz|apr(?:il)?|mai|jun(?:i)?|jul(?:i)?|aug(?:ust)?|sep(?:t(?:ember)?)?|okt(?:ober)?|nov(?:ember)?|dez(?:ember)?';
+const MONTHS_EN = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+/** A date alone in the line ("23. Mai", "23. Mai 2026", "May 23"): no step 23 (decision 248). */
+const DATE_LINE = new RegExp(`^(?:\\d{1,2}\\.?\\s*(?:${MONTHS_DE})\\.?(?:\\s+\\d{4})?|(?:${MONTHS_EN})\\.?\\s+\\d{1,2}(?:,?\\s+\\d{4})?)$`, 'iu');
+/**
+ * Comment line headers: the account name with the age of the comment, any marks between them (the OCR reads
+ * the verified tick as "#", "&", "©" …), maybe "Verfasser" and a few stray characters ("testkonto_ & 16 Wo. fe").
+ */
+const NAME_AGE = new RegExp(`^(?:${ACCOUNT}[^\\p{L}\\d]*\\s*${AGE}|@?[\\w.]+\\s*[·•]\\s*${AGE})(?:\\s*[-–·•]?\\s*(?:verfasser(?:in)?|autor(?:in)?|author|creator))?(?:\\s+\\S{1,3}){0,2}$`, 'iu');
+/** Start of the comment section: sort switch "Für dich" (with the arrow read as "v"), "Alle 230 Kommentare ansehen". */
+const COMMENT_HEADER = /^(?:für dich|for you|neueste|relevanteste|most relevant|newest)(?:\s+\S{1,2}){0,2}$|^(?:alle\s+(?:\d+\s+)?kommentare\s+ansehen|view all\s+(?:\d+\s+)?comments|kommentare|comments)$/i;
+/**
+ * Lines that only social networks show (decision 248): they mark a screenshot from a post, so prose before
+ * the ingredients is the post text and no title. Times like "30 Min" and plain numbers are not among them,
+ * recipe apps show those too.
+ */
+const SOCIAL = [
+  /^@[\w.]+/, // "@kochlisa · 2 Tage"
+  /^[\w.]+\s*[·•]\s*(\d+\s*\p{L}+\.?|folgen|follow)/iu, // "kochlisa · 2 Std."
+  new RegExp(`^${ACCOUNT}(?:\\s+\\S{1,2})?\\s*[^\\p{L}\\d\\s]*\\s*(?:folgen|follow|abonnieren)$`, 'iu'), // "koch.beispiel © Folgen"
+  NAME_AGE,
+  COMMENT_HEADER,
+  DATE_LINE,
+  /^(#[\p{L}\d_]+[\s,]*)+(?:(?:\.\.\.|…)\s*(?:mehr|more)?)?$/u, // hashtags, maybe cut off ("#tofu #pfanne ...")
+  /^(folgen|follow|following|abonnieren|subscribe|übersetzung anzeigen|see translation|original(-|\s)?audio|gesponsert|sponsored|link in bio)$/i,
+  /^(\.\.\.|…)\s*(mehr|more)$/i,
+];
 const NOISE = [
   /^\d{1,2}[:.]\d{2}$/, // clock in the status bar
   /^\d{1,2}:\d{2}(\s+\S{1,8}){0,3}$/, // clock + status icons ("05:01 A229]")
@@ -55,15 +95,11 @@ const NOISE = [
   /(würden es wieder kochen|mal gekocht|schritte ansehen|als gekocht markieren)/i,
   /^(gespeichert|fertig|guten appetit!?)$/i, // transitions ("Alles parat?") via isStepTransition, decision 213
   /^[\d\s]*(min|std|h|minuten|stunden|kcal)\.?$/i, // "30 Min", "450 kcal"
-  /^(ca\.?\s*)?\d+\s*(min|minuten|std)\.?(\s*(gesamt|aktiv|arbeitszeit))?$/i,  // social media posts (Instagram, TikTok, Facebook …), U15
-  /^@[\w.]+/, // "@kochlisa · 2 Tage"
-  /^[\w.]+\s*[·•]\s*(\d+\s*\p{L}+\.?|folgen|follow)/iu, // "kochlisa · 2 Std."
+  /^(ca\.?\s*)?\d+\s*(min|minuten|std)\.?(\s*(gesamt|aktiv|arbeitszeit))?$/i,  // social media posts (Instagram, TikTok, Facebook …), U15; more in SOCIAL
   /^(vor\s+)?\d+\s*(sek|sekunden|min|std|h|t|tag|tage|tagen|w|woche|wochen|j|jahr|jahre|jahren|d)\.?(\s+her)?$/i,
   /^[^\p{L}\d]*\d+(?:[.,]\d+)?\s*(?:k|tsd\.?|mio\.?|m)?(?:[^\p{L}\d]+\d+(?:[.,]\d+)?\s*(?:k|tsd\.?|mio\.?|m)?)*[^\p{L}\d]*$/iu, // "12,4K", "♥ 1.234  💬 56"
   /\b(likes?|gefällt\s+\d|kommentare?|comments?|follower|followers|abonnent(en)?|aufrufe|views|antworten|reply|replies)\b/i,
   /^(folgen|follow|following|abonnieren|subscribe|mehr( anzeigen)?|more|übersetzung anzeigen|see translation|original(-|\s)?audio|gesponsert|sponsored|share|senden|send|link in bio)$/i,
-  /^(\.\.\.|…)\s*(mehr|more)$/i,
-  /^(#[\p{L}\d_]+[\s,]*)+$/u, // hashtags only
 ];
 
 /** Bullets and emoji in front of a line ("• 200 g Mehl", "🧅 1 Zwiebel"). */
@@ -131,7 +167,7 @@ export function normalizeIngredientLine(line: string): string {
 }
 
 /** A heading is a short line, not a sentence: "Zutaten in eine Schüssel geben." is a step. */
-const isHeading = (line: string, re: RegExp) => re.test(line) && wordCount(line) <= 5 && !/\.$/.test(line);
+const isHeading = (line: string, re: RegExp, maxWords = 5) => re.test(line) && wordCount(line) <= maxWords && !/\.$/.test(line);
 
 /** Only an amount, maybe with unit: "200 g", "½", "2 EL" (the name is in another column). */
 const AMOUNT_ONLY = new RegExp(`^${AMOUNT}\\s*(?:(?:${UNITS})\\.?)?$`, 'i');
@@ -188,9 +224,21 @@ function repairSplitIngredients(lines: ClassifiedLine[]): ClassifiedLine[] {
   return joined;
 }
 
+const isSocial = (line: string) => SOCIAL.some((r) => r.test(line.trim()));
+
 function isNoise(line: string): boolean {
   if (letters(line) + (line.match(/\d/g) ?? []).length < 2) return true; // dots, bullets, single glyphs
-  return isStepTransition(line) || NOISE.some((r) => r.test(line.trim()));
+  return isStepTransition(line) || NOISE.some((r) => r.test(line.trim())) || isSocial(line);
+}
+
+/**
+ * A clear sign that recipe text goes on inside a comment section (decision 248): a numbered step with at
+ * least three words, or this line and the next both start with amount and unit ("200 g Mehl" / "1 TL Salz").
+ * Headings are checked before.
+ */
+function isRecipeSignal(text: string, next: string | undefined): boolean {
+  if (isNumberedStep(text) && wordCount(text) >= 3 && !DATE_LINE.test(text)) return true;
+  return startsWithAmountUnit.test(text) && next !== undefined && startsWithAmountUnit.test(next);
 }
 
 /**
@@ -213,10 +261,23 @@ export function classifyLines(rawLines: readonly OcrTextLine[]): Classification 
   /** A skipped (empty) line started a block: the next line starts it instead. */
   let pendingBlock = false;
 
-  for (const item of rawLines) {
+  /**
+   * Social networks (decision 248): `social` once a line only they show was seen (account, hashtags, date …);
+   * `comments` from a comment header or a name line with age until a clear recipe signal.
+   */
+  let social = false;
+  let comments = false;
+
+  const items = rawLines.map((item) => {
     const raw = typeof item === 'string' ? item : item.text;
-    const block = typeof item === 'string' ? undefined : item.blockStart;
-    const repaired = repairOcrLine(raw.replace(/\s+/g, ' ').trim().replace(LEADING_MARKS, ''));
+    return {
+      block: typeof item === 'string' ? undefined : item.blockStart,
+      repaired: repairOcrLine(raw.replace(/\s+/g, ' ').trim().replace(LEADING_MARKS, '')),
+    };
+  });
+  const nextText = (i: number) => items.slice(i + 1).find((it) => it.repaired.text)?.repaired.text;
+
+  for (const [index, { block, repaired }] of items.entries()) {
     const text = repaired.text;
     if (!text) {
       if (block) pendingBlock = true;
@@ -243,19 +304,23 @@ export function classifyLines(rawLines: readonly OcrTextLine[]): Classification 
     };
 
     const sv = SERVINGS.exec(text);
-    if (isHeading(text, HEADING_INGREDIENTS)) {
-      if (sv) servings = Number(sv[1]);
+    // "Zutaten für die Pfanne (zwei Personen)": up to 8 words with "für", not inside an open step (decision 248)
+    const openStep = state.last === 'step' && !stepClosed && blockStart !== true;
+    if (isHeading(text, HEADING_INGREDIENTS) || (!openStep && isHeading(text, HEADING_INGREDIENTS, /\b(?:für|for)\b/i.test(text) ? 8 : 5))) {
+      if (sv) servings = servingsOf(sv);
       section = 'ingredients';
+      comments = false;
       push('ignore');
       continue;
     }
     if (sv && wordCount(text) <= 4) {
-      servings ??= Number(sv[1]);
+      servings ??= servingsOf(sv);
       push('ignore');
       continue;
     }
     if (HEADING_STEPS.test(text)) {
       section = 'steps';
+      comments = false;
       push('ignore');
       continue;
     }
@@ -270,6 +335,17 @@ export function classifyLines(rawLines: readonly OcrTextLine[]): Classification 
       haveTitle = true;
       push('ignore');
       continue;
+    }
+    // comment section: ignored until a clear recipe signal (decision 248)
+    const commentStart = COMMENT_HEADER.test(text) || (NAME_AGE.test(text) && (section !== 'none' || out.some((l) => l.kind !== 'ignore')));
+    if (commentStart || isSocial(text)) social = true;
+    if (commentStart) comments = true;
+    if (comments) {
+      if (commentStart || isNoise(text) || !isRecipeSignal(text, nextText(index))) {
+        push('ignore');
+        continue;
+      }
+      comments = false;
     }
     // a lone amount in the amount column ("1", "½") – would otherwise count as noise
     if ((section === 'ingredients' || state.last === 'ingredient') && AMOUNT_ONLY.test(text)) {
@@ -307,6 +383,11 @@ export function classifyLines(rawLines: readonly OcrTextLine[]): Classification 
       continue;
     }
     if (section === 'ingredients') {
+      // "Für die süße Sauce:" becomes an ingredient group (decision 226), the ingredients go on below
+      if (isGroupHeader(text)) {
+        push('ingredient');
+        continue;
+      }
       // "1. Ofen vorheizen" is a step, "1. 200 g Mehl" an ingredient in a numbered list
       if (isNumberedStep(text) && (wordCount(text) >= 5 || !looksLikeIngredient(stripStepNumber(text)))) {
         section = 'steps';
@@ -326,7 +407,19 @@ export function classifyLines(rawLines: readonly OcrTextLine[]): Classification 
       continue;
     }
 
-    // No heading seen (yet)
+    // No heading seen (yet). In a post the text before the ingredients is no recipe text (decision 248):
+    // only a short line can be the title, prose is ignored, no title after it.
+    if (social && !ingredientLike && !isNumberedStep(text)) {
+      if (!haveTitle && wordCount(text) <= 5 && !endsSentence(text) && letters(text) >= 3) {
+        haveTitle = true;
+        push('title');
+      } else if (state.last === 'title' && wordCount(text) <= 4 && !endsSentence(text) && letters(text) >= 3) push('title');
+      else {
+        haveTitle = true;
+        push('ignore');
+      }
+      continue;
+    }
     if (!haveTitle && !ingredientLike && !isNumberedStep(text) && letters(text) >= 3) {
       haveTitle = true;
       push('title');
