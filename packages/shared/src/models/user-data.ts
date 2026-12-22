@@ -57,12 +57,28 @@ export interface Profile {
   name: string;
 }
 
-/** Planned: meal planner (not implemented in v1). */
+/** Meals of a day in the meal plan (decision 264). */
+export const MEAL_SLOTS = ['breakfast', 'lunch', 'dinner'] as const;
+export type MealSlot = (typeof MEAL_SLOTS)[number];
+
+/**
+ * One planned dish (decision 264). One record per entry, so both phones can plan at the same
+ * time; a meal may hold several entries. Either a recipe or a short text ("Reste").
+ */
 export interface MealPlanEntry extends SyncRecord {
+  /** Local day, `YYYY-MM-DD`. */
   date: string;
-  recipeId: string;
-  servings?: number;
+  /** A `MealSlot`; an unknown value is shown under dinner. */
   slot?: string;
+  recipeId?: string;
+  /** Free text instead of a recipe. */
+  text?: string;
+  /** Servings for this entry; missing = the recipe's servings. */
+  servings?: number;
+  /** Order within the meal (ms timestamp of adding or moving). */
+  order?: number;
+  /** When "Woche auf die Einkaufsliste" last put this entry on the list (hybrid clock stamp). */
+  shoppingAddedAt?: string;
 }
 
 /** Planned: pantry ("haben wir da"). */
