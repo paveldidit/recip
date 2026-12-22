@@ -1,5 +1,7 @@
 export const settings = {
   title: 'Einstellungen',
+  /** Small grey line at the bottom of the settings page (decision 254). */
+  appVersion: { built: 'App-Stand {date}', updateWaiting: 'Update wartet' },
   sections: {
     display: 'Darstellung',
     sync: 'Sync einrichten',
@@ -240,14 +242,6 @@ export const settings = {
     colorScheme: 'Farbschema',
     colorSchemeHint: 'Gilt nur für dieses Handy. Jedes Schema gibt es hell und dunkel.',
     navBarHint: 'Die Leiste unten am Handy übernimmt die Farbe beim nächsten App-Update, das kann bis zu einem Tag dauern.',
-    /** Probe line under the hint, installed app on Android only (decision 246). */
-    navBarProbe: {
-      color: 'Gemeldete Balkenfarbe: {color} ({file})',
-      meta: 'Statusleiste: {color}',
-      build: 'App-Stand {date}',
-      updateWaiting: 'Update wartet',
-      unreadable: 'nicht lesbar',
-    },
     groups: { natural: 'Natürlich', plain: 'Schlicht', bold: 'Bunt' },
     schemes: { forest: 'Wald', earth: 'Erde', graphite: 'Graphit', dove: 'Taube', raspberry: 'Himbeere', cobalt: 'Kobalt' },
     germanIngredients: 'Zutaten auf Deutsch',
