@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 253 (199 frei; 249 Paket 33 reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 255 (199 frei; 253 Paket 37). |
 
 ## Was live ist
 
@@ -199,6 +199,16 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   F50: Der Prompt unter „Aus KI-Chat einfügen“ verlangt immer Arbeits-, Koch- und Gesamtzeit, fehlende schätzt die KI
   (Nr. 251). F51: Neuer Filter „Gerichtart“ direkt nach „Favoriten“, mit Mehrfachauswahl und „Ohne Angabe“ als letzter
   Auswahl, auch bei Zufall und Reste (Nr. 252).
+- **Frage beim Zurückgehen auf der Seite, Paket 33 (F47 vom 22.12.2026), und App-Stand unter „Einstellungen“, Paket 38
+  (F53 vom 22.12.2026)** (Branch `claude/leave-guard-1797928318`, Nr. 249, 254). F47: Mit einem angefangenen Import oder
+  einer ungespeicherten Änderung im Editor fängt reciP die Zurück-Geste auf der Seite selbst ab: in Chrome auf Android über
+  einen `CloseWatcher` ohne jede Navigation, sonst (iPhone) über einen zusätzlichen Verlaufseintrag mit derselben Adresse.
+  „Import verwerfen?“ bzw. „Änderungen verwerfen?“ erscheint, während die Seite noch zu sehen ist. „Behalten“ und
+  „Verwerfen“ gehen danach wirklich zurück; Schließen ohne Wahl bleibt, die nächste Geste fragt wieder. Ohne Entwurf geht
+  Zurück mit einer Geste, nach dem Speichern führt Zurück nicht auf eine leere Import-Seite. Am Computer fragt auch Escape.
+  Auf dem Handy noch nicht geprüft (Punkte 126–128). F53: Die Prüfzeile unter „Darstellung“ ist weg, der Hinweis zur
+  Balkenfarbe bleibt. Ganz unten auf „Einstellungen“ steht klein „App-Stand …“, mit „· Update wartet“, wenn ein Update
+  wartet, auf allen Geräten (Punkt 129).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -220,7 +230,8 @@ Nichts.
      echten Fotos sammeln (Prüfliste unten, Punkt 12), dann entscheiden.
 2. **Balkenfarbe unten:** vom Nutzer so akzeptiert (Entscheidung vom 21.12.2026, Nr. 246). Die Prüfzeile meldet die
    richtige Farbe, Chrome behält für die installierte App die helle. Gewünscht ist gar kein Balken wie auf dem iPhone
-   (Edge-to-Edge): warten auf Chrome (Nr. 236). Die Prüfzeile bleibt vorerst.
+   (Edge-to-Edge): warten auf Chrome (Nr. 236). Die Prüfzeile ist entfernt, der App-Stand steht unten auf „Einstellungen“
+   (Nr. 254).
 3. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
    Einzelne KptnCook-Links gehen an den Import-Dienst (Nr. 131–133). Prüfwerkzeug unter Einstellungen →
    Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Die geteilte Seite enthält ein JSON-LD-Rezept
@@ -353,7 +364,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   der Texterkennung wechseln: Startet die Erkennung beim Zurückkommen neu? (Nr. 185, 186)
 - [ ] 38. Mit gewählten Screenshots die Zurück-Taste des Pixel 9 (oder die Wischgeste vom Rand) benutzen: Kommt
   „Import verwerfen?“? „Behalten“ geht zurück, beim nächsten Öffnen ist alles noch da; „Verwerfen“ löscht es. Nach dem
-  Speichern eines Rezepts ist der Entwurf weg. (Nr. 187)
+  Speichern eines Rezepts ist der Entwurf weg. (Nr. 187) Die Frage kam zu spät (F47); nach Paket 33 siehe Punkte 126–128.
 
 **KptnCook-Fotos**
 
@@ -678,13 +689,56 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Oben steht Sortierung, Favoriten, Gerichtart, Ernährung; bei „Salat“ stehen nur Salate da; das bearbeitete
   Rezept ist aus „Ohne Angabe“ verschwunden; „Zufall“ zeigt nur Desserts. (Nr. 252)
 
+**Paket 33 und 38 vom 22.12.2026 (Nr. 249, 254)**
+
+- [ ] 126. Pixel 9, Import: Kommt „Import verwerfen?“, während die Bilder noch zu sehen sind?
+  1. In reciP „Rezept importieren“ → „Per Link“ tippen, einen Link einfügen, „Screenshots hinzufügen“ und zwei
+     Screenshots wählen.
+  2. Die Zurück-Geste vom Rand machen (oder die Zurück-Taste).
+  3. Im Blatt „Behalten“ tippen.
+  4. Wieder „Per Link“ tippen, die Zurück-Geste machen und das Blatt durch Tippen auf die graue Fläche darüber schließen.
+  5. Noch einmal die Zurück-Geste machen und „Verwerfen“ tippen.
+  6. Dasselbe mit „Fotos und Screenshots“ auf der Import-Übersicht.
+
+  Passt, wenn: Die Frage erscheint über der Import-Seite mit den Bildern, die Import-Übersicht ist bei der Geste nicht zu
+  sehen und der Bildschirm macht keine Wischbewegung zur vorigen Seite. Nach „Behalten“ bzw. „Verwerfen“ ist man mit dieser
+  einen Geste auf der Import-Übersicht, nach „Behalten“ sind die Bilder beim nächsten Öffnen noch da. Nach dem Schließen
+  bleibt die Seite, und die nächste Geste fragt wieder. Bitte angeben, falls die Wischbewegung noch da ist. (Nr. 249)
+- [ ] 127. Pixel 9, Editor: Kommt „Änderungen verwerfen?“ ohne Wischbewegung?
+  1. Ein Rezept öffnen, „Bearbeiten“ tippen und den Titel ändern.
+  2. Die Zurück-Geste machen.
+  3. „Weiter bearbeiten“ tippen, dann noch einmal die Zurück-Geste machen und „Verwerfen“ tippen.
+  4. Wieder „Bearbeiten“, eine Zutat antippen, sodass das Blatt „Zutat bearbeiten“ offen ist, Titel nicht ändern, die
+     Zurück-Geste machen.
+  5. Einmal „Bearbeiten“ öffnen, nichts ändern, die Zurück-Geste machen.
+
+  Passt, wenn: Bei Schritt 2 bleibt der Editor stehen und die Frage erscheint; nach „Verwerfen“ ist man mit dieser einen
+  Geste auf der Rezeptseite mit dem alten Titel. Bei Schritt 4 schließt nur das Blatt. Bei Schritt 5 geht es ohne Frage
+  zur Rezeptseite. (Nr. 249)
+- [ ] 128. iPhone, Import und Editor: Fragt die erste Wischgeste vom linken Rand auf der Seite selbst?
+  1. Wie Punkt 126 Schritte 1–5 (Link-Import mit Screenshots), mit der Wischgeste vom linken Rand.
+  2. Wie Punkt 127 Schritte 1–3 und 5.
+  3. Nach Schritt 1 einen Screenshot-Import bis „Rezept anlegen“ durchgehen und im Editor zurückwischen.
+
+  Passt, wenn: Die erste Wischgeste bleibt auf der Seite (Bilder bzw. geänderter Titel zu sehen) und öffnet die Frage;
+  „Behalten“ bzw. „Verwerfen“ führen mit einem Tipp zurück. Nach „Rezept anlegen“ führt das Zurückwischen zur
+  Import-Übersicht, nicht auf eine leere Import-Seite. Ohne Änderung reicht eine Geste. (Nr. 249)
+- [ ] 129. Einstellungen: Steht der App-Stand unten, und ist die Prüfzeile weg?
+  1. Pixel 9, installierte App: „Mehr“ → „Einstellungen“ öffnen und ganz nach unten scrollen.
+  2. „Darstellung“ öffnen und unter dem Farbschema nachsehen.
+  3. Dasselbe auf dem iPhone, in Safari und in der installierten App.
+
+  Passt, wenn: Ganz unten auf „Einstellungen“ steht klein und grau „App-Stand“ mit Datum und Uhrzeit (bei einem
+  wartenden Update dahinter „· Update wartet“), auf „Mehr“ steht er nicht. Unter „Darstellung“ steht auf dem Pixel nur
+  noch der Satz zur Leiste unten, keine Zeile „Gemeldete Balkenfarbe“. (Nr. 254)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 249 (reserviert), Paket 34 (F48, F50, F51) 250–252, danach ab 253.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 253, Paket 38 (F53) 254, danach ab 255.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
