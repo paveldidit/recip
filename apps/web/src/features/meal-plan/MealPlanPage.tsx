@@ -69,7 +69,7 @@ export default function MealPlanPage() {
               key={day}
               aria-labelledby={`day-${day}`}
               aria-current={isToday ? 'date' : undefined}
-              className={cx('rounded-card px-3 py-2', isToday ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface', day < today && 'opacity-80')}
+              className={cx('rounded-card px-[12px] py-[8px]', isToday ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface', day < today && 'opacity-80')}
             >
               <h2 id={`day-${day}`} className="section-title flex flex-wrap items-center gap-2 py-1">
                 {dayLabel(day)}
@@ -121,9 +121,9 @@ function EntryRow({ entry, recipe, onOpen }: { entry: MealPlanEntry; recipe: Rec
   return (
     <button type="button" className="flex min-h-12 w-full items-center gap-3 rounded-control py-1 text-left active:bg-bg" onClick={onOpen}>
       {recipe ? (
-        <RecipeImage recipe={recipe} className="h-10 w-10 shrink-0" />
+        <RecipeImage recipe={recipe} className="h-[40px] w-[40px] shrink-0" />
       ) : (
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-image bg-bg text-muted">
+        <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-image bg-bg text-muted">
           <PenLine size={18} aria-hidden />
         </span>
       )}

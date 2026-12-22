@@ -16,7 +16,7 @@ export const mealPlan = {
   addTo: '{slot} am {day} eintragen',
   /** Title of the recipe picker: "Mittagessen, Dienstag, 22.12." */
   slotOfDay: '{slot}, {day}',
-  pickSearch: 'Rezept suchen oder Text eintippen',
+  pickSearch: 'Rezept oder Text eintippen',
   pickHint: 'Ohne Rezept, zum Beispiel „Reste“ oder „Essen gehen“: Text eintippen und darunter antippen.',
   pickAsText: '„{text}“ ohne Rezept eintragen',
   pickNone: 'Kein Rezept gefunden.',
@@ -28,7 +28,7 @@ export const mealPlan = {
   openRecipe: 'Rezept öffnen',
   move: 'Verschieben',
   moveTitle: 'Verschieben nach',
-  moveConfirm: 'Hierhin verschieben',
+  moveConfirm: 'Verschieben',
   moved: 'Verschoben auf {where}',
   removed: 'Aus dem Wochenplan gelöscht',
   day: 'Tag',

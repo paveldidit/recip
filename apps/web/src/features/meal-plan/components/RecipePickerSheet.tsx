@@ -49,7 +49,7 @@ export function RecipePickerSheet({ target, onClose, recipes }: { target: DayMea
           className="flex min-h-12 w-full items-center gap-3 rounded-control py-1.5 text-left font-semibold text-accent-strong"
           onClick={() => void add({ text })}
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-image bg-accent-soft">
+          <span className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-image bg-accent-soft">
             <PenLine size={20} aria-hidden />
           </span>
           <span className="min-w-0 flex-1 break-words">{fmt(t.mealPlan.pickAsText, { text })}</span>
@@ -63,7 +63,7 @@ export function RecipePickerSheet({ target, onClose, recipes }: { target: DayMea
         {hits.slice(0, LIST_LIMIT).map((r) => (
           <li key={r.id}>
             <button type="button" className="flex min-h-14 w-full items-center gap-3 py-1.5 text-left" onClick={() => void add({ recipeId: r.id })}>
-              <RecipeImage recipe={r} className="h-11 w-11 shrink-0" />
+              <RecipeImage recipe={r} className="h-[44px] w-[44px] shrink-0" />
               <span className="min-w-0 flex-1 font-semibold break-words">{r.title}</span>
             </button>
           </li>
