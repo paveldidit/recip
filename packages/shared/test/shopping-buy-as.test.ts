@@ -226,3 +226,16 @@ describe('organic zest in its own row (decision 253)', () => {
     expect(labels(agg([item({ text: 'Orangenschale', ingredientId: 'orange-zest', amount: 1, unit: 'TL' })]))).toEqual(['1 Bio-Orange']);
   });
 });
+
+describe('form "Einkaufen als" (decision 253)', () => {
+  it('stores false for "Wie im Rezept", keeps the part, drops an empty amount', async () => {
+    const { buyAsFromForm, sameBuyAs } = await import('../src');
+    const prev = catalog.get('lemon-juice')!.buyAs;
+    expect(buyAsFromForm('lemon-juice', prev, { organic: false })).toBe(false);
+    expect(buyAsFromForm('lemon-juice', prev, { targetId: 'lemon', amount: 30, unit: 'ml', organic: false })).toEqual({ id: 'lemon', part: 'juice', perPiece: { amount: 30, unit: 'ml' } });
+    expect(buyAsFromForm('my-juice', undefined, { targetId: 'lemon', organic: true })).toEqual({ id: 'lemon', part: 'my-juice', organic: true });
+    expect(sameBuyAs(prev, buyAsFromForm('lemon-juice', prev, { targetId: 'lemon', amount: 45, unit: 'ml', organic: false }))).toBe(true);
+    expect(sameBuyAs(undefined, false)).toBe(true);
+    expect(sameBuyAs(prev, false)).toBe(false);
+  });
+});

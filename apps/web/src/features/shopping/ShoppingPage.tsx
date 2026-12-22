@@ -35,7 +35,7 @@ import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, pin
 import { prefersReducedMotion, useFlip } from './useFlip';
 import { ShoppingItemSheet } from './ShoppingItemSheet';
 import { StoresSheet } from './StoresSheet';
-import { rowLabel } from './lib/item-form';
+import { buyForText, rowLabel } from './lib/item-form';
 
 const REVEAL = 88;
 const LONG_PRESS_MS = 500;
@@ -127,7 +127,8 @@ export default function ShoppingPage() {
     const origin = originText(row, titles);
     const by = row.addedBy && row.addedBy !== me?.id ? profiles?.find((p) => p.id === row.addedBy) : undefined;
     const store = tab === ALL_STORES_TAB && row.storeId ? storeNames.get(row.storeId) : undefined;
-    return origin || by || store ? { origin, by, store } : undefined;
+    const buyFor = buyForText(row.buyAs);
+    return origin || by || store || buyFor ? { origin, by, store, buyFor } : undefined;
   };
   const syncOn = useSyncState().status !== 'disabled';
   const pendingIds = usePendingRecordIds('shopping');
@@ -362,6 +363,8 @@ interface Subtitle {
   by?: { id: string; name: string };
   /** Shop name, only under "Alle". */
   store?: string;
+  /** What a product row is for, before the origin: "für 2 EL Saft, Schale" (decision 253). */
+  buyFor?: string;
 }
 
 /**
@@ -570,7 +573,9 @@ function ListRow({
           {subtitle && (
             <p className="flex min-w-0 items-center gap-1 text-xs leading-tight text-muted">
               {subtitle.store && <span className="shrink-0 font-semibold">{subtitle.store}</span>}
-              {subtitle.store && (subtitle.origin || subtitle.by) && <span aria-hidden>·</span>}
+              {subtitle.store && (subtitle.buyFor || subtitle.origin || subtitle.by) && <span aria-hidden>·</span>}
+              {subtitle.buyFor && <span className="min-w-0 truncate">{subtitle.buyFor}</span>}
+              {subtitle.buyFor && (subtitle.origin || subtitle.by) && <span aria-hidden>·</span>}
               {subtitle.origin && <span className="truncate">{subtitle.origin}</span>}
               {subtitle.origin && subtitle.by && <span aria-hidden>·</span>}
               {subtitle.by && (

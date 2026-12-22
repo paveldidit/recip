@@ -1,4 +1,4 @@
-import type { Ingredient } from '../../models/ingredient';
+import type { BuyAs, Ingredient } from '../../models/ingredient';
 import type { ShoppingItem } from '../../models/shopping';
 import type { IngredientCatalog } from '../ingredients/catalog';
 import { germanPlural } from '../ingredients/translate';
@@ -300,4 +300,40 @@ export function buyAsRows(items: readonly ShoppingItem[], catalog: Pick<Ingredie
     }
   }
   return { blockOf, blocks };
+}
+
+/** Fields of "Einkaufen als" in the sheet "Zutat bearbeiten" (decision 253). */
+export interface BuyAsForm {
+  /** Product; undefined = "Wie im Rezept". */
+  targetId?: string;
+  /** "Ein Stück ergibt": amount and unit id; no amount = counts only. */
+  amount?: number;
+  unit?: string;
+  organic: boolean;
+}
+
+/**
+ * The value to store for the form: a `BuyAs`, or `false` for "Wie im Rezept" (switches a preset
+ * off). The part of the previous setting is kept; a new setting uses the ingredient id as part.
+ */
+export function buyAsFromForm(ingredientId: string, prev: BuyAs | undefined, f: BuyAsForm): BuyAs | false {
+  if (!f.targetId || f.targetId === ingredientId) return false;
+  return {
+    id: f.targetId,
+    part: prev?.part ?? ingredientId,
+    ...(f.amount !== undefined && f.amount > 0 ? { perPiece: { amount: f.amount, ...(f.unit ? { unit: f.unit } : {}) } } : {}),
+    ...(f.organic ? { organic: true } : {}),
+  };
+}
+
+/** Whether two settings mean the same (missing and `false` both = none). */
+export function sameBuyAs(a: BuyAs | false | undefined, b: BuyAs | false | undefined): boolean {
+  if (!a || !b) return !a && !b;
+  return (
+    a.id === b.id &&
+    a.part === b.part &&
+    !!a.organic === !!b.organic &&
+    a.perPiece?.amount === b.perPiece?.amount &&
+    (a.perPiece?.unit ?? '') === (b.perPiece?.unit ?? '')
+  );
 }
