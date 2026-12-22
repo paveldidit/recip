@@ -37,12 +37,13 @@ export async function addToShopping(entries: NewShoppingEntry[]): Promise<void> 
   const addedBy = await getLocal('profileId');
   await repos.shopping.putMany(
     entries.map(
-      (e) =>
+      (e, addedIndex) =>
         ({
           id: uuid(),
           text: e.text,
           checked: false,
           createdAt,
+          addedIndex,
           ...(addedBy ? { addedBy } : {}),
           ...(e.ingredientId ? { ingredientId: e.ingredientId } : {}),
           ...(e.amount !== undefined ? { amount: e.amount } : {}),
