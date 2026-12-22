@@ -16,6 +16,15 @@ export interface ChangelogEntry {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: 'paket-49',
+    date: '2026-12-22',
+    title: 'Große Schrift',
+    items: [
+      'Behoben: Mit großer Schrift liefen lange Wörter im Kochmodus und auf der Rezeptseite über den Rand.',
+      'Behoben: Mit großer Schrift war das Feld für Notizen zu schmal.',
+    ],
+  },
+  {
     id: 'paket-46',
     date: '2026-12-22',
     title: 'Änderungen in der App',

@@ -269,6 +269,11 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   vorher. Die Einträge stehen in `apps/web/src/i18n/de/changelog.ts`, Anfangsbestand Pakete 25–45. Nach einer
   Neuinstallation und beim ersten Update auf diesen Stand erscheint nichts, das Blatt kommt erst mit dem nächsten Paket,
   das einen Eintrag ergänzt. Auf dem Handy noch nicht geprüft (Punkte 163–164).
+- **Lange Wörter bei großer Schrift, Paket 49 (F61 vom 22.12.2026)** (Branch `claude/large-text-words-1797946840`, Nr. 275).
+  Mit großer Schrift brechen lange Wörter im Kochmodus, auf der Rezeptseite und in der Vorschau des Editors mit Trennstrich
+  um, statt über den Rand zu laufen. Unter „Dafür brauchst du“ rutscht die Menge unter den Namen, wenn der Platz fehlt, bei
+  den Notizen der Knopf „Hinzufügen“ unter das Feld. Mit der Standard-Schriftgröße sieht alles aus wie vorher
+  (Screenshot-Vergleich mit `main`). Auf dem Handy noch nicht geprüft (Punkt 176, danach Punkt 2 erneut).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -318,6 +323,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 - [ ] 1. Untere Leiste: Unter jedem Symbol steht ein Wort. Alles lesbar, nichts abgeschnitten? (U33)
 - [ ] 2. Größte Systemschrift am Handy einstellen: Editor, Kochmodus mit zwei Timern und untere Leiste
   ansehen. Läuft etwas über den Rand? (U21) (ab Paket 31)
+  Gemeldet am 22.12.2026: Etwas läuft über den Rand (F61). Nach Paket 49 erneut prüfen, zusammen mit Punkt 176.
 - [x] 3. Unterer Balken der installierten App: siehe Punkte 94–97 (Paket 23). – entfällt, Balken bleibt (Nr. 246)
 
 **Bedienung**
@@ -982,13 +988,29 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Die Seite „Neu in reciP“ mit allen Änderungen erscheint, das Neueste oben, und „Zurück“ wieder auf
   „Einstellungen“ führt. Die Zeile „App-Stand …“ sieht aus wie vorher. Auf beiden Handys. (Nr. 268)
 
+**Paket 49 vom 22.12.2026 (Nr. 275)**
+
+- [ ] 176. Rezept, Kochmodus und Editor: Bleiben lange Wörter mit der größten Schrift im Bildschirm?
+  1. Am Handy die größte Schriftgröße einstellen, reciP ganz schließen und neu öffnen.
+  2. Ein Rezept mit langen Zutatennamen öffnen (etwa „Süßkartoffeln“ oder „Paprikapulver edelsüß“) und bis zu „Notizen“
+     scrollen. In das Feld tippen und etwas schreiben.
+  3. Auf „Jetzt kochen“ tippen, zwei Timer starten und mit „Weiter“ durch alle Schritte gehen. Dabei auch versuchen, den
+     Text seitlich zu schieben.
+  4. Zurück auf der Rezeptseite auf „Bearbeiten“ tippen, bei den Zutaten auf „Als Text bearbeiten“ und die „Vorschau“
+     darunter ansehen.
+  5. Am Handy wieder die Standard-Schriftgröße einstellen und dieselben Seiten noch einmal ansehen.
+
+  Passt, wenn: Mit der größten Schrift kein Wort und keine Menge über den Rand läuft, sich nichts seitlich schieben lässt
+  und das Feld für Notizen breit genug zum Schreiben ist. Mit der Standard-Schriftgröße sieht alles aus wie vorher.
+  (Nr. 275)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, danach ab 269.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Farbpakete 269–274 (reserviert), Paket 49 (F61) 275, danach ab 276.
 - Mit `/whats-new` (in jedem Chat mit diesem Repository) fasst Claude zusammen, was sich an der App seit einem
   Zeitpunkt geändert hat, z. B. `/whats-new seit gestern Abend` oder `/whats-new seit Paket 40`. Ohne Zeitangabe fragt
   der Chat nach. Der Befehl ändert nichts im Repository.

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addStepPhoto, createRecipe, drawPng, skipOnboarding } from './helpers';
+import { addStepPhoto, createRecipe, drawPng, ingredientsTextbox, skipOnboarding } from './helpers';
 
 /**
  * Large system text (Android "Schriftgröße", U21). Since decision 247 Chrome on Android passes the phone's text size
@@ -199,4 +199,116 @@ test('text at 200 % on 360 px: product rows of the shopping list and "Einkaufen 
   await expect(page.getByRole('switch', { name: /Bio kaufen/ })).toBeAttached();
   await noSideways(page, 'catalog sheet');
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/catalog-200.png`, fullPage: true });
+});
+
+/** An invented recipe whose ingredient names are longer than a line at 200 % (F61, decision 275). */
+const longWordRecipe = {
+  title: 'Ofengemüse',
+  ingredients: '2 Süßkartoffeln\n1 TL Paprikapulver edelsüß\n400 g Kichererbsen\n1 Bund Frühlingszwiebeln\n250 g Vollkornspaghetti',
+  steps:
+    'Süßkartoffeln schälen, würfeln und mit Paprikapulver edelsüß 25 Minuten backen.\nKichererbsen abgießen und 10 Minuten mitrösten.\nVollkornspaghetti kochen und mit Frühlingszwiebeln mischen.',
+};
+const stepCount = longWordRecipe.steps.split('\n').length;
+
+/** No box in `area` (itself included) has content wider than itself, and every piece of text is on the screen. */
+async function nothingRunsOut(area: Locator, where: string) {
+  await expect(area, where).toBeVisible();
+  const found = await area.evaluate((root) => {
+    const out: string[] = [];
+    for (const el of [root, ...root.querySelectorAll('*')]) {
+      // inline boxes have no clientWidth; screen reader texts are 1 px wide on purpose
+      if (el.clientWidth > 1 && el.scrollWidth > el.clientWidth) out.push(`${el.tagName} "${el.textContent?.slice(0, 30)}": ${el.scrollWidth} > ${el.clientWidth}`);
+    }
+    const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      if (texts.currentNode.parentElement?.closest('.sr-only')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(texts.currentNode);
+      for (const r of range.getClientRects()) if (r.left < 0 || r.right > window.innerWidth) out.push(`"${texts.currentNode.textContent}" ends at ${r.right}`);
+    }
+    return out;
+  });
+  expect(found, where).toEqual([]);
+}
+
+const cookStep = (page: Page) => page.locator('main p[class*="text-[1.6rem]"]');
+/** The scrolling step area of the cooking mode (it hides a sideways overflow from the page width). */
+const cookArea = (page: Page) => page.locator('main > div.overflow-y-auto');
+
+for (const width of [412, 360]) {
+  test(`text at 200 % on ${width} px: long words and amounts stay inside (decision 275)`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'pixel', 'Android only: Safari does not pass the text size on');
+    await page.setViewportSize({ width, height: 800 });
+    await skipOnboarding(page);
+    await createRecipe(page, longWordRecipe);
+    const path = `./#/recipes/${page.url().split('/recipes/')[1]!}`;
+    await largeFont(page, '200%');
+
+    await page.goto(path);
+    await page.reload();
+    // all areas are checked even if one fails, so a failure names every place
+    const section = (name: string) => page.locator('main section').filter({ has: page.getByRole('heading', { name, exact: true }) });
+    const soft = async (area: Locator, where: string) => {
+      try {
+        await nothingRunsOut(area, where);
+      } catch (e) {
+        expect.soft(String(e), where).toBe('');
+      }
+    };
+    await soft(section('Zutaten').locator('ul'), 'recipe page, ingredients');
+    await soft(section('Zubereitung').locator('ol'), 'recipe page, steps');
+    const form = section('Notizen').locator('form');
+    await soft(form, 'recipe page, note form');
+    expect.soft((await form.locator('textarea').boundingBox())!.width, 'note field is wide enough to type in').toBeGreaterThan(200);
+
+    await page.goto(`${path}/cook`);
+    for (let n = 1; n <= stepCount; n++) {
+      await expect(page.getByText(`Schritt ${n} von ${stepCount}`)).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Dafür brauchst du' })).toBeVisible();
+      await soft(cookArea(page), `cooking mode, step ${n}`);
+      if (n < stepCount) await page.getByRole('button', { name: 'Weiter' }).click();
+    }
+
+    await page.goto(`${path}/edit`);
+    await ingredientsTextbox(page);
+    const preview = page.getByRole('heading', { name: 'Vorschau' }).locator('..');
+    await expect(preview.locator('li')).toHaveCount(5);
+    await soft(preview, 'editor, preview');
+  });
+}
+
+test('normal text size on 412 px: no word of a step is hyphenated or broken (decision 275)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pixel', 'Android only: Safari does not pass the text size on');
+  await page.setViewportSize({ width: 412, height: 800 });
+  await skipOnboarding(page);
+  await createRecipe(page, longWordRecipe);
+  /** Words that stand on more than one line. */
+  const brokenWords = (el: Locator) =>
+    el.evaluate((p) => {
+      const out: string[] = [];
+      const texts = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) {
+        if (texts.currentNode.parentElement?.closest('.sr-only')) continue;
+        for (const m of (texts.currentNode.textContent ?? '').matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(texts.currentNode, m.index);
+          range.setEnd(texts.currentNode, m.index + m[0].length);
+          if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) out.push(m[0]);
+        }
+      }
+      return out;
+    });
+  const steps = page.locator('main ol li p');
+  await expect(steps).toHaveCount(stepCount);
+  for (const p of await steps.all()) {
+    await expect(p).toHaveCSS('hyphens', 'manual');
+    expect(await brokenWords(p)).toEqual([]);
+  }
+  await page.goto(`./#/recipes/${page.url().split('/recipes/')[1]!}/cook`);
+  for (let n = 1; n <= stepCount; n++) {
+    await expect(page.getByText(`Schritt ${n} von ${stepCount}`)).toBeVisible();
+    await expect(cookStep(page)).toHaveCSS('hyphens', 'manual');
+    expect(await brokenWords(cookStep(page)), `step ${n}`).toEqual([]);
+    if (n < stepCount) await page.getByRole('button', { name: 'Weiter' }).click();
+  }
 });

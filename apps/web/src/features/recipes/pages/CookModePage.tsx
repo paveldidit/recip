@@ -370,7 +370,7 @@ function Finish({ recipe, servings, onDone }: { recipe: Recipe; servings: number
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="page-title break-words">{t.cook.finishTitle}</h1>
+        <h1 className="page-title">{t.cook.finishTitle}</h1>
         <p className="mt-2 text-muted">{t.cook.finishText}</p>
       </div>
       <div>
