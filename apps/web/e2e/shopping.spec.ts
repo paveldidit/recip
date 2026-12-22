@@ -321,3 +321,41 @@ test('lemon juice and zest from a recipe are bought as one organic lemon; "Wie i
   await expect(page.getByRole('checkbox', { name: /2 EL Zitronensaft/ })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: /1 TL Zitronenschale/ })).toBeVisible();
 });
+
+test('"Eintrag bearbeiten" leads to the recipe of the entry, and back returns to the same tab (decision 257)', async ({ page }) => {
+  await createRecipe(page, { title: 'Zwiebelkuchen', ingredients: '3 Zwiebeln\n200 g Mehl', steps: 'Alles backen.' });
+  await page.getByRole('button', { name: 'Zur Einkaufsliste' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: /Zutat(en)? hinzufügen/ }).click();
+  await expect(page.getByText(/auf die Einkaufsliste gesetzt/)).toBeVisible();
+  await addShoppingItems(page, ['Spülmittel', 'Brot']);
+  // a shop, so that there is a tab besides "Alle"
+  await page.getByRole('button', { name: 'Läden bearbeiten' }).click();
+  const stores = page.getByRole('dialog', { name: 'Läden' });
+  await stores.getByLabel('Neuer Laden').fill('Laden A');
+  await stores.getByRole('button', { name: 'Laden hinzufügen' }).click();
+  await page.keyboard.press('Escape');
+  const tabs = page.getByRole('tablist', { name: 'Läden' });
+  await tabs.getByRole('tab', { name: /Ohne Laden/ }).click();
+  await expect(tabs.getByRole('tab', { name: /Ohne Laden/ })).toHaveAttribute('aria-selected', 'true');
+
+  // a typed entry has no recipe section
+  await longPress(page.getByRole('checkbox', { name: /Spülmittel/ }));
+  const sheet = page.getByRole('dialog', { name: 'Eintrag bearbeiten' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: /Aus de[mn] Rezept/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+
+  await longPress(page.getByRole('checkbox', { name: /Zwiebeln/ }));
+  await expect(sheet.getByRole('heading', { name: 'Aus dem Rezept' })).toBeVisible();
+  const link = sheet.getByRole('button', { name: 'Zwiebelkuchen' });
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await link.click();
+  await expect(page).toHaveURL(/#\/recipes\/[^/]+$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Zwiebelkuchen' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/shopping$/);
+  await expect(tabs.getByRole('tab', { name: /Ohne Laden/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('dialog', { name: 'Eintrag bearbeiten' })).toBeHidden();
+  await expect(page.getByRole('checkbox', { name: /Zwiebeln/ })).toBeVisible();
+});
