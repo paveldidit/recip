@@ -28,11 +28,14 @@ export function useProfiles(): Profile[] | undefined {
 /**
  * Writes a shared setting and keeps fields of the stored `value` this version does not know
  * (the repository merges only the top level; decision 205). A deleted record starts fresh.
+ * `remove` names fields to take out of the stored `value` (merging alone can only add or replace).
  */
-async function putSettingValue(id: string, type: string, changes: Record<string, unknown>): Promise<void> {
+export async function putSettingValue(id: string, type: string, changes: Record<string, unknown>, remove: readonly string[] = []): Promise<void> {
   const prev = await repos.settingsShared.get(id);
   const prevValue = prev?.value && typeof prev.value === 'object' ? (prev.value as Record<string, unknown>) : {};
-  await repos.settingsShared.put({ id, type, value: { ...prevValue, ...changes } } as SharedSetting);
+  const value: Record<string, unknown> = { ...prevValue, ...changes };
+  for (const key of remove) delete value[key];
+  await repos.settingsShared.put({ id, type, value } as SharedSetting);
 }
 
 export async function saveProfile(name: string, id: string = uuid()): Promise<Profile> {

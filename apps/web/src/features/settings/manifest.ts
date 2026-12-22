@@ -8,6 +8,8 @@ export const settingsFeature: FeatureManifest = {
   nav: [{ label: t.nav.settings, icon: Settings, path: '/settings', order: 90, placement: 'more', compact: true }],
   routes: [
     { path: '/settings', component: lazy(() => import('./SettingsPage')) },
+    { path: '/settings/palette/new', component: lazy(() => import('./PaletteEditPage')) },
+    { path: '/settings/palette/:id', component: lazy(() => import('./PaletteEditPage')) },
     { path: '/settings/:section', component: lazy(() => import('./SettingsSectionPage')) },
   ],
   collections: ['settingsShared', 'ingredientsCustom'],

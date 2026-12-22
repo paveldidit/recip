@@ -673,10 +673,17 @@ export function themeBarColor(mode: 'light' | 'dark', scheme: string | null = DE
 
 type SchemeTokens = Pick<ColorScheme, 'light' | 'dark' | 'placeholders'>;
 
+/** The CSS variables of one mode, also usable as an inline style (preview of a palette). */
+export function schemeVars(colors: BrandColors, placeholders: readonly string[]): Record<string, string> {
+  return Object.fromEntries([
+    ...Object.entries(colors).map(([k, v]) => [`--recip-${kebab(k)}`, v] as const),
+    ...placeholders.map((p, i) => [`--recip-placeholder-${i + 1}`, p] as const),
+  ]);
+}
+
 const cssVars = (c: BrandColors, ph: readonly string[]) =>
-  Object.entries(c)
-    .map(([k, v]) => `--recip-${kebab(k)}:${v};`)
-    .concat(ph.map((p, i) => `--recip-placeholder-${i + 1}:${p};`))
+  Object.entries(schemeVars(c, ph))
+    .map(([k, v]) => `${k}:${v};`)
     .join('');
 const lightCss = (c: SchemeTokens) => `${cssVars(c.light, c.placeholders.light)}color-scheme:light;`;
 const darkCss = (c: SchemeTokens) => `${cssVars(c.dark, c.placeholders.dark)}color-scheme:dark;`;
