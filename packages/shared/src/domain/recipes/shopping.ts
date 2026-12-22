@@ -29,9 +29,14 @@ export interface ShoppingRow {
   buyAs?: ShoppingRowBuyAs;
 }
 
+/** A plain number or "Stk.": both count whole pieces ("1 Ei", "3 Stk. Eier"; decision 262). */
+const isPieceUnit = (unit: string | undefined) => !unit || getUnit(unit)?.id === 'Stk';
+const canSum = (a: string | undefined, b: string | undefined) => unitsCompatible(a, b) || (isPieceUnit(a) && isPieceUnit(b));
+
 /**
  * Combines items of the same ingredient with compatible units for display
  * (200 g + 100 g Mehl = 300 g Mehl). Records stay separate for clean merging.
+ * A plain number and "Stk." are the same unit (decision 262).
  * Checked and unchecked items are never combined, nor items of different shops
  * (decision 244: "Mehl" in shop A and in shop B stay two rows).
  * Order (decision 256): newest first, entries added together in the order they were added
@@ -72,7 +77,7 @@ export function aggregateShopping(items: ShoppingItem[], catalog?: Pick<Ingredie
         (r.storeId ?? '') === (item.storeId ?? '') &&
         (r.ingredientId ?? foldText(r.text)) === key &&
         ((r.amount === undefined && item.amount === undefined && r.unit === item.unit) ||
-          (r.amount !== undefined && item.amount !== undefined && unitsCompatible(r.unit, item.unit))),
+          (r.amount !== undefined && item.amount !== undefined && canSum(r.unit, item.unit))),
     );
     if (!row) {
       const r: ShoppingRow = {
@@ -99,6 +104,11 @@ export function aggregateShopping(items: ShoppingItem[], catalog?: Pick<Ingredie
       const ranged = row.amountMax !== undefined || item.amountMax !== undefined;
       const rowMax = row.amountMax ?? row.amount;
       const itemMax = item.amountMax ?? item.amount;
+      // "1 Ei" + "3 Stk. Eier" = "4 Eier": without "Stk." as soon as one record has none, and the name in the plural
+      if (isPieceUnit(row.unit) && isPieceUnit(item.unit)) {
+        if (!item.unit) delete row.unit;
+        if (rowMax <= 1 && itemMax > 1) row.text = item.text;
+      }
       const ru = getUnit(row.unit);
       const iu = getUnit(item.unit);
       let min: number;

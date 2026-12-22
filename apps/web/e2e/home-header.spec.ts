@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { createRecipe, skipOnboarding } from './helpers';
 
-test('start page header: view, create and import are direct buttons (no add sheet, no tiles)', async ({ page }) => {
+test('start page header: search, view, create and import are direct buttons (no add sheet, no tiles)', async ({ page }) => {
   await skipOnboarding(page);
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('./');
   const header = page.locator('main header').first();
-  const buttons = [header.getByRole('button', { name: /ansicht/i }), header.getByRole('button', { name: 'Rezept erstellen' }), header.getByRole('button', { name: 'Rezept importieren' })];
+  const buttons = [header.getByRole('button', { name: 'Suche öffnen' }), header.getByRole('button', { name: /ansicht/i }), header.getByRole('button', { name: 'Rezept erstellen' }), header.getByRole('button', { name: 'Rezept importieren' })];
   for (const b of buttons) {
     await expect(b).toBeVisible();
     const box = (await b.boundingBox())!;
@@ -16,10 +16,10 @@ test('start page header: view, create and import are direct buttons (no add shee
   }
   await expect(page.getByRole('button', { name: 'Rezept hinzufügen' })).toHaveCount(0);
   // create and import look the same; the big tiles for Zufall and Reste are gone (both are in the bottom nav)
-  expect(await buttons[1]!.getAttribute('class')).toBe(await buttons[2]!.getAttribute('class'));
+  expect(await buttons[2]!.getAttribute('class')).toBe(await buttons[3]!.getAttribute('class'));
   await expect(page.getByRole('link', { name: /Überrasch mich|Was muss weg/ })).toHaveCount(0);
 
-  await buttons[1]!.click();
+  await buttons[2]!.click();
   await page.waitForURL(/#\/recipes\/new/);
   await page.goBack();
   await header.getByRole('button', { name: 'Rezept importieren' }).click();
@@ -32,7 +32,7 @@ test('header buttons are icons with a name; the basket on the recipe page carrie
   await page.goto('./');
   const header = page.locator('main header').first();
   // no words under the header icons (feedback 13.12.2026, decision 168); the long name stays for screen readers
-  for (const name of [/ansicht/i, /^Rezept erstellen$/, /^Rezept importieren$/]) {
+  for (const name of [/^Suche öffnen$/, /ansicht/i, /^Rezept erstellen$/, /^Rezept importieren$/]) {
     const b = header.getByRole('button', { name });
     await expect(b).toBeVisible();
     expect((await b.innerText()).trim()).toBe('');

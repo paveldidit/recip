@@ -1,4 +1,4 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react';
 import { Search, X } from 'lucide-react';
 import { t } from '../i18n';
 import { cx } from './cx';
@@ -33,12 +33,25 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   },
 );
 
-export function SearchField({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder: string; label?: string }) {
+export function SearchField({
+  value,
+  onChange,
+  placeholder,
+  label,
+  inputRef,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  label?: string;
+  inputRef?: Ref<HTMLInputElement>;
+}) {
   return (
     <div className="relative">
       {/* icon room keeps its pixel size with large text (decision 247) */}
       <Search size={20} className="pointer-events-none absolute top-1/2 left-[min(1rem,16px)] -translate-y-1/2 text-muted" aria-hidden />
       <input
+        ref={inputRef}
         type="search"
         enterKeyHint="search"
         aria-label={label ?? placeholder}

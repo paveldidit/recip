@@ -16,12 +16,15 @@ export function FilterBar({
   onChange,
   sortId,
   onSort,
+  hiddenId,
 }: {
   ctx: FilterContext;
   state: FilterState;
   onChange: (id: string, value: unknown) => void;
   sortId: string;
   onSort: (id: string) => void;
+  /** Filter shown elsewhere on the page. */
+  hiddenId?: string;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const openDef = defs().find((d) => d.id === open);
@@ -35,7 +38,7 @@ export function FilterBar({
           {sort?.label}
         </Chip>
         {/* active filters first, so they stay in view instead of sitting off-screen to the right */}
-        {[...defs()].sort((a, b) => Number(b.isActive(state[b.id])) - Number(a.isActive(state[a.id]))).map((def) => {
+        {defs().filter((d) => d.id !== hiddenId).sort((a, b) => Number(b.isActive(state[b.id])) - Number(a.isActive(state[a.id]))).map((def) => {
           const value = state[def.id];
           const active = def.isActive(value);
           return (

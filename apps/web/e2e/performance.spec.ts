@@ -9,6 +9,7 @@ test('recipe list stays fast with 1000+ recipes', async ({ page }) => {
   await expect(page.getByText(/^10\d\d Rezepte$/)).toBeVisible({ timeout: 60_000 });
   // searching must answer quickly
   const t0 = Date.now();
+  await page.getByRole('button', { name: 'Suche öffnen' }).click();
   await page.getByRole('searchbox').fill('suppe');
   await expect(page.getByText(/Rezepte?$/).first()).toBeVisible();
   expect(Date.now() - t0).toBeLessThan(2000);
