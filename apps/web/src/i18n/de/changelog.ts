@@ -18,7 +18,7 @@ export const changelogEntries: ChangelogEntry[] = [
   {
     id: 'paket-46',
     date: '2026-12-22',
-    title: 'Neu in reciP',
+    title: 'Änderungen in der App',
     items: [
       'Nach einem Update zeigt reciP einmal, was sich geändert hat.',
       'Ganz unten auf „Einstellungen“ führt ein Tipp auf den App-Stand zu allen früheren Änderungen.',

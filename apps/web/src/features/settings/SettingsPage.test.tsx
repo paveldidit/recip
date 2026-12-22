@@ -45,6 +45,6 @@ describe('app version at the bottom of the settings (decision 254)', () => {
     renderPage();
     const link = await screen.findByRole('link', { name: /^App-Stand 21\.12\.2026, \d{2}:\d{2}\. Zeigt, was neu in reciP ist$/ });
     expect(link.getAttribute('href')).toBe('/changelog');
-    expect(link).toBe(screen.getByTestId('app-version'));
+    expect(screen.getByTestId('app-version').contains(link)).toBe(true);
   });
 });

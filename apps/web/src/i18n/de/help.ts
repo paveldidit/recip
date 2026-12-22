@@ -126,5 +126,13 @@ export const help = {
         'Android (Chrome): Oben rechts auf ⋮ tippen, dann „Zum Startbildschirm hinzufügen“ oder „App installieren“.',
       ],
     },
+    {
+      id: 'changelog',
+      title: 'Was neu ist',
+      text: [
+        'Nach einem Update zeigt reciP auf der Startseite einmal das Blatt „Neu in reciP“ mit den Änderungen. Nach „Schließen“ kommt es erst beim nächsten Update wieder.',
+        'Alle früheren Änderungen stehen unter Mehr → Einstellungen: ganz unten auf den App-Stand tippen.',
+      ],
+    },
   ],
 };

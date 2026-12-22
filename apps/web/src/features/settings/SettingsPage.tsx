@@ -7,22 +7,23 @@ import { allSettingsSections } from './all-sections';
 import { HomeScreenHint } from './components/HomeScreenHint';
 
 /**
- * Which version runs, small and grey at the very bottom (decision 254). A tap opens "Neu in reciP" (decision 268);
- * the link is 44 px high, the smaller top margin keeps the text where it was.
+ * Which version runs, small and grey at the very bottom (decision 254). A tap opens "Neu in reciP" (decision 268).
+ * The line looks as before; an invisible layer makes the link 44 px high without moving anything.
  */
 function AppVersionLine() {
   const { built, updateWaiting } = useAppVersion();
   if (!built) return null;
   const line = fmt(t.settings.appVersion.built, { date: built }) + (updateWaiting ? ` · ${t.settings.appVersion.updateWaiting}` : '');
   return (
-    <Link
-      to="/changelog"
-      className="meta mt-2.5 flex min-h-11 items-center text-xs"
-      data-testid="app-version"
-      aria-label={fmt(t.changelog.versionLink, { line })}
-    >
-      {line}
-    </Link>
+    <p className="meta relative mt-6 text-xs" data-testid="app-version">
+      <Link
+        to="/changelog"
+        aria-label={fmt(t.changelog.versionLink, { line })}
+        className="after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-['']"
+      >
+        {line}
+      </Link>
+    </p>
   );
 }
 
