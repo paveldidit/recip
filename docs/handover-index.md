@@ -316,7 +316,8 @@ Nichts.
 ## Auf dem Handy prüfen (Haken = auf dem Handy geprüft oder entfallen)
 
 Die Punkte mit Haken hat der Nutzer auf dem Handy geprüft, oder sie sind entfallen (dann steht es dabei). Stand der Haken:
-22.12.2026. Alle anderen sind bisher nur in emulierten Browsern (Pixel 7, iPhone 14) getestet. Auf dem Pixel 9 durchgehen,
+22.12.2026. Bei 36, 54 und 74 fehlt nur noch die große Schrift, bei 11 Teil A. Alle anderen sind bisher nur in emulierten
+Browsern (Pixel 7, iPhone 14) getestet. Auf dem Pixel 9 durchgehen,
 Punkte zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notieren und hier abhaken.
 
 Punkte mit der größten Systemschrift sind erst ab Paket 31 (Nr. 247) auf dem Gerät sinnvoll: Vorher kam die
