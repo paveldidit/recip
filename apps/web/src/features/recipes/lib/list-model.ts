@@ -47,7 +47,7 @@ export function queryRecipes({ views, filters, ctx, query, index, sortId }: List
   return { views: similar, keywords, similar: similar.length > 0 };
 }
 
-/** Tab "Alle" on the start page (decision 259). The other tabs are the options of the filter "Gerichtart". */
+/** Tab "Alle" on the start page (decision 261). The other tabs are the options of the filter "Gerichtart". */
 export const ALL_MEAL_TYPES_TAB = 'all';
 
 export interface MealTypeTab {

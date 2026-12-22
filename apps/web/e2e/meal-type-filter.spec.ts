@@ -17,7 +17,7 @@ async function recipeWithMealTypes(page: Page, title: string, types: string[]) {
   await page.waitForURL(/#\/recipes\/[0-9a-f-]+$/);
 }
 
-test('meal types are tabs on the start page and a filter in "Zufall" (F51, decision 259)', async ({ page }) => {
+test('meal types are tabs on the start page and a filter in "Zufall" (F51, decision 261)', async ({ page }) => {
   await skipOnboarding(page);
   await recipeWithMealTypes(page, 'Gurkensalat', ['Salat']);
   await recipeWithMealTypes(page, 'Linsensuppe', ['Suppe', 'Hauptgericht']);
@@ -25,7 +25,7 @@ test('meal types are tabs on the start page and a filter in "Zufall" (F51, decis
   await recipeWithMealTypes(page, 'Ohne Art', []);
 
   await page.goto('./#/');
-  // the tabs replace the filter chip on the start page (decision 259)
+  // the tabs replace the filter chip on the start page (decision 261)
   const bar = page.getByRole('group', { name: 'Filter' });
   await expect(bar.getByRole('button').nth(1)).toHaveText('Favoriten');
   await expect(bar.getByRole('button', { name: 'Gerichtart' })).toHaveCount(0);

@@ -262,6 +262,8 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 - **Wunsch:** Rezepte auswählen und in einem Kalender eintragen, zum Beispiel heute Mittagessen
   und Abendessen, morgen Mittagessen und Abendessen.
 - **Vorbereitet:** Die Sammlung `mealPlan` ist im Datenmodell vorgesehen (`ARCHITECTURE.md`).
-- **Zu klären:** Die Menüleiste hat schon fünf Einträge. Passt ein sechster, oder rückt einer (etwa
-  „Zufall“ oder „Reste“) unter „Mehr“? Gibt es nur Mittag- und Abendessen oder auch Frühstück?
-  Sollen die Zutaten einer Woche auf einmal auf die Einkaufsliste?
+- **Festgelegt (22.12.2026):**
+  - Die Menüleiste bekommt einen sechsten Eintrag, die fünf bisherigen bleiben.
+  - Pro Tag gibt es Frühstück, Mittagessen und Abendessen. Jede Mahlzeit kann leer bleiben.
+  - Die Zutaten einer ganzen Woche lassen sich auf einmal auf die Einkaufsliste setzen.
+- **Zu prüfen:** Ob sechs Einträge mit Beschriftung auf 360 px Breite und mit großer Schrift passen.

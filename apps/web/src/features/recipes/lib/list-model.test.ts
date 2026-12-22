@@ -19,7 +19,7 @@ const small: RecipeView[] = [
   { ...base, id: 'p', title: 'Kürbissuppe', diet: 'vegan', ingredients: [{ raw: '1 Kürbis', name: 'Kürbis' }], tags: [] },
 ].map((recipe) => ({ recipe: recipe as Recipe, isFavorite: false }) as RecipeView);
 
-describe('meal types as tabs (decision 259)', () => {
+describe('meal types as tabs (decision 261)', () => {
   const types: Record<string, string[]> = { v: ['main', 'soup'], m: ['main'], u: ['salad'], p: [] };
   const views = small.map((v) => ({ ...v, recipe: { ...v.recipe, mealType: types[v.recipe.id]! } }));
   const index = buildSearchIndex(views.map((v) => v.recipe));

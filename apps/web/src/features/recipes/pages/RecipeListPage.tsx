@@ -62,10 +62,10 @@ export default function RecipeListPage() {
   const cuisineLabels = useMemo(() => new Map(cuisines?.map((c) => [c.id, c.label])), [cuisines]);
   const grid = layout === 'grid';
   const nextLayout = nextListView(layout);
-  /** Filters in the bar; the meal type is a tab (decision 259). */
+  /** Filters in the bar; the meal type is a tab (decision 261). */
   const barFilterCount = activeFilterCount({ ...filters, [MEAL_TYPE_FILTER]: undefined });
   const activeTabs = listResult?.activeTabs ?? [ALL_MEAL_TYPES_TAB];
-  // the search field only shows after a tap on the icon, or while a search is active (decision 258)
+  // the search field only shows after a tap on the icon, or while a search is active (decision 260)
   const [searchOpen, setSearchOpen] = useState(query !== '');
   const searchRef = useRef<HTMLInputElement>(null);
   const toggleSearch = () => {
@@ -93,7 +93,7 @@ export default function RecipeListPage() {
 
   return (
     <Page>
-      {/* the greeting has its own line, four buttons beside it would cut it off (decision 258); with large text
+      {/* the greeting has its own line, four buttons beside it would cut it off (decision 260); with large text
           the buttons move below the wordmark instead of covering it (decision 247) */}
       <header className="flex flex-wrap items-center gap-x-1.5 pt-5 pb-4">
         <p className="meta flex w-full min-w-0 items-center gap-1.5" data-testid="home-greeting">

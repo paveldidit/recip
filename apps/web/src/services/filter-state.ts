@@ -24,7 +24,7 @@ export function resetFilters() {
   filterStore.set((s) => ({ ...s, filters: {} }));
 }
 
-/** Resets all filters except one (the start page shows "Gerichtart" as tabs, decision 259). */
+/** Resets all filters except one (the start page shows "Gerichtart" as tabs, decision 261). */
 export function resetFiltersExcept(id: string) {
   filterStore.set((s) => ({ ...s, filters: s.filters[id] === undefined ? {} : { [id]: s.filters[id] } }));
 }

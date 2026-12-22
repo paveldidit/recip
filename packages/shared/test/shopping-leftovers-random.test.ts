@@ -19,7 +19,7 @@ const item = (p: Partial<ShoppingItem> & { text: string }): ShoppingItem =>
   ({ id: `i${++n}`, checked: false, updatedAt: '', updatedBy: 'd', ...p }) as ShoppingItem;
 
 describe('aggregateShopping', () => {
-  it('adds a plain number and "Stk." of the same ingredient (decision 260)', () => {
+  it('adds a plain number and "Stk." of the same ingredient (decision 262)', () => {
     const three = item({ text: 'Eier', ingredientId: 'egg', amount: 3, unit: 'Stk', recipeIds: ['a'] });
     const one = item({ text: 'Ei', ingredientId: 'egg', amount: 1, recipeIds: ['b'] });
     for (const list of [[three, one], [one, three]]) {

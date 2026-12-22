@@ -14,7 +14,7 @@ export const tabDomId = (idPrefix: string, id: string) => `${idPrefix}-tab-${id}
 /**
  * Row of tabs with a count (shops on the shopping list, meal types on the start page). Scrolls
  * sideways; only a tap changes the tab. `active` usually holds one id; several are possible when
- * the choice comes from a multi-select filter (decision 259).
+ * the choice comes from a multi-select filter (decision 261).
  */
 export function Tabs({
   idPrefix,

@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 262 (199 frei; 256–257 Paket 40 reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 264 (199 frei; 256–257 Paket 40, 258 Paket 41, 259 Paket 42 reserviert). |
 
 ## Was live ist
 
@@ -224,11 +224,11 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 
 ## Fertig, aber noch nicht in `main`
 
-- **Startseite, Eier, KI-Chat, Paket 41 (Wünsche vom 22.12.2026)** (Branch `claude/gracious-einstein-htpbpo`, Nr. 258–261).
-  Die Suche ist ein Symbol oben rechts und öffnet das Feld erst beim Antippen (Nr. 258). Wo das Suchfeld war, stehen
-  Reiter für die Gerichtarten mit Anzahl, der gewählte gilt auch bei Zufall und Reste (Nr. 259). Auf der Einkaufsliste
-  zählen „1 Ei“ und „3 Stk. Eier“ zusammen (Nr. 260). Beim KI-Chat-Import steht „Aus Zwischenablage einfügen“ über dem
-  Feld (Nr. 261). Auf dem Handy noch nicht geprüft (Punkte 150–152).
+- **Startseite, Eier, KI-Chat, Paket 43 (Wünsche vom 22.12.2026)** (Branch `claude/gracious-einstein-htpbpo`, Nr. 260–263).
+  Die Suche ist ein Symbol oben rechts und öffnet das Feld erst beim Antippen (Nr. 260). Wo das Suchfeld war, stehen
+  Reiter für die Gerichtarten mit Anzahl, der gewählte gilt auch bei Zufall und Reste (Nr. 261). Auf der Einkaufsliste
+  zählen „1 Ei“ und „3 Stk. Eier“ zusammen (Nr. 262). Beim KI-Chat-Import steht „Aus Zwischenablage einfügen“ über dem
+  Feld (Nr. 263). Auf dem Handy noch nicht geprüft (Punkte 152–154).
 
 ## Was offen ist
 
@@ -260,7 +260,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 5. **Beobachtung im Kochmodus (nicht umgesetzt):** „Dafür brauchst du“ zeigte bei einem Schritt mit „4 EL Olivenöl“ zwei
    Zeilen Olivenöl (5 EL und 4 EL). Unklar, ob das Rezept Olivenöl zweimal enthält. Änderungen am Kochmodus hat der Nutzer
    vorerst abgelehnt.
-6. **Wochenplan mit Kalender:** für später gewünscht, offene Fragen in `feedback.md` Nr. 9.
+6. **Wochenplan mit Kalender:** für später gewünscht, Vorgaben in `feedback.md` Nr. 9.
 
 ## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
 
@@ -696,7 +696,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
   Passt, wenn: Beide Felder sind gefüllt und die Zeiten sind realistisch; bei der Gegenprobe stehen genau die Zeiten aus
   dem Chat. (Nr. 251)
-- [x] 133. Startseite: Filter „Gerichtart“. – entfällt, dort sind es jetzt Reiter, siehe Punkt 151 (Nr. 259)
+- [x] 133. Startseite: Filter „Gerichtart“. – entfällt, dort sind es jetzt Reiter, siehe Punkt 153 (Nr. 261)
 
 **Paket 33, 38 und 39 vom 22.12.2026 (Nr. 249, 254, 255)**
 
@@ -789,26 +789,26 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Nach Schritt 2 steht der Zitronensaft auf beiden Handys wieder als „… EL Zitronensaft“ auf der Liste, und
   im Katalog des zweiten Handys ist „Wie im Rezept“ gewählt; nach Schritt 5 wieder als Zitrone. (Nr. 253)
 
-**Paket 41 vom 22.12.2026 (Nr. 258–261)**
+**Paket 43 vom 22.12.2026 (Nr. 260–263)**
 
-- [ ] 150. Startseite: Öffnet das Suchsymbol das Feld samt Tastatur?
+- [ ] 152. Startseite: Öffnet das Suchsymbol das Feld samt Tastatur?
   1. Startseite öffnen, oben rechts die Lupe antippen und ein Rezept suchen.
   2. Ein Rezept öffnen und zurückgehen.
   3. Das X oben rechts antippen.
 
   Passt, wenn: Die Tastatur geht beim Antippen der Lupe von selbst auf (auch auf dem iPhone); nach dem Zurückgehen
-  steht die Suche noch da; nach dem X ist das Feld weg und die ganze Liste zu sehen. (Nr. 258)
-- [ ] 151. Startseite: Wechseln die Reiter die Gerichtart?
+  steht die Suche noch da; nach dem X ist das Feld weg und die ganze Liste zu sehen. (Nr. 260)
+- [ ] 153. Startseite: Wechseln die Reiter die Gerichtart?
   1. Nacheinander „Frühstück“, „Hauptgericht“ und „Ohne Angabe“ antippen, die Reihe dazu seitlich schieben.
   2. „Dessert“ antippen, dann unten „Zufall“.
   3. Zurück auf der Startseite „Alle“ antippen.
 
   Passt, wenn: Die Liste zeigt jeweils nur diese Gerichtart, die Zahl am Reiter stimmt mit der Liste überein, und
-  „Zufall“ zeigt oben „Dessert“ als Filter. (Nr. 259)
-- [ ] 152. Einkaufsliste: Werden Eier aus zwei Rezepten zusammengezählt?
+  „Zufall“ zeigt oben „Dessert“ als Filter. (Nr. 261)
+- [ ] 154. Einkaufsliste: Werden Eier aus zwei Rezepten zusammengezählt?
   1. „3 Stück Eier“ eintippen, danach „1 Ei“.
 
-  Passt, wenn: Eine Zeile „4 Eier“ dasteht. (Nr. 260)
+  Passt, wenn: Eine Zeile „4 Eier“ dasteht. (Nr. 262)
 
 ## So geht es weiter
 
@@ -816,7 +816,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 256–257 (reserviert), Paket 41 258–261, danach ab 262.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 256–257 (reserviert), Paket 41 258 (reserviert), Paket 42 259 (reserviert), Paket 43 260–263, danach ab 264.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

@@ -29,14 +29,14 @@ export interface ShoppingRow {
   buyAs?: ShoppingRowBuyAs;
 }
 
-/** A plain number or "Stk.": both count whole pieces ("1 Ei", "3 Stk. Eier"; decision 260). */
+/** A plain number or "Stk.": both count whole pieces ("1 Ei", "3 Stk. Eier"; decision 262). */
 const isPieceUnit = (unit: string | undefined) => !unit || getUnit(unit)?.id === 'Stk';
 const canSum = (a: string | undefined, b: string | undefined) => unitsCompatible(a, b) || (isPieceUnit(a) && isPieceUnit(b));
 
 /**
  * Combines items of the same ingredient with compatible units for display
  * (200 g + 100 g Mehl = 300 g Mehl). Records stay separate for clean merging.
- * A plain number and "Stk." are the same unit (decision 260).
+ * A plain number and "Stk." are the same unit (decision 262).
  * Checked and unchecked items are never combined, nor items of different shops
  * (decision 244: "Mehl" in shop A and in shop B stay two rows). Unchecked rows first.
  * With a catalog, parts of a product ("Zitronensaft") are shown as pieces of it (decision 253,
