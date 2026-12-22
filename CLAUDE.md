@@ -100,6 +100,9 @@ pnpm check:privacy
 pnpm icons            # regenerate PWA icons from brand.ts
 ```
 
+Slash command `/whats-new` (`.claude/skills/whats-new/SKILL.md`): read-only German summary of what changed
+in the app since a given time (merged PRs, DECISIONS, new phone checks).
+
 Deploy: push/merge to `main` → GitHub Actions (`deploy-pages.yml`, `deploy-worker.yml`).
 
 ## Conventions
