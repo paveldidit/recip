@@ -311,3 +311,4 @@ Einzelheiten stehen in `handover-index.md` unter „Was live ist“, dort auch d
 | F66 | Was nebenher backt oder kocht, nicht unter „Dafür brauchst du“ | 52 | umgesetzt |
 | F67 | „etwas Öl“ im Kochmodus nur mit Namen | 52 | umgesetzt |
 | F68 | „Mittelgroße bis große Kartoffeln“ richtig lesen | 52 | umgesetzt |
+| F69 | KI-Chat: Mengen in jedem Schritt, Gerichtart und Küche immer angeben | 53 | umgesetzt |

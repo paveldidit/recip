@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 283 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 284 (199 frei). |
 
 ## Was live ist
 
@@ -306,6 +306,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   mit. „Während die Kartoffeln backen, …“ zeigt keine Kartoffeln mehr, bei „etwas Öl“ steht nur der Name.
   Zutatenzeilen wie „4 mittelgroße bis große Kartoffeln“ und „3 kleine, feste Tomaten“ werden richtig gelesen; in
   gespeicherten Rezepten nach einmal „Bearbeiten“ und „Speichern“. Auf dem Handy noch nicht geprüft (Punkte 180, 181).
+- **Prompt für den KI-Chat, Paket 53 (F69 vom 22.12.2026)** (Branch `claude/chat-prompt-1797965690`, Nr. 282). Der Prompt unter
+  „Aus KI-Chat einfügen“ verlangt in jedem Schritt die Zutaten mit der Menge, die dort gebraucht wird, und bei mehreren
+  Zutatengruppen die Gruppe dazu. Damit stimmt „Dafür brauchst du“ im Kochmodus auch bei verteilten Zutaten. Die KI wählt
+  außerdem immer eine Gerichtart und eine Küche aus den Listen von reciP; nennt die Antwort genau eine, gilt sie ohne
+  weitere Prüfung. Gespeicherte Rezepte und die anderen Import-Wege bleiben gleich. Der Prompt muss neu kopiert werden. Mit
+  echten Chat-Antworten noch nicht geprüft (Punkt 182).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -1159,13 +1165,30 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Im Rezept der Name „Kartoffeln“ mit der Angabe „mittelgroß bis groß“ steht und auf der Einkaufsliste der
   Text so, wie du ihn getippt hast. (Nr. 281)
 
+**Paket 53 vom 22.12.2026 (Nr. 282)**
+
+- [ ] 182. KI-Chat-Import: Stehen in jedem Schritt die Mengen, und sind Gerichtart und Küche gesetzt?
+  1. In ChatGPT ein Rezept mit zwei Abschnitten besprechen, zum Beispiel einen Kuchen mit Teig und Guss, bei dem eine
+     Zutat (etwa Zucker) in beiden vorkommt.
+  2. In reciP „Rezept importieren“ → „Aus KI-Chat einfügen“ → „Prompt kopieren“ (den Prompt neu kopieren, der alte
+     verlangt das nicht).
+  3. Den Prompt im Chat senden, den Codeblock der Antwort kopieren, in reciP „Aus Zwischenablage einfügen“ und
+     „Importieren“ tippen.
+  4. Im Editor die Schritte, „Gerichtart“ und „Landesküche“ ansehen, dann „Übernehmen“.
+  5. Auf „Jetzt kochen“ tippen und mit „Weiter“ durch alle Schritte gehen.
+  6. Zurück auf der Rezeptseite die Portionen verdoppeln und den Kochmodus noch einmal durchgehen.
+
+  Passt, wenn: Jeder Schritt die Zutaten mit Menge nennt und sagt, ob er zum Teig oder zum Guss gehört. Gerichtart und
+  Küche sind gesetzt und passen zum Rezept. Im Kochmodus stehen unter „Dafür brauchst du“ die Mengen aus dem Schritt, bei
+  doppelten Portionen im Text und darunter die doppelten. (Nr. 282)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, Paket 48 (F60, F63) 271–274 und 277, Paket 49 (F61) 275, Paket 50 (F62) 276, Paket 51 (F64) 278, Paket 52 (F65–F68) 279–281, Paket 53 (F69) 282, danach ab 283. Handy-Prüfpunkte: 166–167 Paket 47, 168–173 und 178 Paket 48 (174–175 frei), 176 Paket 49, 177 Paket 50, 179 Paket 51, 180–181 Paket 52, 182 Paket 53, danach ab 183. Nächste Rückmeldung F70, nächstes Paket 54.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, Paket 48 (F60, F63) 271–274 und 277, Paket 49 (F61) 275, Paket 50 (F62) 276, Paket 51 (F64) 278, Paket 52 (F65–F68) 279–281, Paket 53 (F69) 282, Paket 54 (F70) 283, danach ab 284. Handy-Prüfpunkte: 166–167 Paket 47, 168–173 und 178 Paket 48 (174–175 frei), 176 Paket 49, 177 Paket 50, 179 Paket 51, 180–181 Paket 52, 182 Paket 53, 183 Paket 54, danach ab 184. Nächste Rückmeldung F71, nächstes Paket 55.
 - Mit `/whats-new` (in jedem Chat mit diesem Repository) fasst Claude zusammen, was sich an der App seit einem
   Zeitpunkt geändert hat, z. B. `/whats-new seit gestern Abend` oder `/whats-new seit Paket 40`. Ohne Zeitangabe fragt
   der Chat nach. Der Befehl ändert nichts im Repository.

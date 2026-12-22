@@ -16,6 +16,15 @@ export interface ChangelogEntry {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: 'paket-53',
+    date: '2026-12-22',
+    title: 'Rezepte aus dem KI-Chat',
+    items: [
+      'Der Prompt unter „Aus KI-Chat einfügen“ ist neu: Die KI nennt in jedem Schritt die Mengen und wählt Gerichtart und Küche. Kopier ihn dafür neu.',
+      'Gespeicherte Rezepte bleiben, wie sie sind.',
+    ],
+  },
+  {
     id: 'paket-52',
     date: '2026-12-22',
     title: 'Zutaten im Kochmodus',

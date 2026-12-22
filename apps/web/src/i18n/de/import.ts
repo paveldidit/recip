@@ -1,3 +1,5 @@
+import { cuisines, mealTypes } from '@recip/shared';
+
 export const importTexts = {
   untitledOcr: 'Rezept aus Bildern',
 
@@ -21,7 +23,7 @@ export const importTexts = {
     manual: { label: 'Manuell eingeben', description: 'Selbst eintippen' },
   },
 
-  /** Recipe from an AI-chat answer (decisions 223–225). */
+  /** Recipe from an AI-chat answer (decisions 223–225). The lists in the prompt come from the config (decision 282). */
   chat: {
     title: 'Aus KI-Chat einfügen',
     intro: 'Schick den Prompt im Chat, in dem das Rezept entstanden ist. Die Antwort kopierst du und fügst sie hier ein.',
@@ -58,8 +60,10 @@ export const importTexts = {
 - recipeYield: Anzahl der Portionen als Zahl
 - prepTime, cookTime, totalTime: Dauer im Format ISO 8601, z. B. PT30M, immer angeben. Nennt das Gespräch eine Zeit, diese übernehmen. Fehlt eine Zeit, realistisch schätzen. prepTime ist die aktive Arbeitszeit, cookTime die Zeit auf dem Herd oder im Ofen, totalTime die gesamte Dauer mit Ruhe- und Wartezeiten.
 - recipeIngredient: eine Zutat pro Eintrag, Menge und Einheit vorne, deutsche Einheiten (g, kg, ml, l, EL, TL, Prise, Stück, Bund, Dose), z. B. "200 g Mehl". Ist eine Menge unklar, die Menge weglassen statt sie zu schätzen. Zutatengruppen als eigener Eintrag mit Doppelpunkt, z. B. "Für den Teig:"
-- recipeInstructions: Liste von HowToStep mit text, ein Arbeitsschritt pro Eintrag, ohne Nummern
-- recipeCategory, recipeCuisine, keywords: nur wenn sie passen
+- recipeInstructions: Liste von HowToStep mit text, ein Arbeitsschritt pro Eintrag, ohne Nummern. Im text jede Zutat, die in diesem Schritt dazukommt, mit demselben Namen wie in recipeIngredient und mit der Menge nennen, die hier gebraucht wird, z. B. "2 EL Olivenöl und 1 TL Salz verrühren". Wird eine Zutat auf mehrere Schritte verteilt, in jedem Schritt nur die Teilmenge nennen; zusammen ergeben sie die Menge aus recipeIngredient. Hat eine Zutat dort keine Menge, auch im Schritt keine nennen. Gibt es Zutatengruppen, im Schritt sagen, für welche Gruppe er ist, z. B. "für den Teig".
+- recipeCategory: genau eine Gerichtart aus dieser Liste: ${mealTypes.map((m) => m.label).join(', ')}
+- recipeCuisine: genau eine Küche aus dieser Liste, "Sonstige", wenn keine passt: ${cuisines.map((c) => c.label).join(', ')}
+- keywords: nur wenn sie passen
 
 Alles auf Deutsch. Keine Bilder, keine Links.`,
   },

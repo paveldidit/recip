@@ -44,6 +44,12 @@ export interface ImportedRecipe {
   cuisineHints?: string[];
   categoryHints?: string[];
   keywords?: string[];
+  /**
+   * Set by the source beyond doubt and used as they are, instead of what the classifiers find: ids of one
+   * cuisine and of meal types. Only the AI-chat import fills them (decision 282).
+   */
+  cuisine?: string;
+  mealType?: string[];
   /** Id of the extractor / provider that produced this recipe. */
   extractor: string;
   warnings?: string[];
