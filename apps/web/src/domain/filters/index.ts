@@ -1,4 +1,4 @@
-import { Registry, type FilterDefinition, type FilterState, type FilterContext, type RecipeView } from '@recip/shared';
+import { Registry, mealTypes, type FilterDefinition, type FilterState, type FilterContext, type RecipeView } from '@recip/shared';
 import { t } from '../../i18n';
 
 /**
@@ -59,6 +59,26 @@ register<boolean>({
   isActive: (v) => v === true,
   predicate: (v) => v.isFavorite,
   chipLabel: () => t.filters.favorites,
+});
+
+/** "Ohne Angabe" in the meal type filter: recipes without a meal type. Not a meal type itself. */
+export const NO_MEAL_TYPE = 'none';
+
+// "Gerichtart" right after "Favoriten" (F51, decision 252); a recipe fits when one of its meal types is chosen
+register<string[]>({
+  id: 'mealType',
+  label: t.filters.mealType,
+  type: 'multi',
+  order: 7,
+  options: () => [...mealTypes.map((m) => ({ value: m.id, label: m.label })), { value: NO_MEAL_TYPE, label: t.filters.noMealType }],
+  isActive: (v) => Array.isArray(v) && v.length > 0,
+  predicate: (v, value) => {
+    const own = Array.isArray(v.recipe.mealType) ? v.recipe.mealType : [];
+    if (own.length === 0) return value.includes(NO_MEAL_TYPE);
+    return own.some((m) => value.includes(m));
+  },
+  chipLabel: (value) =>
+    value.map((id) => (id === NO_MEAL_TYPE ? t.filters.noMealType : (mealTypes.find((m) => m.id === id)?.label ?? id))).join(', '),
 });
 
 register<number>({

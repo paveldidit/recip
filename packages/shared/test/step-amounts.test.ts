@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import baseData from '../data/ingredients.base.json';
-import { IngredientCatalog, buildIngredient, formatAmount, scaleStepText, stepIngredientAmounts, type Ingredient } from '../src';
+import { IngredientCatalog, buildIngredient, findStepAmountSpans, formatAmount, scaleStepText, stepIngredientAmounts, type Ingredient } from '../src';
 
 const catalog = new IngredientCatalog(baseData as Ingredient[]);
 const lookup = (id: string) => catalog.get(id);
@@ -10,7 +10,7 @@ const name = (i: number) => ings[i]!.ingredientId;
 /** "ingredientId source amount unit" per item, e.g. "olive-oil step 2 EL". */
 function run(steps: string[], index = steps.length - 1, list = ings): string[] {
   return stepIngredientAmounts(steps, index, list, lookup).items.map((it) =>
-    [list[it.ingredientIndex]!.ingredientId, it.source, it.quantity ? `${it.quantity.amount}${it.quantity.amountMax ? `-${it.quantity.amountMax}` : ''} ${it.quantity.unit ?? ''}`.trim() : '']
+    [it.implied ? it.ingredient.name : list[it.ingredientIndex]!.ingredientId, it.source, it.quantity ? `${it.quantity.amount}${it.quantity.amountMax ? `-${it.quantity.amountMax}` : ''} ${it.quantity.unit ?? ''}`.trim() : '']
       .join(' ')
       .trim(),
   );
@@ -153,6 +153,87 @@ describe('water and salt as a tool (F20)', () => {
     expect(re('Bring water to a boil.')).toEqual([`${e(1)} utility`]);
     expect(re('Rinse the pak choi under cold running water.')).toEqual([`${e(3)} list`]);
     expect(re('Add 50 ml water.')).toEqual([`${e(1)} step 50 ml`]);
+  });
+});
+
+describe('salt, pepper, oil and water the list lacks (F48)', () => {
+  const list = (...lines: string[]) => lines.map((l) => buildIngredient(l, catalog));
+  const nuts = list('50 g Nüsse');
+  const nut = nuts[0]!.ingredientId;
+
+  it('adds the basic at the end, by name only', () => {
+    expect(run(['Gehackte Nüsse und Salz dazugeben.'], 0, nuts)).toEqual([`${nut} list`, 'Salz implied']);
+    expect(run(['Mit Salz und Pfeffer abschmecken.'], 0, nuts)).toEqual(['Salz implied', 'Pfeffer implied']);
+    expect(run(['Etwas Wasser angießen.'], 0, nuts)).toEqual(['Wasser implied']);
+    expect(run(['Das Öl erhitzen und die Nüsse rösten.'], 0, nuts)).toEqual([`${nut} list`, 'Öl implied']);
+  });
+
+  it('takes the amount the step names and scales the text with it', () => {
+    expect(run(['2 EL Öl erhitzen.'], 0, nuts)).toEqual(['Öl implied 2 EL']);
+    expect(run(['100 ml Wasser angießen.'], 0, nuts)).toEqual(['Wasser implied 100 ml']);
+    expect(run(['1 TL Salz und 50 g Nüsse dazugeben.'], 0, nuts)).toEqual([`${nut} list`, 'Salz implied 1 TL']);
+    const step = '2 EL Öl erhitzen.';
+    expect(scaleStepText(step, findStepAmountSpans(step, nuts, lookup), 2, (v) => formatAmount(v))).toBe('4 EL Öl erhitzen.');
+  });
+
+  it('means an oil, salt or pepper of the list instead', () => {
+    const olive = list('3 EL Olivenöl', '50 g Nüsse');
+    expect(run(['Öl erhitzen.'], 0, olive)).toEqual(['olive-oil list']);
+    expect(run(['2 EL Öl erhitzen.'], 0, olive)).toEqual(['olive-oil step 2 EL']);
+    expect(run(['Etwas Rapsöl und Salz.'], 0, list('2 EL Rapsöl', '1 Prise Meersalz'))).toEqual(['rapeseed-oil list', 'sea-salt list']);
+    expect(run(['Mit Pfeffer würzen.'], 0, list('1 TL Pfefferkörner'))).toEqual(['peppercorns list']);
+    // two oils, the step names one of them: only that one
+    expect(run(['Öl erhitzen.'], 0, list('3 EL Olivenöl', '2 EL Öl'))).toEqual(['sunflower-oil list']);
+    // a list line with water or salt stays as before
+    expect(run(['Salz dazugeben.'], 0, list('1 Prise Salz'))).toEqual(['salt list']);
+  });
+
+  it('uses no amount for water and salt as a tool, and nothing for rinsing water (decision 212)', () => {
+    const potatoes = list('500 g Kartoffeln');
+    expect(run(['Kartoffeln in Salzwasser kochen.'], 0, potatoes)).toEqual(['potato list', 'Salz implied', 'Wasser implied']);
+    expect(run(['Die Kartoffeln unter fließendem Wasser waschen.'], 0, potatoes)).toEqual(['potato list']);
+    expect(run(['Kartoffeln in kochendem Wasser garen und mit Salz würzen.'], 0, potatoes)).toEqual(['potato list', 'Salz implied', 'Wasser implied']);
+    expect(run(['Reis in Salzwasser garen.'], 0, list('200 g Reis'))).toEqual(['rice list', 'Salz implied', 'Wasser implied']);
+  });
+
+  it('ignores compounds and negations', () => {
+    const none = list('500 g Kartoffeln', '200 g Schokolade', '1 Bund Minze', '1 Dose Sardinen', '1 Melone');
+    for (const step of [
+      'Schokolade über dem Wasserbad schmelzen.',
+      'Pfefferminze hacken.',
+      'Die Salzkartoffeln abgießen.',
+      'Ölsardinen abtropfen lassen.',
+      'Die Wassermelone würfeln.',
+      'Ohne Salz kochen.',
+      'Ohne Salz und Pfeffer servieren.',
+      'Kein Öl verwenden.',
+      'Cayenne-Pfeffer darüberstreuen.',
+    ])
+      expect(run([step], 0, none).filter((x) => / implied/.test(x)), step).toEqual([]);
+  });
+
+  it('splits "Salz und Pfeffer" in one line', () => {
+    for (const line of ['Salz und Pfeffer', 'Salz & Pfeffer', 'etwas Salz und Pfeffer']) {
+      const sp = list('50 g Nüsse', line);
+      expect(run(['Nüsse und Salz dazugeben.'], 0, sp), line).toEqual([`${nut} list`, 'Salz implied']);
+      expect(run(['Mit Pfeffer bestreuen.'], 0, sp), line).toEqual(['Pfeffer implied']);
+      expect(run(['Mit Salz und Pfeffer abschmecken.'], 0, sp), line).toEqual(['pepper list']);
+    }
+    // a comma has always worked: "Salz" with the note "Pfeffer"
+    expect(run(['Nüsse und Salz dazugeben.'], 0, list('50 g Nüsse', 'Salz, Pfeffer'))).toEqual([`${nut} list`, 'salt list']);
+  });
+
+  it('reads English steps and names the basics in the recipe language', () => {
+    const en = ['50 g walnuts', '1 red bell pepper'].map((l) => buildIngredient(l, catalog, { language: 'en' }));
+    const items = (step: string) =>
+      stepIngredientAmounts([step], 0, en, lookup, 'en').items.filter((it) => it.implied).map((it) => `${it.ingredient.name}${it.quantity ? ` ${it.quantity.amount} ${it.quantity.unit}` : ''}`);
+    expect(items('Add the walnuts and a pinch of salt.')).toEqual(['salt']);
+    expect(items('Heat 2 tbsp oil in a pan.')).toEqual(['oil 2 EL']);
+    expect(items('Season with salt and pepper.')).toEqual(['salt', 'pepper']);
+    expect(items('Slice the red pepper.')).toEqual([]);
+    expect(items('Drizzle with sesame oil.')).toEqual([]);
+    expect(items('Rinse under cold running water.')).toEqual([]);
+    expect(items('Cook in boiling salted water.')).toEqual(['salt', 'water']);
   });
 });
 
