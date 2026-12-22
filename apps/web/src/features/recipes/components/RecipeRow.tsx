@@ -134,7 +134,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
         <RecipeImage recipe={recipe} className={grid ? 'aspect-square w-full' : 'h-[104px] w-[104px]'} />
         {grid && check}
       </div>
-      <div className={cx('flex min-w-0 flex-1 flex-col', grid ? 'mt-2 h-14' : 'gap-1 py-1 pr-[min(2.75rem,44px)]')}>
+      <div className={cx('flex min-w-0 flex-1 flex-col', grid ? 'mt-2 h-14' : cx('gap-1 py-1 pr-[min(2.75rem,44px)]', selecting && '@max-[16rem]:pr-0'))}>
         {/* list with large text: hyphens and a third line (decision 275); the row is the container, so the selection
             circle does not change how a title breaks */}
         <h3 lang={recipe.language} className={cx('line-clamp-2 leading-snug font-bold', grid ? 'text-sm break-words' : cx('text-[0.95rem] @max-[16rem]:line-clamp-3', longWords))}>
@@ -142,8 +142,10 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
         </h3>
         <Meta view={view} cuisineLabel={cuisineLabel} />
         {!grid && (
-          <div className="mt-auto flex items-center gap-2 pt-1">
-            <DietBadge diet={recipe.diet} unsure={recipe.dietUnsure} />
+          // with large text (decision 276): the badge may use the room below the star (no star while selecting) and is
+          // hyphenated when it is still too wide; the average moves below it
+          <div className={cx('mt-auto flex items-center gap-2 pt-1 @max-[16rem]:flex-wrap @max-[16rem]:gap-1', !selecting && '@max-[16rem]:-mr-[min(2.75rem,44px)]')}>
+            <DietBadge diet={recipe.diet} unsure={recipe.dietUnsure} className="@max-[16rem]:min-w-0 @max-[16rem]:rounded-nav @max-[16rem]:px-[min(0.75rem,12px)] @max-[16rem]:wrap-anywhere @max-[16rem]:hyphens-auto" />
             {view.avgRating !== undefined && (
               <span className="meta font-semibold" aria-label={fmt(t.recipes.ratingAvg, { v: formatRating(view.avgRating) })}>
                 Ø {formatRating(view.avgRating)}

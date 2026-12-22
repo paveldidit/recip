@@ -18,8 +18,9 @@ const screens = [
 async function noSideways(page: Page, where = '') {
   const vw = page.viewportSize()!.width;
   const [inner, scroll] = await page.evaluate(() => [window.innerWidth, document.documentElement.scrollWidth]);
-  expect(inner, `layout width ${where}`).toBe(vw);
-  expect(scroll, `page width ${where}`).toBeLessThanOrEqual(vw);
+  // soft: a failure does not hide the places checked after it
+  expect.soft(inner, `layout width ${where}`).toBe(vw);
+  expect.soft(scroll, `page width ${where}`).toBeLessThanOrEqual(vw);
 }
 
 async function largeFont(page: Page, size: string) {
@@ -343,5 +344,134 @@ for (const { width, font } of [{ width: 412, font: '200%' }, { width: 360, font:
     // the circle of the selection mode narrows the title, but does not change the rule
     await page.getByRole('button', { name: 'Auswählen', exact: true }).click();
     await check(page.getByRole('checkbox', { name: `${title} auswählen` }));
+  });
+}
+
+/** Lines a text stands on, and the words that are split over two lines. */
+async function linesOf(el: Locator) {
+  return el.evaluate((root) => {
+    const node = document.createTreeWalker(root, NodeFilter.SHOW_TEXT).nextNode()!;
+    const tops = (from: number, to: number) => {
+      const range = document.createRange();
+      range.setStart(node, from);
+      range.setEnd(node, to);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    };
+    const text = node.textContent!;
+    return {
+      lines: tops(0, text.length),
+      split: [...text.matchAll(/\S+/g)].filter((m) => tops(m.index, m.index + m[0].length) > 1).map((m) => m[0]),
+    };
+  });
+}
+
+test('text at 200 % on 360 px: diet badge and average stay in the list, also while selecting and in a collection (decision 276)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pixel', 'Android only: Safari does not pass the text size on');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await skipOnboarding(page);
+  const title = 'Suppe mit Lachs';
+  await createRecipe(page, { title, ingredients: '400 g Lachsfilet\n1 Zwiebel', steps: 'Alles kochen.' });
+  await page.getByRole('radio', { name: '4 Sterne' }).first().click();
+  // a collection with the recipe
+  await page.getByRole('button', { name: 'Sammlungen ändern' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByLabel('Name der neuen Sammlung').fill('Suppen');
+  await sheet.getByLabel('Name der neuen Sammlung').press('Enter');
+  await expect(sheet.getByRole('checkbox', { name: /Suppen/ })).toBeChecked();
+  await largeFont(page, '200%');
+
+  const check = async (row: Locator, where: string) => {
+    await expect(row.getByText('Pescetarisch'), where).toBeVisible();
+    await expect(row.getByText('Ø 4'), where).toBeVisible();
+    await expect.soft(async () => nothingRunsOut(row, where), where).toPass({ timeout: 2000 });
+    const badge = (await row.getByText('Pescetarisch').boundingBox())!;
+    expect.soft(badge.x + badge.width, `${where}: badge ends inside the page margin`).toBeLessThanOrEqual(320.5);
+    // the title still shows whole words
+    expect.soft((await linesOf(row.getByRole('heading'))).split, `${where}: split words`).toEqual([]);
+  };
+  await page.goto('./#/');
+  await page.reload();
+  const link = page.locator('main a[href*="/recipes/"]').filter({ hasText: title });
+  await check(link, 'list');
+  await noSideways(page, 'list');
+  await page.getByRole('button', { name: 'Auswählen', exact: true }).click();
+  await check(page.getByRole('checkbox', { name: `${title} auswählen` }), 'selecting');
+  await noSideways(page, 'selecting');
+  await page.goto('./#/collections');
+  await page.locator('main').getByRole('link', { name: /Suppen/ }).click();
+  await check(link, 'collection');
+  await noSideways(page, 'collection');
+});
+
+test('text at 200 % on 360 px: recipe title, head of the ingredients and last page of the cooking mode fit (decision 276)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pixel', 'Android only: Safari does not pass the text size on');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await skipOnboarding(page);
+  await createRecipe(page, { title: 'Süßkartoffelwürfelchen', ingredients: '2 Süßkartoffeln', steps: 'Alles kochen.', servings: 12 });
+  const path = `./#/recipes/${page.url().split('/recipes/')[1]!}`;
+  const title = page.locator('main h1');
+  // normal text size: as before, nothing is hyphenated
+  await expect(title).toHaveCSS('hyphens', 'manual');
+  await expect(title).toHaveCSS('font-size', '28px');
+  await largeFont(page, '200%');
+  await page.goto(path);
+  await page.reload();
+  await expect.soft(title).toHaveAttribute('lang', 'de');
+  await expect.soft(title, 'recipe title is hyphenated').toHaveCSS('hyphens', 'auto');
+  await expect.soft(async () => nothingRunsOut(title, 'recipe title'), 'recipe title').toPass({ timeout: 2000 });
+  const ingredients = page.locator('main section').filter({ has: page.getByRole('heading', { name: 'Zutaten', exact: true }) });
+  await expect.soft(async () => nothingRunsOut(ingredients, 'ingredients with servings'), 'ingredients with servings').toPass({ timeout: 2000 });
+  await noSideways(page, 'recipe page');
+
+  await page.goto(`${path}/cook`);
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  const heading = page.getByRole('heading', { name: /als gekocht markieren/ });
+  await expect(heading).toBeVisible();
+  await expect.soft(async () => nothingRunsOut(cookArea(page), 'finish page'), 'finish page').toPass({ timeout: 2000 });
+  // no word is split, so the question mark does not stand alone
+  expect.soft((await linesOf(heading)).split).toEqual([]);
+  await noSideways(page, 'finish page');
+});
+
+for (const { width, font } of [{ width: 360, font: '100%' }, { width: 412, font: '100%' }, { width: 360, font: '200%' }, { width: 412, font: '200%' }]) {
+  test(`step photos in the editor at ${font} on ${width} px: buttons below the text (decision 276)`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'pixel', 'Android only: Safari does not pass the text size on');
+    await page.setViewportSize({ width, height: 800 });
+    await skipOnboarding(page);
+    await createRecipe(page, { title: 'Ofengemüse', ingredients: '2 Kartoffeln', steps: 'Kartoffeln schälen, würfeln und im Ofen backen, bis sie weich sind.\nMit Kräutern servieren.' });
+    const path = `./#/recipes/${page.url().split('/recipes/')[1]!}`;
+    await addStepPhoto(page, 1, await drawPng(page, { width: 640, height: 480, photos: [{ y: 0, h: 480, seed: 1 }] }));
+    await largeFont(page, font);
+    await page.goto(`${path}/edit`);
+    await page.reload();
+    const row = page.locator('main li').filter({ has: page.getByRole('button', { name: 'Foto von Schritt 1 entfernen' }) });
+    await expect(row).toBeVisible();
+    const box = async (el: Locator) => (await el.boundingBox())!;
+    const text = await box(row.getByText(/Kartoffeln schälen/));
+    const inner = await row.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const photo = el.firstElementChild!.getBoundingClientRect();
+      return { left: r.left + parseFloat(s.paddingLeft), right: r.right - parseFloat(s.paddingRight), besidePhoto: r.right - parseFloat(s.paddingRight) - photo.right - parseFloat(s.columnGap) };
+    });
+    // all the room beside the photo, or the whole row once the text stands below it
+    expect.soft(text.width).toBeGreaterThanOrEqual(inner.besidePhoto - 1);
+    expect.soft(text.width).toBeGreaterThan(180);
+    const buttons = ['Foto von Schritt 1 tauschen', 'Foto von Schritt 1 zuschneiden', 'Foto von Schritt 1 entfernen'].map((name) => row.getByRole('button', { name }));
+    for (const b of buttons) {
+      const r = await box(b);
+      expect.soft(r.width).toBeGreaterThanOrEqual(44);
+      expect.soft(r.height).toBeGreaterThanOrEqual(44);
+      expect.soft(r.y, 'button below the text').toBeGreaterThanOrEqual(text.y + text.height - 1);
+      expect.soft(r.x).toBeGreaterThanOrEqual(inner.left - 1);
+    }
+    const last = await box(buttons[2]!);
+    expect.soft(Math.abs(last.x + last.width - inner.right), 'aligned to the right').toBeLessThanOrEqual(1);
+    await noSideways(page, 'editor');
+    // the row without a photo keeps its button beside the text at normal size
+    if (font === '100%') {
+      const plain = page.locator('main li').filter({ has: page.getByRole('button', { name: 'Foto zu Schritt 2 hinzufügen' }) });
+      expect(Math.round((await box(plain)).height)).toBe(64);
+    }
   });
 }
