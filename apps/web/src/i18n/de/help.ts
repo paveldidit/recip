@@ -120,6 +120,7 @@ export const help = {
         'Eingerichtet wird der Sync einmal auf dem ersten Handy, Schritt für Schritt in der Anleitung SETUP.md. Das zweite Handy verbindet sich per QR-Code: auf dem ersten Handy Mehr → Einstellungen → Zweites Gerät verbinden.',
         'Die Plakette oben auf der Einkaufsliste zeigt, ob alles übertragen ist; unter „Mehr“ steht oben rechts, wann zuletzt synchronisiert wurde. Ein Tipp darauf erklärt einen Fehler.',
         'Profilbilder (Mehr → Einstellungen → Profil) bleiben auf dem Handy, auf dem sie gewählt wurden. Jedes Handy kann eigene Bilder für beide Personen haben.',
+        'Eigene Farbpaletten (Mehr → Einstellungen → Darstellung) erscheinen auf beiden Handys. Welche Farben ein Handy benutzt, wählt jedes für sich. Löschst du eine Palette, behält ein Handy, das sie gerade benutzt, die Farben, bis dort ein anderes Schema gewählt wird.',
       ],
     },
     {

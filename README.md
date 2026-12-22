@@ -12,7 +12,7 @@ auch ohne Internet und gleicht die Daten automatisch zwischen beiden Handys ab.
   (Massen-Import mit Warteschlange) oder von Hand. Neue Rezepte landen erst unter
   **Neu importiert**, damit du sie in Ruhe prüfen kannst.
 - **Ansehen:** große Bilder, klare Schrift, Salbeitöne. Hell, dunkel oder wie am Handy eingestellt
-  (**Mehr → Einstellungen → Darstellung**). Rezepte ohne Bild bekommen einen Platzhalter.
+  (**Mehr → Einstellungen → Darstellung**). Dort lassen sich auch eigene Farbpaletten anlegen. Rezepte ohne Bild bekommen einen Platzhalter.
 - **Finden:** Suche (Lupe oben rechts, verzeiht Tippfehler), Reiter für die Gerichtart (Frühstück, Hauptgericht, Salat …), Filter (vegan/vegetarisch, Landesküche, warm/kalt,
   Favoriten, Zeit, Sammlung) und Sortierung (zuletzt hinzugefügt, alphabetisch, zuletzt gekocht,
   lange nicht gekocht, Bewertung).
