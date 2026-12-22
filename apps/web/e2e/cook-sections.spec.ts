@@ -11,13 +11,14 @@ const recipe = {
     'Mehl mit Zucker und 2 EL Rapsöl verkneten.',
     'Während der Teig ruht und das Mehl quillt, Schmand mit Zucker verrühren.',
     'Mit etwas Rapsöl beträufeln.',
+    '2 EL Rapsöl abmessen.',
   ].join('\n'),
 };
 
 const rows = (page: Page) => page.getByRole('region', { name: 'Dafür brauchst du' }).getByRole('listitem');
 async function next(page: Page, n: number) {
   await page.getByRole('button', { name: 'Weiter' }).click();
-  await expect(page.getByText(`Schritt ${n} von 4`)).toBeVisible();
+  await expect(page.getByText(`Schritt ${n} von 5`)).toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -27,7 +28,7 @@ test.beforeEach(async ({ page }) => {
 
 test('shows the ingredient of the matching section, both with their heading when unclear', async ({ page }) => {
   await page.getByRole('link', { name: 'Jetzt kochen' }).click();
-  await expect(page.getByText('Schritt 1 von 4')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 5')).toBeVisible();
   // nothing tells the two apart: both, with their section
   await expect(rows(page)).toHaveText([/^Zucker\s*Für den Teig\s*100 g$/, /^Zucker\s*Für den Guss\s*30 g$/]);
   await next(page, 2);
@@ -39,6 +40,9 @@ test('shows the ingredient of the matching section, both with their heading when
   // "etwas": the name only
   await next(page, 4);
   await expect(rows(page)).toHaveText([/^Rapsöl$/]);
+  // the step names the amount, but not the section: once, without "von …"
+  await next(page, 5);
+  await expect(rows(page)).toHaveText([/^Rapsöl\s*2 EL$/]);
 });
 
 test('text and list scale together with the servings, on the recipe page too', async ({ page }) => {
@@ -47,8 +51,11 @@ test('text and list scale together with the servings, on the recipe page too', a
   await page.getByRole('button', { name: 'Portionen erhöhen' }).click();
   await expect(scaled).toBeVisible();
   await page.getByRole('link', { name: 'Jetzt kochen' }).click();
-  await expect(page.getByText('Schritt 1 von 4')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 5')).toBeVisible();
   await next(page, 2);
   await expect(scaled).toBeVisible();
   await expect(rows(page)).toHaveText([/^Mehl\s*500 g$/, /^Zucker\s*200 g$/, /^Rapsöl\s*4 EL\s*von 6 EL$/]);
+  for (const n of [3, 4, 5]) await next(page, n);
+  await expect(page.getByText('4 EL Rapsöl abmessen.')).toBeVisible();
+  await expect(rows(page)).toHaveText([/^Rapsöl\s*4 EL$/]);
 });

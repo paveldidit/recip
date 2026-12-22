@@ -14,7 +14,7 @@ const run = (list: RecipeIngredient[], ...steps: string[]) =>
   );
 const doubled = (list: RecipeIngredient[], ...steps: string[]) => {
   const step = steps.at(-1)!;
-  return scaleStepText(step, findStepAmountSpans(step, list, lookup, steps.slice(0, -1)), 2, String);
+  return scaleStepText(step, findStepAmountSpans(step, list, lookup), 2, String);
 };
 
 const salad = [
@@ -34,12 +34,22 @@ describe('same ingredient in several sections (F65, decision 279)', () => {
     expect(run(cake, 'Den Hefeteig mit Zucker bestreuen.')).toEqual(['100 g Zucker list']);
     expect(run(cake, 'Zucker für die Sauce schmelzen.')).toEqual(['30 g Zucker list']);
   });
-  it('stays in the section of the step before', () => {
-    expect(run(salad, 'Den Senf in eine Schüssel geben.', 'Mit Olivenöl verrühren.')).toEqual(['5 EL Olivenöl list']);
-    expect(run(salad, 'Die Kartoffeln schälen.', 'Den Ofen vorheizen.', 'Olivenöl darübergeben.')).toEqual(['3 EL Olivenöl list']);
+  it('takes no hint from the step before', () => {
+    const both = ['3 EL Olivenöl list [Für die Ofenkartoffeln]', '5 EL Olivenöl list [Für das Salatdressing]'];
+    expect(run(salad, 'Den Senf in eine Schüssel geben.', 'Mit Olivenöl verrühren.')).toEqual(both);
+    expect(run(salad, 'Den Senf in eine Schüssel geben.', 'Das Dressing beiseitestellen.', 'Olivenöl darübergeben.')).toEqual(both);
+  });
+  it('shows both when two sections are equally likely', () => {
+    expect(run(salad, 'Walnüsse und Senf mit Olivenöl mischen.')).toEqual(['3 EL Olivenöl list [Für die Ofenkartoffeln]', '5 EL Olivenöl list [Für das Salatdressing]', '1 TL Senf list', '50 g Walnüsse list']);
+  });
+  it('reads steps with amount and section, as an AI chat writes them', () => {
+    expect(run(salad, 'Für das Dressing 2 EL Olivenöl, 1 EL Zitronensaft und 1 TL Senf verrühren.')).toEqual(['5 EL Olivenöl step 2 EL', '2 EL Zitronensaft step 1 EL', '1 TL Senf list']);
+    expect(run(salad, '800 g Kartoffeln mit 3 EL Olivenöl für die Ofenkartoffeln mischen.')).toEqual(['800 g Kartoffeln list', '3 EL Olivenöl list']);
+    expect(doubled(salad, '2 EL Olivenöl und 1 TL Senf für das Dressing verrühren.')).toBe('4 EL Olivenöl und 2 TL Senf für das Dressing verrühren.');
   });
   it('counts all kinds of salt as one', () => {
     expect(run(salad, 'Walnüsse mit Salz rösten.')).toEqual(['50 g Walnüsse list', '1 TL grobes Meersalz list']);
+    expect(run(salad, 'Mit Salz würzen.')).toEqual(['1 TL Salz list [Für die Ofenkartoffeln]', '1 Prise Salz list [Für das Salatdressing]', '1 TL grobes Meersalz list [Für das Topping]']);
     expect(run(salad, 'Kartoffeln mit Meersalz bestreuen.')).toEqual(['800 g Kartoffeln list', '1 TL grobes Meersalz list']);
     expect(run(salad, 'Kartoffeln in Salzwasser kochen.')).toEqual(['800 g Kartoffeln list', '1 TL Salz utility', 'Wasser implied']);
   });
@@ -69,10 +79,20 @@ describe('same ingredient in several sections (F65, decision 279)', () => {
   it('reads and scales the amount in the text', () => {
     expect(run(salad, 'Senf mit 2 EL Olivenöl verrühren.')).toEqual(['5 EL Olivenöl step 2 EL', '1 TL Senf list']);
     expect(doubled(salad, 'Senf mit 2 EL Olivenöl verrühren.')).toBe('Senf mit 4 EL Olivenöl verrühren.');
-    expect(doubled(salad, 'Den Senf bereitstellen.', '2 EL Olivenöl einrühren.')).toBe('4 EL Olivenöl einrühren.');
-    // unclear section: the lines of the list as they are, but the number still goes with the servings
-    expect(run(cake, '2 EL Zucker abwiegen.')).toEqual(['100 g Zucker list [Für den Teig]', '30 g Zucker list [Für den Guss]']);
+  });
+  it('shows the amount of the step once when the section is unclear', () => {
+    expect(run(cake, '2 EL Zucker abwiegen.')).toEqual(['100 g Zucker step 2 EL']);
+    expect(stepIngredientAmounts(['2 EL Zucker abwiegen.'], 0, cake, lookup).items[0]!.unclear).toBe(true);
     expect(doubled(cake, '2 EL Zucker abwiegen.')).toBe('4 EL Zucker abwiegen.');
+    expect(run(cake, '50 g Zucker mit Mehl und 20 g Zucker mit Schmand mischen.')).toEqual(['250 g Mehl list', '100 g Zucker step 70 g', '200 g Schmand list']);
+  });
+  it('shows both lines when more than the amount may be meant', () => {
+    const both = ['100 g Zucker list [Für den Teig]', '30 g Zucker list [Für den Guss]'];
+    expect(run(cake, '30 g Zucker mit Schmand, den Zucker mit Mehl mischen.').filter((x) => x.includes('Zucker'))).toEqual(both);
+    expect(run(cake, '2 EL Zucker abwiegen, den restlichen Zucker wegstellen.')).toEqual(both);
+    expect(run(cake, '20 g Zucker abwiegen.', 'Den restlichen Zucker abwiegen.')).toEqual(both);
+    expect(run(cake, '20 g Zucker abwiegen.', 'Den restlichen Zucker mit Mehl mischen.')).toEqual(['250 g Mehl list', '100 g Zucker list']);
+    expect(run(cake, 'Die Hälfte vom Zucker abwiegen.')).toEqual(both);
   });
   it('counts the rest within the section', () => {
     const steps = ['Kartoffeln mit 1 EL Olivenöl mischen.', 'Senf mit 2 EL Olivenöl verrühren.', 'Das restliche Olivenöl unter das Dressing rühren.'];

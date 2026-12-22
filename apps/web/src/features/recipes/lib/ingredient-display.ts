@@ -74,19 +74,11 @@ type Lookup = (id: string) => Ingredient | undefined;
 /**
  * Step text as shown for the chosen servings: imperial values converted and the amounts written next to an
  * ingredient scaled ("2 EL Öl" → "4 EL Öl" for twice the servings), so the text matches "Dafür brauchst du".
- * `earlier` are the steps before this one; they matter when an ingredient stands in several sections (F65).
  */
-export function displayScaledStep(
-  text: string,
-  language: Language | undefined,
-  ingredients: RecipeIngredient[],
-  factor: number,
-  lookup: Lookup,
-  earlier: string[] = [],
-): string {
+export function displayScaledStep(text: string, language: Language | undefined, ingredients: RecipeIngredient[], factor: number, lookup: Lookup): string {
   const shown = displayStep(text, language);
   if (factor === 1) return shown;
-  return scaleStepText(shown, findStepAmountSpans(shown, ingredients, lookup, earlier.map((s) => displayStep(s, language))), factor, formatAmount);
+  return scaleStepText(shown, findStepAmountSpans(shown, ingredients, lookup), factor, formatAmount);
 }
 
 /** All steps as in {@link displayScaledStep}, for the recipe page. */
@@ -121,7 +113,7 @@ export function displayStepIngredients(
   rename?: (ing: RecipeIngredient) => string | undefined,
 ): StepIngredientDisplay[] {
   const shown = steps.map((s) => displayStep(s, language));
-  return stepIngredientAmounts(shown, index, ingredients, lookup, language).items.map(({ ingredient, source, quantity, implied, section }) => {
+  return stepIngredientAmounts(shown, index, ingredients, lookup, language).items.map(({ ingredient, source, quantity, implied, section, unclear }) => {
     if (implied) {
       const name = rename ? impliedIngredients.find((d) => d.kind === implied)?.name.de : undefined;
       const shownLine = name ? { ...ingredient, name, raw: name } : ingredient;
@@ -135,6 +127,6 @@ export function displayStepIngredients(
     if (!quantity) return { ...whole, ...heading, source };
     const { amount: _a, amountMax: _m, unit: _u, amountUncertain: _g, ...rest } = ingredient;
     const part = displayIngredient({ ...rest, ...quantity }, factor, rename);
-    return { ...part, ...heading, source, ...(whole.quantity ? { total: whole.quantity } : {}) };
+    return { ...part, ...heading, source, ...(whole.quantity && !unclear ? { total: whole.quantity } : {}) };
   });
 }

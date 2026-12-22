@@ -20,7 +20,7 @@ export const changelogEntries: ChangelogEntry[] = [
     date: '2026-12-22',
     title: 'Zutaten im Kochmodus',
     items: [
-      'Behoben: Steht eine Zutat in mehreren Abschnitten, zeigt der Kochmodus die aus dem passenden Abschnitt.',
+      'Behoben: Steht eine Zutat in mehreren Abschnitten, zeigt der Kochmodus die aus dem passenden Abschnitt. Ist unklar, welcher gemeint ist, stehen beide mit ihrem Abschnitt da.',
       'Behoben: Was nebenher backt oder kocht, steht nicht mehr unter „Dafür brauchst du“.',
       'Bei „etwas Öl“ steht im Kochmodus nur noch der Name, keine Menge.',
       'Behoben: Angaben wie „mittelgroße bis große Kartoffeln“ werden richtig gelesen.',

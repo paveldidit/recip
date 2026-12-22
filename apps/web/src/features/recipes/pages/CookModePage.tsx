@@ -165,7 +165,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
   }, [go]);
 
   const lookup = (i: string) => catalog?.get(i);
-  const text = displayScaledStep(recipe.steps[step] ?? '', recipe.language, recipe.ingredients, factor, lookup, recipe.steps.slice(0, step));
+  const text = displayScaledStep(recipe.steps[step] ?? '', recipe.language, recipe.ingredients, factor, lookup);
   const matches = detectTimers(text);
   const stepIngredients = catalog && !finished ? displayStepIngredients(recipe.steps, step, recipe.language, recipe.ingredients, factor, lookup, namer) : [];
 
