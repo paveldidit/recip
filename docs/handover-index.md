@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 268 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 269 (199 frei). |
 
 ## Was live ist
 
@@ -249,6 +249,9 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Reiter für die Gerichtarten mit Anzahl, der gewählte gilt auch bei Zufall und Reste (Nr. 261). Auf der Einkaufsliste
   zählen „1 Ei“ und „3 Stk. Eier“ zusammen (Nr. 262). Beim KI-Chat-Import steht „Aus Zwischenablage einfügen“ über dem
   Feld (Nr. 263). Auf dem Handy noch nicht geprüft (Punkte 152–154).
+- **Befehl `/whats-new`, Paket 44 (22.12.2026)** (PR #68). In jedem Chat mit diesem Repository fasst `/whats-new` auf
+  Deutsch und ohne Fachwörter zusammen, was sich an der App seit einem Zeitpunkt geändert hat (gemergte PRs, neue
+  Entscheidungen, neue Handy-Prüfpunkte). An der App selbst ändert sich nichts.
 - **Wochenplan, Paket 45 (feedback.md Nr. 9 vom 22.12.2026)** (Branch `claude/meal-plan-1797940848`, Nr. 264–267).
   Neuer sechster Eintrag „Plan“ in der Leiste unten, direkt nach „Rezepte“. Montag bis Sonntag stehen untereinander, jeder
   Tag mit Frühstück, Mittagessen und Abendessen, heute ist umrandet; Pfeile blättern frei, „Diese Woche“ führt zurück. Das
@@ -259,6 +262,13 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Eintrag in `mealPlan` (Nr. 264); eine ältere App auf dem anderen Handy lässt die Einträge in Ruhe, zeigt sie aber nicht.
   Die Leiste hat feste Pixel-Abstände, damit sechs Wörter bei 200 % auf 360 px passen; bei Standardschrift ist sie gleich
   breit wie vorher (Nr. 267). Auf dem Handy noch nicht geprüft (Punkte 155–158).
+- **„Neu in reciP“, Paket 46 (Wunsch vom 22.12.2026)** (Branch `claude/changelog-1797942345`, Nr. 268). Nach einem
+  Update erscheint auf der Startseite einmal das Blatt „Neu in reciP“ mit den neuen Einträgen (höchstens drei, sonst
+  darunter „Alle Änderungen“). Nicht im Kochmodus, nicht während des Onboardings und nicht, solange die Import-Warteschlange
+  arbeitet. Der App-Stand ganz unten auf „Einstellungen“ öffnet die Seite mit allen Änderungen; die Zeile sieht aus wie
+  vorher. Die Einträge stehen in `apps/web/src/i18n/de/changelog.ts`, Anfangsbestand Pakete 25–45. Nach einer
+  Neuinstallation und beim ersten Update auf diesen Stand erscheint nichts, das Blatt kommt erst mit dem nächsten Paket,
+  das einen Eintrag ergänzt. Auf dem Handy noch nicht geprüft (Punkte 163–164).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -954,16 +964,37 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Bei Schritt 3 stehen die Zutaten in doppelter Menge mit „Aus: …“, ohne Salz und Öl; bei Schritt 4 steht unter
   dem Rezept „Schon auf der Einkaufsliste“, und es ist nicht angehakt. (Nr. 266)
 
+**Paket 46 vom 22.12.2026 (Nr. 268)**
+
+- [ ] 163. Startseite: Erscheint „Neu in reciP“ nach dem nächsten Update einmal und dann nicht wieder?
+  1. Warten, bis ein Paket nach Paket 46 live ist (beim Update auf Paket 46 selbst erscheint noch nichts).
+  2. reciP öffnen, bei „Neue Version verfügbar“ auf „Neu laden“ tippen, auf der Startseite bleiben.
+  3. Im Blatt „Neu in reciP“ auf „Schließen“ tippen.
+  4. reciP ganz schließen und wieder öffnen.
+
+  Passt, wenn: Das Blatt nach dem Neuladen auf der Startseite erscheint, mit dem neuen Eintrag oben, und nach dem
+  erneuten Öffnen nicht wieder kommt. Auf beiden Handys. (Nr. 268)
+- [ ] 164. Einstellungen: Öffnet der App-Stand die Liste aller Änderungen?
+  1. Mehr → Einstellungen öffnen und ganz nach unten scrollen.
+  2. Auf „App-Stand …“ tippen.
+  3. Oben auf den Pfeil „Zurück“ tippen.
+
+  Passt, wenn: Die Seite „Neu in reciP“ mit allen Änderungen erscheint, das Neueste oben, und „Zurück“ wieder auf
+  „Einstellungen“ führt. Die Zeile „App-Stand …“ sieht aus wie vorher. Auf beiden Handys. (Nr. 268)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, danach ab 268.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, danach ab 269.
 - Mit `/whats-new` (in jedem Chat mit diesem Repository) fasst Claude zusammen, was sich an der App seit einem
   Zeitpunkt geändert hat, z. B. `/whats-new seit gestern Abend` oder `/whats-new seit Paket 40`. Ohne Zeitangabe fragt
   der Chat nach. Der Befehl ändert nichts im Repository.
+- Jedes Paket mit sichtbaren Änderungen ergänzt oben in `apps/web/src/i18n/de/changelog.ts` einen Eintrag für
+  „Neu in reciP“ (deutsch, kurz, ohne Fachwörter und ohne Nummern, behobene Fehler mit „Behoben:“; Nr. 268, Regel in
+  `CLAUDE.md`). Die `id` eines veröffentlichten Eintrags nie ändern.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

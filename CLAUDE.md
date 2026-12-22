@@ -113,3 +113,6 @@ Deploy: push/merge to `main` → GitHub Actions (`deploy-pages.yml`, `deploy-wor
 - AI buttons only behind `useAiCapability(...)`; tests never call a real model (fake model / mocked fetch).
 - Small commits, English messages. After each milestone: lint, typecheck, tests, build green.
 - Decisions go into `docs/DECISIONS.md` (decision, reason, alternatives).
+- Every package with visible changes adds an entry at the top of `apps/web/src/i18n/de/changelog.ts` ("Neu in reciP",
+  decision 268): German, short, two to five points, no technical terms, no PR/decision/check numbers, fixed bugs start
+  with „Behoben:“. Never change the `id` of a published entry.

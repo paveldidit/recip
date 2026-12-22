@@ -5,7 +5,7 @@ import { isOnboardingDone, useOnboardingDone } from '../../services/setup';
 export const WELCOME_PATH = '/welcome';
 
 /** Escape hatch for automated tests: localStorage "recip:skipOnboarding" = "1". */
-function skipped(): boolean {
+export function onboardingSkipped(): boolean {
   try {
     return localStorage.getItem('recip:skipOnboarding') === '1';
   } catch {
@@ -19,7 +19,7 @@ export function OnboardingGuard() {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
-    if (done !== false || pathname === WELCOME_PATH || skipped()) return;
+    if (done !== false || pathname === WELCOME_PATH || onboardingSkipped()) return;
     let cancelled = false;
     void isOnboardingDone().then((really) => {
       if (!really && !cancelled) navigate(WELCOME_PATH, { replace: true, state: { from: pathname + search } });

@@ -10,6 +10,7 @@ import { settingsFeature } from './settings/manifest';
 import { onboardingFeature } from './onboarding/manifest';
 import { helpFeature } from './help/manifest';
 import { gapsFeature } from './gaps/manifest';
+import { changelogFeature } from './changelog/manifest';
 import { mealPlanFeature } from './meal-plan/manifest';
 
 /**
@@ -29,4 +30,5 @@ export const features: FeatureManifest[] = [
   settingsFeature,
   onboardingFeature,
   helpFeature,
+  changelogFeature,
 ];

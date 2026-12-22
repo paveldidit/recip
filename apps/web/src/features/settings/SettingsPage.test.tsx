@@ -39,4 +39,12 @@ describe('app version at the bottom of the settings (decision 254)', () => {
     const line = await screen.findByTestId('app-version');
     await vi.waitFor(() => expect(line.textContent).toMatch(/^App-Stand 21\.12\.2026, \d{2}:\d{2} · Update wartet$/));
   });
+
+  it('is a link to "Neu in reciP" (decision 268)', async () => {
+    withRegistration(false);
+    renderPage();
+    const link = await screen.findByRole('link', { name: /^App-Stand 21\.12\.2026, \d{2}:\d{2}\. Zeigt, was neu in reciP ist$/ });
+    expect(link.getAttribute('href')).toBe('/changelog');
+    expect(screen.getByTestId('app-version').contains(link)).toBe(true);
+  });
 });

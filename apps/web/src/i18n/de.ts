@@ -17,6 +17,7 @@ import { ai } from './de/ai';
 import { help } from './de/help';
 import { more } from './de/more';
 import { gaps } from './de/gaps';
+import { changelog } from './de/changelog';
 import { mealPlan } from './de/meal-plan';
 
 export const de = {
@@ -40,6 +41,7 @@ export const de = {
   help,
   more,
   gaps,
+  changelog,
   mealPlan,
 };
 
