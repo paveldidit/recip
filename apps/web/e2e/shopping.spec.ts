@@ -359,3 +359,24 @@ test('"Eintrag bearbeiten" leads to the recipe of the entry, and back returns to
   await expect(page.getByRole('dialog', { name: 'Eintrag bearbeiten' })).toBeHidden();
   await expect(page.getByRole('checkbox', { name: /Zwiebeln/ })).toBeVisible();
 });
+
+test('new entries stand on top of their group; a recipe adds its ingredients in its order (decision 256)', async ({ page }) => {
+  const group = page.locator('main section').filter({ has: page.getByRole('heading', { name: /Gemüse/ }) });
+  const names = () => group.getByRole('checkbox').allTextContents();
+  await addShoppingItems(page, ['2 Zwiebeln', '1 Lauch', '2 Zucchini']);
+  await expect.poll(names).toEqual(['2 Zucchini', '1 Lauch', '2 Zwiebeln']);
+
+  await createRecipe(page, { title: 'Gemüsepfanne', ingredients: '3 Karotten\n1 Brokkoli\n2 Paprika', steps: 'Alles braten.' });
+  await page.getByRole('button', { name: 'Zur Einkaufsliste' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: /Zutat(en)? hinzufügen/ }).click();
+  await expect(page.getByText(/auf die Einkaufsliste gesetzt/)).toBeVisible();
+  await page.goto('./#/shopping');
+  await expect.poll(async () => (await names()).map((n) => n.replace(/Aus: .*/, '').trim())).toEqual([
+    '3 Karotten',
+    '1 Brokkoli',
+    '2 Paprika',
+    '2 Zucchini',
+    '1 Lauch',
+    '2 Zwiebeln',
+  ]);
+});
