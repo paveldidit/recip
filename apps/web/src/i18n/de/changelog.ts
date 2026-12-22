@@ -23,6 +23,7 @@ export const changelogEntries: ChangelogEntry[] = [
       'Unter „Einstellungen“ → „Darstellung“ kannst du mit „Palette anlegen“ eigene Farben festlegen: eine Hauptfarbe und, wenn du magst, drei weitere.',
       'reciP leitet die übrigen Farben für hell und dunkel ab und hält Texte und Symbole lesbar.',
       'Eigene Paletten erscheinen auf beiden Handys. Welche Farben ein Handy benutzt, wählt jedes für sich.',
+      'Unter „Darstellung“ stehen die Farbschemata enger, drei nebeneinander.',
     ],
   },
   {

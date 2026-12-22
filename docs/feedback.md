@@ -276,7 +276,7 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   „Rückgängig“). „Woche auf die Einkaufsliste“ öffnet ein Blatt mit den Rezepten ab heute, schon gesetzte sind markiert und
   nicht angehakt. Startseite und Kochmodus bleiben ohne Plan.
 
-## Rückmeldungen F37–F60 (Kurzfassung)
+## Rückmeldungen ab F37 (Kurzfassung)
 
 Einzelheiten stehen in `handover-index.md` unter „Was live ist“, dort auch die Prüfpunkte fürs Handy.
 
@@ -303,3 +303,4 @@ Einzelheiten stehen in `handover-index.md` unter „Was live ist“, dort auch d
 | F58 | Zählwörter vor Zahlen im Schritt | 42 | umgesetzt |
 | F59 | Vier weitere Farbschemata | 47 | umgesetzt |
 | F60 | Eigene Farbpaletten | 48 | umgesetzt |
+| F63 | Farbkarten unter „Darstellung“ enger, drei je Reihe | 48 | umgesetzt |

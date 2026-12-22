@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Check, Monitor, Moon, Pencil, Plus, Sun } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { fmt, t } from '../../../i18n';
-import { Button, Chip, Section, Toggle, cx, toast } from '../../../ui';
+import { Button, Chip, IconButton, Section, Toggle, cx, toast } from '../../../ui';
 import { choosePalette, derivePalette, palettesFull, usePalettes } from '../../../services/palettes';
 import { setLocal, useLocalSetting } from '../../../services/settings';
 import { isAndroid, isStandalone } from '../../../services/storage';
@@ -26,8 +26,8 @@ const options: { id: ThemePreference; icon: typeof Sun }[] = [
   { id: 'system', icon: Monitor },
 ];
 const groups = ['natural', 'plain', 'bold'] as const;
-// two columns; one when large text no longer fits half the width (decision 270)
-const cardGrid = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,max(9rem,calc(50%-2px))),1fr))] gap-[4px]';
+// three cards per row, fewer when large text does not fit (decision 277)
+const cardGrid = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,max(6rem,calc(33.33%-6px))),1fr))] gap-2';
 
 /** Colours a card shows. */
 type CardColors = Record<'bg' | 'surface' | 'border' | 'text' | 'accent' | 'onAccent' | 'highlight' | 'nav', string>;
@@ -70,27 +70,30 @@ function SchemeCard({
       aria-checked={selected}
       aria-label={label}
       onClick={onSelect}
-      className={cx('min-h-11 rounded-card border-2 p-2 text-left transition', custom && 'h-full w-full', selected ? 'border-accent' : 'border-transparent')}
+      className={cx(
+        'relative min-h-11 min-w-0 rounded-control text-left',
+        // the keyboard focus is thicker and in the text colour, so it differs from the frame of the chosen card
+        'focus-visible:outline-4 focus-visible:outline-text',
+        selected && 'outline-2 outline-offset-2 outline-accent',
+      )}
     >
       {/* the preview shows the scheme's own colours, not the current ones */}
-      <span className="block rounded-control p-3" style={{ background: c.bg, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
-        <span className="flex items-center justify-between gap-2">
-          <span className={cx('font-bold', custom && 'min-w-0 [overflow-wrap:anywhere]')}>{name}</span>
-          {selected && (
-            <span className={cx('flex h-6 w-6 items-center justify-center rounded-full', custom && 'shrink-0')} style={{ background: c.accent, color: c.onAccent }}>
-              <Check size={16} aria-hidden />
-            </span>
-          )}
-        </span>
+      <span className="flex h-full flex-col rounded-control p-2.5" style={{ background: c.bg, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
+        <span className={cx('block text-sm font-bold', custom && 'hyphens-auto [overflow-wrap:anywhere]')}>{name}</span>
         {note && <span className="block text-sm">{note}</span>}
-        {/* room for the pencil, which lies on the card as a button of its own */}
-        <span className={cx('mt-3 flex gap-1.5', custom && !note && 'mr-[max(0px,calc(48px-0.75rem))]')} aria-hidden>
-          <span className="h-7 flex-[2] rounded-chip" style={{ background: c.accent }} />
-          <span className="h-7 flex-1 rounded-chip" style={{ background: c.highlight }} />
-          <span className="h-7 flex-1 rounded-chip" style={{ background: c.surface }} />
-          <span className="h-7 flex-1 rounded-chip" style={{ background: c.nav }} />
+        <span className="mt-auto flex gap-1 pt-2" aria-hidden>
+          <span className="h-5 flex-[2] rounded-chip" style={{ background: c.accent }} />
+          <span className="h-5 flex-1 rounded-chip" style={{ background: c.highlight }} />
+          <span className="h-5 flex-1 rounded-chip" style={{ background: c.surface }} />
+          <span className="h-5 flex-1 rounded-chip" style={{ background: c.nav }} />
         </span>
       </span>
+      {/* on the corner, 8 px into the page margin */}
+      {selected && (
+        <span className="absolute -top-2 -right-2 flex h-[24px] w-[24px] items-center justify-center rounded-full" style={{ background: c.accent, color: c.onAccent }}>
+          <Check size={16} aria-hidden />
+        </span>
+      )}
     </button>
   );
 }
@@ -109,30 +112,23 @@ function CustomSchemes({ mode, schemeId }: { mode: 'light' | 'dark'; schemeId: s
       <h3 className="mb-1 font-semibold text-muted">{T.groups.custom}</h3>
       <div className={cardGrid}>
         {palettes?.map((p) => (
-          <div key={p.id} className="relative">
-            <SchemeCard name={p.name} colors={derivePalette(p)[mode]} selected={schemeId === customSchemeId(p.id)} onSelect={() => choosePalette(p)} custom />
-            <button
-              type="button"
-              aria-label={fmt(P.edit, { name: p.name })}
-              title={fmt(P.edit, { name: p.name })}
-              onClick={() => open(p.id)}
-              // centred on the row of colours at the bottom of the card
-              className="absolute right-[calc(0.5rem+2px)] bottom-[calc(2.125rem-20px)] flex size-[44px] items-center justify-center rounded-control"
-              style={{ color: derivePalette(p)[mode].text }}
-            >
-              <Pencil size={20} aria-hidden />
-            </button>
+          <div key={p.id} className="flex min-w-0 flex-col">
+            <div className="grid flex-1">
+              <SchemeCard name={p.name} colors={derivePalette(p)[mode]} selected={schemeId === customSchemeId(p.id)} onSelect={() => choosePalette(p)} custom />
+            </div>
+            {/* below the card: next to it there is no room, inside it would be a button in a button */}
+            <IconButton icon={Pencil} label={fmt(P.edit, { name: p.name })} className="self-center" onClick={() => open(p.id)} />
           </div>
         ))}
         {deleted && (
           <SchemeCard name={deleted.name} label={fmt(P.deletedLabel, { name: deleted.name })} colors={currentColors} selected onSelect={() => undefined} custom note={P.deletedBadge} />
         )}
       </div>
-      {deleted && <p className="meta mt-1">{P.deletedHint}</p>}
+      {deleted && <p className="meta mt-2">{P.deletedHint}</p>}
       <Button
         variant="secondary"
         icon={Plus}
-        className="mt-2"
+        className="mt-3"
         // always tappable; at the limit it says why (decision 155)
         onClick={() => (palettes && palettesFull(palettes) ? toast(fmt(P.full, { n: palettes.length })) : open('new'))}
       >

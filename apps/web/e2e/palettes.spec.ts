@@ -198,6 +198,10 @@ test('font 200 %, 360 px: nothing runs over, the preview stays small, touch targ
   await page.getByLabel('Name').fill('Donaudampfschifffahrtsge');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(card(page, 'Donaudampfschifffahrtsge')).toBeVisible();
+  // the message with the long name stays on the screen
+  const message = (await page.getByRole('status').filter({ hasText: 'gespeichert' }).boundingBox())!;
+  expect(message.x).toBeGreaterThanOrEqual(0);
+  expect(message.x + message.width).toBeLessThanOrEqual(360);
   expect(await width()).toBeLessThanOrEqual(360);
   const pencil = page.getByRole('button', { name: 'Donaudampfschifffahrtsge ändern' });
   const box = (await pencil.boundingBox())!;
