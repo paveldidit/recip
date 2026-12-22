@@ -86,6 +86,33 @@ test('copy the prompt, paste the answer, import: editor with title, groups and s
   await expect(page.getByRole('alert').filter({ hasText: 'Schon in deinen Rezepten' })).toBeVisible();
 });
 
+test('meal type and cuisine named in the answer are set, amounts of the step show in cooking mode (decision 282)', async ({ page }) => {
+  const answer = JSON.stringify({
+    '@type': 'Recipe',
+    name: 'Pizzaschnecken',
+    recipeYield: 2,
+    recipeIngredient: ['300 g Mehl', '5 EL Olivenöl', '1 TL Salz'],
+    recipeInstructions: [
+      { '@type': 'HowToStep', text: '300 g Mehl, 2 EL Olivenöl und 1 TL Salz verkneten.' },
+      { '@type': 'HowToStep', text: 'Mit 3 EL Olivenöl bestreichen und backen.' },
+    ],
+    recipeCategory: 'Snack',
+    recipeCuisine: 'Sonstige',
+  });
+  await page.goto('./#/import/chat');
+  await page.getByLabel('Antwort einfügen').fill(answer);
+  await page.getByRole('button', { name: 'Importieren', exact: true }).click();
+  await page.waitForURL(/#\/recipes\/[0-9a-f-]+\/edit\?review=1$/);
+  await expect(page.getByLabel('Landesküche')).toHaveValue('other');
+  await expect(page.getByRole('group', { name: 'Gerichtart' }).locator('[aria-pressed="true"]')).toHaveText(['Snack']);
+  await page.getByRole('button', { name: 'Übernehmen' }).click();
+  await page.waitForURL(/#\/recipes\/[0-9a-f-]+$/);
+  await page.getByRole('link', { name: 'Jetzt kochen' }).or(page.getByRole('button', { name: 'Jetzt kochen' })).click();
+  await page.waitForURL(/\/cook/);
+  await expect(page.locator('main')).toContainText('2 EL');
+  await expect(page.locator('main')).toContainText('von 5 EL');
+});
+
 test('an answer without a recipe says so', async ({ page }) => {
   await page.goto('./#/import/chat');
   await page.getByLabel('Antwort einfügen').fill('Kann ich dir sonst noch helfen?');

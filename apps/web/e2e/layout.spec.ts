@@ -147,6 +147,11 @@ for (const width of [412, 360]) {
       await page.waitForTimeout(300);
       await noSideways(page, path);
     }
+    // the whole prompt for the AI chat, with its long lists (decision 282)
+    await page.goto('./#/import/chat');
+    await page.reload();
+    await page.getByRole('button', { name: 'Ganzen Prompt zeigen' }).click();
+    await noSideways(page, 'chat prompt open');
     // editor with the ingredient list (and the step photo row with its three buttons)
     await page.goto(`./#/recipes/${id}/edit`);
     await page.reload();
