@@ -33,9 +33,11 @@ export interface ShoppingRow {
  * Combines items of the same ingredient with compatible units for display
  * (200 g + 100 g Mehl = 300 g Mehl). Records stay separate for clean merging.
  * Checked and unchecked items are never combined, nor items of different shops
- * (decision 244: "Mehl" in shop A and in shop B stay two rows). Unchecked rows first.
+ * (decision 244: "Mehl" in shop A and in shop B stay two rows).
+ * Rows keep the order of their first record, checked or not: ticking or unticking a row does not
+ * move it (decision 256); `groupShoppingRows` puts the checked rows under "Erledigt".
  * With a catalog, parts of a product ("Zitronensaft") are shown as pieces of it (decision 253,
- * `buyAsRows`); the rows of one product and shop stand together, the organic row first.
+ * `buyAsRows`); the rows of one product stand together, per shop the organic row first.
  */
 export function aggregateShopping(items: ShoppingItem[], catalog?: Pick<IngredientCatalog, 'get'>): ShoppingRow[] {
   const rows: ShoppingRow[] = [];
@@ -107,7 +109,7 @@ export function aggregateShopping(items: ShoppingItem[], catalog?: Pick<Ingredie
       if (n.unit) row.unit = n.unit;
     }
   }
-  return rows.sort((a, b) => Number(a.checked) - Number(b.checked));
+  return rows;
 }
 
 /** Avoids float noise like 0.30000000000000004 after summing. */
@@ -217,7 +219,8 @@ export interface ShoppingGroup {
  * `ingredientCategories`); rows without a known category go to 'other'. Checked
  * rows come last in one group 'done', except those in `keepInPlace` (ticked since the
  * last pause): they stay in their category until the page lets them all move down
- * together (decision 233), so a tap does not make anything jump.
+ * together (decision 233), so a tap does not make anything jump. Rows keep the order of `rows`,
+ * which does not depend on ticks (decision 256): a pinned row stays at its exact place.
  */
 export function groupShoppingRows(
   rows: ShoppingRow[],

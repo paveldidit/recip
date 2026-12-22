@@ -39,6 +39,32 @@ test('ticks show at once, stay in place, then move down together under a collaps
   await expect(page.getByRole('button', { name: 'Erledigte zeigen' })).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('ticked entries keep their exact place in the group until they move down (decision 256)', async ({ page }) => {
+  await addShoppingItems(page, ['2 Zwiebeln', '3 Karotten', '1 Lauch', '2 Zucchini']);
+  const group = page.locator('main section').filter({ has: page.getByRole('heading', { name: /Gemüse/ }) });
+  const boxes = group.getByRole('checkbox');
+  await expect(boxes).toHaveCount(4);
+  const names = () => boxes.allTextContents();
+  const tops = () => boxes.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  const order = await names();
+  const places = await tops();
+  await boxes.nth(0).click();
+  await boxes.nth(2).click();
+  await expect(boxes.nth(0)).toHaveAttribute('aria-checked', 'true');
+  await expect(boxes.nth(2)).toHaveAttribute('aria-checked', 'true');
+  const lastTap = Date.now();
+  expect(await names()).toEqual(order);
+  expect(await tops()).toEqual(places);
+  // the stored ticks have arrived by now; nothing moved
+  await page.waitForTimeout(2000 - (Date.now() - lastTap));
+  expect(await names()).toEqual(order);
+  expect(await tops()).toEqual(places);
+  expect(await boxes.evaluateAll((els) => els.map((e) => e.getAttribute('aria-checked')))).toEqual(['true', 'false', 'true', 'false']);
+  // then both go to "Erledigt" together
+  await expect(page.getByRole('heading', { name: 'Erledigt (2)' })).toBeVisible({ timeout: 4000 });
+  expect(await names()).toEqual([order[1], order[3]]);
+});
+
 test('"Erledigt" opens, a tap brings an entry back, and the phone remembers the section open (decision 233)', async ({ page }) => {
   await addShoppingItems(page, ITEMS);
   await page.getByRole('checkbox', { name: /Milch/ }).click();

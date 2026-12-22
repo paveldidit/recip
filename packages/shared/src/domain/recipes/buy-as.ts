@@ -44,7 +44,7 @@ export interface ShoppingRowBuyAs {
   parts: { part: string; label: string; amount?: number; amountMax?: number; unit?: string }[];
 }
 
-/** Output of `buyAsRows`: blocks of rows (organic row first) keyed by any record id of the block. */
+/** Output of `buyAsRows`: one block of rows per product (per shop the organic row first), keyed by any record id of the block. */
 export interface BuyAsBlocks {
   /** record id → block index */
   blockOf: Map<string, number>;
@@ -292,12 +292,21 @@ export function buyAsRows(items: readonly ShoppingItem[], catalog: Pick<Ingredie
       if (plain > 0) entry.plain = makeRow(p, false, plain, [...p.plain, ...p.plainWhole.map((item) => ({ item }))]);
       rowsOf.push(entry);
     }
-    for (const { bio, plain } of rowsOf) {
-      const block = [bio, plain].filter((r): r is BuyAsRow => !!r);
-      if (!block.length) continue;
-      const n = blocks.push(block) - 1;
-      for (const r of block) for (const id of r.itemIds) blockOf.set(id, n);
-    }
+    // one block per product, in an order that does not depend on ticks (decision 256): shops by
+    // their first record, in a shop the organic row first, then by first record
+    const firstOf = (r: BuyAsRow) => Math.min(...r.itemIds.map((id) => index.get(id)!));
+    const block = rowsOf.flatMap(({ bio, plain }) => [bio, plain].filter((r): r is BuyAsRow => !!r));
+    if (!block.length) continue;
+    const shopFirst = new Map<string, number>();
+    for (const r of block) shopFirst.set(r.storeId ?? '', Math.min(shopFirst.get(r.storeId ?? '') ?? Infinity, firstOf(r)));
+    block.sort(
+      (a, b) =>
+        shopFirst.get(a.storeId ?? '')! - shopFirst.get(b.storeId ?? '')! ||
+        Number(!a.buyAs.organic) - Number(!b.buyAs.organic) ||
+        firstOf(a) - firstOf(b),
+    );
+    const n = blocks.push(block) - 1;
+    for (const r of block) for (const id of r.itemIds) blockOf.set(id, n);
   }
   return { blockOf, blocks };
 }

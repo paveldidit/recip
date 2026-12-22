@@ -67,13 +67,13 @@ describe('aggregateShopping', () => {
     expect(rows).toHaveLength(2);
   });
 
-  it('keeps checked and unchecked apart and lists unchecked first', () => {
+  it('keeps checked and unchecked apart, in the order of their records (decision 256)', () => {
     const rows = aggregateShopping([
       item({ text: 'Mehl', ingredientId: 'mehl', amount: 100, unit: 'g', checked: true }),
       item({ text: 'Mehl', ingredientId: 'mehl', amount: 100, unit: 'g' }),
       item({ text: 'Salz', ingredientId: 'salz' }),
     ]);
-    expect(rows.map((r) => r.checked)).toEqual([false, false, true]);
+    expect(rows.map((r) => r.checked)).toEqual([true, false, false]);
     expect(rows).toHaveLength(3);
   });
 
