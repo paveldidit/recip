@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Crop, List, Sparkles, Trash2, TriangleAlert, Type } from 'lucide-react';
-import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   carryOverIngredients,
   deriveDietInfo,
@@ -18,6 +18,7 @@ import { ai, aiErrorCode, useAiCapability } from '../../../services/ai';
 import { useCatalog } from '../../../services/catalog';
 import { usePastedImages } from '../../../services/clipboard';
 import { images, loadImage, type RecipeImageFields } from '../../../services/images';
+import { useLeaveGuard } from '../../../services/leave-guard';
 import { deleteRecipe, saveRecipe, useRecipe } from '../../../services/recipes';
 import { setLocal, useCuisines, useLocalSetting } from '../../../services/settings';
 import { BottomBar } from '../../../ui/BottomBar';
@@ -73,14 +74,13 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   const canFix = useAiCapability('fix-import');
   const [initial] = useState(() => initialForm(existing));
   const [initialImage] = useState(() => img?.image);
-  /** Set right before an intended navigation (save, discard) so the guard lets it pass. */
-  const leaving = useRef(false);
   const dirty =
     (Object.keys(initial) as (keyof FormState)[]).some((k) => JSON.stringify(initial[k]) !== JSON.stringify(form[k])) ||
     img?.image !== initialImage ||
     manual.size > 0 ||
     JSON.stringify([stepPhotos.list, stepPhotos.orphans]) !== initialStepPhotosJson;
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname);
+  // back gesture, arrow and other pages ask first while something changed (decisions 58, 249)
+  const guard = useLeaveGuard({ active: dirty, fallbackPath: '/' });
   useEffect(() => {
     if (!dirty) return;
     const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -229,31 +229,23 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
       const saved = await saveRecipe(draft, inbox === undefined ? {} : { inbox });
       await discardUnused(recipeImageNames(saved));
       toast(review ? t.recipes.reviewAccepted : t.recipes.saved);
-      leaving.current = true;
       // opened from the recipe page: go back to it, so "Zurück" does not show it twice (U26)
-      if ((location.state as { fromDetail?: boolean } | null)?.fromDetail) navigate(-1);
-      else navigate(`/recipes/${saved.id}`, { replace: true });
+      const fromDetail = (location.state as { fromDetail?: boolean } | null)?.fromDetail;
+      guard.pass(() => (fromDetail ? navigate(-1) : navigate(`/recipes/${saved.id}`, { replace: true })));
     } catch {
       toast(t.recipes.saveFailed, { tone: 'error' });
       setBusy(false);
     }
   };
 
-  // Leaving (cancel, back, nav) asks first when something changed; see `blocker`.
+  // Leaving (cancel, back, nav) asks first when something changed; see `guard`.
   const cancel = () => navigate(-1);
-
-  const confirmLeave = () => {
-    leaving.current = true;
-    void discardUnused(originalNames);
-    if (blocker.state === 'blocked') blocker.proceed();
-  };
 
   const discardImported = async () => {
     if (existing) await deleteRecipe(existing.id);
     await discardUnused([]);
     toast(t.recipes.reviewDiscarded);
-    leaving.current = true;
-    navigate('/', { replace: true });
+    guard.pass(() => navigate('/', { replace: true }));
   };
 
   const err = (k: string) => errors[k] || undefined;
@@ -546,15 +538,15 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
         onConfirm={() => void discardImported()}
       />
       <ConfirmDialog
-        open={blocker.state === 'blocked'}
+        open={guard.asking}
         danger
         title={t.recipes.unsavedTitle}
         text={t.recipes.unsavedText}
         confirmLabel={t.recipes.unsavedDiscard}
         cancelLabel={t.recipes.unsavedKeep}
-        // ConfirmDialog also calls onClose after onConfirm – don't cancel the navigation then.
-        onClose={() => !leaving.current && blocker.state === 'blocked' && blocker.reset()}
-        onConfirm={confirmLeave}
+        // ConfirmDialog also calls onClose after onConfirm; `stay` does nothing once leaving
+        onClose={guard.stay}
+        onConfirm={() => guard.leave(() => void discardUnused(originalNames))}
       />
     </Page>
   );

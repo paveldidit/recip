@@ -18,7 +18,7 @@ export default defineConfig({
         },
       },
       {
-        // fixed build time for the bar colour probe (decision 246)
+        // fixed build time for the app version line (decision 254)
         define: { __BUILD_TIME__: JSON.stringify('2026-12-21T13:03:00.000Z') },
         test: {
           name: 'web',

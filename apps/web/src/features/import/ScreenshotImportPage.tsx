@@ -158,8 +158,7 @@ export default function ScreenshotImportPage() {
         return;
       }
       await draft.discard();
-      guard.leaving.current = true;
-      navigate(`/recipes/${result.recipe.id}/edit?review=1`, { replace: true });
+      guard.pass(() => navigate(`/recipes/${result.recipe.id}/edit?review=1`, { replace: true }));
     } catch {
       setFormError(t.import.screenshot.createFailed);
       setSaving(false);
@@ -222,8 +221,7 @@ export default function ScreenshotImportPage() {
               onOverwrite={() => void create(duplicate.id)}
               onDiscard={() => {
                 void draft.discard().then(() => {
-                  guard.leaving.current = true;
-                  navigate('/import', { replace: true });
+                  guard.pass(() => navigate('/import', { replace: true }));
                 });
               }}
             />
