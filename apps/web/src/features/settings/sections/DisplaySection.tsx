@@ -81,7 +81,8 @@ export default function DisplaySection() {
           {groups.map((g) => (
             <div key={g}>
               <h3 className="mb-1 font-semibold text-muted">{T.groups[g]}</h3>
-              <div className="grid grid-cols-2 gap-1">
+              {/* two columns; one when large text no longer fits half the width (decision 270) */}
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,max(9rem,calc(50%-2px))),1fr))] gap-[4px]">
                 {colorSchemes
                   .filter((c) => c.group === g)
                   .map((c) => (

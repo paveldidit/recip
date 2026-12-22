@@ -35,10 +35,14 @@ const pairs: [keyof BrandColors | 'white', keyof BrandColors, number][] = [
   ['accentStrong', 'surface', 4.5],
   ['accentStrong', 'accentSoft', 4.5],
   ['onAccent', 'accent', 4.5],
-  ['accent', 'bg', 3],
+  ['accent', 'bg', 4.5],
+  ['accent', 'accentSoft', 3],
   ['onHighlight', 'highlight', 4.5],
   ['danger', 'bg', 4.5],
+  ['danger', 'surface', 4.5],
   ['danger', 'dangerSoft', 4.5],
+  ['warning', 'bg', 4.5],
+  ['warning', 'surface', 4.5],
   ['warning', 'warningSoft', 4.5],
   ['white', 'nav', 4.5],
   ['navInactive', 'nav', 4.5],
@@ -46,8 +50,8 @@ const pairs: [keyof BrandColors | 'white', keyof BrandColors, number][] = [
 ];
 
 describe('colour schemes', () => {
-  it('has 6 schemes (2 natural, 2 plain, 2 bold) with the same tokens in light and dark', () => {
-    expect(colorSchemes.map((c) => c.group)).toEqual(['natural', 'natural', 'plain', 'plain', 'bold', 'bold']);
+  it('has 10 schemes (3 natural, 3 plain, 4 bold) with the same tokens in light and dark', () => {
+    expect(colorSchemes.map((c) => c.group)).toEqual(['natural', 'natural', 'natural', 'plain', 'plain', 'plain', 'bold', 'bold', 'bold', 'bold']);
     const keys = Object.keys(colorSchemes[0].light).sort();
     for (const c of colorSchemes) {
       expect(Object.keys(c.light).sort()).toEqual(keys);
@@ -129,10 +133,10 @@ describe('manifest colours', () => {
 describe('manifest per colour scheme and mode (decision 235)', () => {
   const base = '/recip/';
 
-  it('builds 12 variants that differ from the standard manifest only in their colours', () => {
+  it('builds 20 variants that differ from the standard manifest only in their colours', () => {
     const variants = manifestVariants(base);
     expect(variants).toHaveLength(colorSchemes.length * 2);
-    expect(variants).toHaveLength(12);
+    expect(variants).toHaveLength(20);
     const { theme_color: _t, background_color: _b, ...standard } = webManifest(base);
     for (const v of variants) {
       const scheme = colorSchemes.find((c) => c.id === v.scheme)!;
@@ -142,7 +146,7 @@ describe('manifest per colour scheme and mode (decision 235)', () => {
       const { theme_color: _vt, background_color: _vb, ...rest } = v.manifest;
       expect(rest).toEqual(standard);
     }
-    expect(new Set(variants.map((v) => v.fileName)).size).toBe(12);
+    expect(new Set(variants.map((v) => v.fileName)).size).toBe(20);
   });
 
   it('the standard manifest keeps the default scheme in light', () => {

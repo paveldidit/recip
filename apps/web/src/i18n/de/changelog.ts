@@ -26,6 +26,15 @@ export const changelogEntries: ChangelogEntry[] = [
     ],
   },
   {
+    id: 'paket-47',
+    date: '2026-12-22',
+    title: 'Neue Farbschemata',
+    items: [
+      'Unter „Einstellungen“ → „Darstellung“ gibt es vier weitere Farbschemata: Fjord, Leinen, Veilchen und Mandarine, jeweils hell und dunkel.',
+      'Behoben: Bei sehr großer Schrift ragten die Namen der Farbschemata aus ihren Karten.',
+    ],
+  },
+  {
     id: 'paket-46',
     date: '2026-12-22',
     title: 'Änderungen in der App',
