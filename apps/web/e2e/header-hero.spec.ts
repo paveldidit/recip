@@ -26,7 +26,7 @@ async function headerMiddles(page: Page) {
 
 const headerPages = ['./#/import/url', './#/settings', './#/settings/display', './#/trash'];
 
-for (const fontSize of ['100%', '150%']) {
+for (const fontSize of ['100%', '150%', '200%']) {
   test(`page title sits on the middle of the back button, font ${fontSize} (F8)`, async ({
     page,
   }) => {

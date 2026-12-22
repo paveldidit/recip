@@ -40,7 +40,7 @@ async function stepAreaFits(page: Page) {
     .evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
 }
 
-for (const fontSize of ['100%', '150%']) {
+for (const fontSize of ['100%', '150%', '200%']) {
   test(`step with six ingredients: text, last ingredient and „Weiter“ fit, font ${fontSize} (F23)`, async ({ page }) => {
     await largeFont(page, fontSize);
     await cookRecipeWithPhoto(page, `${LONG_STEP}\n\nAlles abschmecken.`);
@@ -56,7 +56,7 @@ for (const fontSize of ['100%', '150%']) {
     } else {
       // even without a photo the content is higher than the screen: scrolling as fallback, photo as thumbnail
       // (only allowed with large text or the smaller iPhone screen; on the Pixel 7 with normal text it fits)
-      expect(fontSize === '150%' || test.info().project.name !== 'pixel').toBe(true);
+      expect(fontSize !== '100%' || test.info().project.name !== 'pixel').toBe(true);
       await expect(page.getByTestId('cook-photo-thumb')).toBeVisible();
     }
     await expect(page.getByRole('button', { name: 'Weiter' })).toBeInViewport({ ratio: 1 });
