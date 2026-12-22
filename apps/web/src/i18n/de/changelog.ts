@@ -25,6 +25,17 @@ export const changelogEntries: ChangelogEntry[] = [
     ],
   },
   {
+    id: 'paket-45',
+    date: '2026-12-22',
+    title: 'Wochenplan',
+    items: [
+      'In der Leiste unten steht nach „Rezepte“ der neue Eintrag „Plan“: Montag bis Sonntag mit Frühstück, Mittagessen und Abendessen.',
+      'Mit dem Plus trägst du ein Rezept oder einen Text wie „Reste“ ein. Auf der Rezeptseite geht das unter „Weitere Aktionen“ mit „In den Wochenplan“.',
+      'Ein Tipp auf einen Eintrag ändert die Portionen, verschiebt oder löscht ihn.',
+      '„Woche auf die Einkaufsliste“ setzt die Zutaten der Woche ab heute auf die Einkaufsliste.',
+    ],
+  },
+  {
     id: 'paket-43',
     date: '2026-12-22',
     title: 'Startseite, Eier, KI-Chat',

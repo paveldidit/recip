@@ -6,6 +6,7 @@ import {
   TOMBSTONE_TTL_DAYS,
   uuid,
   type CollectionEntry,
+  type MealPlanEntry,
   type CookLogEntry,
   type Favorite,
   type Note,
@@ -158,7 +159,7 @@ export async function saveRecipes(drafts: RecipeDraft[]): Promise<Recipe[]> {
 }
 
 /**
- * Deletes a recipe with its favourite, ratings, notes and collection entries.
+ * Deletes a recipe with its favourite, ratings, notes, collection entries and meal plan entries.
  * Everything stays restorable for 30 days ("Zuletzt gelöscht", decision 69): the
  * related tombstones are marked with `deletedWith` so a restore brings them back too.
  * Images are kept until the recipe is deleted for good.
@@ -166,11 +167,12 @@ export async function saveRecipes(drafts: RecipeDraft[]): Promise<Recipe[]> {
 export async function deleteRecipe(id: string): Promise<void> {
   await repos.recipes.remove(id);
   const mark = { deletedWith: id };
-  const [fav, ratings, notes, entries] = await Promise.all([
+  const [fav, ratings, notes, entries, planned] = await Promise.all([
     repos.favorites.get(id),
     repos.ratings.where('recipeId', id),
     repos.notes.where('recipeId', id),
     repos.collectionEntries.where('recipeId', id),
+    repos.mealPlan.where('recipeId', id),
   ]);
   if (fav) await repos.favorites.removeMany([id], mark as Partial<Favorite>);
   await repos.ratings.removeMany(
@@ -184,6 +186,10 @@ export async function deleteRecipe(id: string): Promise<void> {
   await repos.collectionEntries.removeMany(
     entries.map((e) => e.id),
     mark as Partial<CollectionEntry>,
+  );
+  await repos.mealPlan.removeMany(
+    planned.map((e) => e.id),
+    mark as Partial<MealPlanEntry>,
   );
 }
 
@@ -199,16 +205,18 @@ const relatedIds = (records: Related[], recipeId: string) => records.filter((r) 
 export async function restoreRecipe(id: string): Promise<void> {
   const unmark = { deletedWith: undefined };
   await repos.recipes.restoreMany([id], { purged: undefined } as Partial<Recipe>);
-  const [favs, ratings, notes, entries] = await Promise.all([
+  const [favs, ratings, notes, entries, planned] = await Promise.all([
     repos.favorites.deleted(),
     repos.ratings.deleted(),
     repos.notes.deleted(),
     repos.collectionEntries.deleted(),
+    repos.mealPlan.deleted(),
   ]);
   await repos.favorites.restoreMany(relatedIds(favs as Related[], id), unmark as Partial<Favorite>);
   await repos.ratings.restoreMany(relatedIds(ratings as Related[], id), unmark as Partial<Rating>);
   await repos.notes.restoreMany(relatedIds(notes as Related[], id), unmark as Partial<Note>);
   await repos.collectionEntries.restoreMany(relatedIds(entries as Related[], id), unmark as Partial<CollectionEntry>);
+  await repos.mealPlan.restoreMany(relatedIds(planned as Related[], id), unmark as Partial<MealPlanEntry>);
 }
 
 /** Undo for `deleteRecipes`. */

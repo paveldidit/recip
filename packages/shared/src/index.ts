@@ -36,3 +36,4 @@ export * from './domain/import/recipe-jsonld';
 export * from './domain/import/chat-recipe';
 export * from './domain/recipes/buy-as';
 export * from './domain/recipes/gaps';
+export * from './domain/recipes/meal-plan';

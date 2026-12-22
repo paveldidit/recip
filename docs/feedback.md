@@ -256,7 +256,8 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## 9. Wochenplan mit Kalender
 
-- **Status:** offen (für später gewünscht)
+- **Status:** umgesetzt in Paket 45 (Branch `claude/meal-plan-1797940848`, `DECISIONS.md` Nr. 264–267), auf dem Handy
+  noch nicht geprüft (Prüfpunkte 155–158 in `handover-index.md`)
 - **Datum:** 2026-12-22
 - **Bereich:** neue Seite, eigener Eintrag in der Menüleiste unten
 - **Wunsch:** Rezepte auswählen und in einem Kalender eintragen, zum Beispiel heute Mittagessen
@@ -266,4 +267,11 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   - Die Menüleiste bekommt einen sechsten Eintrag, die fünf bisherigen bleiben.
   - Pro Tag gibt es Frühstück, Mittagessen und Abendessen. Jede Mahlzeit kann leer bleiben.
   - Die Zutaten einer ganzen Woche lassen sich auf einmal auf die Einkaufsliste setzen.
-- **Zu prüfen:** Ob sechs Einträge mit Beschriftung auf 360 px Breite und mit großer Schrift passen.
+- **Zu prüfen:** Ob sechs Einträge mit Beschriftung auf 360 px Breite und mit großer Schrift passen. Ergebnis im
+  Browser: Sie passen bei 100 % und 200 % auf 360 und 412 px, jedes Wort ganz (Nr. 267).
+- **Festgelegt bei der Umsetzung (22.12.2026):** Eintrag „Plan“ mit Kalender-Symbol direkt nach „Rezepte“. Tage
+  untereinander, Woche ab Montag, heute hervorgehoben, frei blättern mit „Diese Woche“. Eintragen aus dem Plan (Rezept
+  suchen oder kurzer Text ohne Rezept) und auf der Rezeptseite über „In den Wochenplan“; mehrere Einträge je Mahlzeit.
+  Ein Tipp auf einen Eintrag öffnet ein Blatt mit Portionen, „Rezept öffnen“, „Verschieben“ und „Löschen“ (mit
+  „Rückgängig“). „Woche auf die Einkaufsliste“ öffnet ein Blatt mit den Rezepten ab heute, schon gesetzte sind markiert und
+  nicht angehakt. Startseite und Kochmodus bleiben ohne Plan.

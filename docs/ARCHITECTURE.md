@@ -39,6 +39,14 @@ Jedes Feature liegt in `apps/web/src/features/<name>/` und exportiert ein `Featu
 (`app/feature.ts`): Routen, Navigationseinträge (`main` = untere Leiste, `more` = unter „Mehr“),
 optionale Einstellungs-Sektion, benötigte Sammlungen. `features/index.ts` listet alle Manifeste;
 Router (`app/App.tsx`) und Navigation (`app/nav.ts`, `app/BottomNav.tsx`) werden daraus erzeugt.
+Die untere Leiste hat sechs Einträge: Rezepte, Plan, Zufall, Reste, Einkauf, Mehr. Ihre Maße sind in Pixeln, damit alle
+sechs Wörter auch bei 200 % Schrift auf 360 px passen (Nr. 267).
+
+**Wochenplan** (`features/meal-plan/`, Route `/plan?week=YYYY-MM-DD`, Nr. 264–266): Woche berechnen, Einträge nach Tag
+und Mahlzeit ordnen und die Einkaufszeilen aus geplanten Rezepten bilden in `packages/shared/src/domain/recipes/meal-plan.ts`
+(`weekStart`, `planByDay`, `shoppingFromPlan`); Schreiben und „Woche auf die Einkaufsliste“ in `services/meal-plan.ts`.
+Das Blatt „In den Wochenplan“ (`features/meal-plan/AddToPlanSheet.tsx`) nutzt auch die Rezeptseite unter „Weitere Aktionen“.
+Wird ein Rezept gelöscht, gehen seine Planeinträge mit in „Zuletzt gelöscht“ und kommen mit ihm zurück.
 
 ## Registries (Plug-in-Punkte)
 
@@ -75,7 +83,8 @@ Alle Typen: `packages/shared/src/models/`. Jeder synchronisierte Datensatz erwei
 | `collectionEntries` | `data/collectionEntries.json` | `CollectionEntry`, ID = `sammlungId:rezeptId` |
 | `ingredientsCustom` | `data/ingredientsCustom.json` | eigene Zutaten/Synonyme/Vorrats-Markierungen, ID = Zutat-ID |
 | `settingsShared` | `data/settingsShared.json` | Profile (`profile:<id>`), Küchen-Anpassungen (`cuisine:<id>`) |
-| `mealPlan`, `pantry` | `data/mealPlan.json`, `data/pantry.json` | vorbereitet für Wochenplaner und Vorratsschrank |
+| `mealPlan` | `data/mealPlan.json` | `MealPlanEntry`, ein Datensatz je geplantem Gericht (Wochenplan, Nr. 264): `date` (`YYYY-MM-DD`, Tag auf dem Handy), `slot` (`breakfast`, `lunch`, `dinner`), `recipeId` oder `text`, optional `servings`, `order` (Reihenfolge in der Mahlzeit) und `shoppingAddedAt` (schon auf die Einkaufsliste gesetzt, Nr. 266) |
+| `pantry` | `data/pantry.json` | vorbereitet für den Vorratsschrank |
 
 Bilder: `images/<rezeptId>-<hash>.webp` (max. 1200 px) und `images/<rezeptId>-<hash>-thumb.webp`
 (ca. 400 px). Bilddateien sind unveränderlich – ein neues Bild bekommt einen neuen Namen, das alte wird gelöscht.
@@ -132,5 +141,4 @@ Tailwind bildet sie in `apps/web/src/styles/index.css` als Klassen ab (`bg-surfa
 
 - **KI** über `/ai/*` im Worker (Schlüssel nur als Worker-Secret) und `AiService` in der App – siehe `docs/extending/enable-ai.md`.
 - **Vorratsschrank** (`pantry`) fließt über `LeftoverInput.available` in die Resteverwertung ein.
-- **Wochenplaner** (`mealPlan`).
 - Weitere Filter, weitere Sync-Adapter.

@@ -5,13 +5,13 @@ test.beforeEach(async ({ page }) => {
   await skipOnboarding(page);
 });
 
-test('app shell: title, wordmark and the five navigation areas', async ({ page }) => {
+test('app shell: title, wordmark and the six navigation areas', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./');
   await expect(page).toHaveTitle('reciP');
   const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
-  for (const label of ['Rezepte', 'Zufall', 'Reste', 'Einkauf', 'Mehr']) {
+  for (const label of ['Rezepte', 'Plan', 'Zufall', 'Reste', 'Einkauf', 'Mehr']) {
     await expect(nav.getByRole('link', { name: label })).toBeVisible();
   }
   await nav.getByRole('link', { name: 'Einkauf' }).click();

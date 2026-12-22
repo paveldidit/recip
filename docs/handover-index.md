@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 269 (264–267 für Paket 45 reserviert, 199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 269 (199 frei). |
 
 ## Was live ist
 
@@ -249,11 +249,21 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Reiter für die Gerichtarten mit Anzahl, der gewählte gilt auch bei Zufall und Reste (Nr. 261). Auf der Einkaufsliste
   zählen „1 Ei“ und „3 Stk. Eier“ zusammen (Nr. 262). Beim KI-Chat-Import steht „Aus Zwischenablage einfügen“ über dem
   Feld (Nr. 263). Auf dem Handy noch nicht geprüft (Punkte 152–154).
+- **Wochenplan, Paket 45 (feedback.md Nr. 9 vom 22.12.2026)** (Branch `claude/meal-plan-1797940848`, Nr. 264–267).
+  Neuer sechster Eintrag „Plan“ in der Leiste unten, direkt nach „Rezepte“. Montag bis Sonntag stehen untereinander, jeder
+  Tag mit Frühstück, Mittagessen und Abendessen, heute ist umrandet; Pfeile blättern frei, „Diese Woche“ führt zurück. Das
+  Plus einer Mahlzeit öffnet die Rezeptsuche, eingetippter Text lässt sich ohne Rezept eintragen („Reste“); mehrere Einträge
+  je Mahlzeit. Auf der Rezeptseite steht „In den Wochenplan“ unter „Weitere Aktionen“ (Tag, Mahlzeit, Portionen). Ein Tipp
+  auf einen Eintrag: Portionen, „Rezept öffnen“, „Verschieben“, „Löschen“ mit „Rückgängig“. „Woche auf die Einkaufsliste“
+  zeigt die Rezepte ab heute mit Häkchen, rechnet die Portionen um und markiert schon gesetzte (Nr. 266). Ein Datensatz je
+  Eintrag in `mealPlan` (Nr. 264); eine ältere App auf dem anderen Handy lässt die Einträge in Ruhe, zeigt sie aber nicht.
+  Die Leiste hat feste Pixel-Abstände, damit sechs Wörter bei 200 % auf 360 px passen; bei Standardschrift ist sie gleich
+  breit wie vorher (Nr. 267). Auf dem Handy noch nicht geprüft (Punkte 155–158).
 - **„Neu in reciP“, Paket 46 (Wunsch vom 22.12.2026)** (Branch `claude/changelog-1797942345`, Nr. 268). Nach einem
   Update erscheint auf der Startseite einmal das Blatt „Neu in reciP“ mit den neuen Einträgen (höchstens drei, sonst
   darunter „Alle Änderungen“). Nicht im Kochmodus, nicht während des Onboardings und nicht, solange die Import-Warteschlange
   arbeitet. Der App-Stand ganz unten auf „Einstellungen“ öffnet die Seite mit allen Änderungen; die Zeile sieht aus wie
-  vorher. Die Einträge stehen in `apps/web/src/i18n/de/changelog.ts`, Anfangsbestand Pakete 25–43. Nach einer
+  vorher. Die Einträge stehen in `apps/web/src/i18n/de/changelog.ts`, Anfangsbestand Pakete 25–45. Nach einer
   Neuinstallation und beim ersten Update auf diesen Stand erscheint nichts, das Blatt kommt erst mit dem nächsten Paket,
   das einen Eintrag ergänzt. Auf dem Handy noch nicht geprüft (Punkte 163–164).
 
@@ -291,7 +301,6 @@ Nichts.
 5. **Beobachtung im Kochmodus (nicht umgesetzt):** „Dafür brauchst du“ zeigte bei einem Schritt mit „4 EL Olivenöl“ zwei
    Zeilen Olivenöl (5 EL und 4 EL). Unklar, ob das Rezept Olivenöl zweimal enthält. Änderungen am Kochmodus hat der Nutzer
    vorerst abgelehnt.
-6. **Wochenplan mit Kalender:** für später gewünscht, Vorgaben in `feedback.md` Nr. 9.
 
 ## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
 
@@ -918,6 +927,39 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   1. „3 Stück Eier“ eintippen, danach „1 Ei“.
 
   Passt, wenn: Eine Zeile „4 Eier“ dasteht. (Nr. 262)
+
+**Paket 45 vom 22.12.2026 (feedback.md Nr. 9, Nr. 264–267)**
+
+- [ ] 155. Leiste unten: Passen sechs Einträge mit Wörtern?
+  1. Startseite öffnen und die Leiste unten ansehen.
+  2. In den Einstellungen des Handys die größte Schrift einstellen und reciP wieder öffnen.
+
+  Passt, wenn: Rezepte, Plan, Zufall, Reste, Einkauf und Mehr stehen in beiden Schriftgrößen ganz da, ohne „…“, und jeder
+  Eintrag lässt sich sicher treffen. (Nr. 267) (ab Paket 31)
+- [ ] 156. Plan: Lassen sich Rezepte und ein Text eintragen?
+  1. Unten „Plan“ tippen. Beim heutigen Tag neben „Mittagessen“ das Plus tippen, ein Rezept suchen und antippen.
+  2. Neben „Abendessen“ das Plus tippen, „Reste“ eintippen und „„Reste“ ohne Rezept eintragen“ tippen.
+  3. Ein anderes Rezept öffnen, oben „Weitere Aktionen“ (drei Punkte) und „In den Wochenplan“ tippen, morgen und
+     „Abendessen“ wählen, „Eintragen“.
+  4. Im Hinweis unten „Plan öffnen“ tippen.
+
+  Passt, wenn: Heute stehen das erste Rezept unter Mittagessen und „Reste“ unter Abendessen, morgen das zweite Rezept unter
+  Abendessen, und heute ist umrandet. (Nr. 265)
+- [ ] 157. Plan: Gehen Verschieben und Löschen, auch auf dem anderen Handy?
+  1. Einen Eintrag antippen, „Verschieben“, einen anderen Tag und eine Mahlzeit wählen, unten „Verschieben“.
+  2. Einen anderen Eintrag antippen, „Löschen“, dann im Hinweis „Rückgängig“.
+  3. Etwa eine Minute warten und auf dem anderen Handy unten „Plan“ öffnen.
+
+  Passt, wenn: Der verschobene Eintrag steht am neuen Platz, der gelöschte ist wieder da, und das andere Handy zeigt
+  denselben Plan. Hat das andere Handy noch die alte App, fehlt dort „Plan“; nach dem Update ist der Plan da. (Nr. 264)
+- [ ] 158. Plan: Kommt die Woche richtig auf die Einkaufsliste?
+  1. Ein eingetragenes Rezept antippen, die Portionen verdoppeln, das Blatt schließen.
+  2. „Woche auf die Einkaufsliste“ tippen, die Häkchen ansehen, unten „… auf die Einkaufsliste“ tippen.
+  3. Im Hinweis „Liste öffnen“ tippen.
+  4. Zurück zum Plan und wieder „Woche auf die Einkaufsliste“ tippen.
+
+  Passt, wenn: Bei Schritt 3 stehen die Zutaten in doppelter Menge mit „Aus: …“, ohne Salz und Öl; bei Schritt 4 steht unter
+  dem Rezept „Schon auf der Einkaufsliste“, und es ist nicht angehakt. (Nr. 266)
 
 **Paket 46 vom 22.12.2026 (Nr. 268)**
 

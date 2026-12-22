@@ -8,6 +8,7 @@ export const help = {
       title: 'Die Leiste unten',
       text: [
         'Rezepte: alle Rezepte mit Suche und Filtern.',
+        'Plan: der Wochenplan mit Frühstück, Mittag- und Abendessen für jeden Tag.',
         'Zufall: schlägt ein Rezept vor, wenn du nicht weißt, was du kochen sollst.',
         'Reste: Tippe ein, was weg muss, zum Beispiel „Reis, Paprika“. reciP zeigt Rezepte, die dazu passen, und was noch fehlt.',
         'Einkauf: die Einkaufsliste.',
@@ -66,12 +67,24 @@ export const help = {
       id: 'shopping',
       title: 'Einkaufsliste',
       text: [
-        'Zutaten aus einem Rezept kommen über den Knopf „Einkaufsliste“ neben „Jetzt kochen“ auf die Liste. Vorratszutaten wie Salz und Öl sind dort zuerst abgewählt.',
+        'Zutaten aus einem Rezept kommen über den Knopf „Einkaufsliste“ neben „Jetzt kochen“ auf die Liste, die einer ganzen Woche über „Woche auf die Einkaufsliste“ im Wochenplan. Vorratszutaten wie Salz und Öl sind dort zuerst abgewählt.',
         'Antippen hakt einen Eintrag ab. Abgehakte bleiben an ihrem Platz, bis du drei Sekunden nichts antippst, und stehen dann gesammelt unten unter „Erledigt“. Ein Tipp auf „Erledigt“ zeigt sie, ein Tipp auf einen Eintrag dort holt ihn zurück.',
         'Lange drücken öffnet „Eintrag bearbeiten“: Dort lassen sich Menge, Einheit und Name ändern, und dort steht auch „Löschen“. Zum schnellen Löschen einen Eintrag nach links wischen und auf den Mülleimer tippen.',
         'Wer in mehreren Läden einkauft, legt mit dem Plus neben den Reitern Läden an. Jeder Laden bekommt oben einen Reiter, dazu kommen „Alle“ und „Ohne Laden“. Was du in einem Laden-Reiter eintippst, kommt in diesen Laden. Einträge aus Rezepten stehen unter „Ohne Laden“; lange drücken und im Blatt einen Laden wählen. Die Zuordnung gilt nur für diesen Eintrag, beim nächsten Mal kannst du einen anderen Laden nehmen.',
         '„Abgehakte entfernen“ und „Reiter leeren“ wirken auf den offenen Reiter, unter „Alle“ auf die ganze Liste. Wird ein Laden gelöscht, stehen seine Einträge danach unter „Ohne Laden“.',
         'Mit Sync sehen beide Handys dieselbe Liste. Ein Wolken-Symbol heißt: Dieser Eintrag ist noch nicht beim anderen Handy.',
+      ],
+    },
+    {
+      id: 'plan',
+      title: 'Wochenplan',
+      text: [
+        'Unten auf „Plan“ tippen. Die Woche beginnt am Montag, heute ist umrandet. Mit den Pfeilen oben blätterst du zur vorigen oder nächsten Woche, „Diese Woche“ führt zurück.',
+        'Das Plus neben Frühstück, Mittagessen oder Abendessen öffnet die Rezeptsuche. Ein Tipp auf ein Rezept trägt es ein. Für einen Eintrag ohne Rezept, etwa „Reste“ oder „Essen gehen“, den Text ins Suchfeld tippen und darunter „… ohne Rezept eintragen“ wählen. Eine Mahlzeit kann mehrere Einträge haben.',
+        'Auf der Rezeptseite geht es auch umgekehrt: oben „Weitere Aktionen“ (die drei Punkte), dann „In den Wochenplan“. Dort wählst du Tag, Mahlzeit und Portionen.',
+        'Ein Tipp auf einen Eintrag zeigt Portionen, „Rezept öffnen“, „Verschieben“ und „Löschen“. Nach dem Löschen steht kurz „Rückgängig“ da.',
+        '„Woche auf die Einkaufsliste“ zeigt die geplanten Rezepte ab heute. Die Mengen richten sich nach den Portionen im Plan. Was schon auf der Liste war, trägt „Schon auf der Einkaufsliste“ und ist nicht angehakt, damit nichts doppelt kommt.',
+        'Mit Sync sehen beide Handys denselben Plan.',
       ],
     },
     {
