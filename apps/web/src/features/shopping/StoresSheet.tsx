@@ -34,7 +34,7 @@ export function StoresSheet({
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} title={t.shopping.storesTitle}>
+      <Sheet open={open} onClose={onClose} title={t.shopping.storesTitle} toasts>
         <div className="space-y-4 pb-3">
           <p className="meta leading-snug">{t.shopping.storesHint}</p>
           {stores.length === 0 ? (

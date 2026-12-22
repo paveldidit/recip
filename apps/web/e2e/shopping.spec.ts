@@ -486,10 +486,22 @@ test('"Rückgängig" puts a deleted shop back in its place among the tabs (decis
   const sheet = page.getByRole('dialog', { name: 'Läden' });
   await sheet.getByRole('button', { name: '„Laden B“ löschen' }).click();
   await page.getByRole('dialog', { name: '„Laden B“ löschen?' }).getByRole('button', { name: 'Löschen' }).click();
-  // the open sheet covers the message with "Rückgängig"
+  await expect(tabs).toHaveText(['Alle3', 'Laden C1', 'Laden A0', 'Ohne Laden2']);
+  // the message stands in the open sheet, below "Laden hinzufügen", and can be tapped there
+  const undo = sheet.getByRole('button', { name: 'Rückgängig' });
+  await expect(undo).toBeInViewport({ ratio: 1 });
+  const add = (await sheet.getByRole('button', { name: 'Laden hinzufügen' }).boundingBox())!;
+  expect((await undo.boundingBox())!.y).toBeGreaterThanOrEqual(add.y + add.height);
+  await undo.click();
+  await expect(sheet.getByRole('button', { name: '„Laden B“ löschen' })).toBeVisible();
+  await expect(tabs).toHaveText(['Alle3', 'Laden B2', 'Laden C1', 'Laden A0', 'Ohne Laden0']);
+
+  // with the sheet closed the message is still there, above the navigation
+  await sheet.getByRole('button', { name: '„Laden B“ löschen' }).click();
+  await page.getByRole('dialog', { name: '„Laden B“ löschen?' }).getByRole('button', { name: 'Löschen' }).click();
+  await expect(undo).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
-  await expect(tabs).toHaveText(['Alle3', 'Laden C1', 'Laden A0', 'Ohne Laden2']);
   await page.getByRole('button', { name: 'Rückgängig' }).click();
   await expect(tabs).toHaveText(['Alle3', 'Laden B2', 'Laden C1', 'Laden A0', 'Ohne Laden0']);
 });
@@ -511,3 +523,25 @@ test('the remembered tab stays selected and in view, wherever it stands (decisio
     await expect(last).toBeInViewport({ ratio: 0.99 });
   }
 });
+
+for (const width of [360, 412]) {
+  test(`font 200 %, ${width} px: "Rückgängig" in the sheet "Läden" is fully visible and nothing overflows (decision 278)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('./#/shopping');
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    const name = 'Supermarkt Beispielstadt';
+    await addStores(page, ['Laden A', name]);
+    await page.getByRole('button', { name: 'Läden bearbeiten' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Läden', exact: true });
+    await sheet.getByRole('button', { name: `„${name}“ löschen` }).click();
+    await page.getByRole('dialog', { name: `„${name}“ löschen?` }).getByRole('button', { name: 'Löschen' }).click();
+    const undo = sheet.getByRole('button', { name: 'Rückgängig' });
+    await expect(undo).toBeInViewport({ ratio: 1 });
+    const over = await sheet.evaluate((el) => [...el.querySelectorAll('*')].filter((x) => x.getBoundingClientRect().right > window.innerWidth + 1).length);
+    expect(over).toBe(0);
+    await undo.click();
+    await expect(sheet.getByRole('textbox', { name: 'Name des Ladens' })).toHaveCount(2);
+  });
+}

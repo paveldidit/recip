@@ -298,7 +298,8 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 - **Läden nach Zahl der Einträge, Paket 51 (F64 vom 22.12.2026)** (Branch `claude/store-tab-order-1797951561`, Nr. 278). Auf der
   Einkaufsliste stehen nach „Alle“ die Reiter mit den meisten offenen Einträgen vorn, „Ohne Laden“ wird mitsortiert.
   Sortiert wird nur beim Öffnen der Liste, beim Abhaken bleiben die Reiter an ihrem Platz. Die Reihenfolge im Blatt „Läden“
-  gilt bei gleicher Anzahl. Auf dem Handy noch nicht geprüft (Punkt 179).
+  gilt bei gleicher Anzahl. Die Meldung mit „Rückgängig“ nach dem Löschen eines Ladens steht jetzt unten im Blatt „Läden“,
+  vorher war sie verdeckt. Auf dem Handy noch nicht geprüft (Punkte 119, 179).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -722,7 +723,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 - [ ] 118. Größte Systemschrift: Lässt sich die Reiterleiste waagerecht scrollen, ohne dass etwas überlappt oder
   abgeschnitten wird? Lässt sich das Blatt „Läden“ bis zum Knopf „Laden hinzufügen“ bedienen? (ab Paket 31)
 - [ ] 119. Einen Laden mit Einträgen löschen: Nennt die Rückfrage die Zahl, und stehen die Einträge danach unter
-  „Ohne Laden“? „Rückgängig“ holt Laden und Einträge zurück. In einem Laden-Reiter „Abgehakte entfernen“: Bleiben die
+  „Ohne Laden“? „Rückgängig“ steht unten im offenen Blatt und holt Laden und Einträge zurück (Nr. 278). In einem Laden-Reiter „Abgehakte entfernen“: Bleiben die
   abgehakten Einträge der anderen Läden stehen?
 
 **Paket 30 vom 21.12.2026 (Nr. 246)**

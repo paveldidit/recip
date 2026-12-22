@@ -22,6 +22,7 @@ export const changelogEntries: ChangelogEntry[] = [
     items: [
       'Auf der Einkaufsliste stehen die Läden mit den meisten offenen Einträgen vorn, Läden ohne Einträge hinten. „Ohne Laden“ wird mitsortiert.',
       'Sortiert wird beim Öffnen der Einkaufsliste. Beim Abhaken bleiben die Reiter an ihrem Platz.',
+      'Behoben: Nach dem Löschen eines Ladens war „Rückgängig“ vom Blatt „Läden“ verdeckt. Die Meldung steht jetzt unten im Blatt.',
     ],
   },
   {
