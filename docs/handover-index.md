@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 269 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 275 (199 frei, 271–274 reserviert für Paket 48). |
 
 ## Was live ist
 
@@ -269,6 +269,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   vorher. Die Einträge stehen in `apps/web/src/i18n/de/changelog.ts`, Anfangsbestand Pakete 25–45. Nach einer
   Neuinstallation und beim ersten Update auf diesen Stand erscheint nichts, das Blatt kommt erst mit dem nächsten Paket,
   das einen Eintrag ergänzt. Auf dem Handy noch nicht geprüft (Punkte 163–164).
+- **Vier weitere Farbschemata, Paket 47 (F59 vom 22.12.2026)** (Branch `claude/color-schemes-1797945777`, Nr. 269–270). Unter
+  „Darstellung“ stehen zusätzlich Fjord (Natürlich), Leinen (Schlicht), Veilchen und Mandarine (Bunt), jeweils hell und
+  dunkel, zusammen zehn. Die sechs bisherigen und der Standard (Wald) sind unverändert (Nr. 269). Bei großer Schrift stehen
+  die Farbkarten untereinander, damit jeder Name in seine Karte passt; bei normaler Schrift bleiben es zwei Spalten mit
+  gleichem Abstand (Nr. 270). Mit diesem Paket erscheint „Neu in reciP“ nach dem Update zum ersten Mal. Auf dem Handy noch
+  nicht geprüft (Punkte 166–167).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -288,8 +294,8 @@ Nichts.
    - **Kochbuchseiten:** Der Kamera-Knopf ist da. Wie gut abfotografierte Buchseiten erkannt werden
      (einspaltig, zweispaltig, schräg, gewölbt, Zierschrift), ist nicht getestet. Erst Ergebnisse von
      echten Fotos sammeln (Prüfliste unten, Punkt 12), dann entscheiden.
-2. **Balkenfarbe unten:** vom Nutzer so akzeptiert (Entscheidung vom 21.12.2026, Nr. 246). Die Prüfzeile meldet die
-   richtige Farbe, Chrome behält für die installierte App die helle. Gewünscht ist gar kein Balken wie auf dem iPhone
+2. **Balkenfarbe unten:** vom Nutzer so akzeptiert (Entscheidung vom 21.12.2026, Nr. 246). Die Prüfzeile hat die
+   richtige Farbe gemeldet; Chrome behält für die installierte App vermutlich die helle (nicht belegt). Gewünscht ist gar kein Balken wie auf dem iPhone
    (Edge-to-Edge): warten auf Chrome (Nr. 236). Die Prüfzeile ist entfernt, der App-Stand steht unten auf „Einstellungen“
    (Nr. 254).
 3. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
@@ -302,13 +308,17 @@ Nichts.
 4. **F17, Mengen aus der KptnCook-Zutatenleiste unter einem Schritt:** zurückgestellt. Vor einer Umsetzung prüfen, ob die
    geteilte KptnCook-Seite Zutaten pro Schritt enthält (Prüfwerkzeug „Aufbau einer Rezeptseite prüfen“).
 5. **Beobachtung im Kochmodus (nicht umgesetzt):** „Dafür brauchst du“ zeigte bei einem Schritt mit „4 EL Olivenöl“ zwei
-   Zeilen Olivenöl (5 EL und 4 EL). Unklar, ob das Rezept Olivenöl zweimal enthält. Änderungen am Kochmodus hat der Nutzer
-   vorerst abgelehnt.
+   Zeilen Olivenöl (5 EL und 4 EL). Unklar, ob das Rezept Olivenöl zweimal enthält.
+6. **Ohne Änderung abgeschlossen:** F43: Nach einer Neuinstallation fehlte reciP in der App-Übersicht des Handys; ein
+   Neustart des Handys hat es behoben. F49: Beim KptnCook-Import ragt der Nummernkreis unten ins Schrittfoto; der Nutzer
+   hat eine Änderung abgelehnt, das bleibt so.
 
-## Auf dem Handy prüfen (nichts davon ist auf einem echten Gerät getestet)
+## Auf dem Handy prüfen (Haken = auf dem Handy geprüft oder entfallen)
 
-Getestet wurde bisher nur in emulierten Browsern (Pixel 7, iPhone 14). Auf dem Pixel 9 durchgehen, Punkte
-zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notieren und hier abhaken.
+Die Punkte mit Haken hat der Nutzer auf dem Handy geprüft, oder sie sind entfallen (dann steht es dabei). Stand der Haken:
+22.12.2026. Bei 36, 54 und 74 fehlt nur noch die große Schrift, bei 11 Teil A. Alle anderen sind bisher nur in emulierten
+Browsern (Pixel 7, iPhone 14) getestet. Auf dem Pixel 9 durchgehen,
+Punkte zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notieren und hier abhaken.
 
 Punkte mit der größten Systemschrift sind erst ab Paket 31 (Nr. 247) auf dem Gerät sinnvoll: Vorher kam die
 Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis „ab Paket 31“.
@@ -328,12 +338,12 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Import**
 
-- [ ] 7. Kamera-Knopf in der installierten App öffnet die Kamera (Einzel- und Stapel-Import).
-- [ ] 8. Zuschneiden: Wischen auf dem Bild scrollt die Seite, nur Rahmen und Ecken verschieben den
+- [x] 7. Kamera-Knopf in der installierten App öffnet die Kamera (Einzel- und Stapel-Import).
+- [x] 8. Zuschneiden: Wischen auf dem Bild scrollt die Seite, nur Rahmen und Ecken verschieben den
   Ausschnitt. Dann „Ausschnitt übernehmen“ und „Rezept anlegen“: Hat das Rezept das Bild? Bei einer
   Fehlermeldung notieren, bei welchem Bild.
 - [ ] 9. Screenshot mit unlesbarem Bruch: „Menge geraten“ steht in der Zutatenliste und im Kochmodus.
-- [ ] 10. Link teilen: Einen Text mit Link aus einer anderen App teilen. Wird der Link gefunden? (U13)
+- [x] 10. Link teilen: Einen Text mit Link aus einer anderen App teilen. Wird der Link gefunden? (U13)
   Während des Ladens auf eine andere Seite wechseln: kein erzwungener Sprung in den Editor. (U16)
 - [ ] 11. Screenshot aus Instagram oder TikTok: Namen, Likes und Hashtags werden ignoriert. (U15)
   Ohne Internet beim ersten Mal: Die Fehlermeldung der Texterkennung ist oben sichtbar. (U14)
@@ -342,7 +352,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 - [ ] 12. Kochbuchseiten fotografieren: einspaltig, zweispaltig (Zutaten neben Zubereitung), schräg oder mit
   Schatten, gewölbt an der Bindung, Zierschrift im Titel, Mengen mit Brüchen. Notieren, welche Zeilen
   falsch gelesen oder zugeordnet werden. Keine Fotos ins Repository legen.
-- [ ] 13. „Dauerhaft speichern“ in Chrome und Safari: Was antwortet der Browser? (U28)
+- [x] 13. „Dauerhaft speichern“ in Chrome und Safari: Was antwortet der Browser? (U28)
 
 **Startseite und Warteschlange (PR #17)**
 
@@ -352,12 +362,12 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 - [ ] 15. Auswahlmodus: Zwei Rezepte auswählen, auf den roten Mülleimer tippen. Kommt die Rückfrage, endet
   danach die Auswahl, und holt „Rückgängig“ beide zurück? Passt die Leiste in eine Zeile, auch mit großer
   Systemschrift? (Nr. 121) (ab Paket 31)
-- [ ] 16. Mehrere Links importieren: Während des Imports steht „x von y fertig“, danach das Ergebnis
+- [x] 16. Mehrere Links importieren: Während des Imports steht „x von y fertig“, danach das Ergebnis
   („2 importiert · 1 zu prüfen“) mit „Neu importiert“. Ein einzelner Link zeigt keinen Zähler. (Nr. 122)
 
 **Paket 5 (PR #23)**
 
-- [ ] 17. Rezeptseite: „Bearbeiten“ unter dem Titel, unter dem Einkaufskorb steht „Einkaufsliste“. (Nr. 146)
+- [x] 17. Rezeptseite: „Bearbeiten“ unter dem Titel, unter dem Einkaufskorb steht „Einkaufsliste“. (Nr. 146)
 - [ ] 18. iPhone mit Stummschalter: Klingelt ein abgelaufener Timer, und wiederholt er sich? (Nr. 153)
 - [ ] 19. iPhone: Langes Drücken auf ein Rezept startet die Auswahl, kein Safari-Menü. (Nr. 164)
 - [ ] 20. Einkaufsliste mit Sync: Wolken-Symbol bei neuen Einträgen, nach dem Sync weg; „von …“ bei Einträgen
@@ -367,23 +377,23 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Mengen im Schritt**
 
-- [ ] 23. Kochmodus bei einem Rezept, dessen Schritt nur einen Teil einer Zutat nennt (z. B. KptnCook):
+- [x] 23. Kochmodus bei einem Rezept, dessen Schritt nur einen Teil einer Zutat nennt (z. B. KptnCook):
   Steht unter „Dafür brauchst du“ die Menge aus dem Schritt mit „von …“? Portionen ändern: Gehen Text und
   Anzeige gemeinsam mit? Falsch erkannte Zahlen bitte mit dem Schritt-Text notieren. (Nr. 166, 167)
 
 **Startseite, Paket 1 vom 13.12.2026**
 
-- [ ] 24. Kopfzeile der Startseite auf einem schmalen Handy (360 px) und mit größter Systemschrift: Drei
-  Symbol-Knöpfe ohne Wörter, Begrüßung und reciP daneben lesbar, nichts über dem Rand? (Nr. 168) (ab Paket 31)
+- [x] 24. Kopfzeile der Startseite auf einem schmalen Handy (360 px) und mit größter Systemschrift: Vier
+  Symbol-Knöpfe ohne Wörter (Lupe, Ansicht, Stift, Plus), Begrüßung und reciP lesbar, nichts über dem Rand? (Nr. 168, 260) (ab Paket 31)
 - [ ] 25. Ansicht-Knopf viermal tippen: Raster, Liste, Kompakt, Nur Text. App schließen und neu öffnen: Ist die
   letzte Ansicht noch da? Stern und langes Drücken funktionieren in jeder Ansicht. (Nr. 170)
-- [ ] 26. „Nur Text“ mit größter Systemschrift: Sind Titel und Zeit lesbar, und trifft man die Zeilen sicher? (Nr. 170) (ab Paket 31)
-- [ ] 27. Auswahlmodus mit größter Systemschrift: X, Zähler und „Alle auswählen“ ohne Überlappung (darf zweizeilig
-  werden). Suche eingeben, „Alle auswählen“: Werden nur die gefundenen Rezepte ausgewählt? (Nr. 169, 171) (ab Paket 31)
+- [x] 26. „Nur Text“ mit größter Systemschrift: Sind Titel und Zeit lesbar, und trifft man die Zeilen sicher? (Nr. 170) (ab Paket 31)
+- [x] 27. Auswahlmodus mit größter Systemschrift: X, Zähler und „Alle auswählen“ ohne Überlappung (darf zweizeilig
+  werden). Suche über die Lupe öffnen und etwas eingeben, „Alle auswählen“: Werden nur die gefundenen Rezepte ausgewählt? (Nr. 169, 171) (ab Paket 31)
 
 **Link und Screenshots**
 
-- [ ] 28. Echten KptnCook-Link teilen oder einfügen. Der Bereich „Screenshots hinzufügen“ ist offen, der Import
+- [x] 28. Echten KptnCook-Link teilen oder einfügen. Der Bereich „Screenshots hinzufügen“ ist offen, der Import
   startet nicht von selbst. 2–3 Screenshots der fehlenden Schritte hinzufügen (ruhig mit dem letzten Schritt
   der Seite am Anfang), „Importieren“. Unter „Zeilen zuordnen“ stehen die Link-Schritte grau oben, Zutatenzeilen
   auf „Ignorieren“. Unter „Neue Schritte“: Ist die Reihenfolge richtig, und steht kein Schritt doppelt? Nach dem
@@ -419,7 +429,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 - [ ] 36. Link-Seite und Screenshot-Import: 2–3 Screenshots hinzufügen. Steht der Knopf unten fest im Bild, ohne
   hochzuscrollen, und ist die Menüleiste weg? Mit größter Systemschrift: Passt der Text auf den Knopf? (Nr. 184) (ab Paket 31)
-- [ ] 37. Danach in eine andere App wechseln (gern länger, oder die App ganz schließen) und zurückkommen: Sind Link und
+- [x] 37. Danach in eine andere App wechseln (gern länger, oder die App ganz schließen) und zurückkommen: Sind Link und
   Screenshots in der richtigen Reihenfolge wieder da, mit „Angefangener Import“? „Verwerfen“ leert die Seite. Während
   der Texterkennung wechseln: Startet die Erkennung beim Zurückkommen neu? (Nr. 185, 186)
 - [ ] 38. Mit gewählten Screenshots die Zurück-Taste des Pixel 9 (oder die Wischgeste vom Rand) benutzen: Kommt
@@ -468,29 +478,29 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Paket 11, F18–F20 vom 13.12.2026 (PR #38)**
 
-- [ ] 48. Kochmodus öffnen, einen Timer starten, im ersten Schritt auf den Pfeil links tippen: Öffnet sich die Rezeptseite, und
+- [x] 48. Kochmodus öffnen, einen Timer starten, im ersten Schritt auf den Pfeil links tippen: Öffnet sich die Rezeptseite, und
   läuft der Timer oben weiter? In späteren Schritten geht der Pfeil wie bisher einen Schritt zurück. (Nr. 210)
 - [ ] 49. Startseite mit vielen Rezepten, „Auswählen“, in allen vier Ansichten ganz nach unten scrollen, einmal mit normaler und
   einmal mit größter Systemschrift: Steht das letzte Rezept ganz über der Leiste mit „Zu Sammlung hinzufügen“? Überlappen sich
   Zeilen mit großer Schrift? Rezeptseite ganz nach unten: Ist alles über „Jetzt kochen“ lesbar? (Nr. 211) (ab Paket 31)
-- [ ] 50. Ein KptnCook-Rezept mit Kochwasser im Kochmodus Schritt für Schritt durchgehen: Steht Wasser (und Salz bei
+- [x] 50. Ein KptnCook-Rezept mit Kochwasser im Kochmodus Schritt für Schritt durchgehen: Steht Wasser (und Salz bei
   „Salzwasser“) unter „Dafür brauchst du“ ohne Menge, und fehlt Wasser bei „unter fließendem Wasser waschen“? Nennt ein Schritt
   eine Menge („100 ml Wasser angießen“), steht die Menge da. Falsch erkannte Schritte bitte mit dem Text notieren. (Nr. 212)
-- [ ] 51. Ein Nudelrezept im Kochmodus: „Nudeln in Salzwasser kochen“ zeigt Nudeln mit Menge, Wasser und Salz ohne Menge;
+- [x] 51. Ein Nudelrezept im Kochmodus: „Nudeln in Salzwasser kochen“ zeigt Nudeln mit Menge, Wasser und Salz ohne Menge;
   „etwas Nudelwasser zugeben“ zeigt Wasser ohne Menge. (Nr. 212)
-- [ ] 52. Ein Reis- oder Couscous-Rezept im Kochmodus: Beim Schritt mit Reis und Wasser steht das Wasser mit Menge, Salz aus
+- [x] 52. Ein Reis- oder Couscous-Rezept im Kochmodus: Beim Schritt mit Reis und Wasser steht das Wasser mit Menge, Salz aus
   „Salzwasser“ ohne Menge. (Nr. 212)
 
 **Paket 13, F23 vom 14.12.2026 (PR #39)**
 
-- [ ] 53. Ein KptnCook-Rezept mit Schrittfotos auf dem Pixel 9 im Kochmodus durchgehen, mit normaler Systemschrift: Stehen Text
+- [x] 53. Ein KptnCook-Rezept mit Schrittfotos auf dem Pixel 9 im Kochmodus durchgehen, mit normaler Systemschrift: Stehen Text
   und alle Zutaten unter „Dafür brauchst du“ ohne Scrollen auf dem Bildschirm, und ist das Foto so groß wie der übrige Platz
   erlaubt? Bei langen Schritten steht stattdessen ein kleines Vorschaubild neben dem Text. (Nr. 215)
 - [ ] 54. Dasselbe mit der größten Systemschrift: Text und Zutaten ohne Scrollen, wo es passt; sonst lässt sich der Schritt
   scrollen und das Foto ist ein Vorschaubild. Läuft etwas über den Rand? (Nr. 215) (ab Paket 31)
-- [ ] 55. Auf Foto oder Vorschaubild tippen: Zeigt es das ganze Foto über dem ganzen Bildschirm? „Foto schließen“ und die
+- [x] 55. Auf Foto oder Vorschaubild tippen: Zeigt es das ganze Foto über dem ganzen Bildschirm? „Foto schließen“ und die
   Zurück-Taste des Handys führen zum Schritt zurück, nicht aus dem Kochmodus. (Nr. 215)
-- [ ] 56. Einen Timer starten und Punkte 53–55 wiederholen: Mit der Timer-Leiste oben bleiben Text, Zutaten und „Weiter“
+- [x] 56. Einen Timer starten und Punkte 53–55 wiederholen: Mit der Timer-Leiste oben bleiben Text, Zutaten und „Weiter“
   sichtbar, das Foto wird kleiner oder zum Vorschaubild. (Nr. 215)
 
 **Paket 12, F21 und F22 vom 14.12.2026 (PR #40)**
@@ -697,7 +707,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Paket 31 vom 22.12.2026 (Nr. 247)**
 
-- [ ] 121. Pixel 9, in der installierten App und im Chrome-Tab, Schriftgröße am Handy auf Standard: Sieht reciP aus wie
+- [x] 121. Pixel 9, in der installierten App und im Chrome-Tab, Schriftgröße am Handy auf Standard: Sieht reciP aus wie
   vorher (Startseite, Rezept, Kochmodus, Editor, Einkaufsliste, Mehr, Import), mit gleicher Schriftgröße, gleichen
   Abständen und gleichen Zeilenumbrüchen? (Nr. 247)
 - [ ] 122. Danach am Handy die größte Schriftgröße einstellen, reciP ganz schließen (aus der Liste der offenen Apps
@@ -795,7 +805,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 - [ ] 137. Einkaufsliste: Werden Zitronensaft und -schale aus zwei Rezepten zu einer Bio-Zitrone?
   1. Ein Rezept mit „2 EL Zitronensaft“ und ein zweites mit „1 TL Zitronenschale“ anlegen (oder vorhandene nehmen).
-  2. In beiden „Zur Einkaufsliste“ und „Zutaten hinzufügen“ tippen.
+  2. In beiden „Einkaufsliste“ und im Blatt „… Zutaten hinzufügen“ tippen.
   3. „Einkauf“ öffnen und die Zeile unter „Obst“ ansehen.
   4. Die Zeile antippen (abhaken), dann unter „Erledigt“ noch einmal antippen.
 
@@ -845,7 +855,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   durchgestrichen; erst nach etwa drei Sekunden gehen beide zusammen unter „Erledigt (2)“; nach Schritt 5 steht der
   zurückgeholte Eintrag wieder ganz oben unter „Gemüse“. (Nr. 256)
 - [ ] 144. Einkaufsliste: Führt „Eintrag bearbeiten“ bei einem Eintrag aus zwei Rezepten zu beiden Rezepten? (Pixel und iPhone)
-  1. Zwei Rezepte nehmen, die beide Zwiebeln enthalten. In beiden „Zur Einkaufsliste“ und „Zutaten hinzufügen“ tippen.
+  1. Zwei Rezepte nehmen, die beide Zwiebeln enthalten. In beiden „Einkaufsliste“ und im Blatt „… Zutaten hinzufügen“ tippen.
   2. „Einkauf“ öffnen und den Eintrag „… Zwiebeln“ lange drücken.
   3. Unter „Aus den Rezepten“ das erste Rezept antippen, dann oben „Zurück“ (oder die Zurück-Geste).
   4. Den Eintrag wieder lange drücken und das zweite Rezept antippen, dann zurück.
@@ -856,8 +866,8 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   gibt es keinen Bereich „Aus dem Rezept“. (Nr. 257)
 - [ ] 145. Einkaufsliste: Steht ein neuer Eintrag oben in seiner Gruppe, und kommen Rezept-Zutaten in Rezeptreihenfolge?
   1. Unter „Einkauf“ nacheinander „2 Zwiebeln“, „1 Lauch“ und „2 Zucchini“ eintippen, jeweils mit „Hinzufügen“.
-  2. Ein Rezept mit mindestens drei Gemüsen öffnen (nicht Zwiebeln, Lauch oder Zucchini), „Zur Einkaufsliste“ und
-     „Zutaten hinzufügen“ tippen.
+  2. Ein Rezept mit mindestens drei Gemüsen öffnen (nicht Zwiebeln, Lauch oder Zucchini), „Einkaufsliste“ und
+     im Blatt „… Zutaten hinzufügen“ tippen.
   3. „Einkauf“ öffnen und die Gruppe „Gemüse“ ansehen.
   4. Ein weiteres Rezept mit Zwiebeln auf die Liste setzen und wieder unter „Gemüse“ nachsehen.
 
@@ -982,13 +992,31 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Die Seite „Neu in reciP“ mit allen Änderungen erscheint, das Neueste oben, und „Zurück“ wieder auf
   „Einstellungen“ führt. Die Zeile „App-Stand …“ sieht aus wie vorher. Auf beiden Handys. (Nr. 268)
 
+**Paket 47 vom 22.12.2026 (Nr. 269–270)**
+
+- [ ] 166. Einstellungen → Darstellung: Sehen die vier neuen Farbschemata auf dem Handy gut aus?
+  1. Mehr → Einstellungen → Darstellung öffnen, „Fjord“ antippen.
+  2. Startseite, ein Rezept mit Foto, Einkaufsliste und „Mehr“ ansehen.
+  3. Unter „Darstellung“ auf „Dunkel“ stellen und dieselben Seiten ansehen.
+  4. Dasselbe mit „Leinen“, „Veilchen“ und „Mandarine“.
+
+  Passt, wenn: Alle Texte, Symbole und Knöpfe gut zu lesen sind, hell und dunkel, und reciP nach dem Schließen und Öffnen
+  in den gewählten Farben startet, ohne kurz andere zu zeigen. (Nr. 269)
+- [ ] 167. Einstellungen → Darstellung: Passen die Farbkarten bei großer Schrift?
+  1. In den Handy-Einstellungen die Schrift auf die größte Stufe stellen.
+  2. reciP öffnen, Mehr → Einstellungen → Darstellung.
+  3. „Mandarine“ antippen, danach die Schrift zurückstellen.
+
+  Passt, wenn: Jeder Name ganz in seiner Karte steht, die Seite sich nicht seitlich schieben lässt und bei normaler
+  Schrift wieder zwei Karten nebeneinander stehen. (Nr. 270)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, danach ab 269.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, 271–274 reserviert für Paket 48 (F60), danach ab 275. Handy-Prüfpunkte: 166–167 Paket 47, 168–175 reserviert für Paket 48, danach ab 176.
 - Mit `/whats-new` (in jedem Chat mit diesem Repository) fasst Claude zusammen, was sich an der App seit einem
   Zeitpunkt geändert hat, z. B. `/whats-new seit gestern Abend` oder `/whats-new seit Paket 40`. Ohne Zeitangabe fragt
   der Chat nach. Der Befehl ändert nichts im Repository.
@@ -996,14 +1024,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   „Neu in reciP“ (deutsch, kurz, ohne Fachwörter und ohne Nummern, behobene Fehler mit „Behoben:“; Nr. 268, Regel in
   `CLAUDE.md`). Die `id` eines veröffentlichten Eintrags nie ändern.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
-- PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
+- Umsetzungs-Chats legen keinen PR an und mergen nicht. Der koordinierende Chat legt den PR an und merged nach grünen
+  Tests, so ist es mit den Nutzern vereinbart. Bei Abweichungen vom Plan fragt er vorher.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
   `apps/web/e2e/helpers.ts` mitziehen und die ganze e2e-Suite laufen lassen, nicht nur einzelne Tests.
-
-## Reste im Repository
-
-Diese Branches sind erledigt und können auf GitHub gelöscht werden: `ccr-feca6903-3f734v`,
-`claude/docs-cleanup-1796789035`, `claude/focused-clarke-m5lqs9`, `claude/relaxed-sagan-c6rg09`,
-`claude/secrets-overview-1796789213`, `claude/setup-cloudflare-token-179678794730175`,
-`claude/worker-deploy-retry-179678860027685`, `claude/usability-u11-u31-179684744431113` (PR #12),
-`claude/feedback-home-import-1797063823` (PR #17).

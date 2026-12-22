@@ -51,8 +51,8 @@ test('the manifest link points at the variant of the chosen scheme and mode (dec
   await expect(link).toHaveAttribute('href', /\/manifest-dove-light\.webmanifest$/);
 });
 
-test('the build contains all 12 manifest variants', async ({ request, baseURL }) => {
-  const schemes = ['forest', 'earth', 'graphite', 'dove', 'raspberry', 'cobalt'];
+test('the build contains all 20 manifest variants', async ({ request, baseURL }) => {
+  const schemes = ['forest', 'earth', 'fjord', 'graphite', 'dove', 'linen', 'raspberry', 'cobalt', 'violet', 'tangerine'];
   for (const s of schemes) {
     for (const m of ['light', 'dark']) {
       const res = await request.get(new URL(`manifest-${s}-${m}.webmanifest`, baseURL).href);
@@ -79,4 +79,40 @@ test('the settings page shows the app version at the bottom, the display setting
   await page.goto('./#/settings/display');
   await expect(page.getByRole('radio', { name: 'Kobalt' })).toBeVisible();
   await expect(page.getByText(/Gemeldete Balkenfarbe|App-Stand/)).toHaveCount(0);
+});
+
+test('font 200 %, 360 px: the scheme cards stand below each other and every name fits its card (decision 270)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.fontSize = '200%';
+    });
+  });
+  await page.goto('./#/settings/display');
+  const cards = page.getByRole('radiogroup', { name: 'Farbschema' }).getByRole('radio');
+  await expect(cards).toHaveCount(10);
+
+  const check = async (selected: string) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), selected).toBeLessThanOrEqual(360);
+    // name (its text, not the box) and check mark stay inside the coloured preview of the card
+    const outside = await cards.evaluateAll((els) =>
+      els.flatMap((el) => {
+        const name = el.getAttribute('aria-label')!;
+        const text = [...el.querySelectorAll('span')].find((s) => s.childElementCount === 0 && s.textContent === name)!;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const preview = el.firstElementChild!;
+        const box = preview.getBoundingClientRect();
+        const parts = [range.getBoundingClientRect(), ...[...el.querySelectorAll('svg')].map((s) => s.parentElement!.getBoundingClientRect())];
+        return parts.some((r) => r.width === 0 || r.left < box.left || r.right > box.right) ? [name] : [];
+      }),
+    );
+    expect(outside, selected).toEqual([]);
+  };
+  await check('Wald');
+  const tangerine = page.getByRole('radio', { name: 'Mandarine' });
+  await tangerine.click();
+  await expect(tangerine).toHaveAttribute('aria-checked', 'true');
+  await expect(tangerine.locator('svg')).toBeVisible();
+  await check('Mandarine');
 });
