@@ -27,8 +27,8 @@ export default function MorePage() {
       {/* own header: with large text the sync state and the picture move below the title (it never gets squeezed) */}
       <header className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-5 pb-4">
         <h1 className="page-title mr-auto">{t.nav.more}</h1>
-        <div className="ml-auto flex items-center gap-1">
-          <SyncBadge ago />
+        <div className="ml-auto flex min-w-0 items-center gap-1">
+          <SyncBadge ago className="min-w-0" />
           <Link
             to="/settings/profile"
             aria-label={me ? fmt(M.profile, { name: me.name }) : M.profileNone}
@@ -50,7 +50,8 @@ export default function MorePage() {
         ))}
       </ul>
       {compact.length > 0 && (
-        <ul className="mt-2 grid grid-cols-2 gap-2">
+        // two columns on every phone at normal text size; with large text one (decision 247)
+        <ul className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2">
           {compact.map((item) => {
             const Icon = item.icon;
             return (
@@ -79,7 +80,8 @@ function StatsBar() {
   ];
   return (
     <nav aria-label={M.stats}>
-      <ul className="grid grid-cols-3 gap-2">
+      {/* three columns on every phone at normal text size; with large text fewer (decision 247) */}
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5.5rem),1fr))] gap-2">
         {tiles.map((tile) => (
           <li key={tile.id} className="min-w-0">
             <Link
@@ -108,8 +110,9 @@ function StatsBar() {
 function AreaCard({ item }: { item: FeatureNav }) {
   const Icon = item.icon;
   return (
-    <Link to={item.path} className="flex min-h-16 items-center gap-3.5 rounded-card bg-surface px-3.5 py-2.5">
-      <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-full', navToneClass[item.tone ?? 'accent'])}>
+    // circle, gap and padding keep their pixel size with large text, so the label keeps its room (decision 247)
+    <Link to={item.path} className="flex min-h-16 items-center gap-[min(0.875rem,14px)] rounded-card bg-surface px-[min(0.875rem,14px)] py-2.5">
+      <span className={cx('flex h-[min(2.75rem,44px)] w-[min(2.75rem,44px)] shrink-0 items-center justify-center rounded-full', navToneClass[item.tone ?? 'accent'])}>
         <Icon size={22} strokeWidth={2.3} aria-hidden />
       </span>
       <span className="min-w-0 flex-1 font-bold hyphens-auto break-words">{item.label}</span>

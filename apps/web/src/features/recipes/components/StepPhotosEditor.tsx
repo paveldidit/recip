@@ -64,7 +64,8 @@ export function StepPhotosEditor({
             {steps.map((text, i) => {
               const photo = byStep.get(i);
               return (
-                <li key={i} className="flex items-center gap-3 rounded-control bg-bg p-2">
+                // with large text the buttons move below the text as a group instead of running off the screen (decision 247)
+                <li key={i} className="flex flex-wrap items-center gap-3 rounded-control bg-bg p-2">
                   {photo ? (
                     <StepPhoto photo={photo} lazy className="h-12 w-16 shrink-0 rounded-chip" />
                   ) : (
@@ -80,7 +81,7 @@ export function StepPhotosEditor({
                     {text}
                   </span>
                   {photo ? (
-                    <>
+                    <span className="ml-auto flex shrink-0 items-center gap-3">
                       <IconButton
                         icon={RefreshCw}
                         label={fmt(t.recipes.stepPhotoReplace, { n: i + 1 })}
@@ -99,7 +100,7 @@ export function StepPhotosEditor({
                         disabled={busy}
                         onClick={() => onRemove(i)}
                       />
-                    </>
+                    </span>
                   ) : (
                     <IconButton
                       icon={ImagePlus}

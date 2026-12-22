@@ -100,7 +100,7 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
         <CheckCircle checked={!!selected} size={24} />
       </span>
     ) : (
-      <span data-select-circle className="flex h-6 w-6 shrink-0 items-center justify-center self-center">
+      <span data-select-circle className="flex h-[min(1.5rem,24px)] w-[min(1.5rem,24px)] shrink-0 items-center justify-center self-center">
         <CheckCircle checked={!!selected} size={24} />
       </span>
     ));
@@ -133,8 +133,8 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
         <RecipeImage recipe={recipe} className={grid ? 'aspect-square w-full' : 'h-[104px] w-[104px]'} />
         {grid && check}
       </div>
-      <div className={cx('flex min-w-0 flex-1 flex-col', grid ? 'mt-2 h-14' : 'gap-1 py-1 pr-11')}>
-        <h3 className={cx('line-clamp-2 leading-snug font-bold', grid ? 'text-sm' : 'text-[0.95rem]')}>{recipe.title}</h3>
+      <div className={cx('flex min-w-0 flex-1 flex-col', grid ? 'mt-2 h-14' : 'gap-1 py-1 pr-[min(2.75rem,44px)]')}>
+        <h3 className={cx('line-clamp-2 leading-snug font-bold break-words', grid ? 'text-sm' : 'text-[0.95rem]')}>{recipe.title}</h3>
         <Meta view={view} cuisineLabel={cuisineLabel} />
         {!grid && (
           <div className="mt-auto flex items-center gap-2 pt-1">
@@ -154,9 +154,9 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
     'flex min-w-0 text-left',
     grid && 'flex-col',
     // min-height: with large system text the text column is taller; VirtualList measures it (F19)
-    layout === 'list' && 'min-h-[104px] items-start gap-3.5',
-    compact && 'h-16 items-center gap-3 pr-11',
-    text && 'h-12 items-center gap-3 pr-11 pl-1',
+    layout === 'list' && 'min-h-[104px] items-start gap-[min(0.875rem,14px)]',
+    compact && 'h-16 items-center gap-3 pr-[min(2.75rem,44px)]',
+    text && 'h-12 items-center gap-3 pr-[min(2.75rem,44px)] pl-1',
   );
   const pressProps = {
     onPointerDown: startPress,
@@ -203,7 +203,8 @@ export function RecipeRow({ view, cuisineLabel, layout = 'list', selecting, sele
             aria-label={view.isFavorite ? t.recipes.favoriteRemove : t.recipes.favoriteAdd}
             aria-pressed={view.isFavorite}
             className={cx(
-              'absolute flex h-11 w-11 items-center justify-center rounded-full',
+              // 44 px as at normal text size (decision 247)
+              'absolute flex h-[min(2.75rem,44px)] w-[min(2.75rem,44px)] items-center justify-center rounded-full',
               grid ? 'top-1 right-1 bg-bg/80 backdrop-blur' : layout === 'list' ? 'top-0 right-0' : 'top-1/2 right-0 -translate-y-1/2',
               view.isFavorite ? 'text-accent' : 'text-muted',
             )}

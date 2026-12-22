@@ -75,9 +75,11 @@ export default function RecipeListPage() {
 
   return (
     <Page>
-      <header className="flex items-center gap-1.5 pt-5 pb-4">
-        <div className="min-w-0 flex-1">
-          <p className="meta flex min-w-0 items-center gap-1.5" data-testid="home-greeting">
+      {/* with large text the buttons move below the wordmark instead of covering it (decision 247); the greeting
+          does not count for that (contain), it is truncated as before */}
+      <header className="flex flex-wrap items-center gap-1.5 pt-5 pb-4">
+        <div className="min-w-min flex-1">
+          <p className="meta flex min-w-0 items-center gap-1.5 [contain:inline-size]" data-testid="home-greeting">
             {profile && <Avatar profileId={profile.id} size={22} />}
             <span className="truncate">{greeting(profile?.name)}</span>
           </p>
@@ -85,14 +87,16 @@ export default function RecipeListPage() {
             <Wordmark />
           </h1>
         </div>
-        <IconButton
-          icon={viewIcons[layout]}
-          label={fmt(t.recipes.viewSwitch, { current: t.recipes.viewNames[layout], next: t.recipes.viewNames[nextLayout] })}
-          variant="secondary"
-          onClick={() => void setLocal('listView', nextLayout)}
-        />
-        <IconButton icon={PencilLine} label={t.recipes.createRecipe} variant="primary" onClick={() => navigate('/recipes/new')} />
-        <IconButton icon={Plus} label={t.recipes.importRecipeLabel} variant="primary" onClick={() => navigate('/import')} />
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <IconButton
+            icon={viewIcons[layout]}
+            label={fmt(t.recipes.viewSwitch, { current: t.recipes.viewNames[layout], next: t.recipes.viewNames[nextLayout] })}
+            variant="secondary"
+            onClick={() => void setLocal('listView', nextLayout)}
+          />
+          <IconButton icon={PencilLine} label={t.recipes.createRecipe} variant="primary" onClick={() => navigate('/recipes/new')} />
+          <IconButton icon={Plus} label={t.recipes.importRecipeLabel} variant="primary" onClick={() => navigate('/import')} />
+        </div>
       </header>
 
       <SearchField value={query} onChange={setQuery} placeholder={t.recipes.searchPlaceholder} label={t.recipes.searchLabel} />
@@ -219,7 +223,8 @@ export default function RecipeListPage() {
 
       {selection && (
         <BottomBar>
-          <Button size="lg" block disabled={selection.size === 0} onClick={() => setPickOpen(true)}>
+          {/* basis-0: with large text the words wrap and the bin stays beside it (decision 247) */}
+          <Button size="lg" block className="basis-0" disabled={selection.size === 0} onClick={() => setPickOpen(true)}>
             {t.recipes.selectionAdd}
           </Button>
           {/* icon only: with a text label both buttons do not fit side by side on a phone */}

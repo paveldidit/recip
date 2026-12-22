@@ -65,7 +65,7 @@ export function SyncBadge({ className, ago }: { className?: string; ago?: boolea
         aria-label={label}
         data-testid="sync-badge"
       >
-        <Icon size={14} className={s.status === 'syncing' ? 'animate-spin' : undefined} aria-hidden />
+        <Icon size={14} className={cx('shrink-0', s.status === 'syncing' && 'animate-spin')} aria-hidden />
         <span className="truncate">{text}</span>
       </button>
       {s.status === 'error' && (

@@ -20,7 +20,7 @@ export default function StorageSection() {
     <>
       <Section>
         <dl className="divide-y divide-divider rounded-card bg-surface px-4">
-          <div className="flex min-h-11 items-center justify-between gap-3 py-2">
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 py-2">
             <dt className="text-muted">{T.usage}</dt>
             <dd className="font-semibold">
               {info?.usage !== undefined ? fmt(T.usageValue, { used: formatBytes(info.usage)!, quota: formatBytes(info.quota) ?? T.unknown }) : T.unknown}

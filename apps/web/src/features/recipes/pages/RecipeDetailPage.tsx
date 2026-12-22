@@ -101,7 +101,8 @@ export default function RecipeDetailPage() {
       </div>
 
       <div className="px-5">
-        <h1 className="page-title mt-5">{recipe.title}</h1>
+        {/* a single long word breaks instead of running off the screen with large text (decision 247) */}
+        <h1 className="page-title mt-5 break-words">{recipe.title}</h1>
         {(cuisine || recipe.description) && (
           <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{recipe.description ?? cuisine}</p>
         )}
@@ -114,7 +115,8 @@ export default function RecipeDetailPage() {
           {t.recipes.edit}
         </Link>
 
-        <div className="mt-4 flex gap-2">
+        {/* three tiles in a row on every phone at normal text size; with large text they wrap (min width, decision 247) */}
+        <div className="mt-4 flex flex-wrap gap-2 [&>*]:min-w-[min(100%,5.5rem)]">
           <StatTile label={t.recipes.statTime} icon={Clock}>
             {time ? formatMinutes(time) : t.recipes.statNone}
           </StatTile>

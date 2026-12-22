@@ -346,11 +346,12 @@ export default function UrlImportPage() {
           onBlur={() => setTouched(true)}
           hint={touched && !valid ? <span className="text-danger">{value.trim() ? t.import.url.invalid : t.import.url.empty}</span> : undefined}
         />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button type="button" variant="secondary" icon={ClipboardPaste} onClick={() => void paste()}>
             {t.import.url.paste}
           </Button>
-          <Button type="submit" block disabled={loading || workerConfigured === false || chatLink}>
+          {/* flex-1: one line while both fit, "Importieren" moves below only with large text */}
+          <Button type="submit" block className="flex-1" disabled={loading || workerConfigured === false || chatLink}>
             {loading ? (
               <>
                 <Loader2 size={20} className="animate-spin" aria-hidden />

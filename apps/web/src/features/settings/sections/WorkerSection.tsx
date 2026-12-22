@@ -40,7 +40,7 @@ export default function WorkerSection() {
           });
         }}
       >
-        <p className="text-muted">{T.intro}</p>
+        <p className="text-muted break-words">{T.intro}</p>
         <TextField label={T.url} type="text" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} autoCapitalize="none" autoCorrect="off" placeholder="https://…" />
         <TextField
           label={T.key}
