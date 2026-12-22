@@ -4,14 +4,14 @@ import type { RecipeIngredient } from '../../models/recipe';
 import { NUMBER_PATTERN, RANGE_SEPARATOR_PATTERN, parseNumber } from '../ingredients/parser';
 import { roundAmount } from '../ingredients/scale';
 import { allUnitAliases, convertAmount, findUnit, getUnit } from '../ingredients/units';
-import { ingredientsForStep } from './step-ingredients';
+import { stepIngredientFinder } from './step-ingredients';
 import { foldText } from '../ingredients/normalize';
 import { measuredWaterFoods } from '../../../config/measured-water-foods';
 import { rinsePhrases, utilityIngredients, utilityPhrases, type UtilityKind } from '../../../config/step-utility-phrases';
 import { impliedIngredients, impliedJoiners, impliedNegation, type ImpliedKind } from '../../../config/implied-step-ingredients';
 import { stepVagueAdverbs, stepVagueAmounts } from '../../../config/step-vague-amounts';
 import { blankSideClauses } from './step-side-clauses';
-import { pickSections, scoreSections, sectionOf, sectionOfStep } from './step-sections';
+import { pickSections, scoreSections, sectionNouns, sectionOf, sectionOfStep } from './step-sections';
 import { stepAmountLeadWords, stepCounterArticles, stepCounterWords } from '../../../config/step-counter-words';
 
 /** An amount as written in a step ("2 EL", "1–2 TL", "3" for "3 Eier"). `unit` is a unit id or undefined. */
@@ -74,7 +74,7 @@ export interface StepAmounts {
 type Lookup = (id: string) => Ingredient | undefined;
 
 /**
- * Finds the ingredients a piece of step text names: the list ingredients ({@link ingredientsForStep}) plus the
+ * Finds the ingredients a piece of step text names: the list ingredients ({@link stepIngredientFinder}) plus the
  * basics salt, pepper, oil and water that the list lacks (F48, config `implied-step-ingredients.ts`). Those get
  * made-up lines after the list (`all`, indexes from `listCount` on).
  */
@@ -140,8 +140,9 @@ function matcherFor(ingredients: RecipeIngredient[], lookup: Lookup, language?: 
     implied.set(all.length, d.kind);
     all.push({ raw: name, name });
   }
-  const find = (text: string): number[] => {
-    const hits = new Set(ingredientsForStep(text, ingredients, lookup).map((ing) => ingredients.indexOf(ing)));
+  const listed = stepIngredientFinder(ingredients, lookup);
+  const search = (text: string): number[] => {
+    const hits = new Set(listed(text).map((ing) => ingredients.indexOf(ing)));
     const kinds = basicsNamed(text);
     // "Salz und Pfeffer" in one line: only when the text names both; otherwise each basic on its own (F48)
     for (const { index, kinds: both } of combined) {
@@ -157,6 +158,13 @@ function matcherFor(ingredients: RecipeIngredient[], lookup: Lookup, language?: 
       else if (!own.some((i) => hits.has(i))) for (const i of own) hits.add(i);
     }
     return [...hits].sort((a, b) => a - b);
+  };
+  // the same words come up again and again while a step is read
+  const known = new Map<string, number[]>();
+  const find = (text: string): number[] => {
+    const hits = known.get(text) ?? search(text);
+    known.set(text, hits);
+    return hits;
   };
   return { all, keys: ingredients.map(sameKeys), listCount: ingredients.length, implied, find };
 }
@@ -192,11 +200,12 @@ function stepContexts(steps: string[], count: number, base: Matcher): StepContex
   });
   if (![...sectionsByKey.values()].some((s) => s.size > 1)) return texts.map((text) => ({ text, matcher: base }));
   const sections = [...new Set(list.map(sectionOf))];
+  const nouns = sectionNouns(sections);
   let previous: string | undefined;
   return texts.map((text) => {
     const named = new Set(base.find(text).flatMap((i) => base.keys[i] ?? []));
     const only = [...named].map((k) => [...sectionsByKey.get(k)!]).filter((s) => s.length === 1).map((s) => s[0]!);
-    const scores = scoreSections(text, sections, only);
+    const scores = scoreSections(text, nouns, only);
     const before = previous;
     previous = sectionOfStep(sections, scores, before);
     return { text, matcher: inSection(base, (candidates) => pickSections(candidates, scores, before)) };
@@ -386,6 +395,11 @@ function toSpan(m: RegExpExecArray, offset: number, [ingredientIndex, ...alterna
 export function findStepAmountSpans(step: string, ingredients: RecipeIngredient[], lookup: Lookup, earlier: string[] = []): StepAmountSpan[] {
   const { text, matcher } = stepContexts([...earlier, step], earlier.length + 1, matcherFor(ingredients, lookup))[earlier.length]!;
   return spansIn(text, matcher);
+}
+
+/** {@link findStepAmountSpans} for all steps of a recipe at once. */
+export function findAllStepAmountSpans(steps: string[], ingredients: RecipeIngredient[], lookup: Lookup): StepAmountSpan[][] {
+  return stepContexts(steps, steps.length, matcherFor(ingredients, lookup)).map(({ text, matcher }) => spansIn(text, matcher));
 }
 
 function spansIn(step: string, matcher: Matcher): StepAmountSpan[] {

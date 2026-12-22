@@ -282,6 +282,29 @@ for (const width of [412, 360]) {
   });
 }
 
+test('text at 200 % on 360 px: the same ingredient of two sections with long headings stays inside (decision 279)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pixel', 'Android only: Safari does not pass the text size on');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await skipOnboarding(page);
+  await createRecipe(page, {
+    title: 'Schmandkuchen',
+    ingredients: 'Für den Vollkornhefeteig:\n250 g Mehl\n1500 g Puderzucker\nFür die Zitronenschmandfüllung:\n200 g Schmand\n30 g Puderzucker',
+    steps: 'Puderzucker sieben.\nMehl und Puderzucker mischen.',
+  });
+  const path = `./#/recipes/${page.url().split('/recipes/')[1]!}/cook`;
+  await largeFont(page, '200%');
+  await page.goto(path);
+  await page.reload();
+  const items = page.getByRole('region', { name: 'Dafür brauchst du' }).getByRole('listitem');
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(1)).toContainText('Für die Zitronenschmandfüllung');
+  await nothingRunsOut(cookArea(page), 'unclear step');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await expect(items.filter({ hasText: 'Puderzucker' })).toHaveCount(1);
+  await nothingRunsOut(cookArea(page), 'clear step');
+});
+
 test('normal text size on 412 px: no word of a step is hyphenated or broken (decision 275)', async ({ page }, info) => {
   test.skip(info.project.name !== 'pixel', 'Android only: Safari does not pass the text size on');
   await page.setViewportSize({ width: 412, height: 800 });

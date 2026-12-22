@@ -24,9 +24,8 @@ function headingNouns(heading: string): string[] {
 }
 
 /** "Dressing" names "Salatdressing" and "Hefeteig" names "Teig"; "Käsesauce" does not name "Tomatensauce". */
-function sameNoun(word: string, noun: string): boolean {
-  const heads = singularCandidates(noun);
-  return singularCandidates(word).some((w) => heads.some((n) => w === n || (w.length >= 4 && n.endsWith(w)) || (n.length >= 4 && w.endsWith(n))));
+function sameNoun(word: string[], noun: string[]): boolean {
+  return word.some((w) => noun.some((n) => w === n || (w.length >= 4 && n.endsWith(w)) || (n.length >= 4 && w.endsWith(n))));
 }
 
 /** How strongly one step points to each section (F65, decision 279). */
@@ -37,13 +36,18 @@ export interface SectionScore {
   total: number;
 }
 
+/** The nouns of each heading with their singular forms, for {@link scoreSections}. */
+export function sectionNouns(sections: readonly string[]): Map<string, string[][]> {
+  return new Map(sections.map((s) => [s, headingNouns(s).map(singularCandidates)]));
+}
+
 /** `only` holds the section of each named ingredient that a single section has. */
-export function scoreSections(step: string, sections: readonly string[], only: readonly string[]): Map<string, SectionScore> {
-  const words = wordsOf(step).filter((w) => w.length >= 3);
+export function scoreSections(step: string, nouns: Map<string, string[][]>, only: readonly string[]): Map<string, SectionScore> {
+  const words = [...new Set(wordsOf(step))].filter((w) => w.length >= 3).map(singularCandidates);
   return new Map(
-    sections.map((section) => {
+    [...nouns].map(([section, own]) => {
       const ingredients = only.filter((s) => s === section).length;
-      const named = headingNouns(section).some((noun) => words.some((w) => sameNoun(w, noun)));
+      const named = own.some((noun) => words.some((w) => sameNoun(w, noun)));
       return [section, { ingredients, total: ingredients + (named ? 2 : 0) }];
     }),
   );

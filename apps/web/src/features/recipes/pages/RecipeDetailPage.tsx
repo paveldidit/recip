@@ -19,7 +19,7 @@ import { CookedSection, NotesSection, RatingsSection } from '../components/Detai
 import { ShoppingSheet } from '../components/ShoppingSheet';
 import { SubstituteSheet } from '../components/SubstituteSheet';
 import { useAiCapability } from '../../../services/ai';
-import { displayIngredient, displayScaledStep, groupIngredients, scaleFactor } from '../lib/ingredient-display';
+import { displayIngredient, displayScaledSteps, groupIngredients, scaleFactor } from '../lib/ingredient-display';
 import { longWords } from '../lib/long-words';
 import { GuessedMark } from '../components/GuessedMark';
 import { formatRating } from '../components/RecipeRow';
@@ -197,7 +197,7 @@ export default function RecipeDetailPage() {
         <Section title={t.recipes.steps}>
           {recipe.steps.length === 0 && <p className="text-muted">{t.recipes.stepsEmpty}</p>}
           <ol className="@container space-y-4">
-            {recipe.steps.map((s, i) => (
+            {displayScaledSteps(recipe.steps, recipe.language, recipe.ingredients, factor, (id) => catalog?.get(id)).map((s, i) => (
               <li key={i} className="flex gap-3">
                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent-strong" aria-hidden>
                   {i + 1}
@@ -205,7 +205,7 @@ export default function RecipeDetailPage() {
                 <div className="min-w-0 flex-1">
                   <p lang={recipe.language} className={cx('leading-relaxed', longWords)}>
                     <span className="sr-only">{fmt('{n}.', { n: i + 1 })} </span>
-                    {displayScaledStep(s, recipe.language, recipe.ingredients, factor, (id) => catalog?.get(id), recipe.steps.slice(0, i))}
+                    {s}
                   </p>
                   {stepPhotos[i] && <StepPhoto photo={stepPhotos[i]} lazy className="mt-2 aspect-[4/3] w-full max-w-sm rounded-image" />}
                 </div>

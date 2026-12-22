@@ -1,5 +1,6 @@
 import {
   convertImperialInText,
+  findAllStepAmountSpans,
   findStepAmountSpans,
   formatAmount,
   formatQuantity,
@@ -86,6 +87,14 @@ export function displayScaledStep(
   const shown = displayStep(text, language);
   if (factor === 1) return shown;
   return scaleStepText(shown, findStepAmountSpans(shown, ingredients, lookup, earlier.map((s) => displayStep(s, language))), factor, formatAmount);
+}
+
+/** All steps as in {@link displayScaledStep}, for the recipe page. */
+export function displayScaledSteps(steps: string[], language: Language | undefined, ingredients: RecipeIngredient[], factor: number, lookup: Lookup): string[] {
+  const shown = steps.map((s) => displayStep(s, language));
+  if (factor === 1) return shown;
+  const spans = findAllStepAmountSpans(shown, ingredients, lookup);
+  return shown.map((s, i) => scaleStepText(s, spans[i] ?? [], factor, formatAmount));
 }
 
 export interface StepIngredientDisplay extends IngredientDisplay {

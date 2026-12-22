@@ -16,6 +16,17 @@ export interface ChangelogEntry {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: 'paket-52',
+    date: '2026-12-22',
+    title: 'Zutaten im Kochmodus',
+    items: [
+      'Behoben: Steht eine Zutat in mehreren Abschnitten, zeigt der Kochmodus die aus dem passenden Abschnitt.',
+      'Behoben: Was nebenher backt oder kocht, steht nicht mehr unter „Dafür brauchst du“.',
+      'Bei „etwas Öl“ steht im Kochmodus nur noch der Name, keine Menge.',
+      'Behoben: Angaben wie „mittelgroße bis große Kartoffeln“ werden richtig gelesen.',
+    ],
+  },
+  {
     id: 'paket-51',
     date: '2026-12-22',
     title: 'Läden auf der Einkaufsliste',
