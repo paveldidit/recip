@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 253 (199 frei; 249 Paket 33 reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 255 (199 frei; 249 und 254 Paket 33+38 reserviert). |
 
 ## Was live ist
 
@@ -199,6 +199,13 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   F50: Der Prompt unter „Aus KI-Chat einfügen“ verlangt immer Arbeits-, Koch- und Gesamtzeit, fehlende schätzt die KI
   (Nr. 251). F51: Neuer Filter „Gerichtart“ direkt nach „Favoriten“, mit Mehrfachauswahl und „Ohne Angabe“ als letzter
   Auswahl, auch bei Zufall und Reste (Nr. 252).
+- **Einkaufen als, Paket 37 (F52 vom 22.12.2026)** (Branch `claude/buy-as-1797928318`, Nr. 253). Zitronensaft und
+  -schale stehen auf der Einkaufsliste als Zitronen, Eigelb und Eiweiß als Eier, auch selbst eingetippt. Gerechnet wird
+  beim Anzeigen über alle Rezepte, getrennt nach Laden und offen/abgehakt: 2 EL + 1 EL Saft = 1 Zitrone, Saft und Schale
+  aus derselben Frucht. Darunter klein, wofür („für 2 EL Saft, Schale“). Schale wird als Bio-Frucht gekauft; reicht sie
+  nicht für den Saft, stehen „1 Bio-Zitrone“ und „2 Zitronen“ direkt untereinander, und Abhaken oder ein anderer Laden für
+  eine der beiden ändert die Zahl der anderen nicht. Im Zutatenkatalog stellt „Einkaufen als“ das um („Wie im Rezept“,
+  „Ein Stück ergibt“, „Bio kaufen“). Neu im Katalog: Limettenschale.
 
 ## Fertig, aber noch nicht in `main`
 
@@ -678,13 +685,54 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Oben steht Sortierung, Favoriten, Gerichtart, Ernährung; bei „Salat“ stehen nur Salate da; das bearbeitete
   Rezept ist aus „Ohne Angabe“ verschwunden; „Zufall“ zeigt nur Desserts. (Nr. 252)
 
+**Paket 37 vom 22.12.2026 (Nr. 253)**
+
+- [ ] 137. Einkaufsliste: Werden Zitronensaft und -schale aus zwei Rezepten zu einer Bio-Zitrone?
+  1. Ein Rezept mit „2 EL Zitronensaft“ und ein zweites mit „1 TL Zitronenschale“ anlegen (oder vorhandene nehmen).
+  2. In beiden „Zur Einkaufsliste“ und „Zutaten hinzufügen“ tippen.
+  3. „Einkauf“ öffnen und die Zeile unter „Obst“ ansehen.
+  4. Die Zeile antippen (abhaken), dann unter „Erledigt“ noch einmal antippen.
+
+  Passt, wenn: Es gibt eine Zeile „1 Bio-Zitrone“, darunter klein „für Schale, 2 EL Saft“ und „Aus: …“ mit beiden
+  Rezepten; nach dem Zurückholen steht sie wieder so unter „Obst“. (Nr. 253)
+- [ ] 138. Einkaufsliste: Bleibt „2 Zitronen“ stehen, wenn man „1 Bio-Zitrone“ abhakt oder in einen anderen Laden legt?
+  1. Ein Rezept mit „9 EL Zitronensaft“ und „1 TL Zitronenschale“ auf die Liste setzen.
+  2. Prüfen, dass „1 Bio-Zitrone“ direkt über „2 Zitronen“ steht.
+  3. „1 Bio-Zitrone“ abhaken, Anzahl der anderen Zeile ansehen, zurückholen.
+  4. „1 Bio-Zitrone“ lange drücken, einen Laden wählen, „Übernehmen“; in „Alle“ und im Laden-Reiter nachsehen.
+  5. Im Blatt wieder „Ohne Laden“ wählen. Dann „2 Zitronen“ abhaken und zurückholen.
+  6. „1 Bio-Zitrone“ nach links wischen und löschen.
+
+  Passt, wenn: „2 Zitronen“ bleibt bei Schritt 3 bis 5 immer bei 2; stehen beide im selben Laden und sind beide offen,
+  stehen sie direkt untereinander, Bio zuerst; nach dem Löschen steht „3 Zitronen“ da. (Nr. 253)
+- [ ] 139. Einkaufsliste: Werden Eigelb und Eier zusammengezählt?
+  1. Ein Rezept mit „3 Eier“ und ein zweites mit „2 Eigelb“ auf die Liste setzen.
+  2. Unter „Milchprodukte & Eier“ nachsehen.
+
+  Passt, wenn: Es steht „5 Eier“ da, klein „für 3 ganze, 2 Eigelb“. (Nr. 253)
+- [ ] 140. Einkaufsliste: Wird ein selbst eingetippter Zitronensaft umgerechnet?
+  1. Im Eingabefeld „4 EL Zitronensaft“ eintippen und hinzufügen.
+  2. Die Zeile lange drücken und das Blatt ansehen, dann die Anzahl auf 3 ändern und „Übernehmen“.
+
+  Passt, wenn: Es steht „2 Zitronen“ da, klein „für 4 EL Saft“; im Blatt stehen „Zitronen“ und 2; danach steht
+  „3 Zitronen“ ohne kleine Zeile da. (Nr. 253)
+- [ ] 141. Zutatenkatalog: Gilt „Wie im Rezept“ auch auf dem anderen Handy?
+  1. Mehr → Einstellungen → „Zutatenkatalog verwalten“, „Zitronensaft“ suchen und antippen.
+  2. Unter „Einkaufen als“ „Wie im Rezept“ wählen und „Speichern“.
+  3. Auf der Einkaufsliste nachsehen (es sollte noch Zitronensaft darauf stehen, sonst einen eintippen).
+  4. Auf dem zweiten Handy synchronisieren und dort die Einkaufsliste und den Zitronensaft im Katalog ansehen.
+  5. Zum Schluss im Katalog wieder „Zitrone“ als „Einkaufen als“ wählen, „Ein Stück ergibt“ 45 ml, „Speichern“.
+
+  Passt, wenn: Nach Schritt 2 steht der Zitronensaft auf beiden Handys wieder als „… EL Zitronensaft“ auf der Liste, und
+  im Katalog des zweiten Handys ist „Wie im Rezept“ gewählt; nach Schritt 5 wieder als Zitrone. (Nr. 253)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 249 (reserviert), Paket 34 (F48, F50, F51) 250–252, danach ab 253.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 249 (reserviert), Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 33+38 254 (reserviert), danach ab 255.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in

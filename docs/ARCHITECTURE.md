@@ -86,6 +86,7 @@ Fotos mit, wenn Schritte umsortiert, eingefügt oder gelöscht werden (`packages
 oder in der Rezeptansicht (außer mit „Alle Bilder offline“).
 
 **Zutatenkatalog:** Basis-Katalog im Code (`packages/shared/data/ingredients.base.json`, de + en Synonyme, Dichten für Cup-Umrechnung) + eigene Ergänzungen (`ingredientsCustom`, gewinnen). `IngredientCatalog` vereint beides.
+Eine Zutat kann „Einkaufen als“ (`buyAs`) haben: Zitronensaft und Zitronenschale werden als Zitrone gekauft, Eigelb und Eiweiß als Ei. Die Einkaufsliste rechnet das nur beim Anzeigen um (`buyAsRows` in `packages/shared/src/domain/recipes/buy-as.ts`, aufgerufen von `aggregateShopping` mit dem Katalog); die Datensätze behalten Zutat, Menge und Text. Schale wird als Bio-Frucht in einer eigenen Zeile direkt über den übrigen Früchten gezeigt. In `ingredientsCustom` schaltet `buyAs: false` eine Voreinstellung ab (Nr. 253).
 
 **Nur lokal (nie synchronisiert):** `kv` (Geräte-ID, gewähltes Profil, Token, Worker-Schlüssel, UI-Einstellungen), `outbox`, `imageBlobs`, `imageQueue`, `importJobs`, `syncLog`, `profileImages` (Profilbilder, nur auf diesem Handy, Nr. 172), `importDrafts` (angefangene Imports per Link mit Screenshots und aus Screenshots, höchstens 7 Tage, Nr. 185).
 
