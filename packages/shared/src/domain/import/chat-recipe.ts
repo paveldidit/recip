@@ -1,4 +1,7 @@
+import { cuisines } from '../../../config/cuisines';
+import { mealTypes } from '../../../config/diets';
 import type { ImportedRecipe } from '../../models';
+import { foldForMatch } from '../classify/match';
 import { groupIngredientLines } from '../ingredients/groups';
 import { stripStepNumber } from './merge-steps';
 import { collectRecipes, recipeCompleteness, recipeFieldsFromJsonLd } from './recipe-jsonld';
@@ -183,6 +186,16 @@ function cleanStep(step: string): string {
 }
 
 /**
+ * The id behind the one label of a reciP list that the answer names ("Suppe" → soup). The prompt asks for exactly
+ * one (decision 282); none or several (answers to an older prompt) → undefined, the classifiers decide as before.
+ */
+function namedId(hints: string[] | undefined, list: readonly { id: string; label: string }[]): string | undefined {
+  const named = new Set((hints ?? []).map(foldForMatch));
+  const hits = list.filter((o) => named.has(foldForMatch(o.label)));
+  return hits.length === 1 ? hits[0]!.id : undefined;
+}
+
+/**
  * The recipe in a pasted AI-chat answer, or undefined when it holds no recipe JSON. The most complete
  * Recipe wins when there are several. Image URLs and step photos of the answer are dropped
  * (decision 224); the answer has no source URL.
@@ -193,8 +206,12 @@ export function recipeFromChatText(text: string): ImportedRecipe | undefined {
     const fields = recipeFieldsFromJsonLd(node, undefined, CHAT_EXTRACTOR);
     if (!fields) continue;
     const { imageUrl: _imageUrl, stepImages: _stepImages, ...rest } = fields;
+    const cuisine = namedId(fields.cuisineHints, cuisines);
+    const mealType = namedId(fields.categoryHints, mealTypes);
     const recipe: ImportedRecipe = {
       ...rest,
+      ...(cuisine ? { cuisine } : {}),
+      ...(mealType ? { mealType: [mealType] } : {}),
       ingredients: groupIngredientLines(fields.ingredients),
       steps: fields.steps.flatMap(splitInlineNumbering).map(cleanStep).filter(Boolean),
     };

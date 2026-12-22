@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { containsRecipeJson, jsonCandidates, recipeFromChatText } from '../src/domain/import/chat-recipe';
 import { groupIngredientLines } from '../src/domain/ingredients/groups';
-import { IngredientCatalog, cuisines, draftFromImported, type Ingredient } from '../src';
+import { IngredientCatalog, cuisines, draftFromImported, formatAmount, mealTypes, scaleStepText, stepIngredientAmounts, type Ingredient } from '../src';
 import base from '../data/ingredients.base.json';
 
 // Self-written answers that imitate what chat apps return for the fixed prompt (decision 223).
@@ -176,5 +176,110 @@ describe('times from the chat answer (F50, decision 251)', () => {
     // without totalTime: work time plus nothing
     expect(draft({ prepTime: 'PT15M', cookTime: 'PT0M' }).totalTimeMin).toBe(15);
     expect(draft({ prepTime: 'PT0M', cookTime: 'PT0M' }).totalTimeMin).toBeUndefined();
+  });
+});
+
+/** An answer to the prompt of decision 282, self-written. */
+const chatAnswer = (fields: Record<string, unknown>, steps: string[] = ['Alles mischen.']) =>
+  '```json\n' +
+  JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Recipe',
+    recipeYield: 2,
+    ...fields,
+    recipeInstructions: steps.map((text) => ({ '@type': 'HowToStep', text })),
+  }) +
+  '\n```';
+
+describe('meal type and cuisine named by the AI (decision 282)', () => {
+  const catalog = new IngredientCatalog(base as Ingredient[]);
+  const ctx = { catalog, cuisineIds: cuisines.map((c) => c.id) };
+  // nothing to go by, and titles/ingredients that point elsewhere
+  const recipes = [
+    { name: 'Abendteller', recipeIngredient: ['100 g Reis'] },
+    { name: 'Pizza-Kuchen mit Suppe und Salat', recipeIngredient: ['300 g Mehl', '1 Pck. Trockenhefe', '2 EL Pesto'] },
+    { name: 'Pad Thai mit Sushi', recipeIngredient: ['2 EL Miso', '100 g Reisnudeln'] },
+  ];
+  const draft = (fields: Record<string, unknown>) => draftFromImported(recipeFromChatText(chatAnswer(fields))!, ctx);
+
+  it.each(mealTypes.map((m) => [m.label, m.id]))('sets the meal type %s', (label, id) => {
+    for (const r of recipes) expect(draft({ ...r, recipeCategory: label }).mealType).toEqual([id]);
+  });
+
+  it.each(cuisines.map((c) => [c.label, c.id]))('sets the cuisine %s', (label, id) => {
+    for (const r of recipes) expect(draft({ ...r, recipeCuisine: label }).cuisine).toBe(id);
+  });
+
+  it('accepts a list with one entry and other upper and lower case', () => {
+    const d = draft({ ...recipes[1], recipeCategory: ['beilage'], recipeCuisine: ['SONSTIGE'] });
+    expect([d.mealType, d.cuisine]).toEqual([['side'], 'other']);
+  });
+
+  it('leaves answers to the old prompt to the classifiers: no label, unknown words or several labels', () => {
+    const base = { name: 'Linsensuppe', recipeIngredient: ['250 g rote Linsen'] };
+    expect(draft(base).mealType).toEqual(['soup']);
+    expect(draft({ ...base, recipeCategory: 'Abendessen', recipeCuisine: 'Hausmannskost' }).mealType).toEqual(['soup']);
+    const several = recipeFromChatText(chatAnswer({ ...base, recipeCategory: 'Hauptgericht, Suppe', recipeCuisine: 'Indisch, Asiatisch' }))!;
+    expect([several.mealType, several.cuisine]).toEqual([undefined, undefined]);
+    expect(draftFromImported(several, ctx).mealType).toEqual(['soup']);
+  });
+
+  it('does not set a cuisine the app does not have, and changes nothing for other imports', () => {
+    const chat = recipeFromChatText(chatAnswer({ ...recipes[2], recipeCategory: 'Snack', recipeCuisine: 'Deutsch' }))!;
+    expect(draftFromImported(chat, { catalog, cuisineIds: ['thai'] }).cuisine).toBe('thai');
+    // the same hints from a link or screenshots still only count as hints
+    const { cuisine: _c, mealType: _m, ...link } = chat;
+    const d = draftFromImported({ ...link, extractor: 'json-ld' }, ctx);
+    expect([d.mealType, d.cuisine]).toEqual([['main', 'snack'], 'thai']);
+  });
+});
+
+describe('amounts in the steps of the AI answer (decision 282)', () => {
+  const catalog = new IngredientCatalog(base as Ingredient[]);
+  /** Per step: the text for twice the servings and "Dafür brauchst du" ("name source amount unit"). */
+  const cook = (recipeIngredient: string[], steps: string[]) => {
+    const d = draftFromImported(recipeFromChatText(chatAnswer({ name: 'Testgericht', recipeIngredient }, steps))!, { catalog, cuisineIds: [] });
+    return d.steps.map((step, i) => {
+      const { items, spans } = stepIngredientAmounts(d.steps, i, d.ingredients, (id) => catalog.get(id), 'de');
+      return {
+        doubled: scaleStepText(step, spans, 2, (v) => formatAmount(v)),
+        needs: items.map((it) => {
+          const q: { amount?: number; unit?: string } = it.quantity ?? (it.source === 'list' ? it.ingredient : {});
+          return [it.ingredient.name, it.source, q.amount, q.unit].filter((x) => x !== undefined).join(' ');
+        }),
+      };
+    });
+  };
+
+  it('simple recipe: whole amounts, all of them scale', () => {
+    expect(
+      cook(
+        ['250 g Spaghetti', '2 EL Olivenöl', '1 Zwiebel', '400 g Tomaten', '1 TL Salz'],
+        ['1 Zwiebel würfeln und in 2 EL Olivenöl 5 Minuten anbraten.', '400 g Tomaten und 1 TL Salz dazugeben und 15 Minuten köcheln lassen.'],
+      ),
+    ).toEqual([
+      { doubled: '2 Zwiebel würfeln und in 4 EL Olivenöl 5 Minuten anbraten.', needs: ['Olivenöl list 2 EL', 'Zwiebel list 1'] },
+      { doubled: '800 g Tomaten und 2 TL Salz dazugeben und 15 Minuten köcheln lassen.', needs: ['Tomaten list 400 g', 'Salz list 1 TL'] },
+    ]);
+  });
+
+  it('split ingredient: each step has its part', () => {
+    expect(
+      cook(
+        ['5 EL Olivenöl', '2 Zwiebeln', '300 g Kichererbsen', '120 g Mehl'],
+        ['2 Zwiebeln in 2 EL Olivenöl anbraten.', '300 g Kichererbsen mit 100 g Mehl verkneten.', 'Die Bällchen in 20 g Mehl wälzen und in 3 EL Olivenöl braten.'],
+      ),
+    ).toEqual([
+      { doubled: '4 Zwiebeln in 4 EL Olivenöl anbraten.', needs: ['Olivenöl step 2 EL', 'Zwiebeln list 2'] },
+      { doubled: '600 g Kichererbsen mit 200 g Mehl verkneten.', needs: ['Kichererbsen list 300 g', 'Mehl step 100 g'] },
+      { doubled: 'Die Bällchen in 40 g Mehl wälzen und in 6 EL Olivenöl braten.', needs: ['Olivenöl step 3 EL', 'Mehl step 20 g'] },
+    ]);
+  });
+
+  it('ingredient without an amount: only its name', () => {
+    expect(cook(['2 EL Butter', 'Salz', 'Petersilie'], ['2 EL Butter schmelzen.', 'Mit Salz abschmecken und Petersilie darüberstreuen.'])).toEqual([
+      { doubled: '4 EL Butter schmelzen.', needs: ['Butter list 2 EL'] },
+      { doubled: 'Mit Salz abschmecken und Petersilie darüberstreuen.', needs: ['Salz list', 'Petersilie list'] },
+    ]);
   });
 });

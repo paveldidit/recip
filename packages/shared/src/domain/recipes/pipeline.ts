@@ -143,8 +143,11 @@ export function draftFromImported(imported: ImportedRecipe, ctx: PipelineContext
   if (imported.prepTimeMin) draft.prepTimeMin = imported.prepTimeMin;
   const total = imported.totalTimeMin ?? ((imported.prepTimeMin ?? 0) + (imported.cookTimeMin ?? 0) || undefined);
   if (total) draft.totalTimeMin = total;
-  if (suggestion.cuisine) draft.cuisine = suggestion.cuisine;
-  if (suggestion.mealType?.length) draft.mealType = suggestion.mealType;
+  // named by the source itself (AI chat, decision 282) wins over the classifiers
+  const cuisine = imported.cuisine && ctx.cuisineIds.includes(imported.cuisine) ? imported.cuisine : suggestion.cuisine;
+  if (cuisine) draft.cuisine = cuisine;
+  const mealType = imported.mealType?.length ? imported.mealType : suggestion.mealType;
+  if (mealType?.length) draft.mealType = mealType;
   const issues = draftIssues(draft);
   if (issues.length) draft.issues = issues;
   return draft;
