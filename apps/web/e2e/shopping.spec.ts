@@ -53,12 +53,13 @@ test('ticked entries keep their exact place in the group until they move down (d
   await expect(boxes.nth(0)).toHaveAttribute('aria-checked', 'true');
   await expect(boxes.nth(2)).toHaveAttribute('aria-checked', 'true');
   const lastTap = Date.now();
+  // a row is mounted anew when its stored tick arrives (new key); measure once it is laid out
   expect(await names()).toEqual(order);
-  expect(await tops()).toEqual(places);
+  await expect.poll(tops, { timeout: 500 }).toEqual(places);
   // the stored ticks have arrived by now; nothing moved
   await page.waitForTimeout(2000 - (Date.now() - lastTap));
   expect(await names()).toEqual(order);
-  expect(await tops()).toEqual(places);
+  await expect.poll(tops, { timeout: 500 }).toEqual(places);
   expect(await boxes.evaluateAll((els) => els.map((e) => e.getAttribute('aria-checked')))).toEqual(['true', 'false', 'true', 'false']);
   // then both go to "Erledigt" together
   await expect(page.getByRole('heading', { name: 'Erledigt (2)' })).toBeVisible({ timeout: 4000 });
@@ -327,7 +328,14 @@ test('"Eintrag bearbeiten" leads to the recipe of the entry, and back returns to
   await page.getByRole('button', { name: 'Zur Einkaufsliste' }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: /Zutat(en)? hinzufügen/ }).click();
   await expect(page.getByText(/auf die Einkaufsliste gesetzt/)).toBeVisible();
-  await addShoppingItems(page, ['Spülmittel', 'Brot']);
+  await page.goto('./#/shopping');
+  await expect(page.getByRole('checkbox', { name: /Zwiebeln/ })).toBeVisible();
+  const input = page.getByLabel('Artikel hinzufügen');
+  for (const x of ['Spülmittel', 'Brot']) {
+    await input.fill(x);
+    await input.press('Enter');
+    await expect(page.getByRole('checkbox', { name: new RegExp(x) })).toBeVisible();
+  }
   // a shop, so that there is a tab besides "Alle"
   await page.getByRole('button', { name: 'Läden bearbeiten' }).click();
   const stores = page.getByRole('dialog', { name: 'Läden' });
