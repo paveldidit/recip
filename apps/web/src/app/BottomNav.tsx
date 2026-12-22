@@ -7,7 +7,8 @@ import { isNavActive, navItems } from './nav';
 
 /**
  * Floating dark navigation bar, icon with a short word below (U33). Generated from feature manifests.
- * Sizes are in pixels, so all five items fit on 360 px even with large system text (U21).
+ * Sizes are in pixels, so all six items fit on 360 px even with large system text (U21, decision 264):
+ * at 360 px each item is 50 px wide, the longest word ("Rezepte") needs 48 px.
  * Hidden while the on-screen keyboard is open, so it does not sit on top of the form (`visibility` only:
  * the page keeps its bottom padding and nothing else moves). Not shown while a page hides it for its own
  * action bar (`useHideBottomNav`, decision 184).
@@ -24,10 +25,10 @@ export function BottomNav() {
       aria-hidden={keyboard || undefined}
       inert={keyboard || undefined}
       data-keyboard={keyboard ? 'open' : undefined}
-      className={cx('fixed inset-x-3 z-40 mx-auto max-w-md', keyboard && 'invisible')}
+      className={cx('fixed inset-x-[12px] z-40 mx-auto max-w-md', keyboard && 'invisible')}
       style={{ bottom: 'max(env(safe-area-inset-bottom), 12px)' }}
     >
-      <ul className="flex h-[68px] items-center justify-around gap-1 rounded-nav bg-nav px-2 shadow-xl shadow-black/15">
+      <ul className="flex h-[68px] items-center justify-around gap-[4px] rounded-nav bg-nav px-[8px] shadow-xl shadow-black/15">
         {items.map((item) => {
           const active = isNavActive(item, pathname);
           const Icon = item.icon;
