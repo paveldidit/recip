@@ -56,7 +56,7 @@ export const importTexts = {
 - name: Titel des Rezepts
 - description: ein kurzer Satz, wenn es einen gibt
 - recipeYield: Anzahl der Portionen als Zahl
-- prepTime, cookTime, totalTime: Dauer im Format ISO 8601, z. B. PT30M, nur wenn bekannt
+- prepTime, cookTime, totalTime: Dauer im Format ISO 8601, z. B. PT30M, immer angeben. Nennt das Gespräch eine Zeit, diese übernehmen. Fehlt eine Zeit, realistisch schätzen. prepTime ist die aktive Arbeitszeit, cookTime die Zeit auf dem Herd oder im Ofen, totalTime die gesamte Dauer mit Ruhe- und Wartezeiten.
 - recipeIngredient: eine Zutat pro Eintrag, Menge und Einheit vorne, deutsche Einheiten (g, kg, ml, l, EL, TL, Prise, Stück, Bund, Dose), z. B. "200 g Mehl". Ist eine Menge unklar, die Menge weglassen statt sie zu schätzen. Zutatengruppen als eigener Eintrag mit Doppelpunkt, z. B. "Für den Teig:"
 - recipeInstructions: Liste von HowToStep mit text, ein Arbeitsschritt pro Eintrag, ohne Nummern
 - recipeCategory, recipeCuisine, keywords: nur wenn sie passen
