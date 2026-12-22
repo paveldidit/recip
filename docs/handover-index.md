@@ -225,7 +225,9 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   `claude/shopping-place-1797930482`, Nr. 256–257). F56: Ein abgehakter Eintrag bleibt an seinem genauen Platz in der
   Gruppe, bis drei Sekunden nach dem letzten Tipp alle Abgehakten zusammen nach „Erledigt“ gehen. Vorher rutschte er
   sofort ans Ende seiner Gruppe. Gilt auch für zusammengefasste Zeilen und Kaufprodukte („1 Bio-Zitrone“ bleibt über
-  „2 Zitronen“). Aus „Erledigt“ zurückgeholt, steht er wieder am alten Platz (Nr. 256). F55: Im Blatt „Eintrag
+  „2 Zitronen“). Aus „Erledigt“ zurückgeholt, steht er wieder am alten Platz. Neue Einträge stehen oben in ihrer
+  Gruppe, Zutaten eines Rezepts in der Reihenfolge des Rezepts; eine zusammengefasste Zeile bleibt am Platz ihres
+  ältesten Eintrags (Nr. 256). F55: Im Blatt „Eintrag
   bearbeiten“ (lange drücken) steht „Aus dem Rezept“ bzw. „Aus den Rezepten“ mit je einer Zeile pro Rezept. Ein Tipp
   öffnet das Rezept, Zurück führt auf die Liste im selben Reiter. Gelöschte Rezepte und selbst eingetippte Einträge
   haben keinen Bereich (Nr. 257).
@@ -822,6 +824,16 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Im Blatt stehen beide Rezepte untereinander, lange Titel brechen um; jeder Tipp öffnet das richtige
   Rezept; Zurück führt auf die Einkaufsliste im selben Reiter und an dieselbe Stelle, das Blatt ist zu; bei „Spülmittel“
   gibt es keinen Bereich „Aus dem Rezept“. (Nr. 257)
+- [ ] 145. Einkaufsliste: Steht ein neuer Eintrag oben in seiner Gruppe, und kommen Rezept-Zutaten in Rezeptreihenfolge?
+  1. Unter „Einkauf“ nacheinander „2 Zwiebeln“, „1 Lauch“ und „2 Zucchini“ eintippen, jeweils mit „Hinzufügen“.
+  2. Ein Rezept mit mindestens drei Gemüsen öffnen (nicht Zwiebeln, Lauch oder Zucchini), „Zur Einkaufsliste“ und
+     „Zutaten hinzufügen“ tippen.
+  3. „Einkauf“ öffnen und die Gruppe „Gemüse“ ansehen.
+  4. Ein weiteres Rezept mit Zwiebeln auf die Liste setzen und wieder unter „Gemüse“ nachsehen.
+
+  Passt, wenn: Nach Schritt 1 steht „2 Zucchini“ oben, darunter „1 Lauch“, dann „2 Zwiebeln“; nach Schritt 3 stehen die
+  Gemüse des Rezepts darüber, in derselben Reihenfolge wie im Rezept; nach Schritt 4 sind die Zwiebeln zu einer Zeile
+  zusammengezählt und stehen weiter ganz unten. (Nr. 256)
 
 ## So geht es weiter
 
