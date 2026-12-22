@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 258 (199 frei; 256–257 Paket 40 reserviert). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 260 (199 frei; 256–257 Paket 40, 258 Paket 41 reserviert; 259 Paket 42). |
 
 ## Was live ist
 
@@ -221,6 +221,11 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   nicht mehr zusammengedrückt. Unter 400 px dürfen die Kacheln verschieden breit sein, Polster und Lücke sind kleiner;
   alle drei bleiben in einer Reihe, kein Wort wird gekürzt. Bei 412 px (Pixel 9) ist die Reihe pixelgleich mit vorher
   (Punkt 130).
+- **Zählwörter vor Zahlen im Schritt, Paket 42 (F58 vom 22.12.2026)** (Branch `claude/step-counters-1797936122`,
+  Nr. 259). Im Kochmodus gilt eine Zahl hinter „Variante“, „Teig“, „Blech“, „Topf“ und ähnlichen Wörtern nicht mehr als
+  Menge der nächsten Zutat: „Für Variante 1 Kakaopulver sieben“ zeigt die 25 g aus der Liste, und „Variante 1“ bleibt
+  beim Ändern der Portionen stehen. Zahlen mit Einheit und nach einem Artikel („Für den Teig 2 Eier“) bleiben Mengen
+  (Punkt 151).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -792,13 +797,24 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   Passt, wenn: Nach Schritt 2 steht der Zitronensaft auf beiden Handys wieder als „… EL Zitronensaft“ auf der Liste, und
   im Katalog des zweiten Handys ist „Wie im Rezept“ gewählt; nach Schritt 5 wieder als Zitrone. (Nr. 253)
 
+**Paket 42 vom 22.12.2026 (Nr. 259)**
+
+- [ ] 151. Kochmodus: Zeigt „Für Variante 1 Kakaopulver …“ die 25 g aus der Liste statt „1“?
+  1. Das Rezept öffnen, dessen Schritte „Für Variante 1 Kakaopulver …“ und „Für Variante 2 Cranberrys …“ sagen.
+  2. „Jetzt kochen“ tippen und mit „Weiter“ bis zu diesen Schritten gehen; unter „Dafür brauchst du“ nachsehen.
+  3. Den Kochmodus schließen, auf der Rezeptseite die Portionen verdoppeln.
+  4. Wieder „Jetzt kochen“ tippen und dieselben Schritte ansehen.
+
+  Passt, wenn: Bei Schritt 2 steht „Kakaopulver 25 g“ und „Cranberrys 30 g“, ohne „von …“; nach dem Verdoppeln 50 g
+  und 60 g, und im Schritt-Text stehen weiter „Variante 1“ und „Variante 2“. (Nr. 259)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 256–257 (reserviert), danach ab 258.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 256–257 (reserviert), Paket 41 258 (reserviert), Paket 42 (F58) 259, danach ab 260.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
