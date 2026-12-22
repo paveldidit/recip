@@ -110,6 +110,7 @@ function ColorPicker({ color, onChange, onCodeValid, lightnessFixed }: { color: 
       />
       <TextField
         id={PALETTE_CODE_ID}
+        className="scroll-mt-[210px]" // not under the preview when it gets the focus
         label={T.code}
         value={code ?? color.hex}
         autoComplete="off"

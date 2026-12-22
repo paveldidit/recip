@@ -111,6 +111,7 @@ function Editor({ id, start }: { id: string | undefined; start: PaletteInput }) 
         <Section>
           <TextField
             id="palette-name"
+            className="scroll-mt-[210px]" // not under the preview when it gets the focus
             label={T.name}
             value={form.name}
             maxLength={MAX_PALETTE_NAME}
@@ -178,7 +179,7 @@ function Editor({ id, start }: { id: string | undefined; start: PaletteInput }) 
                     aria-checked={form.lightMode === m}
                     aria-pressed={undefined}
                     active={form.lightMode === m}
-                    className="max-w-full shrink! py-1 text-left whitespace-normal"
+                    className="max-w-full shrink! py-1 text-left whitespace-normal!"
                     onClick={() => setForm((f) => ({ ...f, lightMode: m }))}
                   >
                     {T.lightModes[m]}
