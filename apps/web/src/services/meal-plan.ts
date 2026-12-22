@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import {
   germanIngredientName,
+  toDateKey,
   shoppingFromPlan,
   uuid,
   type MealPlanEntry,
@@ -17,6 +19,21 @@ import { addToShopping } from './shopping';
  * Meal plan (feedback no. 9, decisions 264–266). One record per planned dish, so both phones can
  * plan at the same time. Records are always copied with spread, unknown fields stay.
  */
+
+/** Today as `YYYY-MM-DD`; updated when the app comes back to the front (it may have been open overnight). */
+export function useToday(): string {
+  const [today, setToday] = useState(() => toDateKey(new Date()));
+  useEffect(() => {
+    const update = () => setToday(toDateKey(new Date()));
+    document.addEventListener('visibilitychange', update);
+    window.addEventListener('focus', update);
+    return () => {
+      document.removeEventListener('visibilitychange', update);
+      window.removeEventListener('focus', update);
+    };
+  }, []);
+  return today;
+}
 
 /** Entries between two days (inclusive, `YYYY-MM-DD`). */
 export function useMealPlan(from: string, to: string): MealPlanEntry[] | undefined {
