@@ -383,12 +383,12 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Startseite, Paket 1 vom 13.12.2026**
 
-- [ ] 24. Kopfzeile der Startseite auf einem schmalen Handy (360 px) und mit größter Systemschrift: Vier
+- [x] 24. Kopfzeile der Startseite auf einem schmalen Handy (360 px) und mit größter Systemschrift: Vier
   Symbol-Knöpfe ohne Wörter (Lupe, Ansicht, Stift, Plus), Begrüßung und reciP lesbar, nichts über dem Rand? (Nr. 168, 260) (ab Paket 31)
 - [ ] 25. Ansicht-Knopf viermal tippen: Raster, Liste, Kompakt, Nur Text. App schließen und neu öffnen: Ist die
   letzte Ansicht noch da? Stern und langes Drücken funktionieren in jeder Ansicht. (Nr. 170)
-- [ ] 26. „Nur Text“ mit größter Systemschrift: Sind Titel und Zeit lesbar, und trifft man die Zeilen sicher? (Nr. 170) (ab Paket 31)
-- [ ] 27. Auswahlmodus mit größter Systemschrift: X, Zähler und „Alle auswählen“ ohne Überlappung (darf zweizeilig
+- [x] 26. „Nur Text“ mit größter Systemschrift: Sind Titel und Zeit lesbar, und trifft man die Zeilen sicher? (Nr. 170) (ab Paket 31)
+- [x] 27. Auswahlmodus mit größter Systemschrift: X, Zähler und „Alle auswählen“ ohne Überlappung (darf zweizeilig
   werden). Suche über die Lupe öffnen und etwas eingeben, „Alle auswählen“: Werden nur die gefundenen Rezepte ausgewählt? (Nr. 169, 171) (ab Paket 31)
 
 **Link und Screenshots**
@@ -707,7 +707,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Paket 31 vom 22.12.2026 (Nr. 247)**
 
-- [ ] 121. Pixel 9, in der installierten App und im Chrome-Tab, Schriftgröße am Handy auf Standard: Sieht reciP aus wie
+- [x] 121. Pixel 9, in der installierten App und im Chrome-Tab, Schriftgröße am Handy auf Standard: Sieht reciP aus wie
   vorher (Startseite, Rezept, Kochmodus, Editor, Einkaufsliste, Mehr, Import), mit gleicher Schriftgröße, gleichen
   Abständen und gleichen Zeilenumbrüchen? (Nr. 247)
 - [ ] 122. Danach am Handy die größte Schriftgröße einstellen, reciP ganz schließen (aus der Liste der offenen Apps
