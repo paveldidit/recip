@@ -21,7 +21,7 @@ export function Badge({ children, tone = 'accent', className }: { children: Reac
 }
 
 /** Diet of a recipe; `unsure` = unknown ingredients could change it ("Ernährung prüfen", decision 81). */
-export function DietBadge({ diet, unsure }: { diet: Diet; unsure?: boolean }) {
-  if (unsure) return <Badge tone="warning">{t.diet.unsure}</Badge>;
-  return <Badge tone={diet === 'vegan' || diet === 'vegetarian' ? 'accent' : 'neutral'}>{t.diet[diet]}</Badge>;
+export function DietBadge({ diet, unsure, className }: { diet: Diet; unsure?: boolean; className?: string }) {
+  if (unsure) return <Badge tone="warning" className={className}>{t.diet.unsure}</Badge>;
+  return <Badge tone={diet === 'vegan' || diet === 'vegetarian' ? 'accent' : 'neutral'} className={className}>{t.diet[diet]}</Badge>;
 }
