@@ -3,12 +3,13 @@ import type { Language } from '../../models/base';
 import type { RecipeIngredient } from '../../models/recipe';
 import { NUMBER_PATTERN, RANGE_SEPARATOR_PATTERN, parseNumber } from '../ingredients/parser';
 import { roundAmount } from '../ingredients/scale';
-import { allUnitAliases, convertAmount, findUnit } from '../ingredients/units';
+import { allUnitAliases, convertAmount, findUnit, getUnit } from '../ingredients/units';
 import { ingredientsForStep } from './step-ingredients';
 import { foldText } from '../ingredients/normalize';
 import { measuredWaterFoods } from '../../../config/measured-water-foods';
 import { rinsePhrases, utilityIngredients, utilityPhrases, type UtilityKind } from '../../../config/step-utility-phrases';
 import { impliedIngredients, impliedJoiners, impliedNegation, type ImpliedKind } from '../../../config/implied-step-ingredients';
+import { stepAmountLeadWords, stepCounterArticles, stepCounterWords } from '../../../config/step-counter-words';
 
 /** An amount as written in a step ("2 EL", "1–2 TL", "3" for "3 Eier"). `unit` is a unit id or undefined. */
 export interface StepQuantity {
@@ -168,6 +169,44 @@ const MAX_WORDS = 3;
 const LINK_WORDS = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'von', 'vom', 'of', 'the']);
 /** "Schritt 2", "Step 2": a number after such a word is never an amount. */
 const COUNTER_BEFORE = /(?:schritt|schritte|step|steps|stufe|nr\.?|no\.?|punkt)\s*$/i;
+/**
+ * "Variante 1", "Backblech 2:", "Varianten 1 und 2" right before a number without unit (F58, config
+ * `step-counter-words.ts`). Group 1 is the word before the counter word (an article makes it an object again).
+ */
+const COUNTER_WORD_BEFORE = new RegExp(
+  String.raw`(?:^|[^\p{L}])(?:(\p{L}+)\s+)?\p{L}*(?:${stepCounterWords.map(escapeRe).join('|')})\s*[:\-–]?\s*(?:${NUMBER_PATTERN}\s*(?:,|und|and|&|\+|bis|to|oder|or|–|-)\s*)*$`,
+  'iu',
+);
+const ARTICLES = new Set(stepCounterArticles);
+const LEAD_WORDS = new Set(stepAmountLeadWords);
+const isMeasured = (ing: RecipeIngredient | undefined) => {
+  const kind = getUnit(ing?.unit)?.kind;
+  return kind === 'mass' || kind === 'volume';
+};
+
+/** A number without unit that counts something ("Variante 1", "Teig 2") instead of being an amount (F58, decision 259). */
+function isCounter(before: string): boolean {
+  const m = COUNTER_WORD_BEFORE.exec(before);
+  return !!m && !(m[1] && ARTICLES.has(m[1].toLowerCase()));
+}
+
+/**
+ * The general rule of F58: a number without unit right after a capitalised word that is not the first of its
+ * sentence ("Für Kuchen 2 Mehl …") is no amount for an ingredient the list measures in weight or volume. Not when the
+ * word is an ingredient itself ("Von den Eiern 1 Ei"), follows an article ("in den Topf 2 Zwiebeln") or is a lead
+ * word like "Schluss".
+ */
+function isLabelled(before: string, ing: RecipeIngredient | undefined, m: Matcher): boolean {
+  if (!/\p{L}\.?\s+$/u.test(before) || !isMeasured(ing)) return false;
+  const clause = wordsBefore(before);
+  const sentence = (before.split(/[!?:;]|\.(?:\s|$)/).pop() ?? '').split(/\s+/).filter(Boolean);
+  const word = clause[clause.length - 1];
+  if (!word || sentence.length < 2 || !isCapitalised(word)) return false;
+  const prev = clause[clause.length - 2]?.toLowerCase();
+  const plain = word.toLowerCase().replace(/\.$/, '');
+  if (STOP_WORDS.has(plain) || LEAD_WORDS.has(plain) || (prev && ARTICLES.has(prev))) return false;
+  return m.find(word).length === 0;
+}
 
 const wordsAfter = (text: string): string[] => {
   const part = /^[^,;:!?()]*/.exec(text)?.[0] ?? '';
@@ -243,9 +282,13 @@ function spansIn(step: string, matcher: Matcher): StepAmountSpan[] {
   const out: StepAmountSpan[] = [];
   for (const m of step.matchAll(MEASURE_RE)) {
     // "2 Minuten" fails here: the ingredient has to follow the amount
-    if (COUNTER_BEFORE.test(step.slice(0, m.index))) continue;
+    const before = step.slice(0, m.index);
+    if (COUNTER_BEFORE.test(before)) continue;
+    // "Für Variante 1 Kakaopulver sieben": the 1 counts variants (F58); "Variante 1: 25 g Kakaopulver" stays an amount
+    if (!m[4] && isCounter(before)) continue;
     const idx = ingredientAfter(wordsAfter(step.slice(m.index + m[0].length)), matcher, !!m[4]);
     if (idx === undefined) continue;
+    if (!m[4] && isLabelled(before, matcher.all[idx], matcher)) continue;
     const span = toSpan(m, 0, idx);
     if (span) out.push(span);
   }

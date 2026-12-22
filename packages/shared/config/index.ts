@@ -9,3 +9,4 @@ export * from './measured-water-foods';
 export * from './step-transitions';
 export * from './implied-step-ingredients';
 export * from './buy-as';
+export * from './step-counter-words';
