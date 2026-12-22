@@ -31,7 +31,7 @@ export const changelogEntries: ChangelogEntry[] = [
     items: [
       'In der Leiste unten steht nach „Rezepte“ der neue Eintrag „Plan“: Montag bis Sonntag mit Frühstück, Mittagessen und Abendessen.',
       'Mit dem Plus trägst du ein Rezept oder einen Text wie „Reste“ ein. Auf der Rezeptseite geht das unter „Weitere Aktionen“ mit „In den Wochenplan“.',
-      'Ein Tipp auf einen Eintrag ändert die Portionen, verschiebt oder löscht ihn.',
+      'Ein Tipp auf einen Eintrag ändert die Portionen, verschiebt oder löscht ihn; Löschen lässt sich rückgängig machen.',
       '„Woche auf die Einkaufsliste“ setzt die Zutaten der Woche ab heute auf die Einkaufsliste.',
     ],
   },

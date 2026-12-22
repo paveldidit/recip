@@ -249,6 +249,9 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Reiter für die Gerichtarten mit Anzahl, der gewählte gilt auch bei Zufall und Reste (Nr. 261). Auf der Einkaufsliste
   zählen „1 Ei“ und „3 Stk. Eier“ zusammen (Nr. 262). Beim KI-Chat-Import steht „Aus Zwischenablage einfügen“ über dem
   Feld (Nr. 263). Auf dem Handy noch nicht geprüft (Punkte 152–154).
+- **Befehl `/whats-new`, Paket 44 (22.12.2026)** (PR #68). In jedem Chat mit diesem Repository fasst `/whats-new` auf
+  Deutsch und ohne Fachwörter zusammen, was sich an der App seit einem Zeitpunkt geändert hat (gemergte PRs, neue
+  Entscheidungen, neue Handy-Prüfpunkte). An der App selbst ändert sich nichts.
 - **Wochenplan, Paket 45 (feedback.md Nr. 9 vom 22.12.2026)** (Branch `claude/meal-plan-1797940848`, Nr. 264–267).
   Neuer sechster Eintrag „Plan“ in der Leiste unten, direkt nach „Rezepte“. Montag bis Sonntag stehen untereinander, jeder
   Tag mit Frühstück, Mittagessen und Abendessen, heute ist umrandet; Pfeile blättern frei, „Diese Woche“ führt zurück. Das
