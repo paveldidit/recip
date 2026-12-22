@@ -144,10 +144,10 @@ describe('words after a scaled number (F70, decision 283)', () => {
   });
 
   it('takes no English word for a German singular', () => {
-    const pairs = (id: string) => germanFormPairs(lookup(id)!);
-    for (const p of (baseData as Ingredient[]).flatMap((i) => pairs(i.id))) {
-      // a plural that is itself a singular ("melon" → "melone" → "melonen") would block the real one
-      expect((baseData as Ingredient[]).some((i) => pairs(i.id).some((q) => q.one === p.many)), `${p.one} → ${p.many}`).toBe(false);
-    }
+    const pairs = (baseData as Ingredient[]).flatMap(germanFormPairs);
+    const singulars = new Set(pairs.map((p) => p.one));
+    // a plural that is itself a singular ("melon" → "melone" → "melonen") would block the real one
+    expect(pairs.filter((p) => singulars.has(p.many))).toEqual([]);
+    expect(pairs.length).toBeGreaterThan(100);
   });
 });
