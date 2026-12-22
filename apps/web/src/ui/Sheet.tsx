@@ -2,9 +2,25 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { t } from '../i18n';
 import { Button, IconButton } from './Button';
+import { toastSlotRef } from './Toast';
 
 /** Bottom sheet / dialog based on <dialog> (accessible, focus-trapped by the browser). */
-export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  toasts,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  footer?: ReactNode;
+  /** For sheets that stay open after an action with a message: shows messages at the end of the sheet, in a row of their own. */
+  toasts?: boolean;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -38,6 +54,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>
           {footer && <div className="safe-bottom border-t border-divider px-5 pt-3">{footer}</div>}
+          {toasts && <div ref={toastSlotRef} className="shrink-0" />}
         </div>
       )}
     </dialog>

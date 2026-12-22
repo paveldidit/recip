@@ -8,7 +8,7 @@ import { useLive } from './live';
  * entry is chosen each time.
  */
 
-/** Shops in tab order. */
+/** Shops in the order of the sheet "Läden" (the tabs are sorted by open entries, decision 278). */
 export async function getStores(): Promise<Store[]> {
   return sortStores(await repos.stores.all());
 }
@@ -34,7 +34,7 @@ export async function renameStore(id: string, name: string): Promise<void> {
   await repos.stores.put({ ...prev, name: n });
 }
 
-/** Moves a shop one place left (-1) or right (+1). Writes only the shops whose position changes. */
+/** Moves a shop one place up (-1) or down (+1) in the sheet "Läden". Writes only the shops whose position changes. */
 export async function moveStore(id: string, delta: -1 | 1): Promise<void> {
   const list = await getStores();
   const from = list.findIndex((s) => s.id === id);

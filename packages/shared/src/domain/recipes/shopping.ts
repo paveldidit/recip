@@ -293,7 +293,7 @@ export type ShoppingTab = string;
 export const ALL_STORES_TAB = 'all';
 export const NO_STORE_TAB = 'none';
 
-/** Shops in tab order: `order`, then name, then id (both phones show the same order). */
+/** Shops in the order of the sheet "Läden": `order`, then name, then id (the same on both phones). */
 export function sortStores<T extends { id: string; name: string; order: number; deleted?: boolean }>(stores: readonly T[]): T[] {
   return stores
     .filter((s) => !s.deleted)
@@ -328,6 +328,25 @@ export function openCountsByTab(rows: readonly ShoppingRow[], storeIds: Readonly
 }
 
 /**
+ * Order of the tabs after "Alle" (decision 278): shop ids and 'none', most open entries first.
+ * Equal counts keep the order of `sorted` (sheet "Läden"), "Ohne Laden" after them.
+ */
+export function storeTabOrder(sorted: readonly { id: string }[], counts: ReadonlyMap<string, number>): string[] {
+  const count = (id: string) => counts.get(id) ?? 0;
+  return [...sorted.map((s) => s.id), NO_STORE_TAB].sort((a, b) => count(b) - count(a));
+}
+
+/**
+ * The order while the list stays open (decision 278): places never change, new shops go to the end.
+ * Deleted shops stay in the order (the caller skips them), so an undo puts them back in their place.
+ * Returns `order` itself when there is nothing to add.
+ */
+export function extendTabOrder(order: readonly string[], sorted: readonly { id: string }[]): readonly string[] {
+  const added = sorted.filter((s) => !order.includes(s.id)).map((s) => s.id);
+  return added.length ? [...order, ...added] : order;
+}
+
+/**
  * The tab to show: the remembered one if it still exists, otherwise "Alle" (decision 244).
  * "Ohne Laden" only exists while there are shops.
  */
@@ -338,7 +357,7 @@ export function resolveShoppingTab(remembered: string | undefined, storeIds: Rea
 }
 
 /**
- * New `order` values after moving the shop at `from` to `to` (list in tab order). Only shops whose
+ * New `order` values after moving the shop at `from` to `to` (list in the order of the sheet "Läden"). Only shops whose
  * value changes are returned, so a move writes as few records as possible.
  */
 export function reorderStores<T extends { id: string; order: number }>(sorted: readonly T[], from: number, to: number): { id: string; order: number }[] {
