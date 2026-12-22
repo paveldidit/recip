@@ -28,6 +28,9 @@ const withoutCloseWatcher = (page: Page) => page.addInitScript(() => delete (win
 const resetSeen = (page: Page) => page.evaluate(() => ((window as unknown as { __h1Seen: string[] }).__h1Seen = []));
 const seen = (page: Page) => page.evaluate(() => (window as unknown as { __h1Seen: string[] }).__h1Seen);
 const historyLength = (page: Page) => page.evaluate(() => history.length);
+const onExtraEntry = (page: Page) => page.evaluate(() => (history.state as { recipLeaveGuard?: boolean } | null)?.recipLeaveGuard ?? false);
+/** After the question closed the guard is armed again within a render; a person is never faster than that. */
+const armed = (page: Page) => expect.poll(() => onExtraEntry(page)).toBe(true);
 
 async function smallPng(page: Page): Promise<Buffer> {
   const b64 = await page.evaluate(() => {
@@ -83,6 +86,7 @@ test.describe('without CloseWatcher (extra history entry)', () => {
     await linkWithShot(page);
     await resetSeen(page);
 
+    await armed(page);
     await page.goBack();
     await expect(importAsk(page)).toBeVisible();
     await expect(page).toHaveURL(/#\/import\/url$/);
@@ -93,6 +97,7 @@ test.describe('without CloseWatcher (extra history entry)', () => {
     await page.keyboard.press('Escape');
     await expect(importAsk(page)).toHaveCount(0);
     await expect(page.getByText('Bild 1')).toBeVisible();
+    await armed(page);
     await page.goBack();
     await expect(importAsk(page)).toBeVisible();
     expect(await seen(page)).not.toContain(HUB);
@@ -106,6 +111,7 @@ test.describe('without CloseWatcher (extra history entry)', () => {
     await expect(page.getByText('Bild 1')).toBeVisible();
 
     // "Verwerfen" removes it and goes back
+    await armed(page);
     await page.goBack();
     await importAsk(page).getByRole('button', { name: 'Verwerfen' }).click();
     await expect(page.getByRole('heading', { name: HUB, level: 1 })).toBeVisible();
@@ -122,6 +128,7 @@ test.describe('without CloseWatcher (extra history entry)', () => {
     await screenshotWithShot(page);
     await resetSeen(page);
 
+    await armed(page);
     await page.goBack();
     await expect(importAsk(page)).toBeVisible();
     await expect(page).toHaveURL(/#\/import\/screenshot$/);
@@ -134,7 +141,7 @@ test.describe('without CloseWatcher (extra history entry)', () => {
     const before = await historyLength(page);
     await page.getByRole('button', { name: 'Bild entfernen' }).click();
     await expect(page.getByText('Bild 1')).toHaveCount(0);
-    await expect.poll(() => page.evaluate(() => (history.state as { recipLeaveGuard?: boolean } | null)?.recipLeaveGuard ?? false)).toBe(false);
+    await expect.poll(() => onExtraEntry(page)).toBe(false);
     expect(await historyLength(page)).toBe(before);
     await page.goBack();
     await expect(page.getByRole('heading', { name: HUB, level: 1 })).toBeVisible();
@@ -162,6 +169,7 @@ test.describe('without CloseWatcher (extra history entry)', () => {
     await page.getByLabel('Titel').fill('Rote Linsensuppe');
     await resetSeen(page);
 
+    await armed(page);
     await page.goBack();
     await expect(editorAsk(page)).toBeVisible();
     await expect(page).toHaveURL(/\/edit$/);
@@ -169,10 +177,12 @@ test.describe('without CloseWatcher (extra history entry)', () => {
     await editorAsk(page).getByRole('button', { name: 'Weiter bearbeiten' }).click();
     await expect(page.getByLabel('Titel')).toHaveValue('Rote Linsensuppe');
 
+    await armed(page);
     await page.goBack();
     await expect(editorAsk(page)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(editorAsk(page)).toHaveCount(0);
+    await armed(page);
     await page.goBack();
     await expect(editorAsk(page)).toBeVisible();
     expect(await seen(page)).not.toContain('Linsensuppe');
