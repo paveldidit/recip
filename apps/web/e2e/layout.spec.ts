@@ -127,7 +127,7 @@ for (const width of [412, 360]) {
     await page.evaluate(() => localStorage.setItem('e2e.largeFont', '1'));
 
     const pages = ['/', `/recipes/${id}`, `/recipes/${id}/cook`, `/recipes/${id}/edit`, '/shopping', '/more', '/import', '/import/url',
-      '/import/chat', '/import/screenshot', '/settings', '/settings/sync', '/settings/worker', '/settings/display', '/random', '/help'];
+      '/import/chat', '/import/screenshot', '/settings', '/settings/sync', '/settings/worker', '/settings/display', '/random', '/help', '/gaps'];
     for (const path of pages) {
       await page.goto(`./#${path}`);
       await page.reload();

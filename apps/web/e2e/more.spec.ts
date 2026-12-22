@@ -35,7 +35,8 @@ test('"Mehr" shows the numbers, a badge for one imported recipe and the backup l
   const inbox = page.getByRole('link', { name: /Neu importiert/ });
   await expect(inbox.getByTestId('more-badge')).toHaveText(/^1/);
   await expect(inbox).toHaveAccessibleName(/1 Rezept zu prüfen/);
-  await expect(page.getByTestId('more-badge')).toHaveCount(1);
+  // the other badge is "Angaben ergänzen" (decision 258)
+  await expect(page.getByTestId('more-badge')).toHaveCount(2);
 
   // without sync and without a backup the line at the bottom is a reminder, below Settings and Help
   const backup = page.getByTestId('more-backup');
