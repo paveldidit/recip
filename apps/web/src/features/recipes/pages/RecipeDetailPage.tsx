@@ -20,6 +20,7 @@ import { ShoppingSheet } from '../components/ShoppingSheet';
 import { SubstituteSheet } from '../components/SubstituteSheet';
 import { useAiCapability } from '../../../services/ai';
 import { displayIngredient, displayScaledStep, groupIngredients, scaleFactor } from '../lib/ingredient-display';
+import { longWords } from '../lib/long-words';
 import { GuessedMark } from '../components/GuessedMark';
 import { formatRating } from '../components/RecipeRow';
 
@@ -152,7 +153,7 @@ export default function RecipeDetailPage() {
           {groups.map((g, gi) => (
             <div key={gi}>
               {g.group && <h3 className="meta mt-4 mb-1 font-bold tracking-wide uppercase">{g.group}</h3>}
-              <ul className="divide-y divide-divider">
+              <ul className="@container divide-y divide-divider">
                 {g.items.map(({ item, index }) => {
                   const d = displayIngredient(item, factor, namer);
                   const done = checked.has(index);
@@ -173,9 +174,9 @@ export default function RecipeDetailPage() {
                         }
                       >
                         <CheckCircle checked={done} size={26} />
-                        <span className={cx('min-w-0 flex-1', done && 'text-muted line-through')}>
-                          {d.name}
-                          {d.note && <span className="text-muted">, {d.note}</span>}
+                        <span className={cx('min-w-0 flex-1', longWords, done && 'text-muted line-through')}>
+                          <span lang={d.renamed ? 'de' : recipe.language}>{d.name}</span>
+                          {d.note && <span lang={recipe.language} className="text-muted">, {d.note}</span>}
                           {d.optional && <Badge tone="neutral" className="ml-2 align-middle">{t.recipes.optionalMark}</Badge>}
                         </span>
                         <span className={cx('shrink-0 text-right font-bold tabular-nums', done && 'text-muted')}>
@@ -193,14 +194,14 @@ export default function RecipeDetailPage() {
 
         <Section title={t.recipes.steps}>
           {recipe.steps.length === 0 && <p className="text-muted">{t.recipes.stepsEmpty}</p>}
-          <ol className="space-y-4">
+          <ol className="@container space-y-4">
             {recipe.steps.map((s, i) => (
               <li key={i} className="flex gap-3">
                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent-strong" aria-hidden>
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="leading-relaxed">
+                  <p lang={recipe.language} className={cx('leading-relaxed', longWords)}>
                     <span className="sr-only">{fmt('{n}.', { n: i + 1 })} </span>
                     {displayScaledStep(s, recipe.language, recipe.ingredients, factor, (i) => catalog?.get(i))}
                   </p>
