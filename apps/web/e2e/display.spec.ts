@@ -61,27 +61,22 @@ test('the build contains all 12 manifest variants', async ({ request, baseURL })
   }
 });
 
-test('the bar colour probe reports file, theme_color and build time in the installed app on Android (decision 246)', async ({ page }, info) => {
-  test.skip(info.project.name !== 'pixel', 'Android only');
-  await page.addInitScript(() => {
-    localStorage.setItem('recip.colorScheme', 'cobalt');
-    localStorage.setItem('recip.theme', 'dark');
-    // Playwright cannot emulate display-mode: standalone, so only that media query is answered here
-    const original = window.matchMedia.bind(window);
-    window.matchMedia = (q: string) => (q === '(display-mode: standalone)' ? ({ ...original(q), matches: true, media: q } as MediaQueryList) : original(q));
+test('the settings page shows the app version at the bottom, the display settings have no probe line (decision 254)', async ({ page }) => {
+  await page.goto('./#/settings');
+  const line = page.getByTestId('app-version');
+  await expect(line).toHaveText(/^App-Stand \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}$/);
+  // the last thing on the page
+  const below = await line.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return [...document.querySelectorAll('main *')].filter((e) => e !== el && !el.contains(e) && e.getBoundingClientRect().top > r.bottom).length;
   });
-  await page.goto('./#/settings/display');
-  const probe = page.getByTestId('navbar-probe');
-  await expect(probe).toContainText('Gemeldete Balkenfarbe: #121830 (manifest-cobalt-dark.webmanifest)');
-  await expect(probe).toContainText(/App-Stand \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/);
-  await expect(probe).not.toContainText('Statusleiste');
+  expect(below).toBe(0);
 
-  await page.getByRole('radio', { name: 'Hell' }).click();
-  await expect(probe).toContainText('Gemeldete Balkenfarbe: #F7F9FF (manifest-cobalt-light.webmanifest)');
-});
+  await page.goto('./#/more');
+  await expect(page.getByRole('link', { name: /Einstellungen/ })).toBeVisible();
+  await expect(page.getByText(/App-Stand/)).toHaveCount(0);
 
-test('the bar colour probe is not shown in a browser tab', async ({ page }) => {
   await page.goto('./#/settings/display');
   await expect(page.getByRole('radio', { name: 'Kobalt' })).toBeVisible();
-  await expect(page.getByTestId('navbar-probe')).toHaveCount(0);
+  await expect(page.getByText(/Gemeldete Balkenfarbe|App-Stand/)).toHaveCount(0);
 });

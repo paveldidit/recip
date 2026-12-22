@@ -183,8 +183,7 @@ export default function UrlImportPage() {
     try {
       const rec = await saveLinkWithScreenshots(assign.recipe, linked.shotSteps, assign.photos, assign.replaceId, linked.forceAppend);
       await draft.discard();
-      guard.leaving.current = true;
-      navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true });
+      guard.pass(() => navigate(`/recipes/${rec.id}/edit?review=1`, { replace: true }));
     } catch {
       setSaving(false);
       setShotError(t.import.url.shots.saveFailed);
@@ -232,8 +231,7 @@ export default function UrlImportPage() {
   /** "Verwerfen" in the duplicate warning: the import stops, nothing is saved. */
   async function discardAndLeave() {
     await discardDraft();
-    guard.leaving.current = true;
-    navigate('/import', { replace: true });
+    guard.pass(() => navigate('/import', { replace: true }));
   }
 
   /** The bar at the bottom: link plus the picked screenshots. */

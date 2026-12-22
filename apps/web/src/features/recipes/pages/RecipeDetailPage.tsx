@@ -115,8 +115,9 @@ export default function RecipeDetailPage() {
           {t.recipes.edit}
         </Link>
 
-        {/* three tiles in a row on every phone at normal text size; with large text they wrap (min width, decision 247) */}
-        <div className="mt-4 flex flex-wrap gap-2 [&>*]:min-w-[min(100%,5.5rem)]">
+        {/* three tiles in a row on every phone at normal text size; with large text they wrap (decisions 247, 255):
+            each tile is at least as wide as its content, below 400 px the gap is smaller */}
+        <div className="mt-4 flex flex-wrap gap-2 max-[400px]:gap-1.5">
           <StatTile label={t.recipes.statTime} icon={Clock}>
             {time ? formatMinutes(time) : t.recipes.statNone}
           </StatTile>

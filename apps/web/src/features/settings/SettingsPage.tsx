@@ -1,9 +1,22 @@
 import { ChevronRight, Puzzle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { t } from '../../i18n';
+import { fmt, t } from '../../i18n';
+import { useAppVersion } from '../../services/app-version';
 import { Page, PageHeader } from '../../ui';
 import { allSettingsSections } from './all-sections';
 import { HomeScreenHint } from './components/HomeScreenHint';
+
+/** Which version runs, small and grey at the very bottom (decision 254). */
+function AppVersionLine() {
+  const { built, updateWaiting } = useAppVersion();
+  if (!built) return null;
+  return (
+    <p className="meta mt-6 text-xs" data-testid="app-version">
+      {fmt(t.settings.appVersion.built, { date: built })}
+      {updateWaiting && ` · ${t.settings.appVersion.updateWaiting}`}
+    </p>
+  );
+}
 
 export default function SettingsPage() {
   return (
@@ -31,6 +44,7 @@ export default function SettingsPage() {
             );
           })}
       </ul>
+      <AppVersionLine />
     </Page>
   );
 }
