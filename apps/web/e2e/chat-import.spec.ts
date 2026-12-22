@@ -62,7 +62,10 @@ test('copy the prompt, paste the answer, import: editor with title, groups and s
 
   // the field is filled from the clipboard
   await page.evaluate((text) => navigator.clipboard.writeText(text), ANSWER);
-  await page.getByRole('button', { name: 'Aus Zwischenablage einfügen' }).click();
+  const paste = page.getByRole('button', { name: 'Aus Zwischenablage einfügen' });
+  // the button is above the field it fills (decision 263)
+  expect((await paste.boundingBox())!.y).toBeLessThan((await page.getByLabel('Antwort einfügen').boundingBox())!.y);
+  await paste.click();
   await expect(page.getByLabel('Antwort einfügen')).toHaveValue(ANSWER);
   await page.getByRole('button', { name: 'Importieren', exact: true }).click();
 

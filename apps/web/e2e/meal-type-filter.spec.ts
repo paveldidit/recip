@@ -17,7 +17,7 @@ async function recipeWithMealTypes(page: Page, title: string, types: string[]) {
   await page.waitForURL(/#\/recipes\/[0-9a-f-]+$/);
 }
 
-test('meal type filter after "Favoriten", with "Ohne Angabe", on the start page and in "Zufall" (F51)', async ({ page }) => {
+test('meal types are tabs on the start page and a filter in "Zufall" (F51, decision 261)', async ({ page }) => {
   await skipOnboarding(page);
   await recipeWithMealTypes(page, 'Gurkensalat', ['Salat']);
   await recipeWithMealTypes(page, 'Linsensuppe', ['Suppe', 'Hauptgericht']);
@@ -25,34 +25,36 @@ test('meal type filter after "Favoriten", with "Ohne Angabe", on the start page 
   await recipeWithMealTypes(page, 'Ohne Art', []);
 
   await page.goto('./#/');
+  // the tabs replace the filter chip on the start page (decision 261)
   const bar = page.getByRole('group', { name: 'Filter' });
-  const chips = bar.getByRole('button');
-  await expect(chips.nth(1)).toHaveText('Favoriten');
-  await expect(chips.nth(2)).toHaveText('Gerichtart');
-  await expect(chips.nth(3)).toHaveText('Ernährung');
+  await expect(bar.getByRole('button').nth(1)).toHaveText('Favoriten');
+  await expect(bar.getByRole('button', { name: 'Gerichtart' })).toHaveCount(0);
+  const tabs = page.getByRole('tablist', { name: 'Gerichtart' }).getByRole('tab');
+  const tab = (name: string) => page.getByRole('tab', { name: new RegExp(`^${name},`) });
+  await expect(tabs.first()).toHaveText('Alle4');
+  await expect(tabs.last()).toHaveText('Ohne Angabe1');
+  await expect(tab('Alle')).toHaveAttribute('aria-selected', 'true');
 
   const list = page.getByRole('main');
-  await bar.getByRole('button', { name: 'Gerichtart' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Salat', exact: true }).click();
-  await page.getByRole('button', { name: 'Fertig' }).click();
-  // the active filter moves to the front
-  await expect(chips.nth(1)).toHaveText('Salat');
+  await tab('Salat').click();
+  await expect(tab('Salat')).toHaveAttribute('aria-selected', 'true');
+  await expect(tab('Alle')).toHaveAttribute('aria-selected', 'false');
   await expect(list.getByText('Gurkensalat')).toBeVisible();
   for (const other of ['Linsensuppe', 'Apfelkuchen', 'Ohne Art']) await expect(list.getByText(other)).toHaveCount(0);
+  // a tab is not counted as a filter
+  await expect(page.getByText('1 Filter aktiv')).toHaveCount(0);
 
-  // "Ohne Angabe" is the last choice and can be combined
-  await chips.nth(1).click();
-  const options = page.getByRole('dialog').getByRole('button');
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Ohne Angabe' })).toBeVisible();
-  const labels = await options.allTextContents();
-  expect(labels.indexOf('Ohne Angabe')).toBe(labels.indexOf('Getränk') + 1);
-  await page.getByRole('dialog').getByRole('button', { name: 'Ohne Angabe' }).click();
-  await page.getByRole('button', { name: 'Fertig' }).click();
-  await expect(chips.nth(1)).toHaveText('Salat, Ohne Angabe');
-  await expect(list.getByText('Gurkensalat')).toBeVisible();
+  // a recipe with two meal types is in both tabs, one tap switches
+  for (const name of ['Suppe', 'Hauptgericht']) {
+    await tab(name).click();
+    await expect(list.getByText('Linsensuppe')).toBeVisible();
+    await expect(list.getByText('Gurkensalat')).toHaveCount(0);
+  }
+  await tab('Ohne Angabe').click();
   await expect(list.getByText('Ohne Art')).toBeVisible();
   await expect(list.getByText('Linsensuppe')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Alle Filter zurücksetzen' }).first().click();
+  await tab('Alle').click();
+  await expect(list.getByText('4 Rezepte')).toBeVisible();
 
   // "Zufall" reads the same registry
   await page.goto('./#/random');
@@ -63,4 +65,8 @@ test('meal type filter after "Favoriten", with "Ohne Angabe", on the start page 
   await expect(page.getByText('Aus 1 passendem Rezept')).toBeVisible();
   await page.getByRole('button', { name: 'Überrasch mich' }).click();
   await expect(page.getByRole('heading', { name: 'Apfelkuchen' })).toBeVisible();
+
+  // the choice is shared: the start page shows it as the open tab
+  await page.goto('./#/');
+  await expect(tab('Dessert')).toHaveAttribute('aria-selected', 'true');
 });

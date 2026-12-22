@@ -7,6 +7,10 @@ test('search words act as filters, English ingredient names and word parts are f
   await createRecipe(page, { title: 'Linsen mit Speck', ingredients: '200 g Linsen\n100 g Speck', steps: 'Kochen.' });
   await page.goto('./#/');
   const search = page.getByRole('searchbox');
+  // the field only opens after a tap on the icon, with the cursor in it (decision 260)
+  await expect(search).toHaveCount(0);
+  await page.getByRole('button', { name: 'Suche öffnen' }).click();
+  await expect(search).toBeFocused();
   const list = page.getByRole('main');
 
   await search.fill('suppe');
@@ -23,4 +27,10 @@ test('search words act as filters, English ingredient names and word parts are f
   await search.fill('linsen kürbis');
   await expect(page.getByText('Kein Rezept passt zu allen Suchwörtern. Ähnliche Rezepte:')).toBeVisible();
   await expect(list.getByText('2 Rezepte')).toBeVisible();
+
+  // closing clears the search, the whole list is back
+  await page.getByRole('button', { name: 'Suche schließen' }).click();
+  await expect(search).toHaveCount(0);
+  await expect(page.getByText('Ähnliche Rezepte')).toHaveCount(0);
+  await expect(list.getByText('Kürbissuppe')).toBeVisible();
 });
