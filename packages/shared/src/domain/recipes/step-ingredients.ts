@@ -54,6 +54,8 @@ interface NameVariant {
   words: string[];
   /** 3 = full name, 2 = head word of a multi-word name */
   weight: number;
+  /** Singular forms of a one-word name. */
+  singulars: string[];
 }
 
 function variantsOf(names: string[]): NameVariant[] {
@@ -67,22 +69,22 @@ function variantsOf(names: string[]): NameVariant[] {
       if (key.length < 3 || seen.has(key)) continue;
       seen.add(key);
       const words = key.split(' ');
-      out.push({ words, weight: 3 });
+      out.push({ words, weight: 3, singulars: words.length === 1 ? singularCandidates(key) : [] });
       // only from the full text: normalising removes "zum"/"in" and would hide the start of a trailing phrase
       if (key !== folded) continue;
       const head = headWord(words);
       if (head && head.length >= 5 && !seen.has(head) && !seen.has(`head:${head}`)) {
         seen.add(`head:${head}`);
-        out.push({ words: [head], weight: 2 });
+        out.push({ words: [head], weight: 2, singulars: singularCandidates(head) });
       }
     }
   }
   return out;
 }
 
-function wordScore(stepWord: string, name: string, staple = false): number {
+function wordScore(stepWord: string, stepSingulars: string[], name: string, nameSingulars: string[], staple = false): number {
   if (stepWord === name) return 3;
-  if (singularCandidates(stepWord).includes(name) || singularCandidates(name).includes(stepWord)) return 2.5;
+  if (stepSingulars.includes(name) || nameSingulars.includes(stepWord)) return 2.5;
   if (name.length >= 4 && stepWord.startsWith(name)) {
     const rest = stepWord.slice(name.length);
     // plural/inflection endings: "zwiebeln", "tomaten"
@@ -130,17 +132,26 @@ export function ingredientsForStep(
   ingredients: RecipeIngredient[],
   lookup: (id: string) => Ingredient | undefined,
 ): RecipeIngredient[] {
-  const folded = foldText(step).replace(/-/g, ' ');
-  if (!folded) return [];
-  const stepWords = folded.split(' ').filter(Boolean);
-  const padded = ` ${folded} `;
+  return stepIngredientFinder(ingredients, lookup)(step);
+}
 
+/** {@link ingredientsForStep} for many texts of one recipe: the names of the ingredients are prepared once. */
+export function stepIngredientFinder(ingredients: RecipeIngredient[], lookup: (id: string) => Ingredient | undefined): (text: string) => RecipeIngredient[] {
   const candidates = ingredients.map((ing) => {
     const names = [ing.name ?? ''];
     const cat = ing.ingredientId ? lookup(ing.ingredientId) : undefined;
     if (cat) names.push(cat.name, ...cat.synonyms);
     return { ing, staple: !!cat?.isStaple, variants: variantsOf(names.filter(Boolean)) };
   });
+  return (text) => findIn(text, candidates);
+}
+
+function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boolean; variants: NameVariant[] }[]): RecipeIngredient[] {
+  const folded = foldText(step).replace(/-/g, ' ');
+  if (!folded) return [];
+  const stepWords = folded.split(' ').filter(Boolean);
+  const padded = ` ${folded} `;
+  const singulars = stepWords.map(singularCandidates);
 
   // best (score, specificity) per step word index
   const best: { score: number; len: number; owners: Set<number> }[] = stepWords.map(() => ({ score: 0, len: 0, owners: new Set<number>() }));
@@ -158,7 +169,7 @@ export function ingredientsForStep(
       }
       const name = v.words[0]!;
       stepWords.forEach((w, wi) => {
-        const s = wordScore(w, name, staple) * (v.weight === 2 ? 0.9 : 1);
+        const s = wordScore(w, singulars[wi]!, name, v.singulars, staple) * (v.weight === 2 ? 0.9 : 1);
         if (s <= 0) return;
         const b = best[wi]!;
         if (s > b.score || (s === b.score && name.length > b.len)) {

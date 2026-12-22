@@ -307,4 +307,8 @@ Einzelheiten stehen in `handover-index.md` unter „Was live ist“, dort auch d
 | F62 | Reste bei großer Schrift, Knöpfe unter dem Text bei den Schrittfotos im Editor | 50 | umgesetzt |
 | F63 | Farbkarten unter „Darstellung“ enger, drei je Reihe | 48 | umgesetzt |
 | F64 | Läden auf der Einkaufsliste nach Zahl der offenen Einträge sortieren | 51 | umgesetzt |
+| F65 | Zutaten aus dem passenden Abschnitt im Kochmodus | 52 | umgesetzt |
+| F66 | Was nebenher backt oder kocht, nicht unter „Dafür brauchst du“ | 52 | umgesetzt |
+| F67 | „etwas Öl“ im Kochmodus nur mit Namen | 52 | umgesetzt |
+| F68 | „Mittelgroße bis große Kartoffeln“ richtig lesen | 52 | umgesetzt |
 | F69 | KI-Chat: Mengen in jedem Schritt, Gerichtart und Küche immer angeben | 53 | umgesetzt |

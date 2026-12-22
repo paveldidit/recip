@@ -276,6 +276,40 @@ describe('amounts in the steps of the AI answer (decision 282)', () => {
     ]);
   });
 
+  it('two ingredient groups with the same oil and salt: each step has those of its group (decision 279)', () => {
+    expect(
+      cook(
+        ['Für das Gemüse:', '2 Paprika', '3 EL Olivenöl', '1 TL Salz', 'Für das Dressing:', '2 EL Olivenöl', '0,5 TL Salz', '3 EL Zitronensaft'],
+        [
+          '2 Paprika für das Gemüse in Streifen schneiden, mit 3 EL Olivenöl und 1 TL Salz mischen und 25 Minuten rösten.',
+          '2 EL Olivenöl, 0,5 TL Salz und 3 EL Zitronensaft für das Dressing verrühren.',
+        ],
+      ),
+    ).toEqual([
+      {
+        doubled: '4 Paprika für das Gemüse in Streifen schneiden, mit 6 EL Olivenöl und 2 TL Salz mischen und 25 Minuten rösten.',
+        needs: ['Paprika list 2', 'Olivenöl list 3 EL', 'Salz list 1 TL'],
+      },
+      {
+        doubled: '4 EL Olivenöl, 1 TL Salz und 6 EL Zitronensaft für das Dressing verrühren.',
+        needs: ['Olivenöl list 2 EL', 'Salz list 0.5 TL', 'Zitronensaft list 3 EL'],
+      },
+    ]);
+  });
+
+  it('two ingredient groups with the same amount of sugar: dough and icing', () => {
+    expect(
+      cook(
+        ['Für den Teig:', '250 g Mehl', '100 g Zucker', '2 Eier', 'Für den Guss:', '100 g Zucker', '3 EL Zitronensaft'],
+        ['Für den Teig 250 g Mehl, 100 g Zucker und 2 Eier verrühren.', 'Den Teig 40 Minuten backen.', 'Für den Guss 100 g Zucker mit 3 EL Zitronensaft verrühren und auf den Kuchen streichen.'],
+      ),
+    ).toEqual([
+      { doubled: 'Für den Teig 500 g Mehl, 200 g Zucker und 4 Eier verrühren.', needs: ['Mehl list 250 g', 'Zucker list 100 g', 'Eier list 2'] },
+      { doubled: 'Den Teig 40 Minuten backen.', needs: [] },
+      { doubled: 'Für den Guss 200 g Zucker mit 6 EL Zitronensaft verrühren und auf den Kuchen streichen.', needs: ['Zucker list 100 g', 'Zitronensaft list 3 EL'] },
+    ]);
+  });
+
   it('ingredient without an amount: only its name', () => {
     expect(cook(['2 EL Butter', 'Salz', 'Petersilie'], ['2 EL Butter schmelzen.', 'Mit Salz abschmecken und Petersilie darüberstreuen.'])).toEqual([
       { doubled: '4 EL Butter schmelzen.', needs: ['Butter list 2 EL'] },

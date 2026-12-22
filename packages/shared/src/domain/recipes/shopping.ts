@@ -2,7 +2,7 @@ import type { Ingredient } from '../../models/ingredient';
 import type { ShoppingItem } from '../../models/shopping';
 import { foldText } from '../ingredients/normalize';
 import type { IngredientCatalog } from '../ingredients/catalog';
-import { parseIngredientLine, sizeWord } from '../ingredients/parser';
+import { leadingSizeWords, parseIngredientLine } from '../ingredients/parser';
 import { ingredientCategories } from '../../../config/ingredient-categories';
 import { convertAmount, getUnit, normalizeMetric, toMetric, unitsCompatible } from '../ingredients/units';
 import { buyAsRows, type ShoppingRowBuyAs } from './buy-as';
@@ -171,17 +171,16 @@ export interface ParsedShoppingEntry {
  */
 function typedText(line: string, name: string, note: string | undefined): string {
   const at = line.lastIndexOf(name);
-  const before = at > 0 ? line.slice(0, at) : '';
-  const words = /\s$/.test(before) ? before.trim().split(/\s+/) : [];
-  const kept: string[] = [];
   const notes = note ? note.split(', ') : [];
-  for (let w = words.at(-1); w !== undefined && sizeWord(w); w = words.at(-1)) {
-    const i = notes.indexOf(sizeWord(w)!);
-    if (i < 0) break;
-    notes.splice(i, 1);
-    kept.unshift(words.pop()!);
+  // the longest run of size words that ends right before the name, as typed ("mittelgroße bis große ")
+  for (let start = 0; start < at; start++) {
+    if (start > 0 && !/\s/.test(line[start - 1]!)) continue;
+    const { sizes, length } = leadingSizeWords(line.slice(start));
+    if (length === 0 || start + length !== at || !sizes.every((s) => notes.includes(s))) continue;
+    for (const s of sizes) notes.splice(notes.indexOf(s), 1);
+    return [line.slice(start, at) + name, ...notes].join(', ');
   }
-  return [[...kept, name].join(' '), ...notes].filter(Boolean).join(', ');
+  return [name, ...notes].join(', ');
 }
 
 /** Below this catalog score a typed entry is not tied to the ingredient (no merging with recipe items). */

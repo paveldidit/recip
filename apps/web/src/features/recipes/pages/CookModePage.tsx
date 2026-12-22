@@ -312,7 +312,11 @@ function Cooking({ recipe }: { recipe: Recipe }) {
                     {stepIngredients.map((d, i) => (
                       // with large text the amount moves below a name that leaves no room beside it (decision 275)
                       <li key={i} className="flex justify-between gap-x-3 text-lg @max-[16rem]:flex-wrap">
-                        <span lang={d.renamed ? 'de' : recipe.language} className={cx('@max-[16rem]:min-w-0', longWords)}>{d.name}</span>
+                        <span lang={d.renamed ? 'de' : recipe.language} className={cx('@max-[16rem]:min-w-0', longWords)}>
+                          {d.name}
+                          {/* the recipe's own heading, in the recipe's language also below a German name */}
+                          {d.section && <span lang={recipe.language} className="meta block">{d.section}</span>}
+                        </span>
                         <span className="ml-auto text-right tabular-nums">
                           <span className="font-bold">{d.quantity}</span>
                           {d.guessed && <GuessedMark />}
