@@ -250,3 +250,65 @@ describe('scaleStepText', () => {
     expect(scale('2 EL Olivenöl erhitzen.', 1)).toBe('2 EL Olivenöl erhitzen.');
   });
 });
+
+describe('numbers after counter words are no amounts (F58)', () => {
+  const list = ['25 g Kakaopulver', '30 g Cranberrys', '250 g Mehl', '50 g Butter', '4 Eier', '200 g Zwiebeln', '4 EL Öl'].map((l) => buildIngredient(l, catalog));
+  const id = (i: number) => list[i]!.ingredientId;
+  const at = (step: string, factor: number) => {
+    const { items, spans } = stepIngredientAmounts([step], 0, list, lookup);
+    const shown = items.map((it) => {
+      const q = it.quantity ?? { amount: it.ingredient.amount ?? 0, unit: it.ingredient.unit };
+      return `${id(it.ingredientIndex)} ${it.source} ${tidy(q.amount * factor)}${q.unit ? ` ${q.unit}` : ''}`;
+    });
+    return { shown, text: scaleStepText(step, spans, factor, formatAmount) };
+  };
+  const tidy = (n: number) => Number(n.toFixed(4));
+  const both = (step: string, one: string[], two: string[], textTwo = step) => {
+    expect(at(step, 1), step).toEqual({ shown: one, text: step });
+    expect(at(step, 2), step).toEqual({ shown: two, text: textTwo });
+  };
+
+  it('keeps the list amount after "Variante", "Teig", "Blech"', () => {
+    both('Für Variante 1 Kakaopulver sieben.', [`${id(0)} list 25 g`], [`${id(0)} list 50 g`]);
+    both('Für Variante 2 Cranberrys hacken.', [`${id(1)} list 30 g`], [`${id(1)} list 60 g`]);
+    both('Teig 2 Mehl zugeben.', [`${id(2)} list 250 g`], [`${id(2)} list 500 g`]);
+    both('Für Blech 1 Butter schmelzen.', [`${id(3)} list 50 g`], [`${id(3)} list 100 g`]);
+  });
+
+  it('reads plurals, compounds, series, colons and English counter words', () => {
+    for (const step of [
+      'Für Varianten 1–3 Kakaopulver sieben.',
+      'Für Variante 1 und 2 Kakaopulver sieben.',
+      'Für Variante 1, 2 und 3 Kakaopulver sieben.',
+      'Teigvariante 1 Kakaopulver sieben.',
+      'Für Backblech 2 Kakaopulver sieben.',
+      'Für Variante 1: Kakaopulver sieben.',
+      'Variante 2 - Kakaopulver sieben.',
+      'Schicht 2 Kakaopulver darüber sieben.',
+      'In Schüssel 1 Kakaopulver sieben.',
+      'For variation 1 Kakaopulver sieben.',
+      'For layer 2 Kakaopulver sieben.',
+    ])
+      expect(at(step, 2), step).toEqual({ shown: [`${id(0)} list 50 g`], text: step });
+  });
+
+  it('keeps amounts after a counter word: with a unit, after a colon, after an article', () => {
+    both('Variante 1: 2 Eier verquirlen.', [`${id(4)} step 2`], [`${id(4)} step 4`], 'Variante 1: 4 Eier verquirlen.');
+    both('Für Variante 1 25 g Kakaopulver sieben.', [`${id(0)} list 25 g`], [`${id(0)} list 50 g`], 'Für Variante 1 50 g Kakaopulver sieben.');
+    both('In Pfanne 2 EL Öl erhitzen.', [`${id(6)} step 2 EL`], [`${id(6)} step 4 EL`], 'In Pfanne 4 EL Öl erhitzen.');
+    both('Für den Teig 2 Eier verquirlen.', [`${id(4)} step 2`], [`${id(4)} step 4`], 'Für den Teig 4 Eier verquirlen.');
+  });
+
+  it('keeps amounts after an ingredient and at the start of a sentence', () => {
+    both('Von den Eiern 1 Ei trennen.', [`${id(4)} step 1`], [`${id(4)} step 2`], 'Von den Eiern 2 Ei trennen.');
+    both('2 Zwiebeln würfeln.', [`${id(5)} step 2`], [`${id(5)} step 4`], '4 Zwiebeln würfeln.');
+    both('Zum Schluss 2 Zwiebeln würfeln.', [`${id(5)} step 2`], [`${id(5)} step 4`], 'Zum Schluss 4 Zwiebeln würfeln.');
+    both('In den Topf 2 Zwiebeln geben.', [`${id(5)} step 2`], [`${id(5)} step 4`], 'In den Topf 4 Zwiebeln geben.');
+  });
+
+  it('uses the general rule for other capitalised words before weighed ingredients', () => {
+    both('Für Kuchen 2 Mehl sieben.', [`${id(2)} list 250 g`], [`${id(2)} list 500 g`]);
+    // counted ingredients keep the number
+    both('Für Kuchen 2 Eier verquirlen.', [`${id(4)} step 2`], [`${id(4)} step 4`], 'Für Kuchen 4 Eier verquirlen.');
+  });
+});
