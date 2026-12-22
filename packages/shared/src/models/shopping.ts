@@ -11,7 +11,13 @@ export interface ShoppingItem extends SyncRecord {
   /** Recipes this item came from. */
   recipeIds?: string[];
   checked: boolean;
+  /** When it was put on the list; newer entries stand higher in their group (decision 256). */
   createdAt?: string;
+  /**
+   * Position among the entries added together (several ingredients of a recipe share one
+   * `createdAt`), so they stay in the recipe's order (decision 256). Optional, newer app versions.
+   */
+  addedIndex?: number;
   /** Profile id of the person who put it on the list (optional, newer app versions). */
   addedBy?: string;
   /**

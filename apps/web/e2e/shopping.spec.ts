@@ -39,6 +39,33 @@ test('ticks show at once, stay in place, then move down together under a collaps
   await expect(page.getByRole('button', { name: 'Erledigte zeigen' })).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('ticked entries keep their exact place in the group until they move down (decision 256)', async ({ page }) => {
+  await addShoppingItems(page, ['2 Zwiebeln', '3 Karotten', '1 Lauch', '2 Zucchini']);
+  const group = page.locator('main section').filter({ has: page.getByRole('heading', { name: /Gemüse/ }) });
+  const boxes = group.getByRole('checkbox');
+  await expect(boxes).toHaveCount(4);
+  const names = () => boxes.allTextContents();
+  const tops = () => boxes.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  const order = await names();
+  const places = await tops();
+  await boxes.nth(0).click();
+  await boxes.nth(2).click();
+  await expect(boxes.nth(0)).toHaveAttribute('aria-checked', 'true');
+  await expect(boxes.nth(2)).toHaveAttribute('aria-checked', 'true');
+  const lastTap = Date.now();
+  // a row is mounted anew when its stored tick arrives (new key); measure once it is laid out
+  expect(await names()).toEqual(order);
+  await expect.poll(tops, { timeout: 500 }).toEqual(places);
+  // the stored ticks have arrived by now; nothing moved
+  await page.waitForTimeout(2000 - (Date.now() - lastTap));
+  expect(await names()).toEqual(order);
+  await expect.poll(tops, { timeout: 500 }).toEqual(places);
+  expect(await boxes.evaluateAll((els) => els.map((e) => e.getAttribute('aria-checked')))).toEqual(['true', 'false', 'true', 'false']);
+  // then both go to "Erledigt" together
+  await expect(page.getByRole('heading', { name: 'Erledigt (2)' })).toBeVisible({ timeout: 4000 });
+  expect(await names()).toEqual([order[1], order[3]]);
+});
+
 test('"Erledigt" opens, a tap brings an entry back, and the phone remembers the section open (decision 233)', async ({ page }) => {
   await addShoppingItems(page, ITEMS);
   await page.getByRole('checkbox', { name: /Milch/ }).click();
@@ -294,4 +321,70 @@ test('lemon juice and zest from a recipe are bought as one organic lemon; "Wie i
   await expect(page.getByRole('checkbox')).toHaveCount(2);
   await expect(page.getByRole('checkbox', { name: /2 EL Zitronensaft/ })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: /1 TL Zitronenschale/ })).toBeVisible();
+});
+
+test('"Eintrag bearbeiten" leads to the recipe of the entry, and back returns to the same tab (decision 257)', async ({ page }) => {
+  await createRecipe(page, { title: 'Zwiebelkuchen', ingredients: '3 Zwiebeln\n200 g Mehl', steps: 'Alles backen.' });
+  await page.getByRole('button', { name: 'Zur Einkaufsliste' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: /Zutat(en)? hinzufügen/ }).click();
+  await expect(page.getByText(/auf die Einkaufsliste gesetzt/)).toBeVisible();
+  await page.goto('./#/shopping');
+  await expect(page.getByRole('checkbox', { name: /Zwiebeln/ })).toBeVisible();
+  const input = page.getByLabel('Artikel hinzufügen');
+  for (const x of ['Spülmittel', 'Brot']) {
+    await input.fill(x);
+    await input.press('Enter');
+    await expect(page.getByRole('checkbox', { name: new RegExp(x) })).toBeVisible();
+  }
+  // a shop, so that there is a tab besides "Alle"
+  await page.getByRole('button', { name: 'Läden bearbeiten' }).click();
+  const stores = page.getByRole('dialog', { name: 'Läden' });
+  await stores.getByLabel('Neuer Laden').fill('Laden A');
+  await stores.getByRole('button', { name: 'Laden hinzufügen' }).click();
+  await page.keyboard.press('Escape');
+  const tabs = page.getByRole('tablist', { name: 'Läden' });
+  await tabs.getByRole('tab', { name: /Ohne Laden/ }).click();
+  await expect(tabs.getByRole('tab', { name: /Ohne Laden/ })).toHaveAttribute('aria-selected', 'true');
+
+  // a typed entry has no recipe section
+  await longPress(page.getByRole('checkbox', { name: /Spülmittel/ }));
+  const sheet = page.getByRole('dialog', { name: 'Eintrag bearbeiten' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: /Aus de[mn] Rezept/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+
+  await longPress(page.getByRole('checkbox', { name: /Zwiebeln/ }));
+  await expect(sheet.getByRole('heading', { name: 'Aus dem Rezept' })).toBeVisible();
+  const link = sheet.getByRole('button', { name: 'Zwiebelkuchen' });
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await link.click();
+  await expect(page).toHaveURL(/#\/recipes\/[^/]+$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Zwiebelkuchen' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/shopping$/);
+  await expect(tabs.getByRole('tab', { name: /Ohne Laden/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('dialog', { name: 'Eintrag bearbeiten' })).toBeHidden();
+  await expect(page.getByRole('checkbox', { name: /Zwiebeln/ })).toBeVisible();
+});
+
+test('new entries stand on top of their group; a recipe adds its ingredients in its order (decision 256)', async ({ page }) => {
+  const group = page.locator('main section').filter({ has: page.getByRole('heading', { name: /Gemüse/ }) });
+  const names = () => group.getByRole('checkbox').allTextContents();
+  await addShoppingItems(page, ['2 Zwiebeln', '1 Lauch', '2 Zucchini']);
+  await expect.poll(names).toEqual(['2 Zucchini', '1 Lauch', '2 Zwiebeln']);
+
+  await createRecipe(page, { title: 'Gemüsepfanne', ingredients: '3 Karotten\n1 Brokkoli\n2 Paprika', steps: 'Alles braten.' });
+  await page.getByRole('button', { name: 'Zur Einkaufsliste' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: /Zutat(en)? hinzufügen/ }).click();
+  await expect(page.getByText(/auf die Einkaufsliste gesetzt/)).toBeVisible();
+  await page.goto('./#/shopping');
+  await expect.poll(async () => (await names()).map((n) => n.replace(/Aus: .*/, '').trim())).toEqual([
+    '3 Karotten',
+    '1 Brokkoli',
+    '2 Paprika',
+    '2 Zucchini',
+    '1 Lauch',
+    '2 Zwiebeln',
+  ]);
 });

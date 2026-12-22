@@ -1,6 +1,6 @@
 import { NUMBER_PATTERN, RANGE_SEPARATOR_PATTERN, findUnit, formatAmount, formatQuantity, getUnit, parseNumber, type ShoppingRow, type ShoppingRowBuyAs } from '@recip/shared';
 import { fmt, t } from '../../../i18n';
-import type { ShoppingRowChanges } from '../../../services/shopping';
+import type { RecipeRef, ShoppingRowChanges } from '../../../services/shopping';
 
 /** Fields of "Eintrag bearbeiten" (decision 242), as typed. */
 export interface ShoppingItemFields {
@@ -86,4 +86,26 @@ export function buyForText(b: ShoppingRowBuyAs | undefined): string | undefined 
   });
   if (b.whole) parts.unshift(fmt(t.shopping.buyWhole, { n: b.whole }));
   return fmt(t.shopping.buyFor, { parts: parts.join(', ') });
+}
+
+/** A recipe of a shopping row in "Eintrag bearbeiten" (decision 257). */
+export interface RowRecipeLink {
+  id: string;
+  title: string;
+  /** Route to open: the recipe, or its review in the editor while it waits under "Neu importiert". */
+  to: string;
+}
+
+/**
+ * The recipes a row comes from, in the row's order, for the sheet "Eintrag bearbeiten" (decision 257).
+ * Deleted recipes (not in `refs`) are left out.
+ */
+export function rowRecipeLinks(recipeIds: readonly string[], refs: ReadonlyMap<string, RecipeRef>): RowRecipeLink[] {
+  const out: RowRecipeLink[] = [];
+  for (const id of recipeIds) {
+    const r = refs.get(id);
+    if (!r || out.some((l) => l.id === id)) continue;
+    out.push({ id, title: r.title, to: r.inbox ? `/recipes/${id}/edit?review=1` : `/recipes/${id}` });
+  }
+  return out;
 }
