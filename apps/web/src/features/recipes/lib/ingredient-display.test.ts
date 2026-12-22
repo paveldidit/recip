@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { RecipeIngredient } from '@recip/shared';
+import { IngredientCatalog, buildIngredient, germanIngredientName, type Ingredient, type RecipeIngredient } from '@recip/shared';
+import baseData from '../../../../../../packages/shared/data/ingredients.base.json';
 import { displayIngredient, displayScaledStep, displayScaledSteps, displayStepIngredients, groupIngredients, scaleFactor } from './ingredient-display';
 
 describe('servings scaling display', () => {
@@ -113,5 +114,50 @@ describe('sections and vague amounts (F65, F67)', () => {
   });
   it('shows no amount for "etwas Öl"', () => {
     expect(show(['Essig mit etwas Öl verrühren.'])).toEqual([['Essig', '3 EL', undefined, undefined], ['Öl', '', undefined, undefined]]);
+  });
+});
+
+describe('names follow the scaled number (F70, decision 283)', () => {
+  const catalog = new IngredientCatalog(baseData as Ingredient[]);
+  const lookup = (id: string) => catalog.get(id);
+  const build = (lines: string[]) => lines.map((l) => buildIngredient(l, catalog));
+  const words = { lookup, language: 'de' as const };
+  const list = build(['1 Zwiebel', '2 Eier', '3 Möhren', '1 Dose Tomaten', '1 Pomelo', '2 EL Öl', 'Salz']);
+  const shown = (factor: number, items = list) => items.map((i) => { const d = displayIngredient(i, factor, undefined, words); return `${d.quantity} ${d.name}`.trim(); });
+
+  it('in the ingredient list', () => {
+    expect(shown(2)).toEqual(['2 Zwiebeln', '4 Eier', '6 Möhren', '2 Dosen Tomaten', '2 Pomelo', '4 EL Öl', 'Salz']);
+    expect(shown(0.5)).toEqual(['½ Zwiebel', '1 Ei', '1 ½ Möhren', '½ Dose Tomaten', '½ Pomelo', '1 EL Öl', 'Salz']);
+  });
+
+  it('changes nothing with unchanged servings, and nothing without the word source (shopping sheet)', () => {
+    const odd: RecipeIngredient[] = build(['1 Zwiebeln', '2 Ei']);
+    expect(shown(1, odd)).toEqual(['1 Zwiebeln', '2 Ei']);
+    expect(list.map((i) => displayIngredient(i, 2).name)).toEqual(list.map((i) => i.name));
+    expect(displayIngredient(list[0]!, 2).name).toBe('Zwiebel');
+  });
+
+  it('under "Dafür brauchst du" by the amount shown there, like the step text', () => {
+    const steps = ['1 Möhre reiben und mit 2 Eiern verrühren.', '1 Zwiebel würfeln, die restlichen Möhren zugeben, mit etwas Öl und Salz braten.'];
+    const box = (i: number, factor: number) =>
+      displayStepIngredients(steps, i, 'de', list, factor, lookup).map((d) => `${d.quantity} ${d.name}${d.total ? ` von ${d.total}` : ''}`.trim());
+    expect(box(0, 2).sort()).toEqual(['2 Möhren von 6', '4 Eier']);
+    expect(displayScaledStep(steps[0]!, 'de', list, 2, lookup)).toBe('2 Möhren reiben und mit 4 Eiern verrühren.');
+    expect(box(0, 0.5).sort()).toEqual(['1 Ei', '½ Möhre von 1 ½']);
+    expect(displayScaledStep(steps[0]!, 'de', list, 0.5, lookup)).toBe('½ Möhre reiben und mit 1 Ei verrühren.');
+    expect(box(1, 0.5)).toEqual(['½ Zwiebel', '1 Möhre von 1 ½', 'Öl', 'Salz']);
+    // unchanged servings: the name of the list, as before
+    expect(box(0, 1).sort()).toEqual(['1 Möhren von 3', '2 Eier']);
+  });
+
+  it('German names of English recipes', () => {
+    const english = build(['1 onion', '2 eggs', '2 apples', '1 clove garlic']);
+    const names = (factor: number) => english.map((i) => displayIngredient(i, factor, (x) => germanIngredientName(x, catalog), { lookup, language: 'en' }).name);
+    expect(names(1)).toEqual(english.map((i) => germanIngredientName(i, catalog) ?? i.name));
+    expect(names(2).slice(0, 3)).toEqual(['Zwiebeln', 'Eier', 'Äpfel']);
+    expect(names(0.5).slice(0, 3)).toEqual(['Zwiebel', 'Ei', 'Apfel']);
+    expect(names(2)[3]).toBe(names(1)[3]);
+    // names left in English
+    expect(displayIngredient(english[0]!, 2, undefined, { lookup, language: 'en' }).name).toBe('onions');
   });
 });

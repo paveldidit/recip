@@ -157,7 +157,7 @@ export default function RecipeDetailPage() {
               {g.group && <h3 className="meta mt-4 mb-1 font-bold tracking-wide uppercase">{g.group}</h3>}
               <ul className="@container divide-y divide-divider">
                 {g.items.map(({ item, index }) => {
-                  const d = displayIngredient(item, factor, namer);
+                  const d = displayIngredient(item, factor, namer, { lookup: (id) => catalog?.get(id), language: recipe.language });
                   const done = checked.has(index);
                   return (
                     <li key={index}>

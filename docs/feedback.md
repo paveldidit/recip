@@ -312,3 +312,4 @@ Einzelheiten stehen in `handover-index.md` unter „Was live ist“, dort auch d
 | F67 | „etwas Öl“ im Kochmodus nur mit Namen | 52 | umgesetzt |
 | F68 | „Mittelgroße bis große Kartoffeln“ richtig lesen | 52 | umgesetzt |
 | F69 | KI-Chat: Mengen in jedem Schritt, Gerichtart und Küche immer angeben | 53 | umgesetzt |
+| F70 | Mehrzahl im Schritt-Text und in der Zutatenliste beim Ändern der Portionen | 54 | umgesetzt |
