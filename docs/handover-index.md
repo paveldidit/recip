@@ -1,4 +1,4 @@
-# Übergabe: Gesamtüberblick (Stand 21.12.2026)
+# Übergabe: Gesamtüberblick (Stand 22.12.2026)
 
 Diese Datei sagt, was live ist, was offen ist und wo die Einzelheiten stehen. Sie ist der Einstieg für
 einen neuen Chat. Die Einzelübergaben stehen daneben:
@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 247 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 248 (199 frei). |
 
 ## Was live ist
 
@@ -174,6 +174,14 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   kleine graue Zeile: welche Manifest-Datei die App gerade nennt, deren `theme_color` mit Farbfeld, die Farbe der
   Statusleiste (nur wenn sie abweicht), der App-Stand (Build-Datum und Uhrzeit) und „Update wartet“. Damit lässt sich
   klären, ob reciP die richtige Farbe meldet und Chrome sie ignoriert, oder ob reciP selbst etwas Falsches meldet.
+  Ergebnis vom 21.12.2026: reciP meldet die richtige Farbe, Chrome behält die helle; der Balken bleibt, wie er ist (Nr. 246).
+- **Schriftgröße des Handys, Paket 31 (F45 vom 22.12.2026)** (Branch `claude/text-scale-1797922525`, Nr. 247).
+  `index.html` enthält `<meta name="text-scale" content="scale">`: Chrome auf Android (ab Version 146) gibt die
+  Schriftgröße des Handys an reciP weiter, bis 200 %. Vorher blieb die Schrift in reciP immer gleich groß. Mit der
+  Standard-Schriftgröße sieht reciP aus wie vorher (Screenshot-Vergleich mit `main`). Für große Schrift brechen
+  Kopfzeilen, Kacheln, Felder und Knopfreihen um, wenn sie nicht passen, und Abstände wachsen nicht mehr mit; nichts
+  läuft bei 200 % auf 360 und 412 px seitlich über. Safari und Firefox ignorieren die Angabe, auf dem iPhone ändert
+  sich nichts. Ob es in der installierten App wirkt, ist nicht belegt (Prüfpunkte 121–123).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -193,7 +201,9 @@ Nichts.
    - **Kochbuchseiten:** Der Kamera-Knopf ist da. Wie gut abfotografierte Buchseiten erkannt werden
      (einspaltig, zweispaltig, schräg, gewölbt, Zierschrift), ist nicht getestet. Erst Ergebnisse von
      echten Fotos sammeln (Prüfliste unten, Punkt 12), dann entscheiden.
-2. **Balkenfarbe unten:** Paket 23 (Nr. 235–236). Auf dem Pixel 9 mit Kobalt dunkel bleibt der Balken weiß (F44). Paket 30 (Nr. 246) zeigt dazu eine Prüfzeile; je nach Ergebnis (Prüfliste, Punkt 120) entscheiden die Nutzer, wie es weitergeht.
+2. **Balkenfarbe unten:** vom Nutzer so akzeptiert (Entscheidung vom 21.12.2026, Nr. 246). Die Prüfzeile meldet die
+   richtige Farbe, Chrome behält für die installierte App die helle. Gewünscht ist gar kein Balken wie auf dem iPhone
+   (Edge-to-Edge): warten auf Chrome (Nr. 236). Die Prüfzeile bleibt vorerst.
 3. **KptnCook-Import (Paket A, PR #19 in `main`):** Texterkennung repariert mehr Lesefehler (Nr. 130).
    Einzelne KptnCook-Links gehen an den Import-Dienst (Nr. 131–133). Prüfwerkzeug unter Einstellungen →
    Import-Dienst → „Aufbau einer Rezeptseite prüfen“ (Nr. 134). Die geteilte Seite enthält ein JSON-LD-Rezept
@@ -212,12 +222,15 @@ Nichts.
 Getestet wurde bisher nur in emulierten Browsern (Pixel 7, iPhone 14). Auf dem Pixel 9 durchgehen, Punkte
 zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notieren und hier abhaken.
 
+Punkte mit der größten Systemschrift sind erst ab Paket 31 (Nr. 247) auf dem Gerät sinnvoll: Vorher kam die
+Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis „ab Paket 31“.
+
 **Darstellung**
 
 - [ ] 1. Untere Leiste: Unter jedem Symbol steht ein Wort. Alles lesbar, nichts abgeschnitten? (U33)
 - [ ] 2. Größte Systemschrift am Handy einstellen: Editor, Kochmodus mit zwei Timern und untere Leiste
-  ansehen. Läuft etwas über den Rand? (U21)
-- [ ] 3. Unterer Balken der installierten App: siehe Punkte 94–97 (Paket 23).
+  ansehen. Läuft etwas über den Rand? (U21) (ab Paket 31)
+- [x] 3. Unterer Balken der installierten App: siehe Punkte 94–97 (Paket 23). – entfällt, Balken bleibt (Nr. 246)
 
 **Bedienung**
 
@@ -248,7 +261,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   Überholt durch Punkt 24 (Kopfzeile seit Paket 1 ohne Wörter).
 - [ ] 15. Auswahlmodus: Zwei Rezepte auswählen, auf den roten Mülleimer tippen. Kommt die Rückfrage, endet
   danach die Auswahl, und holt „Rückgängig“ beide zurück? Passt die Leiste in eine Zeile, auch mit großer
-  Systemschrift? (Nr. 121)
+  Systemschrift? (Nr. 121) (ab Paket 31)
 - [ ] 16. Mehrere Links importieren: Während des Imports steht „x von y fertig“, danach das Ergebnis
   („2 importiert · 1 zu prüfen“) mit „Neu importiert“. Ein einzelner Link zeigt keinen Zähler. (Nr. 122)
 
@@ -271,12 +284,12 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 **Startseite, Paket 1 vom 13.12.2026**
 
 - [ ] 24. Kopfzeile der Startseite auf einem schmalen Handy (360 px) und mit größter Systemschrift: Drei
-  Symbol-Knöpfe ohne Wörter, Begrüßung und reciP daneben lesbar, nichts über dem Rand? (Nr. 168)
+  Symbol-Knöpfe ohne Wörter, Begrüßung und reciP daneben lesbar, nichts über dem Rand? (Nr. 168) (ab Paket 31)
 - [ ] 25. Ansicht-Knopf viermal tippen: Raster, Liste, Kompakt, Nur Text. App schließen und neu öffnen: Ist die
   letzte Ansicht noch da? Stern und langes Drücken funktionieren in jeder Ansicht. (Nr. 170)
-- [ ] 26. „Nur Text“ mit größter Systemschrift: Sind Titel und Zeit lesbar, und trifft man die Zeilen sicher? (Nr. 170)
+- [ ] 26. „Nur Text“ mit größter Systemschrift: Sind Titel und Zeit lesbar, und trifft man die Zeilen sicher? (Nr. 170) (ab Paket 31)
 - [ ] 27. Auswahlmodus mit größter Systemschrift: X, Zähler und „Alle auswählen“ ohne Überlappung (darf zweizeilig
-  werden). Suche eingeben, „Alle auswählen“: Werden nur die gefundenen Rezepte ausgewählt? (Nr. 169, 171)
+  werden). Suche eingeben, „Alle auswählen“: Werden nur die gefundenen Rezepte ausgewählt? (Nr. 169, 171) (ab Paket 31)
 
 **Link und Screenshots**
 
@@ -298,7 +311,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 31. „Mehr“ auf dem Pixel 9 und dem iPhone: Alles ohne Scrollen sichtbar, auch „Zuletzt gesichert am …“
   über der Leiste? Plakette bei „Neu importiert“, wenn ein Rezept wartet? (Nr. 174–176)
 - [ ] 32. „Mehr“ mit größter Systemschrift: Brechen die halben Karten Einstellungen und Hilfe sauber um, und
-  stehen Sync-Stand und Profilbild lesbar unter dem Titel? (Nr. 173, 175)
+  stehen Sync-Stand und Profilbild lesbar unter dem Titel? (Nr. 173, 175) (ab Paket 31)
 - [ ] 33. Farben der runden Symbole in allen Farbschemata hell und dunkel ansehen: Wirkt etwas zu blass oder
   zu grell? (Nr. 175)
 
@@ -306,7 +319,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 
 - [ ] 34. Größte Systemschrift: „Per Link importieren“, Einstellungen, eine Einstellungs-Unterseite und „Zuletzt gelöscht“
   öffnen. Steht die erste Titelzeile mittig neben dem Zurück-Pfeil, und laufen lange Titel sauber in die nächste
-  Zeile? (Nr. 182)
+  Zeile? (Nr. 182) (ab Paket 31)
 - [ ] 35. Rezept mit Foto und eins ohne Foto öffnen, einmal in der installierten App und einmal im Browser-Tab: Geht das
   Foto bis an die Ränder und oben bis unter die Statusleiste? Sind Zurück, Stern, Teilen und „Weitere Aktionen“ frei
   von der Statusleiste, gut zu sehen und zu treffen, auf hellen und dunklen Fotos und im hellen und dunklen Modus?
@@ -315,7 +328,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 **Angefangene Imports**
 
 - [ ] 36. Link-Seite und Screenshot-Import: 2–3 Screenshots hinzufügen. Steht der Knopf unten fest im Bild, ohne
-  hochzuscrollen, und ist die Menüleiste weg? Mit größter Systemschrift: Passt der Text auf den Knopf? (Nr. 184)
+  hochzuscrollen, und ist die Menüleiste weg? Mit größter Systemschrift: Passt der Text auf den Knopf? (Nr. 184) (ab Paket 31)
 - [ ] 37. Danach in eine andere App wechseln (gern länger, oder die App ganz schließen) und zurückkommen: Sind Link und
   Screenshots in der richtigen Reihenfolge wieder da, mit „Angefangener Import“? „Verwerfen“ leert die Seite. Während
   der Texterkennung wechseln: Startet die Erkennung beim Zurückkommen neu? (Nr. 185, 186)
@@ -336,7 +349,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 
 - [ ] 41. Startseite, „Auswählen“, alle vier Ansichten durchgehen, einmal mit normaler und einmal mit größter Systemschrift:
   Sind die Kreise rund? In Liste, Kompakt und Nur Text stehen sie links vor der Zeile, im Raster auf dem Foto. Ausgewählt
-  ist der Kreis gefüllt. (Nr. 194)
+  ist der Kreis gefüllt. (Nr. 194) (ab Paket 31)
 - [ ] 42. Auswahlmodus ohne Auswahl, in Himbeere dunkel und einem hellen Schema: „Zu Sammlung hinzufügen“ und der Mülleimer
   sind grau und deckend, nichts von der Liste scheint durch. Im Editor ein Rezept speichern: Ist „Speichern“ während des
   Speicherns ebenso grau und lesbar? (Nr. 195)
@@ -369,7 +382,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   läuft der Timer oben weiter? In späteren Schritten geht der Pfeil wie bisher einen Schritt zurück. (Nr. 210)
 - [ ] 49. Startseite mit vielen Rezepten, „Auswählen“, in allen vier Ansichten ganz nach unten scrollen, einmal mit normaler und
   einmal mit größter Systemschrift: Steht das letzte Rezept ganz über der Leiste mit „Zu Sammlung hinzufügen“? Überlappen sich
-  Zeilen mit großer Schrift? Rezeptseite ganz nach unten: Ist alles über „Jetzt kochen“ lesbar? (Nr. 211)
+  Zeilen mit großer Schrift? Rezeptseite ganz nach unten: Ist alles über „Jetzt kochen“ lesbar? (Nr. 211) (ab Paket 31)
 - [ ] 50. Ein KptnCook-Rezept mit Kochwasser im Kochmodus Schritt für Schritt durchgehen: Steht Wasser (und Salz bei
   „Salzwasser“) unter „Dafür brauchst du“ ohne Menge, und fehlt Wasser bei „unter fließendem Wasser waschen“? Nennt ein Schritt
   eine Menge („100 ml Wasser angießen“), steht die Menge da. Falsch erkannte Schritte bitte mit dem Text notieren. (Nr. 212)
@@ -384,7 +397,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   und alle Zutaten unter „Dafür brauchst du“ ohne Scrollen auf dem Bildschirm, und ist das Foto so groß wie der übrige Platz
   erlaubt? Bei langen Schritten steht stattdessen ein kleines Vorschaubild neben dem Text. (Nr. 215)
 - [ ] 54. Dasselbe mit der größten Systemschrift: Text und Zutaten ohne Scrollen, wo es passt; sonst lässt sich der Schritt
-  scrollen und das Foto ist ein Vorschaubild. Läuft etwas über den Rand? (Nr. 215)
+  scrollen und das Foto ist ein Vorschaubild. Läuft etwas über den Rand? (Nr. 215) (ab Paket 31)
 - [ ] 55. Auf Foto oder Vorschaubild tippen: Zeigt es das ganze Foto über dem ganzen Bildschirm? „Foto schließen“ und die
   Zurück-Taste des Handys führen zum Schritt zurück, nicht aus dem Kochmodus. (Nr. 215)
 - [ ] 56. Einen Timer starten und Punkte 53–55 wiederholen: Mit der Timer-Leiste oben bleiben Text, Zutaten und „Weiter“
@@ -405,7 +418,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 
 - [ ] 60. Startseite, „Auswählen“, nacheinander alle vier Ansichten (Raster, Liste, Kompakt, Nur Text), jeweils ein Rezept
   antippen: Liegt der Rahmen nur um das Foto bzw. Vorschaubild (bei „Nur Text“ farbiger Hintergrund), hat der Text Abstand zum
-  Rahmen, und verschiebt sich beim Antippen nichts? Dasselbe mit der größten Systemschrift. (Nr. 217)
+  Rahmen, und verschiebt sich beim Antippen nichts? Dasselbe mit der größten Systemschrift. (Nr. 217) (ab Paket 31)
 
 **Paket 14, F25 und F26 vom 14.12.2026 (PR #42)**
 
@@ -463,7 +476,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 
 - [ ] 74. Mehr → „Rezept importieren“ bzw. Plus auf der Startseite öffnen, in der installierten App und im Chrome-Tab: Sind alle
   sechs Arten und „Neu importiert“ ohne Scrollen zu sehen, und steht jede Beschreibung in einer Zeile? Dann die größte
-  Systemschrift einstellen: Ist alles lesbar und läuft nichts über den Rand (Scrollen ist dort erlaubt)?
+  Systemschrift einstellen: Ist alles lesbar und läuft nichts über den Rand (Scrollen ist dort erlaubt)? (ab Paket 31)
 
 **Paket 21, F34 vom 15.12.2026 (Nr. 231)**
 
@@ -493,7 +506,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 84. Danach Rezeptansicht und Kochmodus ansehen: Stehen Mengen, Gruppen und Reihenfolge so wie im Editor? Zählt die
   neu zugeordnete Zutat auf der Einkaufsliste unter dem richtigen Namen?
 - [ ] 85. Größte Systemschrift: Sind Zeilen und Pfeile lesbar und gut zu treffen (die Pfeile stehen dann übereinander), und lässt
-  sich das Blatt bis zu „Übernehmen“ und „Löschen“ bedienen?
+  sich das Blatt bis zu „Übernehmen“ und „Löschen“ bedienen? (ab Paket 31)
 - [ ] 86. „Als Text bearbeiten“: Stehen alle Zeilen im Textfeld, auch Überschriften? Etwas ändern und „Als Liste bearbeiten“:
   Ist nichts verloren? App schließen und den Editor neu öffnen: Kommt die zuletzt gewählte Ansicht?
 
@@ -501,7 +514,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 
 - [ ] 87. Eine Einkaufsliste mit 10–15 Einträgen anlegen (gern aus zwei Rezepten und ein paar getippten). Stehen deutlich mehr
   Einträge auf dem Bildschirm als vorher? Sind Text, Menge rechts und das Kästchen gut zu lesen und zu treffen? Dasselbe mit der
-  größten Systemschrift: Wird das Kästchen mit größer, bricht ein langer Name um statt abgeschnitten zu werden?
+  größten Systemschrift: Wird das Kästchen mit größer, bricht ein langer Name um statt abgeschnitten zu werden? (ab Paket 31)
 - [ ] 88. Gruppen-Überschriften: klein, grau, normale Schreibweise, mit Anzahl („Gemüse · 3“)? Stören sie beim Lesen der Liste?
 - [ ] 89. Schnell drei oder vier Einträge nacheinander abhaken: Erscheint der Haken sofort beim Tippen? Bleibt alles am Platz,
   solange du tippst, und rutschen die abgehakten etwa drei Sekunden nach dem letzten Tipp gemeinsam nach unten unter
@@ -518,24 +531,24 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 
 **Paket 23, F36 vom 20.12.2026 (Nr. 235–236)**
 
-- [ ] 94. Auf dem Pixel 9 in der installierten App Himbeere und „Dunkel“ wählen, die App schließen und am nächsten Tag
+- [x] 94. Auf dem Pixel 9 in der installierten App Himbeere und „Dunkel“ wählen, die App schließen und am nächsten Tag
   wieder öffnen (am besten war das Handy über Nacht im WLAN und am Ladekabel). Ist der Balken unten dunkel in der Farbe der App?
-  Ist er es nicht: die graue Prüfzeile unter dem Hinweis zur Balkenfarbe ablesen (Punkt 120).
-- [ ] 95. Danach ein helles Schema wählen (etwa Taube hell) und einen Tag später wieder prüfen: Ist der Balken jetzt hell
-  in dieser Farbe? Sonst die Prüfzeile ablesen (Punkt 120).
-- [ ] 96. Ist nach zwei Tagen keine Änderung zu sehen: App vom Startbildschirm entfernen und in Chrome neu hinzufügen. Hat
+  Ist er es nicht: die graue Prüfzeile unter dem Hinweis zur Balkenfarbe ablesen (Punkt 120). – entfällt, Balken bleibt (Nr. 246)
+- [x] 95. Danach ein helles Schema wählen (etwa Taube hell) und einen Tag später wieder prüfen: Ist der Balken jetzt hell
+  in dieser Farbe? Sonst die Prüfzeile ablesen (Punkt 120). – entfällt, Balken bleibt (Nr. 246)
+- [x] 96. Ist nach zwei Tagen keine Änderung zu sehen: App vom Startbildschirm entfernen und in Chrome neu hinzufügen. Hat
   der Balken dann die Farbe des gewählten Schemas? (Rezepte bleiben erhalten, wenn der Sync eingerichtet ist; sonst vorher
-  unter Einstellungen eine Sicherung speichern.) Danach die Prüfzeile ablesen (Punkt 120).
-- [ ] 97. Zeichnet die App bis unter die Leiste unten, also ist dort statt eines Balkens der Inhalt der App zu sehen? Wenn ja:
+  unter Einstellungen eine Sicherung speichern.) Danach die Prüfzeile ablesen (Punkt 120). – entfällt, Balken bleibt (Nr. 246)
+- [x] 97. Zeichnet die App bis unter die Leiste unten, also ist dort statt eines Balkens der Inhalt der App zu sehen? Wenn ja:
   Liegt die Menüleiste unten noch ganz über der Leiste des Handys, nichts verdeckt? (Nr. 236) Die Prüfzeile (Punkt 120) betrifft nur
-  die Farbe, nicht diese Frage.
+  die Farbe, nicht diese Frage. – entfällt, Balken bleibt (Nr. 246)
 
 **Paket 24, F37 vom 20.12.2026 (Nr. 237)**
 
 - [ ] 98. Pixel 9 mit Sync: Schnell mehrere Einträge abhaken und neue hinzufügen. Rutscht die Liste dabei nach oben oder unten,
   auch wenn die Plakette zwischen „Synchronisiert“ und „… ausstehend“ wechselt? Sie soll stillstehen.
 - [ ] 99. Flugmodus an („Offline · … Änderungen ausstehend“) und größte Systemschrift: Stehen Zähler und Plakette in einer
-  Zeile? Ein langer Eintragsname: Bricht er gleich um, ob das Wolken-Symbol rechts da ist oder nicht?
+  Zeile? Ein langer Eintragsname: Bricht er gleich um, ob das Wolken-Symbol rechts da ist oder nicht? (ab Paket 31)
 
 **Paket 25 vom 20.12.2026 (Nr. 238–240)**
 
@@ -553,7 +566,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   Text-Markierung und ohne Kontextmenü? Menge und Name ändern, „Übernehmen“: Steht die Zeile richtig da? Im Blatt „Löschen“,
   dann „Rückgängig“: Ist der Eintrag wieder da? Danach schnell mehrere Einträge abhaken: Zählt jeder Tipp? (Nr. 242)
 - [ ] 103. Größte Systemschrift, Einkaufsliste mit Mengen und langen Namen: Steht die Menge vorn in derselben Zeile, und bricht
-  der Text sauber um, ohne in das Wolken-Symbol zu laufen? (Nr. 243)
+  der Text sauber um, ohne in das Wolken-Symbol zu laufen? (Nr. 243) (ab Paket 31)
 - [ ] 104. „4 große Kartoffeln“ eintippen. Steht die Zeile „4 große Kartoffeln“ in der Gruppe Gemüse? (Nr. 243)
 
 **Paket 29 vom 20.12.2026 (Nr. 245)**
@@ -581,16 +594,29 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
 - [ ] 117. Mit Sync: Kommen Läden, Reihenfolge und die Zuordnung der Einträge nach dem Sync auf dem zweiten Handy (iPhone)
   an? Dort einen Eintrag in einen anderen Laden legen: Kommt das auf dem ersten Handy an?
 - [ ] 118. Größte Systemschrift: Lässt sich die Reiterleiste waagerecht scrollen, ohne dass etwas überlappt oder
-  abgeschnitten wird? Lässt sich das Blatt „Läden“ bis zum Knopf „Laden hinzufügen“ bedienen?
+  abgeschnitten wird? Lässt sich das Blatt „Läden“ bis zum Knopf „Laden hinzufügen“ bedienen? (ab Paket 31)
 - [ ] 119. Einen Laden mit Einträgen löschen: Nennt die Rückfrage die Zahl, und stehen die Einträge danach unter
   „Ohne Laden“? „Rückgängig“ holt Laden und Einträge zurück. In einem Laden-Reiter „Abgehakte entfernen“: Bleiben die
   abgehakten Einträge der anderen Läden stehen?
 
 **Paket 30 vom 21.12.2026 (Nr. 246)**
 
-- [ ] 120. Pixel 9, installierte App, Kobalt dunkel: Einstellungen → Darstellung, die graue Prüfzeile unter dem Hinweis
+- [x] 120. Pixel 9, installierte App, Kobalt dunkel: Einstellungen → Darstellung, die graue Prüfzeile unter dem Hinweis
   zur Balkenfarbe ablesen (Farbe, Datei, App-Stand) und zusammen mit einem Screenshot vom Balken unten an den
-  Feedback-Chat geben. Steht dort „Update wartet“, das bitte mit angeben. (Nr. 246)
+  Feedback-Chat geben. Steht dort „Update wartet“, das bitte mit angeben. – entfällt, Balken bleibt (Nr. 246)
+
+**Paket 31 vom 22.12.2026 (Nr. 247)**
+
+- [ ] 121. Pixel 9, in der installierten App und im Chrome-Tab, Schriftgröße am Handy auf Standard: Sieht reciP aus wie
+  vorher (Startseite, Rezept, Kochmodus, Editor, Einkaufsliste, Mehr, Import), mit gleicher Schriftgröße, gleichen
+  Abständen und gleichen Zeilenumbrüchen? (Nr. 247)
+- [ ] 122. Danach am Handy die größte Schriftgröße einstellen, reciP ganz schließen (aus der Liste der offenen Apps
+  wischen) und neu öffnen, in der installierten App und im Chrome-Tab: Ist die Schrift in reciP größer? Läuft auf den
+  Seiten aus Punkt 121, im Kochmodus mit Foto und zwei Timern, im Blatt „Läden“ und beim Link-Import etwas über den Rand
+  oder wird etwas verdeckt? Wird die Schrift nur im Chrome-Tab größer und in der installierten App nicht, das bitte mit
+  angeben. (Nr. 247)
+- [ ] 123. iPhone, in Safari und in der installierten App: Sieht reciP aus wie vorher? reciP folgt der Schriftgröße
+  des iPhones weiterhin nicht. (Nr. 247)
 
 ## So geht es weiter
 
@@ -598,7 +624,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, danach ab 247.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, danach ab 248.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
