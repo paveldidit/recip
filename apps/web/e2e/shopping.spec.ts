@@ -267,6 +267,7 @@ test('lemon juice and zest from a recipe are bought as one organic lemon; "Wie i
   await createRecipe(page, { title: 'Zitronenkuchen', ingredients: '2 EL Zitronensaft\n1 TL Zitronenschale', steps: 'Alles verrühren.' });
   await page.getByRole('button', { name: 'Zur Einkaufsliste' }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: /Zutaten hinzufügen/ }).click();
+  await expect(page.getByText(/auf die Einkaufsliste gesetzt/)).toBeVisible();
   await page.goto('./#/shopping');
   const lemon = page.getByRole('checkbox', { name: /1 Bio-Zitrone/ });
   await expect(lemon).toBeVisible();

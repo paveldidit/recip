@@ -570,12 +570,12 @@ function ListRow({
             {quantity && <span className="tabular-nums">{quantity} </span>}
             <span>{text}</span>
           </p>
-          {subtitle && (
+          {/* what a product row is for, its own line before the origin, wraps with large text (decision 253) */}
+          {subtitle?.buyFor && <p className="text-xs leading-tight break-words text-muted">{subtitle.buyFor}</p>}
+          {subtitle && (subtitle.store || subtitle.origin || subtitle.by) && (
             <p className="flex min-w-0 items-center gap-1 text-xs leading-tight text-muted">
               {subtitle.store && <span className="shrink-0 font-semibold">{subtitle.store}</span>}
-              {subtitle.store && (subtitle.buyFor || subtitle.origin || subtitle.by) && <span aria-hidden>·</span>}
-              {subtitle.buyFor && <span className="min-w-0 truncate">{subtitle.buyFor}</span>}
-              {subtitle.buyFor && (subtitle.origin || subtitle.by) && <span aria-hidden>·</span>}
+              {subtitle.store && (subtitle.origin || subtitle.by) && <span aria-hidden>·</span>}
               {subtitle.origin && <span className="truncate">{subtitle.origin}</span>}
               {subtitle.origin && subtitle.by && <span aria-hidden>·</span>}
               {subtitle.by && (
