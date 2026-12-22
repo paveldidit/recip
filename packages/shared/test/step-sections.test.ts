@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import baseData from '../data/ingredients.base.json';
+import { IngredientCatalog, buildIngredient, findStepAmountSpans, scaleStepText, stepIngredientAmounts, type Ingredient, type RecipeIngredient } from '../src';
+
+const catalog = new IngredientCatalog(baseData as Ingredient[]);
+const lookup = (id: string) => catalog.get(id);
+const section = (group: string | undefined, ...lines: string[]): RecipeIngredient[] =>
+  lines.map((l) => buildIngredient(l, catalog, { ...(group ? { group } : {}), language: group?.startsWith('For ') ? 'en' : 'de' }));
+
+/** "raw source amount [section]" per item of the last step. */
+const run = (list: RecipeIngredient[], ...steps: string[]) =>
+  stepIngredientAmounts(steps, steps.length - 1, list, lookup).items.map((it) =>
+    [it.ingredient.raw, it.source, it.quantity ? `${it.quantity.amount} ${it.quantity.unit ?? ''}`.trim() : '', it.section ? `[${it.section}]` : ''].filter(Boolean).join(' '),
+  );
+const doubled = (list: RecipeIngredient[], ...steps: string[]) => {
+  const step = steps.at(-1)!;
+  return scaleStepText(step, findStepAmountSpans(step, list, lookup, steps.slice(0, -1)), 2, String);
+};
+
+const salad = [
+  ...section('Für die Ofenkartoffeln', '800 g Kartoffeln', '3 EL Olivenöl', '1 TL Salz', '1 Prise Pfeffer'),
+  ...section('Für das Salatdressing', '5 EL Olivenöl', '2 EL Zitronensaft', '1 TL Senf', '1 Prise Salz', '2 Prisen Pfeffer'),
+  ...section('Für das Topping', '50 g Walnüsse', '1 TL Zitronensaft', '1 TL grobes Meersalz'),
+];
+
+describe('same ingredient in several sections (F65, decision 279)', () => {
+  it('takes the section whose own ingredients the step names', () => {
+    expect(run(salad, 'Kartoffeln mit Olivenöl, Salz und Pfeffer mischen.')).toEqual(['800 g Kartoffeln list', '3 EL Olivenöl list', '1 TL Salz list', '1 Prise Pfeffer list']);
+    expect(run(salad, 'Senf, Zitronensaft und Olivenöl verrühren.')).toEqual(['5 EL Olivenöl list', '2 EL Zitronensaft list', '1 TL Senf list']);
+  });
+  it('takes the section whose heading the step names', () => {
+    expect(run(salad, 'Für das Dressing Olivenöl mit Salz verrühren.')).toEqual(['5 EL Olivenöl list', '1 Prise Salz list']);
+    const cake = [...section('Für den Teig', '250 g Mehl', '100 g Zucker'), ...section('Für die Zitronensoße', '30 g Zucker', '100 ml Sahne')];
+    expect(run(cake, 'Den Hefeteig mit Zucker bestreuen.')).toEqual(['100 g Zucker list']);
+    expect(run(cake, 'Zucker für die Sauce schmelzen.')).toEqual(['30 g Zucker list']);
+  });
+  it('stays in the section of the step before', () => {
+    expect(run(salad, 'Den Senf in eine Schüssel geben.', 'Mit Olivenöl verrühren.')).toEqual(['5 EL Olivenöl list']);
+    expect(run(salad, 'Die Kartoffeln schälen.', 'Den Ofen vorheizen.', 'Olivenöl darübergeben.')).toEqual(['3 EL Olivenöl list']);
+  });
+  it('counts all kinds of salt as one', () => {
+    expect(run(salad, 'Walnüsse mit Salz rösten.')).toEqual(['50 g Walnüsse list', '1 TL grobes Meersalz list']);
+    expect(run(salad, 'Kartoffeln mit Meersalz bestreuen.')).toEqual(['800 g Kartoffeln list', '1 TL grobes Meersalz list']);
+    expect(run(salad, 'Kartoffeln in Salzwasser kochen.')).toEqual(['800 g Kartoffeln list', '1 TL Salz utility', 'Wasser implied']);
+  });
+  it('keeps "Salz und Pfeffer" of the section only', () => {
+    const list = [...section('Für den Teig', '250 g Mehl', '1 TL Salz'), ...section('Für den Belag', '200 g Tomaten', 'Salz und Pfeffer')];
+    expect(run(list, 'Tomaten mit Salz und Pfeffer würzen.')).toEqual(['200 g Tomaten list', 'Salz und Pfeffer list']);
+  });
+
+  const cake = [...section('Für den Teig', '250 g Mehl', '100 g Zucker', '1 Prise Salz'), ...section('Für den Guss', '200 g Schmand', '30 g Zucker', 'Salz')];
+  it('shows both with their section when nothing tells them apart', () => {
+    expect(run(cake, 'Zucker abwiegen.')).toEqual(['100 g Zucker list [Für den Teig]', '30 g Zucker list [Für den Guss]']);
+  });
+  it('shows the same ingredient without amounts only once', () => {
+    const list = [...section('Für den Teig', '250 g Mehl', 'Salz'), ...section('Für den Guss', '200 g Schmand', 'Salz')];
+    expect(run(list, 'Salz bereitstellen.')).toEqual(['Salz list']);
+  });
+  it('keeps both when the step names own ingredients of both sections', () => {
+    expect(run(cake, 'Mehl sieben.', 'Mehl, Schmand und Zucker abwiegen.')).toEqual(['250 g Mehl list', '100 g Zucker list [Für den Teig]', '200 g Schmand list', '30 g Zucker list [Für den Guss]']);
+  });
+  it('lines above the first heading are a section of their own', () => {
+    const list = [...section(undefined, '250 g Mehl', '100 g Zucker'), ...section('Für den Guss', '30 g Zucker')];
+    expect(run(list, 'Mehl und Zucker mischen.')).toEqual(['250 g Mehl list', '100 g Zucker list']);
+    expect(run(list, 'Zucker abwiegen.')).toEqual(['100 g Zucker list', '30 g Zucker list [Für den Guss]']);
+  });
+
+  it('reads and scales the amount in the text', () => {
+    expect(run(salad, 'Senf mit 2 EL Olivenöl verrühren.')).toEqual(['5 EL Olivenöl step 2 EL', '1 TL Senf list']);
+    expect(doubled(salad, 'Senf mit 2 EL Olivenöl verrühren.')).toBe('Senf mit 4 EL Olivenöl verrühren.');
+    expect(doubled(salad, 'Den Senf bereitstellen.', '2 EL Olivenöl einrühren.')).toBe('4 EL Olivenöl einrühren.');
+    // unclear section: the lines of the list as they are, but the number still goes with the servings
+    expect(run(cake, '2 EL Zucker abwiegen.')).toEqual(['100 g Zucker list [Für den Teig]', '30 g Zucker list [Für den Guss]']);
+    expect(doubled(cake, '2 EL Zucker abwiegen.')).toBe('4 EL Zucker abwiegen.');
+  });
+  it('counts the rest within the section', () => {
+    const steps = ['Kartoffeln mit 1 EL Olivenöl mischen.', 'Senf mit 2 EL Olivenöl verrühren.', 'Das restliche Olivenöl unter das Dressing rühren.'];
+    expect(run(salad, ...steps)).toEqual(['5 EL Olivenöl rest 3 EL']);
+    expect(run(salad, ...steps.slice(0, 2), 'Das restliche Olivenöl über die Kartoffeln geben.')).toEqual(['800 g Kartoffeln list', '3 EL Olivenöl rest 2 EL']);
+  });
+  it('changes nothing without sections, also for an ingredient listed twice', () => {
+    const list = section(undefined, '5 EL Olivenöl', '4 EL Olivenöl', '1 TL Senf');
+    expect(run(list, 'Senf und Olivenöl verrühren.')).toEqual(['5 EL Olivenöl list', '4 EL Olivenöl list', '1 TL Senf list']);
+    expect(doubled(list, '2 EL Olivenöl erhitzen.')).toBe('2 EL Olivenöl erhitzen.');
+  });
+  it('reads English headings', () => {
+    const list = [...section('For the dough', '250 g flour', '2 tbsp olive oil'), ...section('For the dressing', '1 tsp mustard', '4 tbsp olive oil')];
+    expect(run(list, 'Whisk the olive oil for the dressing.')).toEqual(['4 tbsp olive oil list']);
+  });
+});

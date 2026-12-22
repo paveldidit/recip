@@ -205,7 +205,7 @@ export default function RecipeDetailPage() {
                 <div className="min-w-0 flex-1">
                   <p lang={recipe.language} className={cx('leading-relaxed', longWords)}>
                     <span className="sr-only">{fmt('{n}.', { n: i + 1 })} </span>
-                    {displayScaledStep(s, recipe.language, recipe.ingredients, factor, (i) => catalog?.get(i))}
+                    {displayScaledStep(s, recipe.language, recipe.ingredients, factor, (id) => catalog?.get(id), recipe.steps.slice(0, i))}
                   </p>
                   {stepPhotos[i] && <StepPhoto photo={stepPhotos[i]} lazy className="mt-2 aspect-[4/3] w-full max-w-sm rounded-image" />}
                 </div>
