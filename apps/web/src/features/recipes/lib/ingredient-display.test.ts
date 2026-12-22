@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RecipeIngredient } from '@recip/shared';
-import { displayIngredient, displayScaledStep, displayStepIngredients, groupIngredients, scaleFactor } from './ingredient-display';
+import { displayIngredient, displayScaledStep, displayScaledSteps, displayStepIngredients, groupIngredients, scaleFactor } from './ingredient-display';
 
 describe('servings scaling display', () => {
   const flour: RecipeIngredient = { raw: '250 g Mehl', name: 'Mehl', amount: 250, unit: 'g' };
@@ -87,5 +87,31 @@ describe('salt, pepper, oil and water the list lacks (F48)', () => {
     expect(displayStepIngredients(step, 0, 'en', en, 1, none).map((x) => x.name)).toEqual(['walnuts', 'salt', 'pepper']);
     const rename = (ing: RecipeIngredient) => (ing.name === 'walnuts' ? 'Walnüsse' : undefined);
     expect(displayStepIngredients(step, 0, 'en', en, 1, none, rename).map((x) => x.name)).toEqual(['Walnüsse', 'Salz', 'Pfeffer']);
+  });
+});
+
+describe('sections and vague amounts (F65, F67)', () => {
+  const list: RecipeIngredient[] = [
+    { raw: '250 g Mehl', name: 'Mehl', amount: 250, unit: 'g', group: 'Für den Teig' },
+    { raw: '4 EL Öl', name: 'Öl', amount: 4, unit: 'EL', group: 'Für den Teig' },
+    { raw: '3 EL Essig', name: 'Essig', amount: 3, unit: 'EL', group: 'Für das Dressing' },
+    { raw: '5 EL Öl', name: 'Öl', amount: 5, unit: 'EL', group: 'Für das Dressing' },
+  ];
+  const none = () => undefined;
+  const show = (steps: string[], factor = 1) => displayStepIngredients(steps, steps.length - 1, 'de', list, factor, none).map((x) => [x.name, x.quantity, x.total, x.section]);
+  it('names the section only when both lines are shown', () => {
+    expect(show(['Öl abmessen.'], 2)).toEqual([['Öl', '8 EL', undefined, 'Für den Teig'], ['Öl', '10 EL', undefined, 'Für das Dressing']]);
+    expect(show(['Essig mit 2 EL Öl verrühren.'], 2)).toEqual([['Essig', '6 EL', undefined, undefined], ['Öl', '4 EL', '10 EL', undefined]]);
+    // unclear which oil: the amount of the step, without "von …"
+    expect(show(['2 EL Öl abmessen.'], 2)).toEqual([['Öl', '4 EL', undefined, undefined]]);
+  });
+  it('scales the text with the same choice, step by step and all at once', () => {
+    const steps = ['Essig bereitstellen.', '2 EL Öl einrühren.'];
+    expect(displayScaledStep(steps[1]!, 'de', list, 2, none)).toBe('4 EL Öl einrühren.');
+    expect(displayScaledSteps(steps, 'de', list, 2, none)).toEqual(['Essig bereitstellen.', '4 EL Öl einrühren.']);
+    expect(displayScaledSteps(steps, 'de', list, 1, none)).toEqual(steps);
+  });
+  it('shows no amount for "etwas Öl"', () => {
+    expect(show(['Essig mit etwas Öl verrühren.'])).toEqual([['Essig', '3 EL', undefined, undefined], ['Öl', '', undefined, undefined]]);
   });
 });

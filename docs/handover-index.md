@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 279 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 283 (199 frei). |
 
 ## Was live ist
 
@@ -300,6 +300,12 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   Sortiert wird nur beim Öffnen der Liste, beim Abhaken bleiben die Reiter an ihrem Platz. Die Reihenfolge im Blatt „Läden“
   gilt bei gleicher Anzahl. Die Meldung mit „Rückgängig“ nach dem Löschen eines Ladens steht jetzt unten im Blatt „Läden“,
   vorher war sie verdeckt. Auf dem Handy noch nicht geprüft (Punkte 119, 179).
+- **Zutaten je Schritt, Paket 52 (F65–F68 vom 22.12.2026)** (Branch `claude/step-sections-1797965490`, Nr. 279–281). Steht eine Zutat
+  in mehreren Abschnitten („Für den Teig“, „Für den Guss“), zeigt der Kochmodus die aus dem passenden Abschnitt. Ist
+  unklar, welcher gemeint ist, stehen beide mit ihrem Abschnitt da; nennt der Schritt selbst eine Menge, steht nur diese. Mengen im Text gehen auch dann mit den Portionen
+  mit. „Während die Kartoffeln backen, …“ zeigt keine Kartoffeln mehr, bei „etwas Öl“ steht nur der Name.
+  Zutatenzeilen wie „4 mittelgroße bis große Kartoffeln“ und „3 kleine, feste Tomaten“ werden richtig gelesen; in
+  gespeicherten Rezepten nach einmal „Bearbeiten“ und „Speichern“. Auf dem Handy noch nicht geprüft (Punkte 180, 181).
 
 ## Fertig, aber noch nicht in `main`
 
@@ -332,8 +338,8 @@ Nichts.
    Entscheidungsnummern 130–139 gehören zu Paket A.
 4. **F17, Mengen aus der KptnCook-Zutatenleiste unter einem Schritt:** zurückgestellt. Vor einer Umsetzung prüfen, ob die
    geteilte KptnCook-Seite Zutaten pro Schritt enthält (Prüfwerkzeug „Aufbau einer Rezeptseite prüfen“).
-5. **Beobachtung im Kochmodus (nicht umgesetzt):** „Dafür brauchst du“ zeigte bei einem Schritt mit „4 EL Olivenöl“ zwei
-   Zeilen Olivenöl (5 EL und 4 EL). Unklar, ob das Rezept Olivenöl zweimal enthält.
+5. **Beobachtung im Kochmodus (vermutlich behoben mit Paket 52, Nr. 279):** „Dafür brauchst du“ zeigte bei einem Schritt mit „4 EL Olivenöl“ zwei
+   Zeilen Olivenöl (5 EL und 4 EL). Wahrscheinlich stand Olivenöl in zwei Abschnitten der Zutatenliste. Prüfpunkt 180.
 6. **Ohne Änderung abgeschlossen:** F43: Nach einer Neuinstallation fehlte reciP in der App-Übersicht des Handys; ein
    Neustart des Handys hat es behoben. F49: Beim KptnCook-Import ragt der Nummernkreis unten ins Schrittfoto; der Nutzer
    hat eine Änderung abgelehnt, das bleibt so.
@@ -1132,13 +1138,34 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   In Schritt 4 bleiben die Reiter an ihrem Platz, erst nach Schritt 5 steht der leere Laden weiter hinten. Der Reiter, der
   zuletzt offen war, ist danach noch gewählt und zu sehen. (Nr. 278)
 
+**Paket 52 vom 22.12.2026 (Nr. 279–281)**
+
+- [ ] 180. Kochmodus: Stehen unter „Dafür brauchst du“ die richtigen Zutaten?
+  1. Ein Rezept öffnen, dessen Zutaten in Abschnitten stehen („Für den Teig“, „Für den Guss“) und in dem eine Zutat
+     in zwei Abschnitten vorkommt, zum Beispiel Öl, Zucker oder Salz.
+  2. Die Portionen erhöhen und „Jetzt kochen“ tippen.
+  3. Alle Schritte durchgehen und jeweils Text und „Dafür brauchst du“ vergleichen.
+
+  Passt, wenn: Bei jedem Schritt die Zutat aus dem Abschnitt steht, um den es geht. Ist unklar,
+  welcher gemeint ist, stehen beide mit ihrem Abschnitt da, oder einmal die Menge aus dem Text. Mengen im Text und darunter passen zusammen. Was nur nebenher backt oder kocht
+  („Während die Kartoffeln backen, …“), fehlt, und bei „etwas Öl“ steht nur der Name. Bitte den Satz angeben, wenn eine
+  Zutat fehlt oder falsch ist. (Nr. 279, 280)
+- [ ] 181. Editor: Werden Größenangaben richtig gelesen?
+  1. Ein Rezept mit einer Zeile wie „4 mittelgroße bis große Kartoffeln“ öffnen, „Bearbeiten“ und dann „Speichern“
+     tippen. Gibt es keins, die Zeile in einem Rezept ergänzen.
+  2. Die Zutatenliste auf der Rezeptseite ansehen.
+  3. Auf der Einkaufsliste „2 kleine bis mittelgroße Zwiebeln“ eintippen.
+
+  Passt, wenn: Im Rezept der Name „Kartoffeln“ mit der Angabe „mittelgroß bis groß“ steht und auf der Einkaufsliste der
+  Text so, wie du ihn getippt hast. (Nr. 281)
+
 ## So geht es weiter
 
 - Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, Paket 48 (F60, F63) 271–274 und 277, Paket 49 (F61) 275, Paket 50 (F62) 276, Paket 51 (F64) 278, danach ab 279. Handy-Prüfpunkte: 166–167 Paket 47, 168–173 und 178 Paket 48 (174–175 frei), 176 Paket 49, 177 Paket 50, 179 Paket 51, danach ab 180. Nächste Rückmeldung F65, nächstes Paket 52.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, Paket 48 (F60, F63) 271–274 und 277, Paket 49 (F61) 275, Paket 50 (F62) 276, Paket 51 (F64) 278, Paket 52 (F65–F68) 279–281, Paket 53 (F69) 282, danach ab 283. Handy-Prüfpunkte: 166–167 Paket 47, 168–173 und 178 Paket 48 (174–175 frei), 176 Paket 49, 177 Paket 50, 179 Paket 51, 180–181 Paket 52, 182 Paket 53, danach ab 183. Nächste Rückmeldung F70, nächstes Paket 54.
 - Mit `/whats-new` (in jedem Chat mit diesem Repository) fasst Claude zusammen, was sich an der App seit einem
   Zeitpunkt geändert hat, z. B. `/whats-new seit gestern Abend` oder `/whats-new seit Paket 40`. Ohne Zeitangabe fragt
   der Chat nach. Der Befehl ändert nichts im Repository.

@@ -164,6 +164,12 @@ describe('parseShoppingEntry', () => {
     expect(parseShoppingEntry('2 kleine Zwiebeln', catalog)).toEqual({ text: 'kleine Zwiebeln', ingredientId: 'zwiebel', amount: 2 });
     expect(parseShoppingEntry('3 große Kartoffeln, festkochend', catalog)?.text).toBe('große Kartoffeln, festkochend');
   });
+  it('keeps a range of sizes and an adjective list as typed (F68, decision 281)', () => {
+    expect(parseShoppingEntry('4 mittelgroße bis große festkochende Kartoffeln', catalog)?.text).toBe('mittelgroße bis große festkochende Kartoffeln');
+    expect(parseShoppingEntry('2 kleine bis mittelgroße Zwiebeln', catalog)).toEqual({ text: 'kleine bis mittelgroße Zwiebeln', ingredientId: 'zwiebel', amount: 2 });
+    expect(parseShoppingEntry('2 mittlere Zwiebeln', catalog)?.text).toBe('mittlere Zwiebeln');
+    expect(parseShoppingEntry('3 kleine, feste Tomaten, gewürfelt', catalog)?.text).toBe('kleine, feste Tomaten, gewürfelt');
+  });
   it('keeps other notes and size words before a unit as before (decisions 73, 203)', () => {
     expect(parseShoppingEntry('1 kl. Bund Koriander', catalog)).toEqual({ text: 'Koriander, klein', ingredientId: 'cilantro', amount: 1, unit: 'Bund' });
     expect(parseShoppingEntry('200 g Mehl, gesiebt', catalog)).toEqual({ text: 'Mehl, gesiebt', ingredientId: 'mehl', amount: 200, unit: 'g' });

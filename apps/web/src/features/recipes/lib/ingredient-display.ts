@@ -1,5 +1,6 @@
 import {
   convertImperialInText,
+  findAllStepAmountSpans,
   findStepAmountSpans,
   formatAmount,
   formatQuantity,
@@ -80,15 +81,25 @@ export function displayScaledStep(text: string, language: Language | undefined, 
   return scaleStepText(shown, findStepAmountSpans(shown, ingredients, lookup), factor, formatAmount);
 }
 
+/** All steps as in {@link displayScaledStep}, for the recipe page. */
+export function displayScaledSteps(steps: string[], language: Language | undefined, ingredients: RecipeIngredient[], factor: number, lookup: Lookup): string[] {
+  const shown = steps.map((s) => displayStep(s, language));
+  if (factor === 1) return shown;
+  const spans = findAllStepAmountSpans(shown, ingredients, lookup);
+  return shown.map((s, i) => scaleStepText(s, spans[i] ?? [], factor, formatAmount));
+}
+
 export interface StepIngredientDisplay extends IngredientDisplay {
   source: StepAmountSource;
   /** Whole amount of the ingredient list ("5 EL") when the step needs only a part of it. */
   total?: string;
+  /** Section heading, when the same ingredient of another section is shown too ("Für den Teig", F65). */
+  section?: string;
 }
 
 /**
  * "Dafür brauchst du" for one step (decision 166): the part the step names ("2 EL Öl"), half or the rest,
- * only the name for water and salt used as a tool (F20), otherwise the whole list amount. Scaled by `factor` like the ingredient list.
+ * only the name for water and salt used as a tool (F20) and for "etwas Öl" (F67), otherwise the whole list amount. Scaled by `factor` like the ingredient list.
  * Salt, pepper, oil and water the list lacks come last, by name or with the amount the step names (F48); with
  * `rename` (German names for English recipes) in German.
  */
@@ -102,7 +113,7 @@ export function displayStepIngredients(
   rename?: (ing: RecipeIngredient) => string | undefined,
 ): StepIngredientDisplay[] {
   const shown = steps.map((s) => displayStep(s, language));
-  return stepIngredientAmounts(shown, index, ingredients, lookup, language).items.map(({ ingredient, source, quantity, implied }) => {
+  return stepIngredientAmounts(shown, index, ingredients, lookup, language).items.map(({ ingredient, source, quantity, implied, section, unclear }) => {
     if (implied) {
       const name = rename ? impliedIngredients.find((d) => d.kind === implied)?.name.de : undefined;
       const shownLine = name ? { ...ingredient, name, raw: name } : ingredient;
@@ -110,11 +121,12 @@ export function displayStepIngredients(
       return { ...displayIngredient(quantity ? { ...shownLine, ...quantity } : shownLine, factor), ...(name ? { renamed: true as const } : {}), source };
     }
     const whole = displayIngredient(ingredient, factor, rename);
-    // water or salt as a tool ("in Salzwasser kochen"): name only, no amount, no "von …" (F20)
-    if (source === 'utility') return { ...whole, quantity: '', guessed: false, source };
-    if (!quantity) return { ...whole, source };
+    const heading = section ? { section } : {};
+    // water or salt as a tool ("in Salzwasser kochen") and "etwas Öl": name only, no amount, no "von …" (F20, F67)
+    if (source === 'utility' || source === 'some') return { ...whole, ...heading, quantity: '', guessed: false, source };
+    if (!quantity) return { ...whole, ...heading, source };
     const { amount: _a, amountMax: _m, unit: _u, amountUncertain: _g, ...rest } = ingredient;
     const part = displayIngredient({ ...rest, ...quantity }, factor, rename);
-    return { ...part, source, ...(whole.quantity ? { total: whole.quantity } : {}) };
+    return { ...part, ...heading, source, ...(whole.quantity && !unclear ? { total: whole.quantity } : {}) };
   });
 }

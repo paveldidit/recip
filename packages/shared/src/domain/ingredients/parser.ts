@@ -42,20 +42,50 @@ const WORD_NUMBERS: Record<string, number> = {
   two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12,
 };
 
+/** Size words with their German inflections, folded to one canonical word ("große" → "groß"). */
+const SIZE_BASES: Record<string, string> = {
+  klein: 'klein', groß: 'groß', gross: 'groß', mittelgroß: 'mittelgroß', mittelgross: 'mittelgroß', gehäuft: 'gehäuft', gestrichen: 'gestrichen',
+};
 const SIZE_MODS: Record<string, string> = {
-  klein: 'klein', kleine: 'klein', kleiner: 'klein', kleines: 'klein', kleinen: 'klein',
-  groß: 'groß', große: 'groß', großer: 'groß', großes: 'groß', großen: 'groß', gross: 'groß', grosse: 'groß', grosser: 'groß', grosses: 'groß',
-  mittelgroß: 'mittelgroß', mittelgroße: 'mittelgroß', mittelgroßer: 'mittelgroß', mittelgroßes: 'mittelgroß', mittelgrosse: 'mittelgroß',
-  gehäuft: 'gehäuft', gehäufte: 'gehäuft', gehäufter: 'gehäuft', gehäuftes: 'gehäuft',
-  gestrichen: 'gestrichen', gestrichene: 'gestrichen', gestrichener: 'gestrichen', gestrichenes: 'gestrichen',
+  ...Object.fromEntries(Object.entries(SIZE_BASES).flatMap(([base, size]) => ['', 'e', 'er', 'es', 'en'].map((end) => [base + end, size]))),
+  mittlere: 'mittelgroß', mittlerer: 'mittelgroß', mittleres: 'mittelgroß', mittleren: 'mittelgroß',
   small: 'small', large: 'large', medium: 'medium', big: 'large', heaping: 'heaping', heaped: 'heaped', level: 'level', scant: 'scant',
   rounded: 'rounded', generous: 'generous',
 };
-/** Canonical size word ("große" → "groß"), or undefined when the word is none. */
-export function sizeWord(word: string): string | undefined {
-  return SIZE_MODS[word.toLowerCase()];
+const SIZE = `(?:${Object.keys(SIZE_MODS).map(escapeRe).join('|')})`;
+/** One size or a range of two: "große", "mittelgroße bis große", "small to medium", "mittel- bis große" (F68). */
+const SIZE_RE = new RegExp(String.raw`^(?:(${SIZE}|mittel(?=-))-?(\s+(?:bis|oder|to|or)\s+|\s*[-–]\s*))?(${SIZE})(?=\s|,)`, 'i');
+/**
+ * After "kleine,": one to three words of which the last is an inflected adjective, then the noun ("feste Tomaten").
+ * Words that start a phrase ("in Scheiben", "am besten") do not count; then the comma starts a note as usual.
+ */
+const ADJECTIVE_NOUN_DE = /^(?!(?:in|im|am|an|aus|mit|ohne|für|zum|zur|nach|von|vom|je|ca|etwa|oder|und)(?![\p{L}]))(?:\p{Ll}+\s+){0,2}\p{Ll}+(?:e|er|es|en)\s+\p{Lu}/u;
+/** English has no capitals to go by: two or three words, the last one no participle ("ripe tomatoes", not "finely chopped"). */
+const ADJECTIVE_NOUN_EN = /^(?!(?:in|at|about|cut|for|with|without|or|and|plus|to|the|a|an)\s)(?:[a-z-]+(?<!ly)\s+){1,2}(?![a-z-]*(?:ed|ly)\b)[a-z-]{3,}\s*(?:,|\(|$)/;
+
+/**
+ * The size words at the start of `text` in canonical form and how many characters they take: "mittelgroße bis große
+ * Kartoffeln" → ["mittelgroß bis groß"]. Before a comma only when an adjective and the noun follow ("kleine, feste
+ * Tomaten").
+ */
+export function leadingSizeWords(text: string, lang: 'de' | 'en' = 'de'): { sizes: string[]; length: number } {
+  const sizes: string[] = [];
+  let length = 0;
+  for (;;) {
+    const rest = text.slice(length);
+    const m = SIZE_RE.exec(rest);
+    if (!m) break;
+    const after = rest.slice(m[0].length);
+    const gap = /^\s*,?\s*/.exec(after)![0];
+    if (gap.includes(',') && !(lang === 'en' ? ADJECTIVE_NOUN_EN : ADJECTIVE_NOUN_DE).test(after.slice(gap.length))) break;
+    const last = SIZE_MODS[m[3]!.toLowerCase()]!;
+    const first = m[1] ? (SIZE_MODS[m[1].toLowerCase()] ?? 'mittelgroß') : undefined;
+    const join = m[2]?.trim().toLowerCase() ?? '';
+    sizes.push(first ? (/\p{L}/u.test(join) ? `${first} ${join} ${last}` : `${first}–${last}`) : last);
+    length += m[0].length + gap.length;
+  }
+  return { sizes, length };
 }
-const MOD_RE = new RegExp(`^(${Object.keys(SIZE_MODS).map(escapeRe).join('|')})\\s+`, 'i');
 
 const unitRe = new RegExp(`^(${allUnitAliases().map(escapeRe).join('|')})(?=[\\s,.)(/]|$)\\.?\\s*`, 'i');
 
@@ -140,7 +170,8 @@ function formatMeasure(m: Measure, lang: 'de' | 'en'): string {
  *   note as metric ("1 Dose (400 g) Kichererbsen" → 1 Dose, note "400 g"; "1 (14-ounce) can" → note "400 g").
  *   Reason: that is what is bought, and it scales in whole cans.
  * - "etwas", "nach Belieben", "n. B.", "to taste" → no amount; trailing "optional"/"evtl." → `optional`.
- * - Size words (große/kleine/medium …) move into the note: "3 große Kartoffeln" → name "Kartoffeln", note "groß".
+ * - Size words (große/kleine/medium …) move into the note: "3 große Kartoffeln" → name "Kartoffeln", note "groß";
+ *   a range stays one note ("mittelgroße bis große Kartoffeln" → "mittelgroß bis groß", decision 281).
  * Imperial primary units without a metric alternative stay imperial (see `toMetric` in the pipeline).
  */
 export function parseIngredientLine(line: string, opts: { language?: 'de' | 'en' } = {}): ParsedIngredient {
@@ -219,12 +250,9 @@ export function parseIngredientLine(line: string, opts: { language?: 'de' | 'en'
   }
   const mods: string[] = [];
   for (;;) {
-    const m = MOD_RE.exec(rest);
-    if (m) {
-      mods.push(SIZE_MODS[m[1]!.toLowerCase()]!);
-      rest = rest.slice(m[0].length);
-      continue;
-    }
+    const found = leadingSizeWords(rest, lang);
+    mods.push(...found.sizes);
+    rest = rest.slice(found.length);
     // "1 kl. Bund Koriander", "1 gr. Dose Tomaten"
     const a = out.amount !== undefined || leadWordAmount ? abbreviatedMod(rest) : undefined;
     if (!a) break;
@@ -249,16 +277,15 @@ export function parseIngredientLine(line: string, opts: { language?: 'de' | 'en'
     parens.push(n.trim());
     return ' ';
   });
+  // size words after the unit ("1 Bund kleine Radieschen")
+  const inner = leadingSizeWords(rest.trimStart(), lang);
+  mods.push(...inner.sizes);
+  rest = rest.trimStart().slice(inner.length);
   const comma = rest.indexOf(',');
   let tail = '';
   if (comma >= 0) {
     tail = rest.slice(comma + 1).trim();
     rest = rest.slice(0, comma);
-  }
-  // leading size words that were not followed by a unit ("3 große Kartoffeln")
-  for (let m = MOD_RE.exec(rest); m; m = MOD_RE.exec(rest)) {
-    mods.push(SIZE_MODS[m[1]!.toLowerCase()]!);
-    rest = rest.slice(m[0].length);
   }
   out.name = rest.replace(/\s+/g, ' ').replace(/^[\s:;*-]+|[\s:;*-]+$/g, '').trim();
 

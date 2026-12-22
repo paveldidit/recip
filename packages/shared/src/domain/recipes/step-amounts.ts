@@ -4,11 +4,14 @@ import type { RecipeIngredient } from '../../models/recipe';
 import { NUMBER_PATTERN, RANGE_SEPARATOR_PATTERN, parseNumber } from '../ingredients/parser';
 import { roundAmount } from '../ingredients/scale';
 import { allUnitAliases, convertAmount, findUnit, getUnit } from '../ingredients/units';
-import { ingredientsForStep } from './step-ingredients';
+import { stepIngredientFinder } from './step-ingredients';
 import { foldText } from '../ingredients/normalize';
 import { measuredWaterFoods } from '../../../config/measured-water-foods';
 import { rinsePhrases, utilityIngredients, utilityPhrases, type UtilityKind } from '../../../config/step-utility-phrases';
 import { impliedIngredients, impliedJoiners, impliedNegation, type ImpliedKind } from '../../../config/implied-step-ingredients';
+import { stepVagueAdverbs, stepVagueAmounts } from '../../../config/step-vague-amounts';
+import { blankSideClauses } from './step-side-clauses';
+import { hintedSections, pickSections, sectionNouns, sectionOf } from './step-sections';
 import { stepAmountLeadWords, stepCounterArticles, stepCounterWords } from '../../../config/step-counter-words';
 
 /** An amount as written in a step ("2 EL", "1–2 TL", "3" for "3 Eier"). `unit` is a unit id or undefined. */
@@ -22,6 +25,11 @@ export interface StepQuantity {
 export interface StepAmountSpan extends StepQuantity {
   /** Index in the recipe's ingredient list. */
   ingredientIndex: number;
+  /**
+   * The lines of the same ingredient in other sections when it is unclear which one the step means (F65): the number
+   * scales with the servings, but it is no part of a certain line.
+   */
+  alternatives?: number[];
   /** Position of the number(s) in the step text ("2" or "1–2"), without unit. */
   start: number;
   end: number;
@@ -34,10 +42,11 @@ export interface StepAmountSpan extends StepQuantity {
  * - `half`: "die Hälfte der Butter" / "half of the butter"
  * - `rest`: "das restliche Öl": the list amount minus what earlier steps named
  * - `utility`: water or salt used as a tool ("in Salzwasser kochen"): show the name only, no amount (F20)
+ * - `some`: "etwas Olivenöl": show the name only, no amount (F67)
  * - `implied`: salt, pepper, oil or water that the step names but the list lacks (F48): the name, with the amount
  *   only when the step names one ("2 EL Öl erhitzen")
  */
-export type StepAmountSource = 'list' | 'step' | 'half' | 'rest' | 'utility' | 'implied';
+export type StepAmountSource = 'list' | 'step' | 'half' | 'rest' | 'utility' | 'some' | 'implied';
 
 export interface StepIngredientAmount {
   /** For `implied`: a made-up line with the name only (not part of the recipe). */
@@ -46,12 +55,16 @@ export interface StepIngredientAmount {
   ingredientIndex: number;
   source: StepAmountSource;
   /**
-   * What this step needs, in base servings. Undefined for `list` (use the ingredient itself), `utility` (no amount)
-   * and `implied` without an amount in the step.
+   * What this step needs, in base servings. Undefined for `list` (use the ingredient itself), `utility` and `some` (no
+   * amount) and `implied` without an amount in the step.
    */
   quantity?: StepQuantity;
   /** Which basic an `implied` item is. */
   implied?: ImpliedKind;
+  /** The step names the amount, but not which of several sections it comes from (F65): no "von …". */
+  unclear?: true;
+  /** Heading of the ingredient's section, when the same ingredient of another section is shown too (F65). */
+  section?: string;
 }
 
 export interface StepAmounts {
@@ -63,15 +76,19 @@ export interface StepAmounts {
 type Lookup = (id: string) => Ingredient | undefined;
 
 /**
- * Finds the ingredients a piece of step text names: the list ingredients ({@link ingredientsForStep}) plus the
+ * Finds the ingredients a piece of step text names: the list ingredients ({@link stepIngredientFinder}) plus the
  * basics salt, pepper, oil and water that the list lacks (F48, config `implied-step-ingredients.ts`). Those get
  * made-up lines after the list (`all`, indexes from `listCount` on).
  */
 interface Matcher {
   all: RecipeIngredient[];
+  /** What each list line counts as when looking for the same ingredient in other sections (F65). */
+  keys: string[][];
   listCount: number;
   implied: Map<number, ImpliedKind>;
   find(text: string): number[];
+  /** Set when `find` leaves out lines of other sections (F65). */
+  sectioned?: true;
 }
 
 /** The basics one list line stands for: one ("Olivenöl" → oil), two ("Salz und Pfeffer"), or none. */
@@ -125,8 +142,9 @@ function matcherFor(ingredients: RecipeIngredient[], lookup: Lookup, language?: 
     implied.set(all.length, d.kind);
     all.push({ raw: name, name });
   }
-  const find = (text: string): number[] => {
-    const hits = new Set(ingredientsForStep(text, ingredients, lookup).map((ing) => ingredients.indexOf(ing)));
+  const listed = stepIngredientFinder(ingredients, lookup);
+  const search = (text: string): number[] => {
+    const hits = new Set(listed(text).map((ing) => ingredients.indexOf(ing)));
     const kinds = basicsNamed(text);
     // "Salz und Pfeffer" in one line: only when the text names both; otherwise each basic on its own (F48)
     for (const { index, kinds: both } of combined) {
@@ -143,7 +161,125 @@ function matcherFor(ingredients: RecipeIngredient[], lookup: Lookup, language?: 
     }
     return [...hits].sort((a, b) => a - b);
   };
-  return { all, listCount: ingredients.length, implied, find };
+  // the same words come up again and again while a step is read
+  const known = new Map<string, number[]>();
+  const find = (text: string): number[] => {
+    const hits = known.get(text) ?? search(text);
+    known.set(text, hits);
+    return hits;
+  };
+  return { all, keys: ingredients.map(sameKeys), listCount: ingredients.length, implied, find };
+}
+
+/**
+ * Lines with a common key are the same ingredient (F65): same catalog id, otherwise same name. All kinds of salt are
+ * one, all kinds of pepper too; oils stay apart. "Salz und Pfeffer" in one line has both keys.
+ */
+function sameKeys(ing: RecipeIngredient): string[] {
+  const kinds = basicsOf(ing);
+  if (kinds.length > 0 && kinds.every((k) => k === 'salt' || k === 'pepper')) return kinds.map((k) => `kind:${k}`);
+  return [identity(ing)];
+}
+
+const identity = (ing: RecipeIngredient | undefined) => ing?.ingredientId ?? `name:${foldText(ing?.name ?? ing?.raw ?? '')}`;
+
+/** One step prepared for matching: its text without side clauses (F66) and the matcher for its section (F65). */
+interface StepContext {
+  text: string;
+  matcher: Matcher;
+  /** The step has hints for more than one section. */
+  several?: true;
+}
+
+/**
+ * Prepares the steps of one recipe. `earlier` are the steps before: an ingredient of a side clause goes only when one
+ * of them names it, so that none is missing everywhere (F66). Without `earlier` all of them go, which is enough for
+ * the amounts, because a clause with an amount always stays. Without an ingredient that several sections share, every
+ * step uses the plain matcher.
+ */
+function contextReader(base: Matcher): (step: string, earlier?: string[]) => StepContext {
+  const keysOf = (text: string) => base.find(text).flatMap((i) => base.keys[i] ?? [`implied:${i}`]);
+  const blank = (step: string, known?: Set<string>) =>
+    blankSideClauses(step, (clause) => {
+      if (spansIn(clause, base).length > 0) return clause;
+      const all = ' '.repeat(clause.length);
+      if (!known || keysOf(clause).every((k) => known.has(k))) return all;
+      return clause.replace(/[\p{L}-]+/gu, (word) => {
+        const keys = keysOf(word);
+        return keys.length > 0 && keys.every((k) => known.has(k)) ? ' '.repeat(word.length) : word;
+      });
+    });
+  const read = (step: string, hints: string, earlier?: string[]) => {
+    const known = earlier && hints !== step ? new Set(earlier.flatMap((s) => keysOf(blank(s)))) : undefined;
+    return known ? blank(step, known) : hints;
+  };
+  const list = base.all.slice(0, base.listCount);
+  const sectionsByKey = new Map<string, Set<string>>();
+  base.keys.forEach((keys, i) => {
+    for (const k of keys) sectionsByKey.set(k, (sectionsByKey.get(k) ?? new Set()).add(sectionOf(list[i])));
+  });
+  const shared = [...sectionsByKey.values()].some((s) => s.size > 1);
+  const nouns = sectionNouns([...new Set(list.map(sectionOf))]);
+  return (step, earlier) => {
+    // a side clause gives no hint for the section, even when its ingredient stays
+    const hints = blank(step);
+    const text = read(step, hints, earlier);
+    if (!shared) return { text, matcher: base };
+    const only = [...new Set(keysOf(hints))].map((k) => [...(sectionsByKey.get(k) ?? [])]).filter((s) => s.length === 1).map((s) => s[0]!);
+    const hinted = hintedSections(hints, nouns, only);
+    return { text, matcher: inSection(base, (candidates) => pickSections(candidates, hinted)), ...(hinted.length > 1 ? { several: true as const } : {}) };
+  };
+}
+
+/** The matcher without the lines of other sections: "Olivenöl" in a step about the dressing is the dressing's (F65). */
+function inSection(base: Matcher, pick: (sections: string[]) => string[]): Matcher {
+  const group = (i: number) => sectionOf(base.all[i]);
+  const find = (text: string): number[] => {
+    const hits = base.find(text);
+    const listed = hits.filter((i) => i < base.listCount);
+    const generic = basicsNamed(text);
+    const out = new Set(hits);
+    // how many keys of a line speak for another section; "Salz und Pfeffer" goes only when both do
+    const against = new Map<number, number>();
+    for (const key of new Set(listed.flatMap((i) => base.keys[i] ?? []))) {
+      const lines = listed.filter((i) => base.keys[i]!.includes(key) && !namedItself(i, listed, key, text));
+      const kind = key === 'kind:salt' || key === 'kind:pepper' ? (key.slice(5) as ImpliedKind) : undefined;
+      if (lines.length > 0 && kind && generic.has(kind)) {
+        // "Salz" in a step about the topping, which lists "Grobes Meersalz": that one, not the dough's salt
+        const all = base.keys.flatMap((k, i) => (k.length === 1 && k[0] === key ? [i] : []));
+        const kept = pick([...new Set([...all, ...lines].map(group))]);
+        const missing = kept.filter((g) => !lines.some((i) => group(i) === g));
+        if (missing.length > 0) {
+          for (const i of lines) if (base.keys[i]!.length === 1 && !kept.includes(group(i))) out.delete(i);
+          for (const i of all) if (missing.includes(group(i))) out.add(i);
+          continue;
+        }
+      }
+      const candidates = [...new Set(lines.map(group))];
+      if (candidates.length < 2) continue;
+      const kept = pick(candidates);
+      for (const i of lines) if (!kept.includes(group(i))) against.set(i, (against.get(i) ?? 0) + 1);
+    }
+    for (const [i, n] of against) if (n === base.keys[i]!.length) out.delete(i);
+    return [...out].sort((a, b) => a - b);
+  };
+  /** "Meersalz" written out names that line even next to other salt; plain "Salz" names none in particular. */
+  const namedItself = (line: number, hits: number[], key: string, text: string): boolean => {
+    const others = hits.filter((i) => base.keys[i]!.includes(key) && identity(base.all[i]) !== identity(base.all[line]));
+    if (others.length === 0) return false;
+    return text.split(/[^\p{L}-]+/u).some((word) => {
+      if (word.length < 3 || basicsNamed(word).size > 0) return false;
+      const found = base.find(word);
+      return found.includes(line) && !others.some((i) => found.includes(i));
+    });
+  };
+  return { ...base, find, sectioned: true };
+}
+
+/** True for lines of the same ingredient in different sections: which one is meant is unclear, the ingredient is not. */
+function sameInSections(found: number[], m: Matcher): boolean {
+  if (found.length < 2 || found.some((i) => i >= m.listCount)) return false;
+  return m.keys[found[0]!]!.some((k) => found.every((i) => m.keys[i]!.includes(k))) && new Set(found.map((i) => sectionOf(m.all[i]))).size > 1;
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -222,39 +358,40 @@ const isCapitalised = (w: string) => /^\p{Lu}/u.test(w);
 /**
  * The one ingredient named by the first words after an amount: lower-case words (adjectives, "of", "der") may
  * come first ("2 EL neutrales Öl"), but the first capitalised word that is no ingredient ends the search
- * ("2 Minuten", "200 Grad"). Several ingredients for the same words → none (unclear).
+ * ("2 Minuten", "200 Grad"). Several ingredients for the same words → none (unclear); only the same ingredient in
+ * several sections gives all its lines (F65).
  */
-function ingredientAfter(all: string[], m: Matcher, linked = true): number | undefined {
+function ingredientsAfter(all: string[], m: Matcher, linked = true): number[] {
   let start = 0;
   while (start < all.length && LINK_WORDS.has(all[start]!.toLowerCase())) start++;
-  if (start > 0 && !linked) return undefined;
+  if (start > 0 && !linked) return [];
   const words = all.slice(start);
   for (let j = 0; j < Math.min(MAX_WORDS, words.length); j++) {
     const w = words[j]!;
-    if (STOP_WORDS.has(w.toLowerCase())) return undefined;
+    if (STOP_WORDS.has(w.toLowerCase())) return [];
     const found = m.find(words.slice(0, j + 1).join(' '));
-    if (found.length === 1) return found[0];
-    if (found.length > 1 || isCapitalised(w)) return undefined;
+    if (found.length === 1 || sameInSections(found, m)) return found;
+    if (found.length > 1 || isCapitalised(w)) return [];
   }
-  return undefined;
+  return [];
 }
 
 /** The ingredient named by the last words before "(2 EL)". */
-function ingredientBefore(words: string[], m: Matcher): number | undefined {
+function ingredientsBefore(words: string[], m: Matcher): number[] {
   for (let k = 1; k <= Math.min(MAX_WORDS, words.length); k++) {
     const part = words.slice(words.length - k);
-    if (STOP_WORDS.has(part[0]!.toLowerCase())) return undefined;
+    if (STOP_WORDS.has(part[0]!.toLowerCase())) return [];
     const found = m.find(part.join(' '));
-    if (found.length === 1) return found[0];
-    if (found.length > 1) return undefined;
+    if (found.length === 1 || sameInSections(found, m)) return found;
+    if (found.length > 1) return [];
   }
-  return undefined;
+  return [];
 }
 
-function toSpan(m: RegExpExecArray, offset: number, ingredientIndex: number): StepAmountSpan | undefined {
+function toSpan(m: RegExpExecArray, offset: number, [ingredientIndex, ...alternatives]: number[]): StepAmountSpan | undefined {
   const amount = parseNumber(m[2]!);
-  if (amount === undefined || amount <= 0) return undefined;
-  const span: StepAmountSpan = { amount, ingredientIndex, start: 0, end: 0 };
+  if (ingredientIndex === undefined || amount === undefined || amount <= 0) return undefined;
+  const span: StepAmountSpan = { amount, ingredientIndex, ...(alternatives.length ? { alternatives } : {}), start: 0, end: 0 };
   if (m[3]) {
     const max = parseNumber(m[3]);
     if (max === undefined || max <= amount) return undefined;
@@ -275,7 +412,17 @@ function toSpan(m: RegExpExecArray, offset: number, ingredientIndex: number): St
  * salt, pepper, oil and water the list lacks (F48); their `ingredientIndex` is past the end of the list.
  */
 export function findStepAmountSpans(step: string, ingredients: RecipeIngredient[], lookup: Lookup): StepAmountSpan[] {
-  return spansIn(step, matcherFor(ingredients, lookup));
+  const { text, matcher } = contextReader(matcherFor(ingredients, lookup))(step);
+  return spansIn(text, matcher);
+}
+
+/** {@link findStepAmountSpans} for all steps of a recipe at once. */
+export function findAllStepAmountSpans(steps: string[], ingredients: RecipeIngredient[], lookup: Lookup): StepAmountSpan[][] {
+  const read = contextReader(matcherFor(ingredients, lookup));
+  return steps.map((step) => {
+    const { text, matcher } = read(step);
+    return spansIn(text, matcher);
+  });
 }
 
 function spansIn(step: string, matcher: Matcher): StepAmountSpan[] {
@@ -286,31 +433,46 @@ function spansIn(step: string, matcher: Matcher): StepAmountSpan[] {
     if (COUNTER_BEFORE.test(before)) continue;
     // "Für Variante 1 Kakaopulver sieben": the 1 counts variants (F58); "Variante 1: 25 g Kakaopulver" stays an amount
     if (!m[4] && isCounter(before)) continue;
-    const idx = ingredientAfter(wordsAfter(step.slice(m.index + m[0].length)), matcher, !!m[4]);
-    if (idx === undefined) continue;
-    if (!m[4] && isLabelled(before, matcher.all[idx], matcher)) continue;
-    const span = toSpan(m, 0, idx);
+    const found = ingredientsAfter(wordsAfter(step.slice(m.index + m[0].length)), matcher, !!m[4]);
+    if (found.length === 0) continue;
+    if (!m[4] && isLabelled(before, matcher.all[found[0]!], matcher)) continue;
+    const span = toSpan(m, 0, found);
     if (span) out.push(span);
   }
   for (const m of step.matchAll(BRACKET_RE)) {
-    const idx = ingredientBefore(wordsBefore(step.slice(0, m.index)), matcher);
-    if (idx === undefined) continue;
+    const found = ingredientsBefore(wordsBefore(step.slice(0, m.index)), matcher);
+    if (found.length === 0) continue;
     const inner = new RegExp(MEASURE, 'iu').exec(m[0].slice(1));
     if (!inner) continue;
-    const span = toSpan(inner, m.index + 1, idx);
+    const span = toSpan(inner, m.index + 1, found);
     if (span && !out.some((s) => s.start === span.start)) out.push(span);
   }
   return out.sort((a, b) => a.start - b.start);
 }
 
 /** Ingredient indexes named right after a phrase like "die Hälfte der" or "das restliche". */
-function ingredientsAfterPhrase(step: string, re: RegExp, matcher: Matcher): number[] {
-  const out: number[] = [];
+function ingredientsAfterPhrase(step: string, re: RegExp, matcher: Matcher): { clear: number[]; unclear: number[] } {
+  const clear: number[] = [];
+  const unclear: number[] = [];
   for (const m of step.matchAll(re)) {
-    const idx = ingredientAfter(wordsAfter(step.slice(m.index + m[0].length)), matcher);
-    if (idx !== undefined) out.push(idx);
+    const found = ingredientsAfter(wordsAfter(step.slice(m.index + m[0].length)), matcher);
+    (found.length === 1 ? clear : unclear).push(...found);
   }
-  return out;
+  return { clear, unclear };
+}
+
+const VAGUE_RE = new RegExp(String.raw`(?<!\p{L})(?:${stepVagueAmounts.map((w) => w.replace(/ /g, String.raw`\s+`)).join('|')})\s+(?!(?:${stepVagueAdverbs.join('|')})(?!\p{L}))`, 'giu');
+
+/** Ingredients named right after "etwas", "ein wenig", "some" (F67); not "die etwas abgekühlte Butter". */
+function vagueIn(step: string, matcher: Matcher): number[] {
+  return [...step.matchAll(VAGUE_RE)].flatMap((m) => {
+    const before = wordsBefore(step.slice(0, m.index)).at(-1)?.toLowerCase();
+    if (before && stepCounterArticles.includes(before)) return [];
+    const words = wordsAfter(step.slice(m.index + m[0].length));
+    // "etwas ruhen lassen die Butter …": an article later on starts something new
+    const cut = words.findIndex((w, i) => i > 0 && ARTICLES.has(w.toLowerCase()) && !LINK_WORDS.has(words[i - 1]!.toLowerCase()));
+    return ingredientsAfter(cut > 0 ? words.slice(0, cut) : words, matcher);
+  });
 }
 
 /** Sum of amounts in the unit of the first one; undefined when the units do not fit together. */
@@ -361,22 +523,56 @@ interface StepUses {
   spans: StepAmountSpan[];
   half: number[];
   rest: number[];
+  vague: number[];
+  /** "Die Hälfte"/"das restliche" of an ingredient of several sections, unclear which (F65): nothing is computed. */
+  unclear: number[];
 }
 
-function usesOf(step: string, matcher: Matcher): StepUses {
+function usesOf({ text: step, matcher }: StepContext): StepUses {
+  const half = ingredientsAfterPhrase(step, HALF_RE, matcher);
+  const rest = ingredientsAfterPhrase(step, REST_RE, matcher);
   return {
     spans: spansIn(step, matcher),
-    half: ingredientsAfterPhrase(step, HALF_RE, matcher),
-    rest: ingredientsAfterPhrase(step, REST_RE, matcher),
+    half: half.clear,
+    rest: rest.clear,
+    vague: vagueIn(step, matcher),
+    unclear: [...half.unclear, ...rest.unclear],
   };
 }
 
+/** The step names an amount of this ingredient, but not for which section (F65). */
+const unclearAmount = (uses: StepUses, index: number) => uses.spans.some((s) => s.alternatives && (s.ingredientIndex === index || s.alternatives.includes(index)));
+
+/**
+ * "2 EL Olivenöl" with olive oil in several sections and no hint which: the amount of the step, once, for all its
+ * lines. Not when more than that may be meant: with "die Hälfte"/"das restliche", with units that do not add up, for
+ * different kinds of salt, or when a step about several sections names the ingredient again without an amount.
+ */
+function unclearQuantities({ text, matcher, several }: StepContext, uses: StepUses): { lines: number[]; quantity: StepQuantity }[] {
+  const out: { lines: number[]; quantity: StepQuantity }[] = [];
+  for (const span of uses.spans) {
+    if (!span.alternatives || out.some((o) => o.lines.includes(span.ingredientIndex))) continue;
+    const lines = [span.ingredientIndex, ...span.alternatives];
+    const own = uses.spans.filter((s) => lines.includes(s.ingredientIndex));
+    const quantity = sumQuantities(own.map(quantityOf));
+    if (!quantity || lines.some((i) => uses.unclear.includes(i) || identity(matcher.all[i]) !== identity(matcher.all[lines[0]!]))) continue;
+    const mentions = text.split(/[^\p{L}-]+/u).filter((w) => w.length >= 2 && matcher.find(w).some((i) => lines.includes(i))).length;
+    if (several && mentions > own.length) continue;
+    out.push({ lines, quantity });
+  }
+  return out;
+}
+
+const quantityOf = ({ amount, amountMax, unit }: StepQuantity): StepQuantity => ({ amount, ...(amountMax !== undefined ? { amountMax } : {}), ...(unit ? { unit } : {}) });
+
 /** The part of one ingredient a step uses, without looking at other steps (`rest` stays unresolved). */
 function partOf(ing: RecipeIngredient, index: number, uses: StepUses): { source: StepAmountSource; quantity?: StepQuantity } {
-  const own = uses.spans.filter((s) => s.ingredientIndex === index);
+  const own = uses.spans.filter((s) => s.ingredientIndex === index && !s.alternatives);
   const halves = uses.half.filter((i) => i === index).length;
   const rest = uses.rest.includes(index);
   const kinds = (own.length > 0 ? 1 : 0) + (halves > 0 ? 1 : 0) + (rest ? 1 : 0);
+  // "etwas Olivenöl": a bit of it, how much is up to the cook (F67)
+  if (kinds === 0 && uses.vague.includes(index) && !unclearAmount(uses, index) && !uses.unclear.includes(index)) return { source: 'some' };
   // mixed hints in one step ("2 EL Öl … das restliche Öl"): the step uses everything
   if (kinds !== 1) return { source: 'list' };
   if (rest) return { source: 'rest' };
@@ -385,7 +581,7 @@ function partOf(ing: RecipeIngredient, index: number, uses: StepUses): { source:
     if (!total || halves > 1 || total.amountMax !== undefined) return { source: 'list' };
     return { source: 'half', quantity: { ...total, amount: tidy(total.amount / 2) } };
   }
-  const quantity = sumQuantities(own.map(({ amount, amountMax, unit }) => ({ amount, ...(amountMax !== undefined ? { amountMax } : {}), ...(unit ? { unit } : {}) })));
+  const quantity = sumQuantities(own.map(quantityOf));
   if (!quantity || sameQuantity(quantity, total)) return { source: 'list' };
   return { source: 'step', quantity };
 }
@@ -407,9 +603,10 @@ export function stepIngredientAmounts(
   lookup: Lookup,
   language?: Language,
 ): StepAmounts {
-  const step = steps[stepIndex] ?? '';
-  const matcher = matcherFor(ingredients, lookup, language);
-  const uses = usesOf(step, matcher);
+  const read = contextReader(matcherFor(ingredients, lookup, language));
+  const context = read(steps[stepIndex] ?? '', steps.slice(0, stepIndex));
+  const { text: step, matcher } = context;
+  const uses = usesOf(context);
   const tools = utilityUses(step);
   const measured = measuredWaterFoods.some((re) => re.test(step));
   const indexes = (text: string) => new Set(matcher.find(text));
@@ -418,13 +615,21 @@ export function stepIngredientAmounts(
   const plain = tools.text === step ? named : indexes(tools.text);
   for (const s of uses.spans) named.add(s.ingredientIndex);
   let earlier: StepUses[] | undefined;
+  const open = unclearQuantities(context, uses);
   const items: StepIngredientAmount[] = [];
   matcher.all.forEach((ingredient, ingredientIndex) => {
+    const amount = open.find((o) => o.lines.includes(ingredientIndex));
+    if (amount) {
+      if (amount.lines[0] === ingredientIndex) items.push({ ingredient, ingredientIndex, source: 'step', quantity: amount.quantity, unclear: true });
+      return;
+    }
     const explicit = uses.spans.some((s) => s.ingredientIndex === ingredientIndex) || uses.half.includes(ingredientIndex) || uses.rest.includes(ingredientIndex);
     // an amount in the step wins (decision 166); otherwise water and salt as a tool have no amount (F20)
     if (!explicit && !plain.has(ingredientIndex)) {
       const kind = utilityKindOf(ingredient, lookup);
       if (kind && tools.kinds.has(kind)) {
+        // "Salzwasser" names no line itself: only the salt of this step's section (F65)
+        if (matcher.sectioned && !matcher.find(kind === 'salt' ? 'Salz' : 'Wasser').includes(ingredientIndex)) return;
         // rice, couscous …: their water is measured, so it keeps the amount ("Reis in Salzwasser garen")
         if (kind === 'water' && measured) named.add(ingredientIndex);
         else {
@@ -438,7 +643,7 @@ export function stepIngredientAmounts(
     if (!named.has(ingredientIndex)) return;
     const part = partOf(ingredient, ingredientIndex, uses);
     if (part.source === 'rest') {
-      earlier ??= steps.slice(0, stepIndex).map((s) => usesOf(s, matcher));
+      earlier ??= steps.slice(0, stepIndex).map((s, i) => usesOf(read(s, steps.slice(0, i))));
       const quantity = restOf(ingredient, ingredientIndex, earlier);
       items.push(quantity ? { ingredient, ingredientIndex, source: 'rest', quantity } : { ingredient, ingredientIndex, source: 'list' });
       return;
@@ -446,13 +651,31 @@ export function stepIngredientAmounts(
     items.push({ ingredient, ingredientIndex, ...part });
   });
   // made-up lines: the name, or the amount the step names; never "von …" (F48)
-  const out = items.map((it) => {
+  const out = labelSections(items, matcher).map((it) => {
     const kind = matcher.implied.get(it.ingredientIndex);
     if (!kind) return it;
     const { quantity, ...rest } = it;
     return { ...rest, source: 'implied' as const, implied: kind, ...(it.source === 'step' && quantity ? { quantity } : {}) };
   });
   return { items: out, spans: uses.spans };
+}
+
+/**
+ * The same ingredient from several sections, when the step does not tell which one it means (F65): both lines with
+ * their section, but without an amount only once.
+ */
+function labelSections(items: StepIngredientAmount[], matcher: Matcher): StepIngredientAmount[] {
+  const hasAmount = (it: StepIngredientAmount) => !!it.quantity || (it.source === 'list' && it.ingredient.amount !== undefined);
+  const twins = (it: StepIngredientAmount) =>
+    items.filter((o) => o !== it && matcher.keys[it.ingredientIndex]?.some((k) => matcher.keys[o.ingredientIndex]?.includes(k)) && sectionOf(o.ingredient) !== sectionOf(it.ingredient));
+  return items.flatMap((it, i) => {
+    const others = twins(it);
+    const same = others.filter((o) => !hasAmount(o) && identity(o.ingredient) === identity(it.ingredient));
+    if (!hasAmount(it) && same.some((o) => items.indexOf(o) < i)) return [];
+    // one line stands for all sections without an amount: no single heading fits
+    const section = !hasAmount(it) && same.length > 0 ? '' : sectionOf(it.ingredient);
+    return [others.length > 0 && section ? { ...it, section } : it];
+  });
 }
 
 /** Water or salt by catalog id or name (config `utilityIngredients`). */
@@ -497,7 +720,10 @@ function restOf(ing: RecipeIngredient, index: number, earlier: StepUses[]): Step
   if (!total || total.amountMax !== undefined) return undefined;
   const used: StepQuantity[] = [];
   for (const uses of earlier) {
+    if (unclearAmount(uses, index) || uses.unclear.includes(index)) return undefined;
     const part = partOf(ing, index, uses);
+    // "etwas Öl" took a bit nobody measured; like an ingredient named without an amount it does not count
+    if (part.source === 'some') continue;
     if (part.source === 'list') {
       // an earlier step that named the ingredient without an amount: unknown how much it took
       if (uses.spans.some((s) => s.ingredientIndex === index) || uses.half.includes(index) || uses.rest.includes(index)) return undefined;

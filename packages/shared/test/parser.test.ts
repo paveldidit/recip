@@ -164,6 +164,32 @@ describe('parseNumber', () => {
   });
 });
 
+describe('size ranges and adjective lists (F68, decision 281)', () => {
+  const parse = (line: string, language: 'de' | 'en' = 'de') => {
+    const { raw: _raw, ...rest } = parseIngredientLine(line, { language });
+    return rest;
+  };
+  it('moves a range of sizes into the note', () => {
+    expect(parse('4 mittelgroße bis große festkochende Kartoffeln')).toEqual({ amount: 4, name: 'festkochende Kartoffeln', note: 'mittelgroß bis groß' });
+    expect(parse('2 kleine bis mittelgroße Zwiebeln')).toEqual({ amount: 2, name: 'Zwiebeln', note: 'klein bis mittelgroß' });
+    expect(parse('2 mittel- bis große Zwiebeln')).toEqual({ amount: 2, name: 'Zwiebeln', note: 'mittelgroß bis groß' });
+    expect(parse('mittlere oder große Möhren')).toEqual({ name: 'Möhren', note: 'mittelgroß oder groß' });
+    expect(parse('1 mittelgroße bis große Dose Tomaten')).toEqual({ amount: 1, unit: 'Dose', name: 'Tomaten', note: 'mittelgroß bis groß' });
+    expect(parse('1 small to medium onion', 'en')).toEqual({ amount: 1, name: 'onion', note: 'small to medium' });
+  });
+  it('reads "kleine, feste Tomaten" as adjectives before the name', () => {
+    expect(parse('3 kleine, feste Tomaten')).toEqual({ amount: 3, name: 'feste Tomaten', note: 'klein' });
+    expect(parse('3 kleine, feste Tomaten, gewürfelt')).toEqual({ amount: 3, name: 'feste Tomaten', note: 'klein, gewürfelt' });
+    expect(parse('1 Bund kleine, feste Radieschen')).toEqual({ amount: 1, unit: 'Bund', name: 'feste Radieschen', note: 'klein' });
+    expect(parse('2 small, ripe tomatoes', 'en')).toEqual({ amount: 2, name: 'ripe tomatoes', note: 'small' });
+  });
+  it('leaves a comma alone when no adjective and noun follow', () => {
+    expect(parse('2 große, in Scheiben')).toEqual({ amount: 2, name: 'große', note: 'in Scheiben' });
+    expect(parse('2 large, finely chopped', 'en')).toEqual({ amount: 2, name: 'large', note: 'finely chopped' });
+    expect(parse('2 große Eier, Größe M')).toEqual({ amount: 2, name: 'Eier', note: 'groß, Größe M' });
+  });
+});
+
 describe('U17 parsing', () => {
   it('knows the German Pfund (500 g)', () => {
     expect(parse('1/2 Pfund Zucker', 'de')).toMatchObject({ name: 'Zucker' });

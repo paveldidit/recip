@@ -180,7 +180,7 @@ describe('salt, pepper, oil and water the list lacks (F48)', () => {
     const olive = list('3 EL Olivenöl', '50 g Nüsse');
     expect(run(['Öl erhitzen.'], 0, olive)).toEqual(['olive-oil list']);
     expect(run(['2 EL Öl erhitzen.'], 0, olive)).toEqual(['olive-oil step 2 EL']);
-    expect(run(['Etwas Rapsöl und Salz.'], 0, list('2 EL Rapsöl', '1 Prise Meersalz'))).toEqual(['rapeseed-oil list', 'sea-salt list']);
+    expect(run(['Etwas Rapsöl und Salz.'], 0, list('2 EL Rapsöl', '1 Prise Meersalz'))).toEqual(['rapeseed-oil some', 'sea-salt list']);
     expect(run(['Mit Pfeffer würzen.'], 0, list('1 TL Pfefferkörner'))).toEqual(['peppercorns list']);
     // two oils, the step names one of them: only that one
     expect(run(['Öl erhitzen.'], 0, list('3 EL Olivenöl', '2 EL Öl'))).toEqual(['sunflower-oil list']);
