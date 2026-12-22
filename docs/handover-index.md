@@ -9,7 +9,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 253 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 253 (199 frei; 247 Paket 31, 249 Paket 33 reserviert). |
 
 ## Was live ist
 
@@ -174,6 +174,14 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   kleine graue Zeile: welche Manifest-Datei die App gerade nennt, deren `theme_color` mit Farbfeld, die Farbe der
   Statusleiste (nur wenn sie abweicht), der App-Stand (Build-Datum und Uhrzeit) und „Update wartet“. Damit lässt sich
   klären, ob reciP die richtige Farbe meldet und Chrome sie ignoriert, oder ob reciP selbst etwas Falsches meldet.
+- **Screenshot aus sozialen Netzwerken, Paket 32 (F46 vom 22.12.2026)** (Branch `claude/social-lines-1797923230`, Nr. 248).
+  Beim Screenshot-Import (auch Link mit Screenshots und „Viele Fotos und Screenshots“) stehen Hashtag-Zeilen mit „…“, ein
+  Datum wie „23. Mai“, „Für dich“, Namenszeilen mit Alter („16 Wo.“) und die Kontozeile mit „Folgen“ auf „Ignorieren“. Nach
+  „Für dich“, „Alle … Kommentare ansehen“ oder einer Namenszeile werden die Kommentare ignoriert, bis wieder klar Rezepttext
+  kommt (Überschrift, nummerierter Schritt, zwei Zutaten mit Menge und Einheit). „Zubereitung:“ mit Doppelpunkt und
+  „Zutaten für die Pfanne (zwei Personen)“ sind Überschriften, „Für die süße Sauce:“ wird Zutatengruppe. Fließtext vor den
+  Zutaten wird in einem Beitrag ignoriert, die Kontozeile wird nie Titel. Mit erfundenem Text nachgestellt, mit dem echten
+  Screenshot noch nicht geprüft.
 - **Kleine Wünsche, Paket 34 (F48, F50, F51 vom 22.12.2026)** (Branch `claude/small-wishes-1797924382`, Nr. 250–252).
   F48: Nennt ein Schritt Salz, Pfeffer, Öl oder Wasser und fehlt es in der Zutatenliste, steht es im Kochmodus unter
   „Dafür brauchst du“ am Ende, nur mit Namen oder mit der Menge aus dem Schritt („2 EL Öl erhitzen“, geht mit den Portionen
@@ -245,6 +253,8 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   Während des Ladens auf eine andere Seite wechseln: kein erzwungener Sprung in den Editor. (U16)
 - [ ] 11. Screenshot aus Instagram oder TikTok: Namen, Likes und Hashtags werden ignoriert. (U15)
   Ohne Internet beim ersten Mal: Die Fehlermeldung der Texterkennung ist oben sichtbar. (U14)
+  Stand 22.12.2026: Teil B vom Nutzer bestätigt (Texterkennung läuft ohne Internet; die Fehlermeldung beim allerersten
+  Laden ohne Internet ist nicht geprüft und soll nicht wiederholt werden). Teil A nach Paket 32 erneut prüfen, siehe Punkt 124.
 - [ ] 12. Kochbuchseiten fotografieren: einspaltig, zweispaltig (Zutaten neben Zubereitung), schräg oder mit
   Schatten, gewölbt an der Bindung, Zierschrift im Titel, Mengen mit Brüchen. Notieren, welche Zeilen
   falsch gelesen oder zugeordnet werden. Keine Fotos ins Repository legen.
@@ -601,6 +611,15 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   zur Balkenfarbe ablesen (Farbe, Datei, App-Stand) und zusammen mit einem Screenshot vom Balken unten an den
   Feedback-Chat geben. Steht dort „Update wartet“, das bitte mit angeben. (Nr. 246)
 
+**Paket 32 vom 22.12.2026 (Nr. 248)**
+
+- [ ] 124. Denselben Instagram-Screenshot wie bei Punkt 11 (Rezept in der Beschreibung, Kommentare darunter) noch einmal
+  importieren. Unter „Zeilen zuordnen“: Stehen Kontozeile, Einleitungstext, Hashtags, Datum, „Für dich“, Namenszeilen und
+  Kommentare auf „Ignorieren“? Sind die Zutaten in zwei Gruppen (die zweite unter „Für die … Sauce“) und gibt es fünf
+  Schritte? Bleibt der Titel leer? Zeilen, die falsch stehen, bitte mit ihrem Text notieren. (Nr. 248)
+- [ ] 125. Einen KptnCook-Screenshot und einen Screenshot einer anderen Rezept-App importieren: Sind Titel, Zutaten und
+  Schritte so zugeordnet wie vorher, und fehlt keine Zeile? (Nr. 248)
+
 **Paket 34 vom 22.12.2026 (Nr. 250–252)**
 
 - [ ] 131. Kochmodus: Steht Salz unter den Nüssen, obwohl es in der Zutatenliste fehlt?
@@ -639,7 +658,7 @@ zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notiere
   welche PRs offen sind.
 - Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
 - Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 247, Paket 32 248, Paket 33 249 (reserviert), Paket 34 (F48, F50, F51) 250–252, danach ab 253.
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 247, Paket 32 (F46) 248, Paket 33 249 (reserviert), Paket 34 (F48, F50, F51) 250–252, danach ab 253.
 - Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
 - PRs legt man nur auf Wunsch an. Gemergt wird nur von den Nutzern.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
