@@ -27,6 +27,16 @@ export const changelogEntries: ChangelogEntry[] = [
     ],
   },
   {
+    id: 'paket-49',
+    date: '2026-12-22',
+    title: 'Große Schrift',
+    items: [
+      'Behoben: Mit großer Schrift liefen lange Wörter im Kochmodus und auf der Rezeptseite über den Rand.',
+      'Behoben: Mit großer Schrift war das Feld für Notizen zu schmal.',
+      'Mit großer Schrift zeigt die Rezeptliste bis zu drei Zeilen vom Titel und trennt lange Wörter mit Trennstrich.',
+    ],
+  },
+  {
     id: 'paket-47',
     date: '2026-12-22',
     title: 'Neue Farbschemata',

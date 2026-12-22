@@ -394,7 +394,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
                   autoCapitalize="sentences"
                 />
               </Field>
-              <IngredientPreview ingredients={ingredients} catalog={catalog} onManual={setManualMatch} />
+              <IngredientPreview ingredients={ingredients} catalog={catalog} language={form.language} onManual={setManualMatch} />
             </>
           )}
         </Section>

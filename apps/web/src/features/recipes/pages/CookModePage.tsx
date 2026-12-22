@@ -10,6 +10,7 @@ import { useWakeLock } from '../../../services/wake-lock';
 import { prefetchImages } from '../../../services/images';
 import { Button, EmptyState, IconButton, PhotoViewer, Stars, StepPhoto, TextArea, cx, toast } from '../../../ui';
 import { displayScaledStep, displayStepIngredients, scaleFactor } from '../lib/ingredient-display';
+import { longWords } from '../lib/long-words';
 import { GuessedMark } from '../components/GuessedMark';
 import {
   clearDoneTimers,
@@ -274,7 +275,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
                 </div>
               </button>
             )}
-            <div ref={contentRef} className="flow-root shrink-0">
+            <div ref={contentRef} className="@container flow-root shrink-0">
               {photo && !photoFits && (
                 <button
                   ref={thumbRef}
@@ -288,7 +289,7 @@ function Cooking({ recipe }: { recipe: Recipe }) {
                   <StepPhoto key={photo.image} photo={photo} className="h-full w-full" />
                 </button>
               )}
-              <p className="text-[1.6rem] leading-snug font-semibold">
+              <p lang={recipe.language} className={cx('text-[1.6rem] leading-snug font-semibold', longWords)}>
                 <StepText text={text} matches={matches} />
               </p>
               {step === 0 && total > 1 && <p className="meta mt-3">{t.cook.swipeHint}</p>}
@@ -309,9 +310,10 @@ function Cooking({ recipe }: { recipe: Recipe }) {
                   <h2 className="meta mb-2 font-bold tracking-wide uppercase">{t.cook.ingredientsForStep}</h2>
                   <ul className="space-y-1.5">
                     {stepIngredients.map((d, i) => (
-                      <li key={i} className="flex justify-between gap-3 text-lg">
-                        <span>{d.name}</span>
-                        <span className="text-right tabular-nums">
+                      // with large text the amount moves below a name that leaves no room beside it (decision 275)
+                      <li key={i} className="flex justify-between gap-x-3 text-lg @max-[16rem]:flex-wrap">
+                        <span lang={d.renamed ? 'de' : recipe.language} className={cx('@max-[16rem]:min-w-0', longWords)}>{d.name}</span>
+                        <span className="ml-auto text-right tabular-nums">
                           <span className="font-bold">{d.quantity}</span>
                           {d.guessed && <GuessedMark />}
                           {d.total && <span className="meta block">{fmt(t.cook.partOf, { total: d.total })}</span>}

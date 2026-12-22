@@ -303,4 +303,5 @@ Einzelheiten stehen in `handover-index.md` unter „Was live ist“, dort auch d
 | F58 | Zählwörter vor Zahlen im Schritt | 42 | umgesetzt |
 | F59 | Vier weitere Farbschemata | 47 | umgesetzt |
 | F60 | Eigene Farbpaletten | 48 | umgesetzt |
+| F61 | Lange Wörter bei großer Schrift, drei Zeilen Titel in der Rezeptliste | 49 | umgesetzt |
 | F63 | Farbkarten unter „Darstellung“ enger, drei je Reihe | 48 | umgesetzt |

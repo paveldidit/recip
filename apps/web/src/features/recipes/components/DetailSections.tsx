@@ -87,7 +87,8 @@ export function NotesSection({ recipeId }: { recipeId: string }) {
         ))}
       </ul>
       <form
-        className="flex items-end gap-2"
+        // with large text the button moves below the field instead of squeezing it (decision 275)
+        className="flex flex-wrap items-end gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           if (!text.trim()) return;
@@ -95,10 +96,10 @@ export function NotesSection({ recipeId }: { recipeId: string }) {
           setText('');
         }}
       >
-        <div className="flex-1">
+        <div className="min-w-[min(100%,9rem)] flex-1">
           <TextArea aria-label={t.recipes.noteAdd} placeholder={t.recipes.notePlaceholder} rows={2} className="min-h-12" value={text} onChange={(e) => setText(e.target.value)} />
         </div>
-        <Button type="submit" variant="secondary" disabled={!text.trim()} className="min-h-12">
+        <Button type="submit" variant="secondary" disabled={!text.trim()} className="ml-auto min-h-12">
           {t.common.add}
         </Button>
       </form>
