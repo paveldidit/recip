@@ -275,3 +275,30 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
   Ein Tipp auf einen Eintrag öffnet ein Blatt mit Portionen, „Rezept öffnen“, „Verschieben“ und „Löschen“ (mit
   „Rückgängig“). „Woche auf die Einkaufsliste“ öffnet ein Blatt mit den Rezepten ab heute, schon gesetzte sind markiert und
   nicht angehakt. Startseite und Kochmodus bleiben ohne Plan.
+
+## Rückmeldungen F37–F59 (Kurzfassung)
+
+Einzelheiten stehen in `handover-index.md` unter „Was live ist“, dort auch die Prüfpunkte fürs Handy.
+
+| Nr. | Thema | Paket | Status |
+|---|---|---|---|
+| F37 | Einkaufsliste springt nicht mehr beim Sync | 24 | umgesetzt |
+| F38–F40 | Einkaufsliste: Einträge bearbeiten, Menge vorn | 27 | umgesetzt |
+| F41 | Foto einfügen auf dem iPhone | 29 | umgesetzt |
+| F42 | Einkaufsliste nach Läden | 28 | umgesetzt |
+| F43 | reciP fehlte nach einer Neuinstallation in der App-Übersicht | – | durch Neustart des Handys erledigt, keine Änderung |
+| F44 | Prüfzeile zur Balkenfarbe | 30 | umgesetzt, mit Paket 38 wieder entfernt; der Balken bleibt |
+| F45 | Schriftgröße des Handys | 31 | umgesetzt |
+| F46 | Screenshot aus sozialen Netzwerken | 32 | umgesetzt |
+| F47 | Frage beim Zurückgehen auf der Seite | 33 | umgesetzt |
+| F48 | Salz, Pfeffer, Öl und Wasser im Kochmodus | 34 | umgesetzt |
+| F49 | KptnCook-Nummernkreis ragt unten ins Schrittfoto | – | vom Nutzer abgelehnt, bleibt so |
+| F50 | KI-Chat: Zeiten immer angeben | 34 | umgesetzt |
+| F51 | Filter „Gerichtart“ | 34 | umgesetzt, auf der Startseite seit Paket 43 als Reiter |
+| F52 | Einkaufen als | 37 | umgesetzt |
+| F53 | App-Stand unter „Einstellungen“ | 38 | umgesetzt |
+| F54 | Symbole in den Rezept-Kacheln | 39 | umgesetzt |
+| F55, F56 | Einkaufsliste: Rezept aus dem Eintrag, Platz beim Abhaken | 40 | umgesetzt |
+| F57 | Angaben ergänzen | 41 | umgesetzt |
+| F58 | Zählwörter vor Zahlen im Schritt | 42 | umgesetzt |
+| F59 | Vier weitere Farbschemata | 47 | umgesetzt |
