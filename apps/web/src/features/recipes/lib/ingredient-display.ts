@@ -73,12 +73,13 @@ type Lookup = (id: string) => Ingredient | undefined;
 
 /**
  * Step text as shown for the chosen servings: imperial values converted and the amounts written next to an
- * ingredient scaled ("2 EL Öl" → "4 EL Öl" for twice the servings), so the text matches "Dafür brauchst du".
+ * ingredient scaled ("2 EL Öl" → "4 EL Öl" for twice the servings), so the text matches "Dafür brauchst du". The word
+ * after the number follows it ("1 Zwiebel" → "2 Zwiebeln", decision 283).
  */
 export function displayScaledStep(text: string, language: Language | undefined, ingredients: RecipeIngredient[], factor: number, lookup: Lookup): string {
   const shown = displayStep(text, language);
   if (factor === 1) return shown;
-  return scaleStepText(shown, findStepAmountSpans(shown, ingredients, lookup), factor, formatAmount);
+  return scaleStepText(shown, findStepAmountSpans(shown, ingredients, lookup), factor, formatAmount, { ingredients, lookup, language });
 }
 
 /** All steps as in {@link displayScaledStep}, for the recipe page. */
@@ -86,7 +87,7 @@ export function displayScaledSteps(steps: string[], language: Language | undefin
   const shown = steps.map((s) => displayStep(s, language));
   if (factor === 1) return shown;
   const spans = findAllStepAmountSpans(shown, ingredients, lookup);
-  return shown.map((s, i) => scaleStepText(s, spans[i] ?? [], factor, formatAmount));
+  return shown.map((s, i) => scaleStepText(s, spans[i] ?? [], factor, formatAmount, { ingredients, lookup, language }));
 }
 
 export interface StepIngredientDisplay extends IngredientDisplay {

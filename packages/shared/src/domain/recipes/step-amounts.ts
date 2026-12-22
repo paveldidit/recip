@@ -5,6 +5,7 @@ import { NUMBER_PATTERN, RANGE_SEPARATOR_PATTERN, parseNumber } from '../ingredi
 import { roundAmount } from '../ingredients/scale';
 import { allUnitAliases, convertAmount, findUnit, getUnit } from '../ingredients/units';
 import { stepIngredientFinder } from './step-ingredients';
+import { stepWordEdits, type StepWordEdit, type StepWordSource } from './step-word-forms';
 import { foldText } from '../ingredients/normalize';
 import { measuredWaterFoods } from '../../../config/measured-water-foods';
 import { rinsePhrases, utilityIngredients, utilityPhrases, type UtilityKind } from '../../../config/step-utility-phrases';
@@ -744,16 +745,27 @@ function restOf(ing: RecipeIngredient, index: number, earlier: StepUses[]): Step
 
 /**
  * The step text with the ingredient amounts from {@link findStepAmountSpans} scaled by `factor`
- * ("2 EL Öl" → "4 EL Öl" for twice the servings). Only the numbers change; units and all other numbers
- * (times, temperatures) stay as written.
+ * ("2 EL Öl" → "4 EL Öl" for twice the servings). All other numbers (times, temperatures) stay as written. With
+ * `words` the unit or ingredient after the number follows it ("1 Zwiebel" → "2 Zwiebeln", F70); without a sure form
+ * it stays as written.
  */
-export function scaleStepText(text: string, spans: StepAmountSpan[], factor: number, format: (value: number, unit?: string) => string): string {
+export function scaleStepText(
+  text: string,
+  spans: StepAmountSpan[],
+  factor: number,
+  format: (value: number, unit?: string) => string,
+  words?: StepWordSource,
+): string {
   if (factor === 1 || spans.length === 0) return text;
-  let out = text;
-  for (const s of [...spans].sort((a, b) => b.start - a.start)) {
-    const a = format(roundAmount(s.amount * factor, s.unit), s.unit);
-    const num = s.amountMax !== undefined ? `${a}–${format(roundAmount(s.amountMax * factor, s.unit), s.unit)}` : a;
-    out = out.slice(0, s.start) + num + out.slice(s.end);
+  const edits: StepWordEdit[] = [];
+  for (const s of spans) {
+    const amount = roundAmount(s.amount * factor, s.unit);
+    const max = s.amountMax !== undefined ? roundAmount(s.amountMax * factor, s.unit) : undefined;
+    const a = format(amount, s.unit);
+    edits.push({ start: s.start, end: s.end, text: max !== undefined ? `${a}–${format(max, s.unit)}` : a });
+    if (words) edits.push(...stepWordEdits(text, s, { before: (s.amountMax ?? s.amount) > 1, after: (max ?? amount) > 1 }, words));
   }
+  let out = text;
+  for (const e of edits.sort((a, b) => b.start - a.start)) out = out.slice(0, e.start) + e.text + out.slice(e.end);
   return out;
 }
