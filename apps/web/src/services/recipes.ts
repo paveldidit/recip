@@ -87,15 +87,20 @@ type Catalog = Awaited<ReturnType<typeof getCatalog>>;
 /** Diet + "Ernährung prüfen" flag for a recipe (manual diet wins). Fields are cleared with `undefined`. */
 export function dietFields(r: Pick<Recipe, 'ingredients' | 'diet' | 'dietManual'>, catalog: Catalog): Pick<Recipe, 'diet' | 'dietUnsure'> {
   if (r.dietManual) return { diet: r.diet, dietUnsure: undefined };
-  const info = deriveDietInfo(
-    r.ingredients,
+  const info = dietInfoOf(r.ingredients, catalog);
+  return { diet: info.diet, dietUnsure: info.unsure ? true : undefined };
+}
+
+/** Derived diet of the ingredients with the names that make it unsure ("Ernährung prüfen"). */
+export function dietInfoOf(ingredients: Recipe['ingredients'], catalog: Catalog): ReturnType<typeof deriveDietInfo> {
+  return deriveDietInfo(
+    ingredients,
     (i) => catalog.get(i),
     (name) => {
       const m = catalog.match(name);
       return m && m.score >= DIET_MATCH_MIN_SCORE ? m.ingredient : undefined;
     },
   );
-  return { diet: info.diet, dietUnsure: info.unsure ? true : undefined };
 }
 
 /**

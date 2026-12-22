@@ -43,6 +43,7 @@ export const nav = {
   more: 'Mehr',
   collections: 'Sammlungen',
   inbox: 'Neu importiert',
+  gaps: 'Angaben ergänzen',
   import: 'Rezept importieren',
   settings: 'Einstellungen',
   trash: 'Zuletzt gelöscht',

@@ -16,6 +16,7 @@ import { onboarding } from './de/onboarding';
 import { ai } from './de/ai';
 import { help } from './de/help';
 import { more } from './de/more';
+import { gaps } from './de/gaps';
 
 export const de = {
   random,
@@ -37,6 +38,7 @@ export const de = {
   ai,
   help,
   more,
+  gaps,
 };
 
 export type Texts = typeof de;

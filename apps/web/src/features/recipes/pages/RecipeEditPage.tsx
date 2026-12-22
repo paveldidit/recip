@@ -54,6 +54,8 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
   const location = useLocation();
   const [params] = useSearchParams();
   const review = params.get('review') === '1';
+  /** Opened from "Angaben ergänzen" (decision 258): scroll to the photo or the ingredients once. */
+  const focus = params.get('focus');
   const cuisines = useCuisines();
   const [recipeId] = useState(() => existing?.id ?? uuid());
   const [form, setForm] = useState(() => initialForm(existing));
@@ -87,6 +89,13 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
     window.addEventListener('beforeunload', onUnload);
     return () => window.removeEventListener('beforeunload', onUnload);
   }, [dirty]);
+  const focused = useRef(false);
+  useEffect(() => {
+    if (focused.current || !focus || ingredientMode === undefined) return;
+    focused.current = true;
+    const el = document.getElementById(focus === 'image' ? 'editor-section-image' : 'editor-section-ingredients');
+    el?.scrollIntoView({ block: 'start' });
+  }, [focus, ingredientMode]);
   /** The step whose photo source sheet is open (camera, gallery, clipboard); a pasted image goes there. */
   const [stepTarget, setStepTarget] = useState<number>();
   /** An image in the crop sheet and where it goes (decision 231): the recipe photo or a step. */
@@ -229,7 +238,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
       const saved = await saveRecipe(draft, inbox === undefined ? {} : { inbox });
       await discardUnused(recipeImageNames(saved));
       toast(review ? t.recipes.reviewAccepted : t.recipes.saved);
-      // opened from the recipe page: go back to it, so "Zurück" does not show it twice (U26)
+      // opened from the recipe page or from "Angaben ergänzen": go back to it, so "Zurück" does not show it twice (U26)
       const fromDetail = (location.state as { fromDetail?: boolean } | null)?.fromDetail;
       guard.pass(() => (fromDetail ? navigate(-1) : navigate(`/recipes/${saved.id}`, { replace: true })));
     } catch {
@@ -290,7 +299,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
         }}
         noValidate
       >
-        <Section title={t.recipes.fieldImage}>
+        <Section id="editor-section-image" title={t.recipes.fieldImage}>
           {/* the buttons move below the photo when there is too little room beside it (large text) */}
           <div className="flex flex-wrap items-start gap-4">
             <div className="shrink-0" data-testid="editor-recipe-photo">
@@ -347,7 +356,7 @@ function RecipeForm({ existing, catalog }: { existing: Recipe | null; catalog: I
           </div>
         </Section>
 
-        <Section title={t.recipes.fieldIngredients}>
+        <Section id="editor-section-ingredients" title={t.recipes.fieldIngredients} className="scroll-mt-4">
           {/* list by default, the whole text on demand; the text stays the source (decision 229) */}
           {ingredientMode === undefined ? (
             <div className="min-h-24" aria-busy="true" />
