@@ -272,7 +272,7 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
 - **Lange Wörter bei großer Schrift, Paket 49 (F61 vom 22.12.2026)** (Branch `claude/large-text-words-1797946840`, Nr. 275).
   Mit großer Schrift brechen lange Wörter im Kochmodus, auf der Rezeptseite und in der Vorschau des Editors mit Trennstrich
   um, statt über den Rand zu laufen. Unter „Dafür brauchst du“ rutscht die Menge unter den Namen, wenn der Platz fehlt, bei
-  den Notizen der Knopf „Hinzufügen“ unter das Feld. Mit der Standard-Schriftgröße sieht alles aus wie vorher
+  den Notizen der Knopf „Hinzufügen“ unter das Feld. In der Ansicht „Liste“ zeigt der Titel dann bis zu drei Zeilen. Mit der Standard-Schriftgröße sieht alles aus wie vorher
   (Screenshot-Vergleich mit `main`). Auf dem Handy noch nicht geprüft (Punkt 176, danach Punkt 2 erneut).
 
 ## Fertig, aber noch nicht in `main`
@@ -990,7 +990,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Paket 49 vom 22.12.2026 (Nr. 275)**
 
-- [ ] 176. Rezept, Kochmodus und Editor: Bleiben lange Wörter mit der größten Schrift im Bildschirm?
+- [ ] 176. Rezept, Kochmodus, Editor und Liste: Bleiben lange Wörter mit der größten Schrift im Bildschirm?
   1. Am Handy die größte Schriftgröße einstellen, reciP ganz schließen und neu öffnen.
   2. Ein Rezept mit langen Zutatennamen öffnen (etwa „Süßkartoffeln“ oder „Paprikapulver edelsüß“) und bis zu „Notizen“
      scrollen. In das Feld tippen und etwas schreiben.
@@ -998,10 +998,12 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
      Text seitlich zu schieben.
   4. Zurück auf der Rezeptseite auf „Bearbeiten“ tippen, bei den Zutaten auf „Als Text bearbeiten“ und die „Vorschau“
      darunter ansehen.
-  5. Am Handy wieder die Standard-Schriftgröße einstellen und dieselben Seiten noch einmal ansehen.
+  5. Auf der Startseite in der Ansicht „Liste“ ein Rezept mit langem Titel ansehen.
+  6. Am Handy wieder die Standard-Schriftgröße einstellen und dieselben Seiten noch einmal ansehen.
 
   Passt, wenn: Mit der größten Schrift kein Wort und keine Menge über den Rand läuft, sich nichts seitlich schieben lässt
-  und das Feld für Notizen breit genug zum Schreiben ist. Mit der Standard-Schriftgröße sieht alles aus wie vorher.
+  und das Feld für Notizen breit genug zum Schreiben ist. In der Liste hat ein langer Titel bis zu drei Zeilen, und lange
+  Wörter sind mit Trennstrich getrennt. Mit der Standard-Schriftgröße sieht alles aus wie vorher.
   (Nr. 275)
 
 ## So geht es weiter

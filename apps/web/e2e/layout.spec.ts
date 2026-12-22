@@ -206,7 +206,7 @@ const longWordRecipe = {
   title: 'Ofengemüse',
   ingredients: '2 Süßkartoffeln\n1 TL Paprikapulver edelsüß\n400 g Kichererbsen\n1 Bund Frühlingszwiebeln\n250 g Vollkornspaghetti',
   steps:
-    'Süßkartoffeln schälen, würfeln und mit Paprikapulver edelsüß 25 Minuten backen.\nKichererbsen abgießen und 10 Minuten mitrösten.\nVollkornspaghetti kochen und mit Frühlingszwiebeln mischen.',
+    'Süßkartoffeln schälen, würfeln und mit Paprikapulver edelsüß 25 Minuten backen.\nSüßkartoffelwürfelchen wenden. Kichererbsen abgießen und 10 Minuten mitrösten.\nVollkornspaghetti kochen und mit Frühlingszwiebeln mischen.',
 };
 const stepCount = longWordRecipe.steps.split('\n').length;
 
@@ -266,6 +266,10 @@ for (const width of [412, 360]) {
       await expect(page.getByText(`Schritt ${n} von ${stepCount}`)).toBeVisible();
       await expect(page.getByRole('region', { name: 'Dafür brauchst du' })).toBeVisible();
       await soft(cookArea(page), `cooking mode, step ${n}`);
+      // the step cannot be pushed sideways (it had a scrollbar of its own), and the text is not just cut off
+      const area = await cookArea(page).evaluate((el) => ({ over: el.scrollWidth - el.clientWidth, x: getComputedStyle(el).overflowX }));
+      expect.soft(area.over, `sideways scrolling in step ${n}`).toBeLessThanOrEqual(0);
+      expect.soft(area.x, 'overflow is not hidden').not.toBe('hidden');
       if (n < stepCount) await page.getByRole('button', { name: 'Weiter' }).click();
     }
 
@@ -312,3 +316,32 @@ test('normal text size on 412 px: no word of a step is hyphenated or broken (dec
     if (n < stepCount) await page.getByRole('button', { name: 'Weiter' }).click();
   }
 });
+
+for (const { width, font } of [{ width: 412, font: '200%' }, { width: 360, font: '200%' }, { width: 412, font: '100%' }, { width: 360, font: '100%' }]) {
+  test(`recipe list, long title at ${font} on ${width} px: ${font === '200%' ? 'three lines, hyphenated' : 'two lines, row as high as before'} (decision 275)`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'pixel', 'Android only: Safari does not pass the text size on');
+    await page.setViewportSize({ width, height: 800 });
+    await skipOnboarding(page);
+    const title = 'Süßkartoffel-Kichererbsen-Eintopf mit Frühlingszwiebeln und Paprikapulver';
+    await createRecipe(page, { ...longWordRecipe, title });
+    await largeFont(page, font);
+    await page.goto('./#/');
+    await page.reload();
+    const large = font === '200%';
+    const check = async (row: Locator) => {
+      const heading = row.getByRole('heading', { name: title });
+      await expect(heading).toHaveCSS('hyphens', large ? 'auto' : 'manual');
+      const lines = await heading.evaluate((el) => Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)));
+      expect(lines).toBe(large ? 3 : 2);
+      expect(await heading.evaluate((el) => el.scrollWidth - el.clientWidth), 'title stays in its column').toBeLessThanOrEqual(0);
+      const height = Math.round((await row.boundingBox())!.height);
+      if (large) expect(height).toBeGreaterThan(104);
+      else expect(height).toBe(104);
+    };
+    await check(page.locator('main a[href*="/recipes/"]').filter({ hasText: title }));
+    await noSideways(page, 'recipe list');
+    // the circle of the selection mode narrows the title, but does not change the rule
+    await page.getByRole('button', { name: 'Auswählen', exact: true }).click();
+    await check(page.getByRole('checkbox', { name: `${title} auswählen` }));
+  });
+}
