@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Clock, ExternalLink, FolderPlus, Leaf, MoreHorizontal, Pencil, Share2, ShoppingBasket, Star, Trash2, UtensilsCrossed, ChefHat, Sparkles } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, Clock, ExternalLink, FolderPlus, Leaf, MoreHorizontal, Pencil, Share2, ShoppingBasket, Star, Trash2, UtensilsCrossed, ChefHat, Sparkles } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { normalizeTags, resolveStepImages } from '@recip/shared';
 import { fmt, formatMinutes, plural, t } from '../../../i18n';
@@ -14,6 +14,7 @@ import { Badge, Button, CheckCircle, ConfirmDialog, EmptyState, IconButton, Page
 import { BottomBar } from '../../../ui/BottomBar';
 import { StatTile } from '../../../ui/Tiles';
 import { RecipeCollectionsSheet } from '../../collections/CollectionSheets';
+import { AddToPlanSheet } from '../../meal-plan/AddToPlanSheet';
 import { CookedSection, NotesSection, RatingsSection } from '../components/DetailSections';
 import { ShoppingSheet } from '../components/ShoppingSheet';
 import { SubstituteSheet } from '../components/SubstituteSheet';
@@ -41,6 +42,7 @@ export default function RecipeDetailPage() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [collOpen, setCollOpen] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [subOpen, setSubOpen] = useState(false);
   const canSubstitute = useAiCapability('substitutions');
@@ -279,6 +281,7 @@ export default function RecipeDetailPage() {
       <ShoppingSheet open={shopOpen} onClose={() => setShopOpen(false)} recipe={recipe} servings={servings} />
       {canSubstitute && <SubstituteSheet open={subOpen} onClose={() => setSubOpen(false)} recipe={recipe} />}
       <RecipeCollectionsSheet open={collOpen} onClose={() => setCollOpen(false)} recipeId={recipe.id} />
+      <AddToPlanSheet open={planOpen} onClose={() => setPlanOpen(false)} recipeId={recipe.id} servings={servings} />
 
       <Sheet open={shareOpen} onClose={() => setShareOpen(false)} title={t.recipes.shareTitle}>
         <div className="flex flex-col gap-2 pb-4">
@@ -296,6 +299,10 @@ export default function RecipeDetailPage() {
           <button type="button" className="flex min-h-14 items-center gap-3 text-left font-semibold" onClick={() => { setMoreOpen(false); setCollOpen(true); }}>
             <FolderPlus size={22} aria-hidden />
             {t.recipes.collectionsAdd}
+          </button>
+          <button type="button" className="flex min-h-14 items-center gap-3 text-left font-semibold" onClick={() => { setMoreOpen(false); setPlanOpen(true); }}>
+            <CalendarPlus size={22} aria-hidden />
+            {t.mealPlan.addFromRecipe}
           </button>
           {canSubstitute && recipe.ingredients.length > 0 && (
             <button type="button" className="flex min-h-14 items-center gap-3 text-left font-semibold" onClick={() => { setMoreOpen(false); setSubOpen(true); }}>

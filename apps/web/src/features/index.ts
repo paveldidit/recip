@@ -10,6 +10,7 @@ import { settingsFeature } from './settings/manifest';
 import { onboardingFeature } from './onboarding/manifest';
 import { helpFeature } from './help/manifest';
 import { gapsFeature } from './gaps/manifest';
+import { mealPlanFeature } from './meal-plan/manifest';
 
 /**
  * All feature modules. Router + navigation are generated from this list.
@@ -17,6 +18,7 @@ import { gapsFeature } from './gaps/manifest';
  */
 export const features: FeatureManifest[] = [
   recipesFeature,
+  mealPlanFeature,
   randomFeature,
   leftoversFeature,
   shoppingFeature,

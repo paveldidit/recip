@@ -37,6 +37,7 @@ export const common = {
 
 export const nav = {
   recipes: 'Rezepte',
+  plan: 'Plan',
   random: 'Zufall',
   leftovers: 'Reste',
   shopping: 'Einkauf',

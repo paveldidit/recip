@@ -52,14 +52,25 @@ for (const s of screens) for (const font of ['150%', '200%']) {
     });
     const id = page.url().split('/recipes/')[1]!.split(/[/?]/)[0]!;
 
-    // all five items of the bottom bar fit, each with its word (U33)
+    // all six items of the bottom bar fit, each with its word (U33, decision 264)
     await page.goto('./#/shopping');
     const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
-    for (const word of ['Rezepte', 'Zufall', 'Reste', 'Einkauf', 'Mehr']) {
+    for (const word of ['Rezepte', 'Plan', 'Zufall', 'Reste', 'Einkauf', 'Mehr']) {
       const link = nav.getByRole('link', { name: word });
       await expect(link).toContainText(word);
       await inViewport(page, link);
+      // the word is not cut off ("…")
+      expect(await link.locator('span').evaluate((el) => el.scrollWidth <= el.clientWidth), `${word} fits`).toBe(true);
     }
+
+    // the meal plan: nothing sideways, the plus buttons of a day stay on screen
+    await page.goto('./#/plan');
+    await expect(page.getByRole('heading', { name: 'Wochenplan' })).toBeVisible();
+    await noSideways(page, 'meal plan');
+    const plus = page.locator('section[aria-current="date"]').getByRole('button', { name: /^Abendessen am/ });
+    await plus.scrollIntoViewIfNeeded();
+    const box = (await plus.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(s.width);
 
     await noSideways(page);
     await page.goto(`./#/recipes/${id}/edit`);
