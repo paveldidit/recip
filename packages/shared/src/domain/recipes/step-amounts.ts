@@ -9,6 +9,7 @@ import { foldText } from '../ingredients/normalize';
 import { measuredWaterFoods } from '../../../config/measured-water-foods';
 import { rinsePhrases, utilityIngredients, utilityPhrases, type UtilityKind } from '../../../config/step-utility-phrases';
 import { impliedIngredients, impliedJoiners, impliedNegation, type ImpliedKind } from '../../../config/implied-step-ingredients';
+import { blankSideClauses } from './step-side-clauses';
 import { pickSections, scoreSections, sectionOf, sectionOfStep } from './step-sections';
 import { stepAmountLeadWords, stepCounterArticles, stepCounterWords } from '../../../config/step-counter-words';
 
@@ -169,7 +170,7 @@ function sameKeys(ing: RecipeIngredient): string[] {
 
 const identity = (ing: RecipeIngredient | undefined) => ing?.ingredientId ?? `name:${foldText(ing?.name ?? ing?.raw ?? '')}`;
 
-/** One step prepared for matching: its text and the matcher for its section (F65). */
+/** One step prepared for matching: its text without side clauses (F66) and the matcher for its section (F65). */
 interface StepContext {
   text: string;
   matcher: Matcher;
@@ -180,7 +181,7 @@ interface StepContext {
  * an ingredient that several sections share, every step uses the plain matcher.
  */
 function stepContexts(steps: string[], count: number, base: Matcher): StepContext[] {
-  const texts = steps.slice(0, count);
+  const texts = steps.slice(0, count).map((s) => blankSideClauses(s, (clause) => spansIn(clause, base).length > 0));
   const list = base.all.slice(0, base.listCount);
   const sectionsByKey = new Map<string, Set<string>>();
   base.keys.forEach((keys, i) => {

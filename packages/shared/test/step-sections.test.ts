@@ -88,3 +88,38 @@ describe('same ingredient in several sections (F65, decision 279)', () => {
     expect(run(list, 'Whisk the olive oil for the dressing.')).toEqual(['4 tbsp olive oil list']);
   });
 });
+
+describe('what runs on its own meanwhile (F66, decision 280)', () => {
+  const list = section(undefined, '800 g Kartoffeln', '1 Salat', '200 ml Sahne', '250 g Nudeln', '2 Möhren');
+  it('leaves out the ingredient of the side clause', () => {
+    expect(run(list, 'Während die Kartoffeln backen, den Salat waschen.')).toEqual(['1 Salat list']);
+    expect(run(list, 'Den Salat waschen, während die Kartoffeln im Ofen sind.')).toEqual(['1 Salat list']);
+    expect(run(list, 'Solange die Kartoffeln noch ca. 20 Minuten garen, den Salat waschen.')).toEqual(['1 Salat list']);
+    expect(run(list, 'Während Kartoffeln, Möhren und Nudeln kochen, den Salat waschen.')).toEqual(['1 Salat list']);
+    expect(run(list, 'While the Kartoffeln cook in the oven, wash the Salat.')).toEqual(['1 Salat list']);
+  });
+  it('keeps it when the clause is something you do, or no clause', () => {
+    expect(run(list, 'Rühren, während die Sahne langsam einläuft.')).toEqual(['200 ml Sahne list']);
+    expect(run(list, 'Während des Kochens die Kartoffeln wenden.')).toEqual(['800 g Kartoffeln list']);
+    expect(run(list, 'Während der Backzeit die Nudeln kochen, dann abgießen.')).toEqual(['250 g Nudeln list']);
+    expect(run(list, 'Währenddessen die Nudeln kochen.')).toEqual(['250 g Nudeln list']);
+    expect(run(list, 'Während du die Nudeln kochst, Salat waschen.')).toEqual(['1 Salat list', '250 g Nudeln list']);
+    expect(run(list, 'Solange die Nudeln kochen, bis sie weich sind.')).toEqual(['250 g Nudeln list']);
+  });
+  it('needs a comma, else the whole sentence would go', () => {
+    expect(run(list, 'Während die Kartoffeln backen den Salat waschen.')).toEqual(['800 g Kartoffeln list', '1 Salat list']);
+    expect(run(list, 'Während die Kartoffeln backen die Nudeln kochen, dann abgießen.')).toEqual(['800 g Kartoffeln list', '250 g Nudeln list']);
+  });
+  it('keeps "wenn", "sobald", "nachdem"', () => {
+    for (const w of ['Wenn', 'Sobald', 'Nachdem']) expect(run(list, `${w} die Kartoffeln gar sind, den Salat waschen.`)).toEqual(['800 g Kartoffeln list', '1 Salat list']);
+  });
+  it('keeps a clause that names an amount', () => {
+    expect(run(list, 'Während 500 g Kartoffeln kochen, den Salat waschen.')).toEqual(['800 g Kartoffeln step 500 g', '1 Salat list']);
+    expect(doubled(list, 'Während 500 g Kartoffeln kochen, den Salat waschen.')).toBe('Während 1000 g Kartoffeln kochen, den Salat waschen.');
+    // positions stay valid behind a blanked clause
+    expect(doubled(list, 'Während die Kartoffeln backen, 100 ml Sahne schlagen.')).toBe('Während die Kartoffeln backen, 200 ml Sahne schlagen.');
+  });
+  it('gives no hint for the section', () => {
+    expect(run(salad, 'Während die Kartoffeln backen, Senf und Olivenöl verrühren.')).toEqual(['5 EL Olivenöl list', '1 TL Senf list']);
+  });
+});
