@@ -278,7 +278,8 @@ siehe `CLAUDE.md`). Die Beschreibung der Screenshots steht jeweils im Eintrag.
 
 ## Rückmeldungen ab F37 (Kurzfassung)
 
-Einzelheiten stehen in `handover-index.md` unter „Was live ist“, dort auch die Prüfpunkte fürs Handy.
+Einzelheiten stehen in `handover-index.md` unter „Was live ist“. Die Prüfpunkte fürs Handy stehen dort bis Paket 54,
+neuere auf der privaten Prüfseite (siehe `status.md`).
 
 | Nr. | Thema | Paket | Status |
 |---|---|---|---|
