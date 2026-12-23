@@ -29,7 +29,7 @@ anlegen. Reine Änderungen an der Stand-Datei darf der Runden-Chat ohne Rückfra
 
 | Runde | Datum | Pakete | Wie oft musste der Nutzer schon Entschiedenes wiederholen | Offene Prüfungen am Ende |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | 23.12.2026 | | | |
 | 2 | | | | |
 
 Nach Runde 2 den Nutzer an die Auswertung der Retro erinnern. Vergleichstabelle und fertiger Auftrag stehen im privaten
