@@ -236,7 +236,8 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
       step,
     );
   // a side clause is no mention: it goes itself when an earlier step names the ingredient
-  const elsewhere = new Set(headings.length > 0 ? steps!.flatMap((s) => keysOf(withoutHeadings(blank(s)))) : []);
+  // several sections with the same ingredient: unclear whose line a step means, so the heading stays
+  const elsewhere = new Set((headings.length > 0 ? steps!.flatMap((s) => keysOf(withoutHeadings(blank(s)))) : []).filter((k) => (sectionsByKey.get(k)?.size ?? 0) < 2));
   /** Keeps the words no step names otherwise, and a phrase that an amount belongs to ("2 EL Nussmus-Creme"). */
   const unheaded = (step: string) =>
     withoutHeadings(step, (phrase) => {
@@ -637,9 +638,10 @@ export function stepIngredientAmounts(
   const context = read(steps[stepIndex] ?? '', steps.slice(0, stepIndex));
   const { text: step, matcher } = context;
   const uses = usesOf(context);
-  // "200 ml Nudelwasser" as a list line is that line, not water as a tool (F71)
-  const tools = utilityUses(step, (phrase) => matcher.find(phrase).some((i) => i < ingredients.length && !utilityKindOf(ingredients[i]!, lookup)));
-  const measured = measuredWaterFoods.some((re) => re.test(step));
+  // "200 ml Nudelwasser" as a list line is that line, not water as a tool (F71); "pasta water" is not the pasta
+  const listedWater = (i: number) => i < ingredients.length && /wasser|water/i.test(ingredients[i]!.name ?? '') && !utilityKindOf(ingredients[i]!, lookup);
+  const tools = utilityUses(step, (phrase) => matcher.find(phrase).some(listedWater));
+  const measured = measuredWaterFoods.some((re) => re.test(steps[stepIndex] ?? ''));
   const indexes = (text: string) => new Set(matcher.find(text));
   const named = indexes(step);
   // named outside the water phrases ("Mit Salz abschmecken" next to "in Salzwasser kochen")

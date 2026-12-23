@@ -238,4 +238,25 @@ describe('section headings repeated in the steps (F71, decision 289)', () => {
     expect(doubled(section(undefined, '2 EL Öl oder Butter'), '2 EL Öl oder Butter erhitzen.')).toBe('4 EL Öl oder Butter erhitzen.');
     expect(doubled(section(undefined, '1 EL Ahorn-Sirup oder Honig'), '1 EL Ahorn-Sirup oder Honig zugeben.')).toBe('2 EL Ahorn-Sirup oder Honig zugeben.');
   });
+  it('keeps a heading that is one ingredient', () => {
+    const list = [...section('Für die Nudeln', '250 g Nudeln'), ...section('Für die Soße', '200 g Tomaten')];
+    const both = ['Für die Nudeln Salzwasser aufkochen und 8 Minuten garen.', 'Nudeln mit der Soße mischen.'];
+    expect(stepIngredientAmounts(both, 0, list, lookup).items[0]!.ingredient.raw).toBe('250 g Nudeln');
+  });
+  it('keeps the measured water for rice named in the heading only', () => {
+    const list = section('Für Reis und Gemüse', '200 g Reis', '400 ml Wasser');
+    const both = ['Für Reis und Gemüse Wasser zum Kochen bringen und quellen lassen.', 'Reis abschmecken.'];
+    expect(stepIngredientAmounts(both, 0, list, lookup).items.map((it) => `${it.ingredient.raw} ${it.source}`)).toEqual(['400 ml Wasser list']);
+  });
+  it('keeps the heading when the ingredient is in another section too', () => {
+    const list = [...section('Für den Teig', '200 g Mehl', '100 g Butter'), ...section('Für die Nudeln mit Butter', '250 g Nudeln', '20 g Butter')];
+    expect(run(list, 'Mehl und Butter verkneten.', 'Nudeln kochen.', 'Für die Nudeln mit Butter alles schwenken.')).toContain('20 g Butter list');
+  });
+  it('does not take English pasta water for the pasta', () => {
+    expect(run(section('For the pasta', '300 g pasta', '2 l water'), 'Reserve some of the pasta water.')).toContain('2 l water utility');
+  });
+  it('prefers another line over "A oder B"', () => {
+    const list = section(undefined, '100 g brauner Zucker', '1 EL Zucker oder Honig');
+    expect(doubled(list, '100 g Zucker unterrühren.')).toBe('200 g Zucker unterrühren.');
+  });
 });

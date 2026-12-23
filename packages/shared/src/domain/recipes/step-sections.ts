@@ -58,7 +58,8 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /**
  * Where a step only repeats a section heading (F71, decision 289): "Für Pasta und Gemüse" says which part the step
  * belongs to, it does not ask for pasta. The finished dish of a one-word heading ("Nussmus-Creme") counts without
- * "für" too, unless the list has it as an ingredient. `names` are the ingredient names.
+ * "für" too, unless the list has it as an ingredient. Any other one-word heading stays: "Für die Nudeln Salzwasser
+ * aufkochen" is about the pasta. `names` are the ingredient names.
  */
 export function sectionPhrases(sections: readonly string[], names: readonly string[]): RegExp[] {
   const listed = names.map((n) => ` ${wordsOf(n).join(' ')} `);
@@ -69,6 +70,7 @@ export function sectionPhrases(sections: readonly string[], names: readonly stri
     const pattern = words.map(escapeRe).join(String.raw`\s+`);
     const last = wordsOf(core).at(-1) ?? '';
     const dish = words.length === 1 && sectionDishWords.some((w) => last.endsWith(w)) && !listed.some((n) => n.includes(` ${wordsOf(core).join(' ')} `));
+    if (words.length === 1 && !dish) return [];
     const lead = String.raw`(?:für|fuer|for)\s+(?:(?:den|die|das|the)\s+)?`;
     return [new RegExp(String.raw`(?<![\p{L}-])${dish ? `(?:${lead})?` : lead}${pattern}(?![\p{L}-])`, 'giu')];
   });

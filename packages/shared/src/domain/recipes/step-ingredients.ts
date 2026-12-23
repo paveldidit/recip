@@ -53,7 +53,7 @@ export function headWord(words: string[]): string | undefined {
 
 interface NameVariant {
   words: string[];
-  /** 3 = full name, 2 = head word of a multi-word name */
+  /** 3 = full name, 2 = head word of a multi-word name, 1 = one name of "A oder B" */
   weight: number;
   /** Singular forms of a one-word name. */
   singulars: string[];
@@ -85,7 +85,7 @@ function variantsOf(names: string[]): NameVariant[] {
 
 /**
  * "Zitronensaft oder Apfelessig" → a variant for each, only when both are one noun ("rote oder gelbe Paprika" is one
- * food). Weight 2: a line of its own for one of them wins. Not for "Öl" or "Salz", which the basics find (F48), and not
+ * food). Weight 1: any other line for one of them wins, also "brauner Zucker". Not for "Öl" or "Salz", which the basics find (F48), and not
  * for very short names ("Ei" would fit "ein").
  */
 function alternativesIn(name: string): NameVariant[] {
@@ -97,7 +97,7 @@ function alternativesIn(name: string): NameVariant[] {
     .filter((p) => p.length >= 3)
     .map((p) => {
       const words = p.split(' ');
-      return { words, weight: 2, singulars: words.length === 1 ? singularCandidates(p) : [] };
+      return { words, weight: 1, singulars: words.length === 1 ? singularCandidates(p) : [] };
     });
 }
 
@@ -192,7 +192,7 @@ function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boole
       }
       const name = v.words[0]!;
       stepWords.forEach((w, wi) => {
-        const s = wordScore(w, singulars[wi]!, name, v.singulars, staple) * (v.weight === 2 ? 0.9 : 1);
+        const s = wordScore(w, singulars[wi]!, name, v.singulars, staple) * (v.weight === 3 ? 1 : v.weight === 2 ? 0.9 : 0.8);
         if (s <= 0) return;
         const b = best[wi]!;
         if (s > b.score || (s === b.score && name.length > b.len)) {
