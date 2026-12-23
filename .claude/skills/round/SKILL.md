@@ -1,11 +1,11 @@
 ---
-name: runde
-description: Macht den Chat zum Runden-Chat für reciP. Liest den Stand und die Prüfseite, sagt in fünf Sätzen, was gilt und was offen ist, und schlägt den Rundenplan vor. Aufruf mit /runde, optional mit Feedback oder Wünschen dahinter.
+name: round
+description: Macht den Chat zum Runden-Chat für reciP. Liest den Stand und die Prüfseite, sagt in fünf Sätzen, was gilt und was offen ist, und schlägt den Rundenplan vor. Aufruf mit /round, optional mit Feedback oder Wünschen dahinter.
 argument-hint: "[Feedback oder Wünsche]"
 disable-model-invocation: true
 ---
 
-# /runde – eine Runde beginnen oder fortsetzen
+# /round – eine Runde beginnen oder fortsetzen
 
 Text des Nutzers zum Aufruf (kann leer sein): `$ARGUMENTS`
 
@@ -48,5 +48,5 @@ eintragen.
 
 ## 4. Ende
 
-Nach `status.md`, Abschnitt „So endet er“. Sag dem Nutzer, dass die nächste Runde mit `/runde` in einem neuen Chat
+Nach `status.md`, Abschnitt „So endet er“. Sag dem Nutzer, dass die nächste Runde mit `/round` in einem neuen Chat
 beginnt.

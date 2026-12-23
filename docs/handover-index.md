@@ -329,6 +329,7 @@ wo die Einzelheiten stehen. Die Einzelübergaben stehen daneben:
   Wischen nach links bleibt der Eintrag stehen, rechts erscheint der Papierkorb; vorher war der Name aus dem Bild geschoben.
   Auch schnelles Wischen wirkt. Nach dem Tippen auf den Papierkorb verschwindet der Eintrag sofort. Auf dem Handy noch
   nicht geprüft (Punkt 90 erneut).
+- **Befehl heißt jetzt `/round` (23.12.2026)** (Nr. 288, vorher `/runde`). An der App ist nichts geändert.
 
 ## Fertig, aber noch nicht in `main`
 

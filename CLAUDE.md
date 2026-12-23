@@ -125,7 +125,7 @@ pnpm check:privacy
 pnpm icons            # regenerate PWA icons from brand.ts
 ```
 
-Slash command `/runde` (`.claude/skills/runde/SKILL.md`, only on explicit call): starts or resumes a round chat.
+Slash command `/round` (`.claude/skills/round/SKILL.md`, only on explicit call): starts or resumes a round chat.
 
 Slash command `/whats-new` (`.claude/skills/whats-new/SKILL.md`): read-only German summary of what changed
 in the app since a given time (merged PRs, DECISIONS, new phone checks).

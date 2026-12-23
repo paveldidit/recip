@@ -7,7 +7,7 @@ sie ganz liest. Die Regeln zu Aufteilung, Freigaben, Prüfen, Nacharbeit, Modell
 
 ## So startet ein Runden-Chat
 
-Der Nutzer tippt in einem neuen Chat `/runde`.
+Der Nutzer tippt in einem neuen Chat `/round`.
 
 1. `CLAUDE.md` und diese Datei lesen, `git fetch`, offene PRs ansehen, Prüfseite auslesen.
 2. Dem Nutzer in fünf Sätzen sagen, was gilt und was offen ist.
@@ -33,7 +33,7 @@ anlegen. Reine Änderungen an der Stand-Datei darf der Runden-Chat ohne Rückfra
 | 2 | | | | |
 
 Nach Runde 2 den Nutzer an die Auswertung der Retro erinnern. Vergleichstabelle und fertiger Auftrag stehen im privaten
-Retro-Bericht (Titel: „Retro reciP: Arbeiten mit Claude Code“), Abschnitt „Auswertung nach zwei Runden“.
+Retro-Bericht (Titel: „reciP: Retro“), Abschnitt „Auswertung nach zwei Runden“.
 
 ## Entscheidungen der laufenden Runde
 
@@ -169,4 +169,4 @@ GitHub ist an (Stand 23.12.2026), übernommene Branches verschwinden von selbst.
 
 ## Nächste freie Nummern
 
-Entscheidung 288 (199 bleibt frei), Paket 59, Rückmeldung F71, Prüfpunkt 186.
+Entscheidung 289 (199 bleibt frei), Paket 59, Rückmeldung F71, Prüfpunkt 186.
