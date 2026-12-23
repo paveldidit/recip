@@ -18,6 +18,8 @@ Permissions and rules the user set on 23.12.2026 (decision 284). The current sta
   without asking again, if **all** of this holds: check and e2e runs are green and there is no conflict with `main`;
   `/code-review` reports no open bug; the result matches the confirmed plan; nothing private is included; reverting the
   PR undoes the change completely.
+- **Status-only changes.** The round chat may take over a PR without asking if it changes only `docs/status.md`, the
+  test runs are green and nothing private is in it.
 - **Still ask, each time,** for anything that touches stored data, sync, credentials, costs, deleting, new services or
   larger UI redesigns. Decide technical details yourself and report them.
 - **Phone checks.** Everything is checked on the phone. A new round starts only when at most 20 checks are open; bugs
@@ -122,6 +124,8 @@ pnpm e2e              # Playwright (apps/web/e2e), builds + previews the app
 pnpm check:privacy
 pnpm icons            # regenerate PWA icons from brand.ts
 ```
+
+Slash command `/runde` (`.claude/skills/runde/SKILL.md`, only on explicit call): starts or resumes a round chat.
 
 Slash command `/whats-new` (`.claude/skills/whats-new/SKILL.md`): read-only German summary of what changed
 in the app since a given time (merged PRs, DECISIONS, new phone checks).
