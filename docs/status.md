@@ -39,7 +39,10 @@ Retro-Bericht (Titel: „Retro reciP: Arbeiten mit Claude Code“), Abschnitt �
 
 Sofort mit Begründung eintragen. Was in `DECISIONS.md` steht, hier wieder entfernen.
 
-- Noch keine.
+- 23.12.2026: Der Nutzer will zuerst nur die alten Branches auf GitHub löschen. Die Korrekturen zu den Prüfpunkten 21 und
+  90 sind vorgeschlagen (Paket 57 und 58), aber nicht freigegeben und nicht gestartet.
+- 23.12.2026: 61 Branches sind vollständig in `main`, das Löschen ist freigegeben. Aus dem Cloud-Chat wird es abgelehnt
+  (403), der Nutzer macht es selbst.
 
 ## Als Nächstes (gefundene Fehler)
 
