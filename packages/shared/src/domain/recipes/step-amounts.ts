@@ -248,13 +248,16 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
   // "pasta water" is no mention of the pasta, and neither is a side clause: it goes itself when an earlier step names the ingredient
   // several sections with the same ingredient: unclear whose line a step means, so the heading stays
   const elsewhere = new Set((headings.length > 0 ? steps!.flatMap((s) => keysOf(utilityUses(withoutHeadings(blank(s)), () => false).text)) : []).filter((k) => (sectionsByKey.get(k)?.size ?? 0) < 2));
+  /** Names no ingredient besides its heading; salt, water and an oil without an amount do not count. */
+  const alone = (step: string) => {
+    const rest = utilityUses(withoutHeadings(step), () => false).text;
+    return !base.find(rest).some((i) => i < base.listCount && basicsOf(list[i]!).length === 0) && !spansIn(rest, base).some((s) => s.ingredientIndex < base.listCount);
+  };
   /** Keeps the words no step names otherwise, and a phrase that an amount belongs to ("2 EL Nussmus-Creme"). */
   const unheaded = (step: string, earlier: string[] = []) => {
     if (headings.length === 0) return step;
     // "Für Nudeln und Soße Salzwasser aufkochen": without another ingredient the step is about the heading's, the first time
-    const rest = utilityUses(withoutHeadings(step), () => false).text;
-    const alone = !base.find(rest).some((i) => i < base.listCount && basicsOf(list[i]!).length === 0);
-    const before = alone ? new Set(earlier.flatMap((s) => keysOf(withoutHeadings(s)))) : elsewhere;
+    const before = alone(step) ? new Set(earlier.flatMap((s) => keysOf(alone(s) ? s : withoutHeadings(s)))) : elsewhere;
     const known = (k: string) => elsewhere.has(k) && before.has(k);
     return withoutHeadings(step, (phrase) => {
       if (keysOf(phrase).every(known)) return gap(phrase.length);

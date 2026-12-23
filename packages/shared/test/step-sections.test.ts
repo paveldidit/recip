@@ -317,4 +317,17 @@ describe('section headings repeated in the steps (F71, decision 289)', () => {
     const both = [`${heading} die Gemüsebrühe aufkochen.`, 'Linsen abschmecken.'];
     expect(stepIngredientAmounts(both, 0, section(heading, '200 g rote Linsen', '500 ml Gemüsebrühe'), lookup).items).toHaveLength(2);
   });
+  it('takes the heading for the ingredient only once, and not next to a measured oil', () => {
+    const list = section('Für Pasta und Gemüse', '160 g Pasta', '200 g Karotten', '2 EL Olivenöl', 'Salz');
+    const all = ['Für Pasta und Gemüse den Backofen vorheizen.', 'Für Pasta und Gemüse Salzwasser aufkochen.', 'Für Pasta und Gemüse 2 EL Olivenöl erhitzen.', 'Die Pasta garen.'];
+    const has = (steps: string[]) => steps.map((_, i) => stepIngredientAmounts(steps, i, list, lookup).items.some((it) => it.ingredient.raw === '160 g Pasta'));
+    expect(has(all)).toEqual([true, false, false, true]);
+    expect(has(all.slice(2))).toEqual([false, true]);
+  });
+  it('keeps headings about one food with adjectives or additions', () => {
+    const tofu = section('For the crispy, spicy tofu', '400 g tofu', '2 tbsp cornstarch');
+    expect(run(tofu, 'Press the tofu.', 'For the crispy, spicy tofu, toss with the cornstarch.')).toHaveLength(2);
+    const pasta = section('Für die Nudeln mit Butter und Käse', '250 g Nudeln', '20 g Butter', '50 g Käse', '1 Zwiebel');
+    expect(run(pasta, 'Nudeln, Butter und Käse bereitstellen.', 'Für die Nudeln mit Butter und Käse die Zwiebel würfeln.')).toContain('250 g Nudeln list');
+  });
 });
