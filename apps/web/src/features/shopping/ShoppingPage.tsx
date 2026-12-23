@@ -35,7 +35,7 @@ import { useStores } from '../../services/stores';
 import { Avatar, Button, CheckSquare, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, Sheet, cx, toast } from '../../ui';
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
 import { Tabs } from '../../ui/Tabs';
-import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, pinTicked, pruneOptimistic, pruneRemoved, withoutRemoved, type Optimistic, type Settler } from './lib/settle';
+import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, isRepeatedTap, pinTicked, pruneOptimistic, pruneRemoved, withoutRemoved, type TapPoint, type Optimistic, type Settler } from './lib/settle';
 import { prefersReducedMotion, useFlip } from './useFlip';
 import { ShoppingItemSheet } from './ShoppingItemSheet';
 import { StoresSheet } from './StoresSheet';
@@ -65,6 +65,8 @@ export default function ShoppingPage() {
   const lastTaps = useRef(new Map<string, number>());
   /** Records of a row just deleted: hidden at once, before the database has the deletion (decision 287). */
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
+  /** Last tap on a delete button: the next row moves up under the finger, a double tap must not tick it (decision 287). */
+  const deleteTap = useRef<TapPoint | null>(null);
   const showAgain = (ids: string[]) => setRemoved((s) => new Set([...s].filter((id) => !ids.includes(id))));
   useEffect(() => {
     if (!stored) return;
@@ -235,7 +237,15 @@ export default function ShoppingPage() {
         submitLabel={t.shopping.addItem}
       />
 
-      <div className="mt-2" ref={listRef} role="tabpanel" aria-labelledby={`shop-tab-${tab}`}>
+      <div
+        className="mt-2"
+        ref={listRef}
+        role="tabpanel"
+        aria-labelledby={`shop-tab-${tab}`}
+        onClickCapture={(e) => {
+          if (isRepeatedTap(deleteTap.current, { x: e.clientX, y: e.clientY, at: performance.now() })) e.stopPropagation();
+        }}
+      >
         {!rows ? (
           <div className="h-40 animate-pulse rounded-card bg-surface" aria-busy="true" />
         ) : allRows?.length === 0 ? (
@@ -264,7 +274,10 @@ export default function ShoppingPage() {
                         subtitle={subtitleOf(row)}
                         revealed={openKey === row.key}
                         onReveal={(v) => setOpenKey(v ? row.key : null)}
-                        onDelete={() => remove(row)}
+                        onDelete={(tap) => {
+                          deleteTap.current = tap ?? null;
+                          remove(row);
+                        }}
                         onEdit={() => {
                           setOpenKey(null);
                           setEditing(row);
@@ -473,7 +486,8 @@ function ListRow({
   subtitle: Subtitle | undefined;
   revealed: boolean;
   onReveal: (v: boolean) => void;
-  onDelete: () => void;
+  /** With the place of the tap, without it for the Delete key. */
+  onDelete: (tap?: TapPoint) => void;
   onEdit: () => void;
 }) {
   /** Uncovered width of the delete button while the finger moves. */
@@ -618,7 +632,7 @@ function ListRow({
         type="button"
         tabIndex={revealed ? 0 : -1}
         aria-label={t.shopping.deleteItem}
-        onClick={onDelete}
+        onClick={(e) => onDelete({ x: e.clientX, y: e.clientY, at: performance.now() })}
         className={cx(
           'absolute inset-y-0 right-0 flex items-center justify-center bg-danger-soft text-danger',
           drag === null && 'transition-[clip-path] duration-200',

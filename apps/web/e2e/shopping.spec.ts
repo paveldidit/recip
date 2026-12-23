@@ -244,6 +244,23 @@ test('a deleted row is gone at once, before the database has answered (decision 
   await expect(soap).toBeVisible();
 });
 
+test('a double tap on the delete button does not tick the entry that moves up (decision 287)', async ({ page }) => {
+  await addShoppingItems(page, ['2 Zwiebeln', '3 Karotten', '1 Lauch']);
+  const first = page.getByRole('checkbox').first();
+  const box = (await first.boundingBox())!;
+  await swipeLeft(first);
+  await page.waitForTimeout(300);
+  const at = [box.x + box.width - 30, box.y + box.height / 2] as const;
+  await page.mouse.click(...at);
+  await expect(page.getByRole('checkbox')).toHaveCount(2, { timeout: 200 });
+  await page.mouse.click(...at);
+  await page.waitForTimeout(500);
+  await expect(page.getByText('2 offen · 0 erledigt')).toBeVisible();
+  // a later tap at the same place ticks as usual
+  await page.mouse.click(...at);
+  await expect(page.getByText('1 offen · 1 erledigt')).toBeVisible();
+});
+
 test('phone check 90: sideways tap, swipe then tap another entry, double tap (decisions 232, 287)', async ({ page }) => {
   await addShoppingItems(page, ITEMS);
   const row = (name: RegExp) => page.getByRole('checkbox', { name });

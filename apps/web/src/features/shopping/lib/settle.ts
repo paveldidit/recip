@@ -61,6 +61,18 @@ export function guardTap(lastTaps: Map<string, number>, itemIds: readonly string
   return false;
 }
 
+export interface TapPoint {
+  x: number;
+  y: number;
+  /** `performance.now()` */
+  at: number;
+}
+
+/** True for the second tap of a double tap: within `TAP_GUARD_MS` and at the same place (24 px). */
+export function isRepeatedTap(last: TapPoint | null, tap: TapPoint): boolean {
+  return !!last && tap.at - last.at < TAP_GUARD_MS && Math.hypot(tap.x - last.x, tap.y - last.y) <= 24;
+}
+
 /** Ticked rows stay in place until there was no tap for this long (decision 233). */
 export const SETTLE_MS = 3000;
 /** Length of the fade before the ticked rows move down together. */
