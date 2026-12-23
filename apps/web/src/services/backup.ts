@@ -46,10 +46,22 @@ export async function exportBackup(): Promise<{ filename: string; blob: Blob }> 
   return { filename: `recip-backup-${b.exportedAt.slice(0, 10)}.json`, blob };
 }
 
-/** true when the phone can hand a file to other apps (share sheet with files). */
+/**
+ * The file handed to the share sheet: same bytes as the download, but as a text file
+ * (`.txt`, `text/plain`). Chrome on Android only shares a fixed list of file types; `.json`
+ * is not on it and `share()` rejects it with NotAllowedError (decision 286).
+ */
+export function shareableFile(blob: Blob, filename: string): File {
+  return new File([blob], filename.replace(/\.json$/i, '.txt'), { type: 'text/plain' });
+}
+
+/**
+ * true when the phone can hand a file to other apps (share sheet with files).
+ * Chrome's canShare() does not check the file type, so this cannot replace shareableFile().
+ */
 export function canShareFiles(): boolean {
   try {
-    const probe = new File(['{}'], 'recip.json', { type: 'application/json' });
+    const probe = shareableFile(new Blob(['{}']), 'recip.json');
     return typeof navigator.canShare === 'function' && navigator.canShare({ files: [probe] });
   } catch {
     return false;
@@ -59,7 +71,8 @@ export function canShareFiles(): boolean {
 /** Opens the share sheet with the file (e.g. to save it in "Dateien" or send it). */
 export async function shareFile(blob: Blob, filename: string): Promise<'shared' | 'cancelled' | 'failed'> {
   try {
-    await navigator.share({ files: [new File([blob], filename, { type: blob.type })] });
+    // no await before share(): it needs the tap that is being handled
+    await navigator.share({ files: [shareableFile(blob, filename)] });
     return 'shared';
   } catch (e) {
     return e instanceof DOMException && e.name === 'AbortError' ? 'cancelled' : 'failed';

@@ -87,3 +87,32 @@ test('settings explain the home screen; without sync "Mehr" reminds of a backup 
   await expect(page.getByText('Ohne Sync liegen die Rezepte', { exact: false })).toHaveCount(0);
   await expect(page.getByTestId('more-backup')).toContainText('Zuletzt gesichert am');
 });
+
+test('"Datei teilen" shares a text file that can be imported again (decision 286)', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Like Chrome on Android: canShare() says yes to anything, share() rejects .json.
+    Object.defineProperty(navigator, 'canShare', { value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      value: async ({ files }: { files: File[] }) => {
+        const file = files[0]!;
+        if (file.type !== 'text/plain' || !file.name.endsWith('.txt')) throw new DOMException('Permission denied', 'NotAllowedError');
+        (window as unknown as { shared: unknown }).shared = { name: file.name, text: await file.text() };
+      },
+    });
+  });
+  await createRecipe(page, { title: 'Teilsuppe', ingredients: '1 Zwiebel', steps: 'Kochen.' });
+  await page.goto('./#/settings/backup');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Daten exportieren' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^recip-backup-.*\.json$/);
+
+  await page.getByRole('button', { name: 'Datei teilen' }).click();
+  await expect(page.getByText('Sicherung geteilt.')).toBeVisible();
+  const shared = await page.evaluate(() => (window as unknown as { shared: { name: string; text: string } }).shared);
+  expect(shared.name).toMatch(/^recip-backup-\d{4}-\d{2}-\d{2}\.txt$/);
+
+  const input = page.locator('input[type=file]');
+  await expect(input).toHaveAttribute('accept', /\.json.*\.txt/);
+  await input.setInputFiles({ name: shared.name, mimeType: 'text/plain', buffer: Buffer.from(shared.text) });
+  await expect(page.getByRole('status').filter({ hasText: 'Import fertig' })).toContainText('schon vorhanden');
+});
