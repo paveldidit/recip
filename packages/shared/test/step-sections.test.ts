@@ -279,4 +279,17 @@ describe('section headings repeated in the steps (F71, decision 289)', () => {
   it('does not take "Puderzucker" for "Zucker oder Ahornsirup"', () => {
     expect(run(section(undefined, '2 EL Zucker oder Ahornsirup'), 'Mit Puderzucker bestäuben.')).toEqual([]);
   });
+  it('prefers the own line of a hyphenated name over "A oder B"', () => {
+    const list = section(undefined, '200 ml Kokos-Milch', '2 EL Kokos-Milch oder Sahne');
+    expect(run(list, '200 ml Kokos-Milch angießen.')).toEqual(['200 ml Kokos-Milch list']);
+  });
+  it('keeps a dish heading that is another name of a list line', () => {
+    const list = [...section('Für den Strudelteig', '1 Packung Filoteig'), ...section('Für die Füllung', '3 Äpfel')];
+    expect(run(list, 'Den Filoteig auftauen lassen.', 'Den Strudelteig ausrollen.')).toEqual(['1 Packung Filoteig list']);
+  });
+  it('does not count pasta water as naming the pasta', () => {
+    const list = section('For the pasta and sauce', '300 g pasta');
+    const both = ['For the pasta and sauce, boil until al dente.', 'Loosen with some pasta water.'];
+    expect(stepIngredientAmounts(both, 0, list, lookup).items.map((it) => it.ingredient.raw)).toEqual(['300 g pasta']);
+  });
 });

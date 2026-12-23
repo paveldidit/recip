@@ -86,6 +86,8 @@ interface Matcher {
   /** What each list line counts as when looking for the same ingredient in other sections (F65). */
   keys: string[][];
   listCount: number;
+  /** Written names, catalog names and synonyms of the list lines. */
+  names: string[];
   implied: Map<number, ImpliedKind>;
   find(text: string): number[];
   /** Set when `find` leaves out lines of other sections (F65). */
@@ -169,7 +171,11 @@ function matcherFor(ingredients: RecipeIngredient[], lookup: Lookup, language?: 
     known.set(text, hits);
     return hits;
   };
-  return { all, keys: ingredients.map(sameKeys), listCount: ingredients.length, implied, find };
+  const names = ingredients.flatMap((ing) => {
+    const cat = ing.ingredientId ? lookup(ing.ingredientId) : undefined;
+    return [ing.name ?? ing.raw, ...(cat ? [cat.name, ...cat.synonyms] : [])];
+  });
+  return { all, keys: ingredients.map(sameKeys), listCount: ingredients.length, names, implied, find };
 }
 
 /**
@@ -225,7 +231,7 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
   const shared = [...sectionsByKey.values()].some((s) => s.size > 1);
   const sections = [...new Set(list.map(sectionOf))];
   const nouns = sectionNouns(sections);
-  const headings = steps ? sectionPhrases(sections, list.map((ing) => ing.name ?? ing.raw)) : [];
+  const headings = steps ? sectionPhrases(sections, base.names) : [];
   // the comma ends the search for the ingredient after an amount or "die Hälfte der"
   const gap = (length: number) => ','.padEnd(length);
   const withoutHeadings = (step: string, mask: (phrase: string) => string = (phrase) => gap(phrase.length)) =>
@@ -237,9 +243,9 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
         }, text),
       step,
     );
-  // a side clause is no mention: it goes itself when an earlier step names the ingredient
+  // "pasta water" is no mention of the pasta, and neither is a side clause: it goes itself when an earlier step names the ingredient
   // several sections with the same ingredient: unclear whose line a step means, so the heading stays
-  const elsewhere = new Set((headings.length > 0 ? steps!.flatMap((s) => keysOf(withoutHeadings(blank(s)))) : []).filter((k) => (sectionsByKey.get(k)?.size ?? 0) < 2));
+  const elsewhere = new Set((headings.length > 0 ? steps!.flatMap((s) => keysOf(utilityUses(withoutHeadings(blank(s)), () => false).text)) : []).filter((k) => (sectionsByKey.get(k)?.size ?? 0) < 2));
   /** Keeps the words no step names otherwise, and a phrase that an amount belongs to ("2 EL Nussmus-Creme"). */
   const unheaded = (step: string) =>
     withoutHeadings(step, (phrase) => {

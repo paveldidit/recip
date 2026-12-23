@@ -118,7 +118,7 @@ function wordScore(stepWord: string, stepSingulars: string[], name: string, name
 const PHRASE_OWNER_SCORE = 4;
 
 /** Marks the step words of every occurrence of a multi-word name as owned by that ingredient. */
-function claimPhrase(stepWords: string[], words: string[], best: { score: number; len: number; owners: Set<number> }[], idx: number): void {
+function claimPhrase(stepWords: string[], words: string[], best: { score: number; len: number; owners: Set<number> }[], idx: number, score = PHRASE_OWNER_SCORE): void {
   const n = words.length;
   for (let i = 0; i + n <= stepWords.length; i++) {
     const fits = words.every((w, k) => {
@@ -128,9 +128,9 @@ function claimPhrase(stepWords: string[], words: string[], best: { score: number
     if (!fits) continue;
     for (let k = 0; k < n; k++) {
       const b = best[i + k]!;
-      if (b.score > PHRASE_OWNER_SCORE) continue;
-      if (b.score < PHRASE_OWNER_SCORE) {
-        b.score = PHRASE_OWNER_SCORE;
+      if (b.score > score) continue;
+      if (b.score < score) {
+        b.score = score;
         b.len = 0;
         b.owners = new Set();
       }
@@ -181,6 +181,11 @@ function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boole
   const hit = new Set<number>();
   candidates.forEach(({ variants, staple }, idx) => {
     for (const v of variants) {
+      if (v.words.length > 1 && v.weight === 1) {
+        // counts only where no other line claims the words
+        claimPhrase(stepWords, v.words, best, idx, 3 * 0.8);
+        continue;
+      }
       if (v.words.length > 1) {
         const phrase = ` ${v.words.join(' ')}`;
         if (padded.includes(`${phrase} `) || padded.includes(`${phrase}n `) || padded.includes(`${phrase}en `) || padded.includes(`${phrase}e `)) {
