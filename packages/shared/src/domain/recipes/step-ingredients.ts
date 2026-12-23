@@ -1,5 +1,6 @@
 import type { Ingredient } from '../../models/ingredient';
 import type { RecipeIngredient } from '../../models/recipe';
+import { impliedIngredients } from '../../../config/implied-step-ingredients';
 import { STOP_WORDS, foldText, normalizeIngredientName, singularCandidates } from '../ingredients/normalize';
 
 /** Parts that may follow an ingredient inside a German compound ("Zwiebelwürfel", "Tomatenmark" is not one). */
@@ -52,7 +53,7 @@ export function headWord(words: string[]): string | undefined {
 
 interface NameVariant {
   words: string[];
-  /** 3 = full name, 2 = head word of a multi-word name */
+  /** 3 = full name, 2 = head word of a multi-word name, 1 = one name of "A oder B" */
   weight: number;
   /** Singular forms of a one-word name. */
   singulars: string[];
@@ -82,6 +83,24 @@ function variantsOf(names: string[]): NameVariant[] {
   return out;
 }
 
+/**
+ * "Zitronensaft oder Apfelessig" → a variant for each, only when both are one noun ("rote oder gelbe Paprika" is one
+ * food). Weight 1: any other line for one of them wins, also "brauner Zucker". Not for "Öl" or "Salz", which the basics find (F48), and not
+ * for very short names ("Ei" would fit "ein").
+ */
+function alternativesIn(name: string): NameVariant[] {
+  const parts = name.split(/\s+oder\s+/);
+  if (parts.length < 2 || !parts.every((p) => /^\p{Lu}[\p{L}-]*\p{L}$/u.test(p) && !isDescriptor(foldText(p)))) return [];
+  return parts
+    .filter((p) => !impliedIngredients.some((d) => p.match(d.words)))
+    .map((p) => foldText(p).replace(/-/g, ' '))
+    .filter((p) => p.length >= 3)
+    .map((p) => {
+      const words = p.split(' ');
+      return { words, weight: 1, singulars: words.length === 1 ? singularCandidates(p) : [] };
+    });
+}
+
 function wordScore(stepWord: string, stepSingulars: string[], name: string, nameSingulars: string[], staple = false): number {
   if (stepWord === name) return 3;
   if (stepSingulars.includes(name) || nameSingulars.includes(stepWord)) return 2.5;
@@ -97,6 +116,8 @@ function wordScore(stepWord: string, stepSingulars: string[], name: string, name
 }
 
 const PHRASE_OWNER_SCORE = 4;
+/** An exact name out of "A oder B" stays below an inflected head word of another line (2.5 * 0.9). */
+const ALTERNATIVE_FACTOR = 0.7;
 
 /** Marks the step words of every occurrence of a multi-word name as owned by that ingredient. */
 function claimPhrase(stepWords: string[], words: string[], best: { score: number; len: number; owners: Set<number> }[], idx: number): void {
@@ -141,7 +162,11 @@ export function stepIngredientFinder(ingredients: RecipeIngredient[], lookup: (i
     const names = [ing.name ?? ''];
     const cat = ing.ingredientId ? lookup(ing.ingredientId) : undefined;
     if (cat) names.push(cat.name, ...cat.synonyms);
-    return { ing, staple: !!cat?.isStaple, variants: variantsOf(names.filter(Boolean)) };
+    return {
+      ing,
+      staple: !!cat?.isStaple,
+      variants: [...variantsOf(names.filter(Boolean)), ...alternativesIn(ing.name ?? '')],
+    };
   });
   return (text) => findIn(text, candidates);
 }
@@ -158,6 +183,7 @@ function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boole
   const hit = new Set<number>();
   candidates.forEach(({ variants, staple }, idx) => {
     for (const v of variants) {
+      if (v.words.length > 1 && v.weight === 1) continue;
       if (v.words.length > 1) {
         const phrase = ` ${v.words.join(' ')}`;
         if (padded.includes(`${phrase} `) || padded.includes(`${phrase}n `) || padded.includes(`${phrase}en `) || padded.includes(`${phrase}e `)) {
@@ -169,7 +195,7 @@ function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boole
       }
       const name = v.words[0]!;
       stepWords.forEach((w, wi) => {
-        const s = wordScore(w, singulars[wi]!, name, v.singulars, staple) * (v.weight === 2 ? 0.9 : 1);
+        const s = wordScore(w, singulars[wi]!, name, v.singulars, staple || v.weight === 1) * (v.weight === 3 ? 1 : v.weight === 2 ? 0.9 : ALTERNATIVE_FACTOR);
         if (s <= 0) return;
         const b = best[wi]!;
         if (s > b.score || (s === b.score && name.length > b.len)) {
@@ -178,6 +204,14 @@ function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boole
           b.owners = new Set([idx]);
         } else if (s === b.score && name.length === b.len) b.owners.add(idx);
       });
+    }
+  });
+  // "Kokos-Milch" out of "Kokos-Milch oder Sahne": wins over "Milch", not over a line of its own
+  candidates.forEach(({ variants }, idx) => {
+    for (const v of variants) {
+      if (v.weight !== 1 || v.words.length < 2) continue;
+      const own = stepWords.some((_, i) => v.words.every((w, k) => stepWords[i + k] === w && best[i + k]!.score >= PHRASE_OWNER_SCORE && !best[i + k]!.owners.has(idx)));
+      if (!own) claimPhrase(stepWords, v.words, best, idx);
     }
   });
   for (const b of best) for (const o of b.owners) hit.add(o);

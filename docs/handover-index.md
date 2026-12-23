@@ -330,6 +330,10 @@ wo die Einzelheiten stehen. Die Einzelübergaben stehen daneben:
   Auch schnelles Wischen wirkt. Nach dem Tippen auf den Papierkorb verschwindet der Eintrag sofort. Auf dem Handy noch
   nicht geprüft (Punkt 90 erneut).
 - **Befehl heißt jetzt `/round` (23.12.2026)** (Nr. 288, vorher `/runde`). An der App ist nichts geändert.
+- **Überschriften im Schritt, Paket 59 (F71, 23.12.2026)** (Branch `claude/sleepy-goodall-famwve`, Nr. 289). „Für Pasta und
+  Gemüse“ am Anfang eines Schritts zeigt im Kochmodus nicht mehr die Pasta an. Nudelwasser aus der Zutatenliste steht nicht
+  mehr doppelt da, und die Menge vor „Zitronensaft oder Apfelessig“ ändert sich mit den Portionen. Auf dem Handy noch nicht
+  geprüft (Punkt 186).
 
 ## Fertig, aber noch nicht in `main`
 

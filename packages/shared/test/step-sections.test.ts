@@ -186,3 +186,158 @@ describe('"etwas Olivenöl" shows only the name (F67, decision 280)', () => {
     expect(run(list, 'Etwas Olivenöl erhitzen.', '2 EL Olivenöl dazu.', 'Das restliche Olivenöl dazu.')).toEqual(['5 EL Olivenöl rest 3 EL']);
   });
 });
+
+describe('section headings repeated in the steps (F71, decision 289)', () => {
+  const bowl = [
+    ...section('Für Reis und Gemüse', '150 g Reis', '2 Zucchini', '1 EL Zitronensaft oder Apfelessig'),
+    ...section('Für die Erdnuss-Creme', '3 EL Erdnussmus', '2 Erdnüsse', '100 ml heißes Nudelwasser'),
+  ];
+  const steps = ['Für Reis und Gemüse den Reis kochen.', 'Für die Erdnuss-Creme 3 EL Erdnussmus mit 2 Erdnüssen verrühren.'];
+
+  it('does not take the heading for an ingredient', () => {
+    expect(run(bowl, ...steps, 'Für Reis und Gemüse 2 Zucchini würfeln.')).toEqual(['2 Zucchini list']);
+    expect(run(bowl, ...steps, 'Die Zucchini mit der Erdnuss-Creme mischen.')).toEqual(['2 Zucchini list']);
+    expect(run(bowl, ...steps, 'Reis und Gemüse mischen.')).toEqual(['150 g Reis list']);
+  });
+  it('keeps the ingredient when the step names it besides the heading', () => {
+    expect(run(bowl, steps[0]!)).toEqual(['150 g Reis list']);
+  });
+  it('keeps an ingredient that no step names otherwise', () => {
+    expect(run(bowl, 'Für Reis und Gemüse alles garen.')).toEqual(['150 g Reis list']);
+  });
+  it('keeps a heading that is an ingredient itself', () => {
+    const list = [...section('Tomatensauce', '200 g Tomatensauce'), ...section('Nudeln', '100 g Nudeln')];
+    expect(run(list, 'Die Tomatensauce erwärmen.', 'Nudeln mit Tomatensauce mischen.')).toEqual(['200 g Tomatensauce list', '100 g Nudeln list']);
+  });
+  it('shows listed pasta water without an extra "Wasser"', () => {
+    expect(run(bowl, '40 ml heißes Nudelwasser einrühren.')).toEqual(['100 ml heißes Nudelwasser step 40 ml']);
+    expect(run(bowl, 'Zucchini in Nudelwasser garen.')).toEqual(['2 Zucchini list', '100 ml heißes Nudelwasser list']);
+  });
+  it('scales the amount before "A oder B"', () => {
+    expect(doubled(bowl, '1 EL Zitronensaft oder Apfelessig zugeben.')).toBe('2 EL Zitronensaft oder Apfelessig zugeben.');
+    const peppers = section(undefined, '1 rote oder gelbe Paprika', '1 rote Zwiebel');
+    expect(run(peppers, 'Die rote Zwiebel würfeln.')).toEqual(['1 rote Zwiebel list']);
+  });
+  it('does not move an amount, "die Hälfte" or "etwas" of the finished dish to the next ingredient', () => {
+    const pasta = [...section('Tomatensauce', '400 g Tomaten'), ...section('Nudeln', '250 g Nudeln')];
+    expect(run(pasta, 'Die Tomaten einkochen.', 'Die Hälfte der Tomatensauce über die Nudeln geben.')).toEqual(['250 g Nudeln list']);
+    expect(run(bowl, ...steps, 'Etwas Erdnuss-Creme über die Zucchini geben.')).toEqual(['2 Zucchini list']);
+    expect(run(bowl, ...steps, '3 EL Erdnuss-Creme über die Zucchini geben.')).toContain('2 Zucchini list');
+  });
+  it('keeps an ingredient that is only named in a side clause otherwise', () => {
+    const both = ['Für Reis und Gemüse die Zucchini schneiden.', 'Während der Reis kocht, die Zucchini braten.'];
+    expect(run(bowl, both[0]!, both[1]!)).toEqual(['2 Zucchini list']);
+    expect(stepIngredientAmounts(both, 0, bowl, lookup).items.map((it) => it.ingredient.raw)).toEqual(['150 g Reis', '2 Zucchini']);
+  });
+  it('decides word by word in a heading with two ingredients', () => {
+    const list = section('Für Reis und Bohnen', '150 g Reis', '1 Dose Bohnen');
+    expect(run(list, 'Für Reis und Bohnen den Reis kochen.', 'Für Reis und Bohnen die Dose abgießen.')).toEqual(['1 Dose Bohnen list']);
+  });
+  it('reads short names, basics and hyphens in "A oder B"', () => {
+    expect(run(section(undefined, '1 Ei oder Leinsamen'), 'Den Teig in ein Tuch wickeln.')).toEqual([]);
+    expect(doubled(section(undefined, '2 EL Öl oder Butter'), '2 EL Öl oder Butter erhitzen.')).toBe('4 EL Öl oder Butter erhitzen.');
+    expect(doubled(section(undefined, '1 EL Ahorn-Sirup oder Honig'), '1 EL Ahorn-Sirup oder Honig zugeben.')).toBe('2 EL Ahorn-Sirup oder Honig zugeben.');
+  });
+  it('keeps a heading that is one ingredient', () => {
+    const list = [...section('Für die Nudeln', '250 g Nudeln'), ...section('Für die Soße', '200 g Tomaten')];
+    const both = ['Für die Nudeln Salzwasser aufkochen und 8 Minuten garen.', 'Nudeln mit der Soße mischen.'];
+    expect(stepIngredientAmounts(both, 0, list, lookup).items[0]!.ingredient.raw).toBe('250 g Nudeln');
+  });
+  it('keeps the measured water for rice named in the heading only', () => {
+    const list = section('Für Reis und Gemüse', '200 g Reis', '400 ml Wasser');
+    const both = ['Für Reis und Gemüse Wasser zum Kochen bringen und quellen lassen.', 'Reis abschmecken.'];
+    expect(stepIngredientAmounts(both, 0, list, lookup).items.map((it) => `${it.ingredient.raw} ${it.source}`)).toEqual(['200 g Reis list', '400 ml Wasser list']);
+  });
+  it('keeps the heading when the ingredient is in another section too', () => {
+    const list = [...section('Für den Teig', '200 g Mehl', '100 g Butter'), ...section('Für die Nudeln mit Butter', '250 g Nudeln', '20 g Butter')];
+    expect(run(list, 'Mehl und Butter verkneten.', 'Nudeln kochen.', 'Für die Nudeln mit Butter alles schwenken.')).toContain('20 g Butter list');
+  });
+  it('does not take English pasta water for the pasta', () => {
+    expect(run(section('For the pasta', '300 g pasta', '2 l water'), 'Reserve some of the pasta water.')).toContain('2 l water utility');
+  });
+  it('prefers another line over "A oder B"', () => {
+    const list = section(undefined, '100 g brauner Zucker', '1 EL Zucker oder Honig');
+    expect(doubled(list, '100 g Zucker unterrühren.')).toBe('200 g Zucker unterrühren.');
+  });
+  it('does not take the water of rice that cooks on the side', () => {
+    const list = section(undefined, '200 g Reis', '400 ml Wasser', '1 TL Salz', '500 g Brokkoli');
+    expect(run(list, 'Reis in Wasser aufkochen.', 'Während der Reis gart, den Brokkoli in Salzwasser kochen.')).toContain('400 ml Wasser utility');
+  });
+  it('keeps a heading about one ingredient with an adjective', () => {
+    const list = section('Für die roten Linsen', '200 g rote Linsen', '500 ml Gemüsebrühe');
+    const both = ['Für die roten Linsen die Gemüsebrühe aufkochen.', 'Die Linsen abschmecken.'];
+    expect(stepIngredientAmounts(both, 0, list, lookup).items).toHaveLength(2);
+  });
+  it('reads the longer heading first', () => {
+    const list = [...section('Für die Soße', '200 g Tomaten'), ...section('Für Nudeln und Soße', '250 g Nudeln', '50 g Käse')];
+    expect(run(list, 'Nudeln kochen.', 'Für Nudeln und Soße den Käse reiben.')).toEqual(['50 g Käse list']);
+  });
+  it('keeps the salt of "salted water" next to another water', () => {
+    const list = section('For the noodles', '200 g noodles', '200 ml sparkling water', '1 tsp salt');
+    expect(run(list, 'Boil the noodles in salted water.')).toContain('1 tsp salt utility');
+  });
+  it('does not take "Puderzucker" for "Zucker oder Ahornsirup"', () => {
+    expect(run(section(undefined, '2 EL Zucker oder Ahornsirup'), 'Mit Puderzucker bestäuben.')).toEqual([]);
+  });
+  it('prefers the own line of a hyphenated name over "A oder B"', () => {
+    const list = section(undefined, '200 ml Kokos-Milch', '2 EL Kokos-Milch oder Sahne');
+    expect(run(list, '200 ml Kokos-Milch angießen.')).toEqual(['200 ml Kokos-Milch list']);
+  });
+  it('keeps a dish heading that is another name of a list line', () => {
+    const list = [...section('Für den Strudelteig', '1 Packung Filoteig'), ...section('Für die Füllung', '3 Äpfel')];
+    expect(run(list, 'Den Filoteig auftauen lassen.', 'Den Strudelteig ausrollen.')).toEqual(['1 Packung Filoteig list']);
+  });
+  it('does not count pasta water as naming the pasta', () => {
+    const list = section('For the pasta and sauce', '300 g pasta');
+    const both = ['For the pasta and sauce, boil until al dente.', 'Loosen with some pasta water.'];
+    expect(stepIngredientAmounts(both, 0, list, lookup).items.map((it) => it.ingredient.raw)).toEqual(['300 g pasta']);
+  });
+  it('keeps the heading in the first step that names nothing else', () => {
+    const list = [...section('Für Nudeln und Soße', '250 g Nudeln', '1 TL Salz'), ...section('Für den Salat', '1 Gurke')];
+    const both = ['Für Nudeln und Soße Salzwasser aufkochen und 8 Minuten garen.', 'Nudeln mit der Soße mischen.'];
+    expect(stepIngredientAmounts(both, 0, list, lookup).items[0]!.ingredient.raw).toBe('250 g Nudeln');
+  });
+  it('does not count an amount of the finished dish as naming the ingredient', () => {
+    const both = ['Für die Erdnuss-Creme alles glatt rühren.', '2 EL Erdnuss-Creme über die Zucchini geben.'];
+    expect(stepIngredientAmounts(both, 0, bowl, lookup).items.map((it) => it.ingredient.raw)).toContain('2 Erdnüsse');
+  });
+  it('prefers an inflected own line over "A oder B"', () => {
+    expect(run(section(undefined, '1 reife Quitte', '200 g Quitten oder Birnen'), 'Die Quitten schälen.')).toContain('1 reife Quitte list');
+  });
+  it('finds a hyphenated alternative next to the plain food', () => {
+    const list = section(undefined, '500 ml Milch', '2 EL Hafer-Milch oder Sahne');
+    expect(run(list, '2 EL Hafer-Milch zugeben.')).toEqual(['2 EL Hafer-Milch oder Sahne list']);
+    expect(doubled(list, '2 EL Hafer-Milch zugeben.')).toBe('4 EL Hafer-Milch zugeben.');
+  });
+  it('keeps "ohne" before the finished dish', () => {
+    const list = [...section('Tomatensauce', '400 g Tomaten'), ...section('Nudeln', '250 g Nudeln')];
+    expect(run(list, 'Die Tomaten einkochen.', 'Nudeln ohne Tomatensauce und Salz servieren.')).toEqual(['250 g Nudeln list']);
+  });
+  it.each(['Für die roten, weichen Linsen', 'Für die Linsen und zum Servieren'])('keeps the heading "%s", which is about one food', (heading) => {
+    const both = [`${heading} die Gemüsebrühe aufkochen.`, 'Linsen abschmecken.'];
+    expect(stepIngredientAmounts(both, 0, section(heading, '200 g rote Linsen', '500 ml Gemüsebrühe'), lookup).items).toHaveLength(2);
+  });
+  it('takes the heading for the ingredient only once, and not next to a measured oil', () => {
+    const list = section('Für Pasta und Gemüse', '160 g Pasta', '200 g Karotten', '2 EL Olivenöl', 'Salz');
+    const all = ['Für Pasta und Gemüse den Backofen vorheizen.', 'Für Pasta und Gemüse Salzwasser aufkochen.', 'Für Pasta und Gemüse 2 EL Olivenöl erhitzen.', 'Die Pasta garen.'];
+    const has = (steps: string[]) => steps.map((_, i) => stepIngredientAmounts(steps, i, list, lookup).items.some((it) => it.ingredient.raw === '160 g Pasta'));
+    expect(has(all)).toEqual([true, false, false, true]);
+    expect(has(all.slice(2))).toEqual([false, true]);
+  });
+  it('keeps headings about one food with adjectives or additions', () => {
+    const tofu = section('For the crispy, spicy tofu', '400 g tofu', '2 tbsp cornstarch');
+    expect(run(tofu, 'Press the tofu.', 'For the crispy, spicy tofu, toss with the cornstarch.')).toHaveLength(2);
+    const pasta = section('Für die Nudeln mit Butter und Käse', '250 g Nudeln', '20 g Butter', '50 g Käse', '1 Zwiebel');
+    expect(run(pasta, 'Nudeln, Butter und Käse bereitstellen.', 'Für die Nudeln mit Butter und Käse die Zwiebel würfeln.')).toContain('250 g Nudeln list');
+  });
+  it('keeps English headings with "and"', () => {
+    const list = section('For the sweet and sour chicken', '400 g chicken', '2 tbsp cornstarch');
+    expect(run(list, 'Dice the chicken.', 'For the sweet and sour chicken, toss with the cornstarch.')).toHaveLength(2);
+  });
+  it('counts listed pasta water and a bare number after the heading as ingredients of the step', () => {
+    const both = ['Für die Erdnuss-Creme 100 ml heißes Nudelwasser abschöpfen.', '3 EL Erdnussmus und 2 Erdnüsse verrühren.'];
+    expect(stepIngredientAmounts(both, 0, bowl, lookup).items.map((it) => it.ingredient.raw)).toEqual(['100 ml heißes Nudelwasser']);
+    const list = section('Für Pasta und Gemüse', '160 g Pasta', '200 g Karotten');
+    expect(run(list, 'Die Pasta kochen.', 'Für Pasta und Gemüse 2 Karotten würfeln.').join()).not.toContain('Pasta');
+  });
+});

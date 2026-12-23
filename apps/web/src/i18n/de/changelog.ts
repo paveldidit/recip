@@ -16,6 +16,16 @@ export interface ChangelogEntry {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: 'paket-59',
+    date: '2026-12-23',
+    title: 'Zutaten im Kochmodus',
+    items: [
+      'Behoben: Beginnt ein Schritt mit „Für Pasta und Gemüse“, steht die Pasta nicht mehr in jedem Schritt unter „Dafür brauchst du“.',
+      'Behoben: Steht Nudelwasser in der Zutatenliste, erscheint daneben nicht noch einmal „Wasser“.',
+      'Behoben: Bei „1 EL Zitronensaft oder Apfelessig“ ändert sich die Menge im Schritt jetzt mit den Portionen.',
+    ],
+  },
+  {
     id: 'paket-58',
     date: '2026-12-23',
     title: 'Wischen auf der Einkaufsliste',
