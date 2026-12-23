@@ -12,7 +12,7 @@ import { rinsePhrases, utilityIngredients, utilityPhrases, type UtilityKind } fr
 import { impliedIngredients, impliedJoiners, impliedNegation, type ImpliedKind } from '../../../config/implied-step-ingredients';
 import { stepVagueAdverbs, stepVagueAmounts } from '../../../config/step-vague-amounts';
 import { blankSideClauses } from './step-side-clauses';
-import { hintedSections, pickSections, sectionNouns, sectionOf } from './step-sections';
+import { hintedSections, pickSections, sectionNouns, sectionOf, sectionPhrases } from './step-sections';
 import { stepAmountLeadWords, stepCounterArticles, stepCounterWords } from '../../../config/step-counter-words';
 
 /** An amount as written in a step ("2 EL", "1–2 TL", "3" for "3 Eier"). `unit` is a unit id or undefined. */
@@ -196,9 +196,10 @@ interface StepContext {
  * Prepares the steps of one recipe. `earlier` are the steps before: an ingredient of a side clause goes only when one
  * of them names it, so that none is missing everywhere (F66). Without `earlier` all of them go, which is enough for
  * the amounts, because a clause with an amount always stays. Without an ingredient that several sections share, every
- * step uses the plain matcher.
+ * step uses the plain matcher. With `steps` (all of the recipe), a repeated section heading ("Für Pasta und Gemüse")
+ * names no ingredient (F71), unless no step names it otherwise.
  */
-function contextReader(base: Matcher): (step: string, earlier?: string[]) => StepContext {
+function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?: string[]) => StepContext {
   const keysOf = (text: string) => base.find(text).flatMap((i) => base.keys[i] ?? [`implied:${i}`]);
   const blank = (step: string, known?: Set<string>) =>
     blankSideClauses(step, (clause) => {
@@ -220,11 +221,26 @@ function contextReader(base: Matcher): (step: string, earlier?: string[]) => Ste
     for (const k of keys) sectionsByKey.set(k, (sectionsByKey.get(k) ?? new Set()).add(sectionOf(list[i])));
   });
   const shared = [...sectionsByKey.values()].some((s) => s.size > 1);
-  const nouns = sectionNouns([...new Set(list.map(sectionOf))]);
+  const sections = [...new Set(list.map(sectionOf))];
+  const nouns = sectionNouns(sections);
+  const headings = steps ? sectionPhrases(sections, list.map((ing) => ing.name ?? ing.raw)) : [];
+  const withoutHeadings = (step: string, keep?: (phrase: string, blanked: string) => boolean) =>
+    headings.reduce(
+      (text, re) =>
+        [...text.matchAll(re)].reduce((out, m) => {
+          const blanked = out.slice(0, m.index) + ' '.repeat(m[0].length) + out.slice(m.index + m[0].length);
+          return keep?.(m[0], blanked) ? out : blanked;
+        }, text),
+      step,
+    );
+  const elsewhere = new Set(headings.length > 0 ? steps!.flatMap((s) => keysOf(withoutHeadings(s))) : []);
+  /** Keeps what no step names otherwise, and a word that an amount belongs to ("2 EL Nussmus-Creme"). */
+  const unheaded = (step: string) =>
+    withoutHeadings(step, (phrase, blanked) => keysOf(phrase).some((k) => !elsewhere.has(k)) || spansIn(blanked, base).length < spansIn(step, base).length);
   return (step, earlier) => {
     // a side clause gives no hint for the section, even when its ingredient stays
     const hints = blank(step);
-    const text = read(step, hints, earlier);
+    const text = unheaded(read(step, hints, earlier));
     if (!shared) return { text, matcher: base };
     const only = [...new Set(keysOf(hints))].map((k) => [...(sectionsByKey.get(k) ?? [])]).filter((s) => s.length === 1).map((s) => s[0]!);
     const hinted = hintedSections(hints, nouns, only);
@@ -604,11 +620,12 @@ export function stepIngredientAmounts(
   lookup: Lookup,
   language?: Language,
 ): StepAmounts {
-  const read = contextReader(matcherFor(ingredients, lookup, language));
+  const read = contextReader(matcherFor(ingredients, lookup, language), steps);
   const context = read(steps[stepIndex] ?? '', steps.slice(0, stepIndex));
   const { text: step, matcher } = context;
   const uses = usesOf(context);
-  const tools = utilityUses(step);
+  // "200 ml Nudelwasser" as a list line is that line, not water as a tool (F71)
+  const tools = utilityUses(step, (phrase) => matcher.find(phrase).some((i) => i < ingredients.length && !utilityKindOf(ingredients[i]!, lookup)));
   const measured = measuredWaterFoods.some((re) => re.test(step));
   const indexes = (text: string) => new Set(matcher.find(text));
   const named = indexes(step);
@@ -690,8 +707,8 @@ function utilityKindOf(ing: RecipeIngredient, lookup: Lookup): UtilityKind | und
   return undefined;
 }
 
-/** Water/salt used as a tool and rinsing water in one step; `text` is the step without these phrases. */
-function utilityUses(step: string): { kinds: Set<UtilityKind>; rinse: boolean; text: string } {
+/** Water/salt used as a tool and rinsing water in one step; `text` is the step without these phrases. `listed`: the phrase is a list line itself. */
+function utilityUses(step: string, listed: (phrase: string) => boolean): { kinds: Set<UtilityKind>; rinse: boolean; text: string } {
   const kinds = new Set<UtilityKind>();
   let text = step;
   const blank = (m: RegExpMatchArray) => {
@@ -700,6 +717,7 @@ function utilityUses(step: string): { kinds: Set<UtilityKind>; rinse: boolean; t
   };
   for (const { pattern, uses } of utilityPhrases) {
     for (const m of step.matchAll(pattern)) {
+      if (listed(m[0])) continue;
       for (const k of uses) kinds.add(k);
       if (/salz|salt/i.test(m[0])) kinds.add('salt');
       blank(m);

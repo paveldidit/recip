@@ -186,3 +186,36 @@ describe('"etwas Olivenöl" shows only the name (F67, decision 280)', () => {
     expect(run(list, 'Etwas Olivenöl erhitzen.', '2 EL Olivenöl dazu.', 'Das restliche Olivenöl dazu.')).toEqual(['5 EL Olivenöl rest 3 EL']);
   });
 });
+
+describe('section headings repeated in the steps (F71, decision 289)', () => {
+  const bowl = [
+    ...section('Für Reis und Gemüse', '150 g Reis', '2 Zucchini', '1 EL Zitronensaft oder Apfelessig'),
+    ...section('Für die Erdnuss-Creme', '3 EL Erdnussmus', '2 Erdnüsse', '100 ml heißes Nudelwasser'),
+  ];
+  const steps = ['Für Reis und Gemüse den Reis kochen.', 'Für die Erdnuss-Creme 3 EL Erdnussmus mit 2 Erdnüssen verrühren.'];
+
+  it('does not take the heading for an ingredient', () => {
+    expect(run(bowl, ...steps, 'Für Reis und Gemüse 2 Zucchini würfeln.')).toEqual(['2 Zucchini list']);
+    expect(run(bowl, ...steps, 'Die Zucchini mit der Erdnuss-Creme mischen.')).toEqual(['2 Zucchini list']);
+    expect(run(bowl, ...steps, 'Reis und Gemüse mischen.')).toEqual(['150 g Reis list']);
+  });
+  it('keeps the ingredient when the step names it besides the heading', () => {
+    expect(run(bowl, steps[0]!)).toEqual(['150 g Reis list']);
+  });
+  it('keeps an ingredient that no step names otherwise', () => {
+    expect(run(bowl, 'Für Reis und Gemüse alles garen.')).toEqual(['150 g Reis list']);
+  });
+  it('keeps a heading that is an ingredient itself', () => {
+    const list = [...section('Tomatensauce', '200 g Tomatensauce'), ...section('Nudeln', '100 g Nudeln')];
+    expect(run(list, 'Die Tomatensauce erwärmen.', 'Nudeln mit Tomatensauce mischen.')).toEqual(['200 g Tomatensauce list', '100 g Nudeln list']);
+  });
+  it('shows listed pasta water without an extra "Wasser"', () => {
+    expect(run(bowl, '40 ml heißes Nudelwasser einrühren.')).toEqual(['100 ml heißes Nudelwasser step 40 ml']);
+    expect(run(bowl, 'Zucchini in Nudelwasser garen.')).toEqual(['2 Zucchini list', '100 ml heißes Nudelwasser list']);
+  });
+  it('scales the amount before "A oder B"', () => {
+    expect(doubled(bowl, '1 EL Zitronensaft oder Apfelessig zugeben.')).toBe('2 EL Zitronensaft oder Apfelessig zugeben.');
+    const peppers = section(undefined, '1 rote oder gelbe Paprika', '1 rote Zwiebel');
+    expect(run(peppers, 'Die rote Zwiebel würfeln.')).toEqual(['1 rote Zwiebel list']);
+  });
+});

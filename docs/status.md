@@ -43,7 +43,11 @@ Sofort mit Begründung eintragen. Was in `DECISIONS.md` steht, hier wieder entfe
 
 ## Als Nächstes (gefundene Fehler)
 
-- Keine bestätigten. Prüfpunkt 21 (Teilen, Paket 57) und 90 (Wischen, Paket 58) sind korrigiert und in der App, der Nutzer
+- Paket 59 (F71, Nr. 289) ist fertig auf dem Branch `claude/sleepy-goodall-famwve`, noch kein PR. Prüfpunkt 186 muss noch auf
+  die Prüfseite.
+- Beim Ändern der Portionen bleiben Teilmengen ohne Zutatennamen stehen („in 120 g Streifen und 80 g Blattspitzen
+  trennen“, Nr. 289).
+- Sonst keine bestätigten. Prüfpunkt 21 (Teilen, Paket 57) und 90 (Wischen, Paket 58) sind korrigiert und in der App, der Nutzer
   prüft sie erneut. Die Texte auf der Prüfseite sind erneuert, das alte Ergebnis `fail` steht dort bis dahin noch.
 - Beim Lesen des Codes aufgefallen, nicht nachgestellt: Auf einem beschäftigten Handy könnte ein Doppeltipp einen Haken
   wieder wegnehmen (`guardTap` misst die Verarbeitung statt den Tipp). Wird ein Eintrag gelöscht, während sein Haken noch
@@ -169,4 +173,4 @@ GitHub ist an (Stand 23.12.2026), übernommene Branches verschwinden von selbst.
 
 ## Nächste freie Nummern
 
-Entscheidung 289 (199 bleibt frei), Paket 59, Rückmeldung F71, Prüfpunkt 186.
+Entscheidung 290 (199 bleibt frei), Paket 60, Rückmeldung F72, Prüfpunkt 187.

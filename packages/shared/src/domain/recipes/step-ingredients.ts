@@ -82,6 +82,12 @@ function variantsOf(names: string[]): NameVariant[] {
   return out;
 }
 
+/** "Zitronensaft oder Apfelessig" → both names, only when each part is one noun ("rote oder gelbe Paprika" is one food). */
+function alternativesIn(name: string): string[] {
+  const parts = name.split(/\s+oder\s+/);
+  return parts.length > 1 && parts.every((p) => /^\p{Lu}[\p{L}-]*\p{L}$/u.test(p) && !isDescriptor(foldText(p))) ? parts : [];
+}
+
 function wordScore(stepWord: string, stepSingulars: string[], name: string, nameSingulars: string[], staple = false): number {
   if (stepWord === name) return 3;
   if (stepSingulars.includes(name) || nameSingulars.includes(stepWord)) return 2.5;
@@ -141,7 +147,15 @@ export function stepIngredientFinder(ingredients: RecipeIngredient[], lookup: (i
     const names = [ing.name ?? ''];
     const cat = ing.ingredientId ? lookup(ing.ingredientId) : undefined;
     if (cat) names.push(cat.name, ...cat.synonyms);
-    return { ing, staple: !!cat?.isStaple, variants: variantsOf(names.filter(Boolean)) };
+    return {
+      ing,
+      staple: !!cat?.isStaple,
+      variants: [
+        ...variantsOf(names.filter(Boolean)),
+        // weight 2: a line of its own for one of them wins
+        ...alternativesIn(ing.name ?? '').map((n) => ({ words: [foldText(n)], weight: 2, singulars: singularCandidates(foldText(n)) })),
+      ],
+    };
   });
   return (text) => findIn(text, candidates);
 }

@@ -1,5 +1,5 @@
 import type { RecipeIngredient } from '../../models/recipe';
-import { sectionFillerWords, sectionPhraseStarts, sectionSpellings } from '../../../config/step-sections';
+import { sectionDishWords, sectionFillerWords, sectionPhraseStarts, sectionSpellings } from '../../../config/step-sections';
 import { foldText, singularCandidates } from '../ingredients/normalize';
 
 /** The section of a list line as compared: its heading, or '' for lines above the first heading. */
@@ -50,4 +50,26 @@ export function hintedSections(step: string, nouns: Map<string, string[][]>, onl
 export function pickSections(candidates: readonly string[], hinted: readonly string[]): string[] {
   const own = candidates.filter((s) => hinted.includes(s));
   return own.length > 0 && (hinted.length === 1 || own.length > 1) ? own : [...candidates];
+}
+
+const LEADING_FOR = /^(?:für|fuer|for)\s+(?:(?:den|die|das|the)\s+)?/iu;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Where a step only repeats a section heading (F71, decision 289): "Für Pasta und Gemüse" says which part the step
+ * belongs to, it does not ask for pasta. The finished dish of a one-word heading ("Nussmus-Creme") counts without
+ * "für" too, unless the list has it as an ingredient. `names` are the ingredient names.
+ */
+export function sectionPhrases(sections: readonly string[], names: readonly string[]): RegExp[] {
+  const listed = names.map((n) => ` ${wordsOf(n).join(' ')} `);
+  return sections.flatMap((section) => {
+    const core = section.replace(/:\s*$/, '').replace(LEADING_FOR, '').trim();
+    if (!core) return [];
+    const words = core.split(/\s+/);
+    const pattern = words.map(escapeRe).join(String.raw`\s+`);
+    const last = wordsOf(core).at(-1) ?? '';
+    const dish = words.length === 1 && sectionDishWords.some((w) => last.endsWith(w)) && !listed.some((n) => n.includes(` ${wordsOf(core).join(' ')} `));
+    const lead = String.raw`(?:für|fuer|for)\s+(?:(?:den|die|das|the)\s+)?`;
+    return [new RegExp(String.raw`(?<![\p{L}-])${dish ? `(?:${lead})?` : lead}${pattern}(?![\p{L}-])`, 'giu')];
+  });
 }
