@@ -325,6 +325,10 @@ wo die Einzelheiten stehen. Die Einzelübergaben stehen daneben:
 - **Sicherung teilen, Paket 57 (23.12.2026)** (Nr. 286). „Datei teilen“ unter „Daten sichern“ schlug auf Android fehl,
   weil Chrome keine `.json`-Dateien teilt. Geteilt wird jetzt eine Textdatei (`.txt`) mit demselben Inhalt, „Datei
   importieren“ nimmt beide. Der Download bleibt `.json`. Auf dem Handy noch nicht geprüft (Punkt 21).
+- **Wischen auf der Einkaufsliste, Paket 58 (Prüfpunkt 90, 23.12.2026)** (Branch `claude/shopping-swipe-1798020168`, Nr. 287). Beim
+  Wischen nach links bleibt der Eintrag stehen, rechts erscheint der Papierkorb; vorher war der Name aus dem Bild geschoben.
+  Auch schnelles Wischen wirkt. Nach dem Tippen auf den Papierkorb verschwindet der Eintrag sofort. Auf dem Handy noch
+  nicht geprüft (Punkt 90 erneut).
 
 ## Fertig, aber noch nicht in `main`
 

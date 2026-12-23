@@ -35,7 +35,7 @@ import { useStores } from '../../services/stores';
 import { Avatar, Button, CheckSquare, ConfirmDialog, EmptyState, IconButton, Page, PageHeader, Sheet, cx, toast } from '../../ui';
 import { SuggestInput, type Suggestion } from '../../ui/SuggestInput';
 import { Tabs } from '../../ui/Tabs';
-import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, pinTicked, pruneOptimistic, type Optimistic, type Settler } from './lib/settle';
+import { LEAVE_MS, applyOptimistic, createSettler, guardTap, isPinnedTicked, isRepeatedTap, pinTicked, pruneOptimistic, pruneRemoved, withoutRemoved, type TapPoint, type Optimistic, type Settler } from './lib/settle';
 import { prefersReducedMotion, useFlip } from './useFlip';
 import { ShoppingItemSheet } from './ShoppingItemSheet';
 import { StoresSheet } from './StoresSheet';
@@ -46,10 +46,19 @@ const LONG_PRESS_MS = 500;
 /** Horizontal movement before a touch counts as a swipe (decision 232). */
 const SWIPE_PX = 16;
 
+/** How long a deleted row stays hidden once its deletion is stored, until the list has been read again (decision 287). */
+const HIDE_AFTER_REMOVAL_MS = 1000;
+
 /** Removal message with "Rückgängig" (U5). */
-function undoToast(text: string, ids: string[]) {
+function undoToast(text: string, ids: string[], undo: () => Promise<unknown> = () => restoreShoppingItems(ids)) {
   if (ids.length === 0) return;
-  toast(text, { durationMs: 6000, action: { label: t.common.undo, onClick: () => void restoreShoppingItems(ids) } });
+  toast(text, {
+    durationMs: 6000,
+    action: {
+      label: t.common.undo,
+      onClick: () => void undo(),
+    },
+  });
 }
 
 export default function ShoppingPage() {
@@ -57,10 +66,22 @@ export default function ShoppingPage() {
   /** Ticks shown at once, before the database has them (decision 232). */
   const [optimistic, setOptimistic] = useState<Optimistic>(new Map());
   const lastTaps = useRef(new Map<string, number>());
+  /** Records of a row just deleted: hidden at once, before the database has the deletion (decision 287). */
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
+  /** Last tap on a delete button: the next row moves up under the finger, a double tap must not tick it (decision 287). */
+  const deleteTap = useRef<TapPoint | null>(null);
+  const showAgain = (ids: string[]) => setRemoved((s) => (ids.some((id) => s.has(id)) ? new Set([...s].filter((id) => !ids.includes(id))) : s));
+  /** Running `HIDE_AFTER_REMOVAL_MS` timers by the first record id of the row. */
+  const hideTimers = useRef(new Map<string, number>());
   useEffect(() => {
-    if (stored) setOptimistic((m) => pruneOptimistic(m, stored));
+    if (!stored) return;
+    setOptimistic((m) => pruneOptimistic(m, stored));
+    setRemoved((s) => pruneRemoved(s, stored));
   }, [stored]);
-  const allRows = useMemo(() => (stored ? applyOptimistic(stored, optimistic) : undefined), [stored, optimistic]);
+  const allRows = useMemo(
+    () => (stored ? applyOptimistic(withoutRemoved(stored, removed), optimistic) : undefined),
+    [stored, removed, optimistic],
+  );
   // shops and tabs (decision 244)
   const stores = useStores();
   const items = useShoppingItems();
@@ -169,8 +190,22 @@ export default function ShoppingPage() {
 
   const remove = (row: ShoppingRow) => {
     setOpenKey(null);
-    void removeShoppingItems(row.itemIds);
-    undoToast(fmt(t.shopping.itemRemoved, { name: row.text }), row.itemIds);
+    const timerKey = row.itemIds[0] ?? '';
+    // deleted, undone and deleted again: the first deletion must not end the hiding of this one
+    window.clearTimeout(hideTimers.current.get(timerKey));
+    setRemoved((s) => new Set([...s, ...row.itemIds]));
+    const removal = removeShoppingItems(row.itemIds).then(
+      // normally long forgotten by then; a record that came back meanwhile (sync) must not stay hidden
+      () => void hideTimers.current.set(timerKey, window.setTimeout(() => showAgain(row.itemIds), HIDE_AFTER_REMOVAL_MS)),
+      () => {
+        showAgain(row.itemIds);
+        toast(t.shopping.removeFailed, { tone: 'error' });
+      },
+    );
+    undoToast(fmt(t.shopping.itemRemoved, { name: row.text }), row.itemIds, () =>
+      // after a deletion still being written, and shown only once restored, so the row does not come and go
+      removal.then(() => restoreShoppingItems(row.itemIds)).finally(() => showAgain(row.itemIds)),
+    );
   };
 
   return (
@@ -214,7 +249,15 @@ export default function ShoppingPage() {
         submitLabel={t.shopping.addItem}
       />
 
-      <div className="mt-2" ref={listRef} role="tabpanel" aria-labelledby={`shop-tab-${tab}`}>
+      <div
+        className="mt-2"
+        ref={listRef}
+        role="tabpanel"
+        aria-labelledby={`shop-tab-${tab}`}
+        onClickCapture={(e) => {
+          if (isRepeatedTap(deleteTap.current, { x: e.clientX, y: e.clientY, at: e.timeStamp })) e.stopPropagation();
+        }}
+      >
         {!rows ? (
           <div className="h-40 animate-pulse rounded-card bg-surface" aria-busy="true" />
         ) : allRows?.length === 0 ? (
@@ -243,7 +286,10 @@ export default function ShoppingPage() {
                         subtitle={subtitleOf(row)}
                         revealed={openKey === row.key}
                         onReveal={(v) => setOpenKey(v ? row.key : null)}
-                        onDelete={() => remove(row)}
+                        onDelete={(tap) => {
+                          deleteTap.current = tap ?? null;
+                          remove(row);
+                        }}
                         onEdit={() => {
                           setOpenKey(null);
                           setEditing(row);
@@ -431,7 +477,8 @@ function StoreTabs({
 /**
  * One list row. Tap = check/uncheck all records of the row.
  * Long press (or the context menu) opens "Eintrag bearbeiten" (decision 242).
- * Swipe left reveals the delete button (Delete/Backspace works too).
+ * Swipe left uncovers the delete button over the right end of the row (Delete/Backspace works too);
+ * the row itself stays in place, so its name can still be read (decision 287).
  */
 function ListRow({
   row,
@@ -451,15 +498,17 @@ function ListRow({
   subtitle: Subtitle | undefined;
   revealed: boolean;
   onReveal: (v: boolean) => void;
-  onDelete: () => void;
+  /** With the place of the tap, without it for the Delete key. */
+  onDelete: (tap?: TapPoint) => void;
   onEdit: () => void;
 }) {
+  /** Uncovered width of the delete button while the finger moves. */
   const [drag, setDrag] = useState<number | null>(null);
-  const start = useRef<{ x: number; y: number; swiping: boolean } | null>(null);
+  const start = useRef<{ x: number; y: number; swiping: boolean; shown: number } | null>(null);
   const longPress = useRef<number | undefined>(undefined);
   const suppressClick = useRef(false);
 
-  const offset = drag ?? (revealed ? -REVEAL : 0);
+  const shown = drag ?? (revealed ? REVEAL : 0);
   const { quantity, text } = rowLabel(row);
 
   const cancelLongPress = () => {
@@ -476,26 +525,12 @@ function ListRow({
 
   return (
     <div className="relative overflow-hidden">
-      <button
-        type="button"
-        tabIndex={revealed ? 0 : -1}
-        aria-label={t.shopping.deleteItem}
-        onClick={onDelete}
-        className="absolute inset-y-0 right-0 flex items-center justify-center bg-danger-soft text-danger"
-        style={{ width: REVEAL }}
-      >
-        <Trash2 size={20} aria-hidden />
-      </button>
       <div
         role="checkbox"
         aria-checked={row.checked}
         tabIndex={0}
         // no text selection or callout menu on a long press (iPhone)
-        className={cx(
-          'relative flex min-h-11 touch-pan-y select-none items-center gap-3 bg-bg px-1 py-1.5 [-webkit-touch-callout:none]',
-          drag === null && 'transition-transform duration-200',
-        )}
-        style={{ transform: `translateX(${offset}px)` }}
+        className="flex min-h-11 touch-pan-y select-none items-center gap-3 px-1 py-1.5 [-webkit-touch-callout:none]"
         onClick={() => {
           // only the click right after a swipe or long press is swallowed (decision 232)
           if (suppressClick.current) {
@@ -523,7 +558,7 @@ function ListRow({
         }}
         onPointerDown={(e) => {
           suppressClick.current = false;
-          start.current = { x: e.clientX, y: e.clientY, swiping: false };
+          start.current = { x: e.clientX, y: e.clientY, swiping: false, shown: 0 };
           cancelLongPress();
           longPress.current = window.setTimeout(() => {
             suppressClick.current = true;
@@ -545,7 +580,10 @@ function ListRow({
               // pointer already gone (lifted between the events): the swipe still works without capture
             }
           }
-          if (s.swiping) setDrag(Math.max(-REVEAL, Math.min(0, (revealed ? -REVEAL : 0) + dx)));
+          if (s.swiping) {
+            s.shown = Math.max(0, Math.min(REVEAL, (revealed ? REVEAL : 0) - dx));
+            setDrag(s.shown);
+          }
         }}
         onPointerUp={() => {
           cancelLongPress();
@@ -553,7 +591,8 @@ function ListRow({
           start.current = null;
           if (s?.swiping) {
             suppressClick.current = true;
-            onReveal((drag ?? 0) < -REVEAL / 2);
+            // from the ref: after a quick swipe the last `drag` is not rendered yet (decision 287)
+            onReveal(s.shown > REVEAL / 2);
             setDrag(null);
           }
           releaseSuppress();
@@ -601,6 +640,20 @@ function ListRow({
           </span>
         )}
       </div>
+      <button
+        type="button"
+        tabIndex={revealed ? 0 : -1}
+        aria-label={t.shopping.deleteItem}
+        onClick={(e) => onDelete({ x: e.clientX, y: e.clientY, at: e.timeStamp })}
+        className={cx(
+          'absolute inset-y-0 right-0 flex items-center justify-center bg-danger-soft text-danger',
+          drag === null && 'transition-[clip-path] duration-200',
+        )}
+        // the clipped part takes no taps, they reach the row below
+        style={{ width: REVEAL, clipPath: `inset(0 0 0 ${REVEAL - shown}px)` }}
+      >
+        <Trash2 size={20} aria-hidden />
+      </button>
     </div>
   );
 }

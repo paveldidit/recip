@@ -150,6 +150,225 @@ test('after a swipe that sends no click the next tap still ticks (decision 232)'
   await expect(milk).toHaveAttribute('aria-checked', 'true');
 });
 
+/** Letters of the entry (amount and name) that can be seen, not cut off or covered. */
+function visibleLetters(row: Locator) {
+  return row.evaluate((el) => {
+    const clip = el.parentElement!.getBoundingClientRect();
+    const walker = document.createTreeWalker(el.querySelector('p')!, NodeFilter.SHOW_TEXT);
+    let out = '';
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      for (let i = 0; i < n.length; i++) {
+        const range = document.createRange();
+        range.setStart(n, i);
+        range.setEnd(n, i + 1);
+        const b = range.getBoundingClientRect();
+        const x = b.x + b.width / 2;
+        const hit = document.elementFromPoint(x, b.y + b.height / 2);
+        if (x > clip.left && x < clip.right && hit && el.contains(hit)) out += n.data[i];
+      }
+    }
+    return out;
+  });
+}
+
+for (const [width, font] of [[412, 100], [360, 200]] as const) {
+  test(`after a swipe the name stays readable next to the delete button, ${width} px, font ${font} % (decision 287)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1400 });
+    const long = 'Beispielkekse mit extra vielen Haselnüssen aus dem Regal ganz hinten';
+    await addShoppingItems(page, ['Milch', '2 Zwiebeln', long]);
+    await page.evaluate((f) => (document.documentElement.style.fontSize = `${f}%`), font);
+    for (const [name, start] of [[/Milch/, 'Milch'], [/Zwiebeln/, '2 Zwie'], [/Beispielkekse/, 'Beispi']] as const) {
+      const row = page.getByRole('checkbox', { name });
+      const button = page.getByRole('listitem').filter({ has: row }).getByRole('button', { name: 'Eintrag löschen' });
+      const before = (await row.boundingBox())!;
+      await swipeLeft(row);
+      await expect(button).toHaveAttribute('tabindex', '0');
+      // the button is fully uncovered (it takes a tap at its left edge) and nothing moved
+      await expect
+        .poll(() => button.evaluate((b) => b.contains(document.elementFromPoint(b.getBoundingClientRect().left + 2, b.getBoundingClientRect().top + 20))))
+        .toBe(true);
+      expect(await visibleLetters(row)).toContain(start);
+      expect(await row.boundingBox()).toEqual(before);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('a quick swipe, all in one go, opens the delete button (decision 287)', async ({ page }) => {
+  await addShoppingItems(page, ITEMS);
+  const milk = page.getByRole('checkbox', { name: /Milch/ });
+  await milk.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const fire = (type: string, dx: number) =>
+      el.dispatchEvent(
+        new PointerEvent(type, { pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, clientX: r.right - 20 - dx, clientY: r.top + r.height / 2 }),
+      );
+    fire('pointerdown', 0);
+    fire('pointermove', 30);
+    fire('pointermove', 120);
+    fire('pointerup', 120);
+  });
+  await expect(page.getByRole('listitem').filter({ has: milk }).getByRole('button', { name: 'Eintrag löschen' })).toHaveAttribute('tabindex', '0');
+});
+
+test('a deleted row is gone at once, before the database has answered (decision 287)', async ({ page }) => {
+  // every write to the database starts 1.5 s late once the switch is on
+  await page.addInitScript(() => {
+    const w = window as unknown as { slowWrites?: boolean };
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+      if (w.slowWrites) {
+        // keeps the transaction busy with reads, so its result arrives late
+        const end = performance.now() + 1500;
+        const spin = () => {
+          if (performance.now() < end) this.count().onsuccess = spin;
+        };
+        spin();
+      }
+      return put.apply(this, args);
+    };
+  });
+  await addShoppingItems(page, ITEMS);
+  const soap = page.getByRole('checkbox', { name: /Spülmittel/ });
+  await swipeLeft(soap);
+  await page.evaluate(() => ((window as unknown as { slowWrites?: boolean }).slowWrites = true));
+  await page.getByRole('listitem').filter({ has: soap }).getByRole('button', { name: 'Eintrag löschen' }).click();
+  await expect(soap).toHaveCount(0, { timeout: 500 });
+  await expect(page.getByText('3 offen · 0 erledigt')).toBeVisible({ timeout: 500 });
+  // undo right away, while the deletion is still being written: the row comes back once and stays
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: boolean[] };
+    w.seen = [];
+    const look = () => {
+      const there = [...document.querySelectorAll('[role=checkbox]')].some((e) => e.textContent?.includes('Spülmittel'));
+      if (w.seen.at(-1) !== there) w.seen.push(there);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(soap).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(2500);
+  expect(await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen)).toEqual([false, true]);
+  await page.reload();
+  await expect(soap).toBeVisible();
+});
+
+test('a double tap on the delete button does not tick the entry that moves up (decision 287)', async ({ page }) => {
+  await addShoppingItems(page, ['2 Zwiebeln', '3 Karotten', '1 Lauch']);
+  const first = page.getByRole('checkbox').first();
+  const box = (await first.boundingBox())!;
+  await swipeLeft(first);
+  await page.waitForTimeout(300);
+  const at = [box.x + box.width - 30, box.y + box.height / 2] as const;
+  await page.mouse.click(...at);
+  await expect(page.getByRole('checkbox')).toHaveCount(2, { timeout: 200 });
+  await page.mouse.click(...at);
+  await page.waitForTimeout(500);
+  await expect(page.getByText('2 offen · 0 erledigt')).toBeVisible();
+  // a later tap at the same place ticks as usual
+  await page.mouse.click(...at);
+  await expect(page.getByText('1 offen · 1 erledigt')).toBeVisible();
+});
+
+test('a double tap on the delete button is recognised while the phone is busy (decision 287)', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'needs CDP to send taps while the page is blocked');
+  await addShoppingItems(page, ['2 Zwiebeln', '3 Karotten', '1 Lauch']);
+  const first = page.getByRole('checkbox').first();
+  const box = (await first.boundingBox())!;
+  await swipeLeft(first);
+  await page.waitForTimeout(300);
+  const cdp = await page.context().newCDPSession(page);
+  const at = { x: box.x + box.width - 30, y: box.y + box.height / 2, button: 'left', clickCount: 1 } as const;
+  // both halves are sent without waiting for the page, so they carry the time of the tap
+  const tap = () =>
+    Promise.all([cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at }), cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at })]);
+  await tap();
+  await expect(page.getByRole('checkbox')).toHaveCount(2, { timeout: 200 });
+  // the page is blocked for 700 ms; the second tap comes early in that time and is handled only afterwards
+  const busy = page.evaluate(() => {
+    const end = performance.now() + 700;
+    while (performance.now() < end);
+  });
+  await page.waitForTimeout(50);
+  await tap();
+  await busy;
+  await page.waitForTimeout(300);
+  await expect(page.getByText('2 offen · 0 erledigt')).toBeVisible();
+});
+
+test('an entry that is back in the database right after its deletion is shown again (decision 287)', async ({ page }) => {
+  // stands for a sync or a queued tick that revives the record before the list has been read again
+  await page.addInitScript(() => {
+    const w = window as unknown as { revive?: boolean };
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+      const value = args[0] as { deleted?: boolean } | undefined;
+      if (w.revive && value?.deleted) args[0] = { ...value, deleted: undefined };
+      return put.apply(this, args);
+    };
+  });
+  await addShoppingItems(page, ITEMS);
+  await page.evaluate(() => ((window as unknown as { revive?: boolean }).revive = true));
+  const soap = page.getByRole('checkbox', { name: /Spülmittel/ });
+  await swipeLeft(soap);
+  await page.getByRole('listitem').filter({ has: soap }).getByRole('button', { name: 'Eintrag löschen' }).click();
+  await expect(soap).toHaveCount(0, { timeout: 500 });
+  await expect(soap).toBeVisible({ timeout: 4000 });
+  await expect(page.getByText('4 offen · 0 erledigt')).toBeVisible();
+});
+
+test('deleted, undone and deleted again within a second, the entry stays away (decision 287)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { slowWrites?: boolean };
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+      if (w.slowWrites) {
+        const end = performance.now() + 2500;
+        const spin = () => {
+          if (performance.now() < end) this.count().onsuccess = spin;
+        };
+        spin();
+      }
+      return put.apply(this, args);
+    };
+  });
+  await addShoppingItems(page, ITEMS);
+  const soap = page.getByRole('checkbox', { name: /Spülmittel/ });
+  await soap.press('Delete');
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(soap).toBeVisible();
+  await page.evaluate(() => ((window as unknown as { slowWrites?: boolean }).slowWrites = true));
+  await soap.press('Delete');
+  // the first deletion's time is over long before the second one is stored
+  for (let i = 0; i < 15; i++) {
+    await expect(soap).toHaveCount(0, { timeout: 50 });
+    await page.waitForTimeout(100);
+  }
+});
+
+test('phone check 90: sideways tap, swipe then tap another entry, double tap (decisions 232, 287)', async ({ page }) => {
+  await addShoppingItems(page, ITEMS);
+  const row = (name: RegExp) => page.getByRole('checkbox', { name });
+  // 1. a tap with a small sideways movement
+  const box = (await row(/Milch/).boundingBox())!;
+  await page.mouse.move(box.x + 100, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 110, box.y + 20, { steps: 3 });
+  await page.mouse.up();
+  await expect(row(/Milch/)).toHaveAttribute('aria-checked', 'true');
+  // 2. swipe one entry, tap another right after
+  await swipeLeft(row(/Zwiebeln/));
+  await row(/Spülmittel/).click();
+  await expect(row(/Spülmittel/)).toHaveAttribute('aria-checked', 'true');
+  await expect(row(/Zwiebeln/)).toHaveAttribute('aria-checked', 'false');
+  expect(await visibleLetters(row(/Zwiebeln/))).toContain('2 Zwie');
+  // 3. a double tap ticks once
+  await row(/Mehl/).dblclick();
+  await expect(row(/Mehl/)).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByText('1 offen · 3 erledigt')).toBeVisible();
+});
+
 test('compact rows are still at least 44 px high, also the "Erledigt" toggle (decision 234)', async ({ page }) => {
   await addShoppingItems(page, ITEMS);
   for (const row of await page.getByRole('checkbox').all()) {

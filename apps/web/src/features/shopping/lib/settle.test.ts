@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ShoppingRow } from '@recip/shared';
-import { applyOptimistic, createSettler, guardTap, isPinnedTicked, pinTicked, pruneOptimistic } from './settle';
+import { applyOptimistic, createSettler, guardTap, isPinnedTicked, isRepeatedTap, pinTicked, pruneOptimistic, pruneRemoved, withoutRemoved } from './settle';
 
 const row = (key: string, checked = false, itemIds = [key]): ShoppingRow => ({ key, text: key, itemIds, recipeIds: [], checked });
 
@@ -25,6 +25,33 @@ describe('optimistic ticks', () => {
     ]);
     const next = pruneOptimistic(m, [row('milk|1'), row('flour', true), row('soap', true)]);
     expect([...next.entries()]).toEqual([['soap', false]]);
+  });
+});
+
+describe('rows just deleted (decision 287)', () => {
+  const rows = [
+    { key: 'a', itemIds: ['1'] },
+    { key: 'b', itemIds: ['2', '3'] },
+  ] as unknown as ShoppingRow[];
+
+  it('hides a row when all its records are deleted', () => {
+    expect(withoutRemoved(rows, new Set())).toBe(rows);
+    expect(withoutRemoved(rows, new Set(['1'])).map((r) => r.key)).toEqual(['b']);
+    expect(withoutRemoved(rows, new Set(['2'])).map((r) => r.key)).toEqual(['a', 'b']);
+  });
+
+  it('recognises the second tap of a double tap by time and place', () => {
+    const first = { x: 380, y: 300, at: 1000 };
+    expect(isRepeatedTap(null, first)).toBe(false);
+    expect(isRepeatedTap(first, { x: 385, y: 304, at: 1200 })).toBe(true);
+    expect(isRepeatedTap(first, { x: 380, y: 300, at: 1400 })).toBe(false);
+    expect(isRepeatedTap(first, { x: 380, y: 344, at: 1200 })).toBe(false);
+  });
+
+  it('forgets a record once the stored rows no longer have it', () => {
+    const waiting = new Set(['1']);
+    expect(pruneRemoved(waiting, rows)).toBe(waiting);
+    expect([...pruneRemoved(new Set(['1', '9']), rows)]).toEqual(['1']);
   });
 });
 
