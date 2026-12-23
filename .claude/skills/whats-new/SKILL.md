@@ -38,8 +38,11 @@ pushen, keinen Branch wechseln, keine PRs oder Kommentare anlegen. Erlaubt sind 
 3. Stand am Zeitpunkt: `BASE=$(git rev-list -1 --first-parent --before="<Zeitpunkt>" origin/main)`.
 4. Dokumente vergleichen:
    - `git diff $BASE origin/main -- docs/DECISIONS.md` – neue und geänderte Entscheidungen (Nummern).
-   - `git diff $BASE origin/main -- docs/handover-index.md` – neue Absätze unter „Was live ist“, neue
-     Handy-Prüfpunkte unter „Auf dem Handy prüfen“ (Nummer und Frage), geänderte Punkte unter „Was offen ist“.
+   - `git diff $BASE origin/main -- docs/handover-index.md` – neue Absätze unter „Was live ist“, geänderte Punkte
+     unter „Was offen ist“.
+   - Neue Handy-Prüfungen: in den Beschreibungen der gemergten PRs der Abschnitt „## Handy-Prüfungen“ (Nummer und
+     Titel). Bei PRs vor dem 23.12.2026 stattdessen die neuen Punkte in `docs/handover-index.md` unter „Auf dem Handy
+     prüfen“ (Nummer und Frage).
    - Bei Bedarf `docs/feedback.md` (welche F-Nummern erledigt sind).
    - `git diff --stat $BASE origin/main` für einen Blick, ob App-Code (`apps/`, `packages/`) betroffen ist.
 5. Gibt es seit dem Zeitpunkt keinen Merge, das kurz sagen und aufhören.
@@ -73,7 +76,7 @@ Rein interne Änderungen (Tests, Doku, Aufräumen im Code) höchstens in einem S
 
 Zum Schluss:
 
-- **Neu zum Prüfen auf dem Handy:** jeder neue Prüfpunkt aus `docs/handover-index.md` mit Nummer und
+- **Neu zum Prüfen auf dem Handy:** jeder neue Prüfpunkt (Quelle siehe Abschnitt 2) mit Nummer und
   Kurztitel (eine Zeile je Punkt). Keine neuen Punkte: weglassen.
 - Hat sich App-Code geändert: Hinweis, dass beide Handys reciP einmal neu laden sollten (App schließen
   und wieder öffnen; der App-Stand steht unten auf „Einstellungen“).
@@ -82,4 +85,4 @@ Zum Schluss:
   veröffentlichen.
 
 Keine Entscheidungsnummern, PR-Nummern oder Dateinamen im Text, außer der Nutzer fragt danach. Die
-Prüfpunkt-Nummern gehören dazu, weil der Nutzer sie in der Prüfliste abhakt.
+Prüfpunkt-Nummern gehören dazu, weil der Nutzer sie auf der Seite „reciP prüfen“ abhakt.

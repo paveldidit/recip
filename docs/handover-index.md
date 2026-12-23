@@ -1,15 +1,16 @@
-# Übergabe: Gesamtüberblick (Stand 22.12.2026)
+# Übergabe: Gesamtüberblick (Stand 23.12.2026)
 
-Diese Datei sagt, was live ist, was offen ist und wo die Einzelheiten stehen. Sie ist der Einstieg für
-einen neuen Chat. Die Einzelübergaben stehen daneben:
+**Neue Chats beginnen mit [`status.md`](status.md).** Diese Datei ist das Nachschlagewerk zu dem, was live ist, und sagt,
+wo die Einzelheiten stehen. Die Einzelübergaben stehen daneben:
 
 | Datei | Inhalt |
 |---|---|
+| [`status.md`](status.md) | Aktueller Stand: nächste Aufgaben, Handy-Prüfungen, feste Vorgaben, nächste freie Nummern. |
 | [`handover-bugs.md`](handover-bugs.md) | Feedback-Runde 1 (`feedback.md`, Einträge 1–8): Stand je Punkt, Reste, Prüfliste fürs Handy. |
 | [`handover-changes.md`](handover-changes.md) | Usability-Test (`usability-test-2026-12.md`, U1–U47 und Abschnitt 3): Stand je Punkt, Stolperstellen, Prüfliste. |
 | [`feedback.md`](feedback.md) | Rückmeldungen vom Handy mit Status. |
 | [`usability-test-2026-12.md`](usability-test-2026-12.md) | Befundliste U1–U47. |
-| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. Nächste freie Nummer: 284 (199 frei). |
+| [`DECISIONS.md`](DECISIONS.md) | Alle Entscheidungen. |
 
 ## Was live ist
 
@@ -317,6 +318,8 @@ einen neuen Chat. Die Einzelübergaben stehen daneben:
   „2 große Eier“ und „mit 2 Eiern“. Kennt reciP die Form nicht sicher, bleibt das Wort wie im Rezept. In der
   Zutatenliste der Rezeptseite und unter „Dafür brauchst du“ gehen die Namen ebenso mit. Was auf die Einkaufsliste kommt,
   ist unverändert. Auf dem Handy noch nicht geprüft (Punkt 183).
+- **Arbeitsablauf in Runden, Paket 55 (23.12.2026)** (Nr. 284). Nur Doku, an der App ist nichts geändert. Der Stand
+  steht in `status.md`, die Regeln in `CLAUDE.md`, die Handy-Prüfungen auf der privaten Seite „reciP prüfen“.
 
 ## Fertig, aber noch nicht in `main`
 
@@ -335,7 +338,7 @@ Nichts.
      Screenshots prüfen, weil helle Teller oder Lichter im Foto Zeichensalat erzeugen können.
    - **Kochbuchseiten:** Der Kamera-Knopf ist da. Wie gut abfotografierte Buchseiten erkannt werden
      (einspaltig, zweispaltig, schräg, gewölbt, Zierschrift), ist nicht getestet. Erst Ergebnisse von
-     echten Fotos sammeln (Prüfliste unten, Punkt 12), dann entscheiden.
+     echten Fotos sammeln (Prüfpunkt 12), dann entscheiden.
 2. **Balkenfarbe unten:** vom Nutzer so akzeptiert (Entscheidung vom 21.12.2026, Nr. 246). Die Prüfzeile hat die
    richtige Farbe gemeldet; Chrome behält für die installierte App vermutlich die helle (nicht belegt). Gewünscht ist gar kein Balken wie auf dem iPhone
    (Edge-to-Edge): warten auf Chrome (Nr. 236). Die Prüfzeile ist entfernt, der App-Stand steht unten auf „Einstellungen“
@@ -357,10 +360,9 @@ Nichts.
 
 ## Auf dem Handy prüfen (Haken = auf dem Handy geprüft oder entfallen)
 
-Die Punkte mit Haken hat der Nutzer auf dem Handy geprüft, oder sie sind entfallen (dann steht es dabei). Stand der Haken:
-22.12.2026. Bei 36, 54 und 74 fehlt nur noch die große Schrift, bei 11 Teil A. Alle anderen sind bisher nur in emulierten
-Browsern (Pixel 7, iPhone 14) getestet. Auf dem Pixel 9 durchgehen,
-Punkte zum iPhone auch dort. Ergebnisse in `feedback.md` oder einem Sammel-Chat notieren und hier abhaken.
+**Archiv. Ab 23.12.2026 wird diese Liste nicht mehr gepflegt.** Es gilt die private Prüfseite „reciP prüfen“ (siehe
+[`status.md`](status.md)); neue Prüfungen kommen nicht mehr hierher. Die Haken zeigen, was bis zum 23.12.2026 geprüft oder
+entfallen war.
 
 Punkte mit der größten Systemschrift sind erst ab Paket 31 (Nr. 247) auf dem Gerät sinnvoll: Vorher kam die
 Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis „ab Paket 31“.
@@ -399,9 +401,9 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Startseite und Warteschlange (PR #17)**
 
-- [ ] 14. Startseite: Oben rechts stehen Ansicht, Stift („Rezept erstellen“) und Plus („Rezept importieren“),
+- [x] 14. Startseite: Oben rechts stehen Ansicht, Stift („Rezept erstellen“) und Plus („Rezept importieren“),
   die beiden letzten in derselben Farbe. Die Kacheln „Überrasch mich“ und „Was muss weg?“ sind weg. (Nr. 120)
-  Überholt durch Punkt 24 (Kopfzeile seit Paket 1 ohne Wörter).
+  Überholt durch Punkt 24 (Kopfzeile seit Paket 1 ohne Wörter). – entfällt.
 - [ ] 15. Auswahlmodus: Zwei Rezepte auswählen, auf den roten Mülleimer tippen. Kommt die Rückfrage, endet
   danach die Auswahl, und holt „Rückgängig“ beide zurück? Passt die Leiste in eine Zeile, auch mit großer
   Systemschrift? (Nr. 121) (ab Paket 31)
@@ -416,7 +418,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 - [ ] 20. Einkaufsliste mit Sync: Wolken-Symbol bei neuen Einträgen, nach dem Sync weg; „von …“ bei Einträgen
   vom anderen Handy; Überschriften nach Kategorie. (Nr. 149, 162)
 - [ ] 21. Einstellungen → Daten sichern → „Daten exportieren“: Wo liegt die Datei, klappt „Datei teilen“? (Nr. 160)
-- [ ] 22. Mehr → Hilfe: Stimmt alles, fehlt etwas? (Nr. 159)
+- [x] 22. Mehr → Hilfe: Stimmt alles, fehlt etwas? (Nr. 159)
 
 **Mengen im Schritt**
 
@@ -446,7 +448,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Profilbilder und „Mehr“, Paket 2 vom 13.12.2026**
 
-- [ ] 29. Installierte App: Einstellungen → Profil → „Foto aufnehmen“ öffnet die Frontkamera, „Bild wählen“ die
+- [x] 29. Installierte App: Einstellungen → Profil → „Foto aufnehmen“ öffnet die Frontkamera, „Bild wählen“ die
   Galerie (auf dem iPhone bietet die Auswahl auch die Kamera an). Rahmen verschieben, „Bild übernehmen“: Ist das
   Bild in „Mehr“ oben rechts und in der Begrüßung der Startseite? (Nr. 172)
 - [ ] 30. Zweites Handy nach dem Sync: Das Bild vom ersten Handy erscheint dort nicht, auch nicht nach
@@ -475,9 +477,9 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 - [x] 37. Danach in eine andere App wechseln (gern länger, oder die App ganz schließen) und zurückkommen: Sind Link und
   Screenshots in der richtigen Reihenfolge wieder da, mit „Angefangener Import“? „Verwerfen“ leert die Seite. Während
   der Texterkennung wechseln: Startet die Erkennung beim Zurückkommen neu? (Nr. 185, 186)
-- [ ] 38. Mit gewählten Screenshots die Zurück-Taste des Pixel 9 (oder die Wischgeste vom Rand) benutzen: Kommt
+- [x] 38. Mit gewählten Screenshots die Zurück-Taste des Pixel 9 (oder die Wischgeste vom Rand) benutzen: Kommt
   „Import verwerfen?“? „Behalten“ geht zurück, beim nächsten Öffnen ist alles noch da; „Verwerfen“ löscht es. Nach dem
-  Speichern eines Rezepts ist der Entwurf weg. (Nr. 187) Die Frage kam zu spät (F47); nach Paket 33 siehe Punkte 126–128.
+  Speichern eines Rezepts ist der Entwurf weg. (Nr. 187) Die Frage kam zu spät (F47); nach Paket 33 siehe Punkte 126–128. – entfällt, ersetzt durch 126–128.
 
 **KptnCook-Fotos**
 
@@ -592,7 +594,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Paket 18, F31 vom 15.12.2026 (PR #45)**
 
-- [ ] 68. Ein Rezept in der ChatGPT-App besprechen. In reciP unter Import → „Aus KI-Chat einfügen“ auf „Prompt kopieren“
+- [x] 68. Ein Rezept in der ChatGPT-App besprechen. In reciP unter Import → „Aus KI-Chat einfügen“ auf „Prompt kopieren“
   tippen (Meldung „Kopiert“), den Prompt in ChatGPT einfügen und senden. Den Codeblock der Antwort kopieren, in reciP auf
   „Aus Zwischenablage einfügen“ tippen (oder lange ins Feld drücken) und „Importieren“. Im Editor prüfen: Titel, Portionen,
   Zeiten, Zutaten mit Mengen und Gruppen („Für den Teig:“ als Überschrift), jeder Schritt einzeln und ohne Nummer, Quelle
@@ -634,8 +636,8 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   und an den Ecken ziehen?
 - [ ] 79. Pixel 9, Chrome: Fragt Chrome beim ersten „Einfügen“ nach der Erlaubnis für die Zwischenablage? Was passiert bei
   „Nicht zulassen“ (es sollte der Hinweis zum langen Drücken kommen)?
-- [ ] 80. iPhone: Was passiert bei „Einfügen“? Erwartet wird eine kleine Blase „Einfügen“ von iOS, nach dem Tipp darauf das
-  Blatt zum Zuschneiden. Klappt das nicht: lange in ein Textfeld des Editors drücken, „Einfügen“ wählen – kommt das Blatt dann?
+- [x] 80. iPhone: Was passiert bei „Einfügen“? Erwartet wird eine kleine Blase „Einfügen“ von iOS, nach dem Tipp darauf das
+  Blatt zum Zuschneiden. Klappt das nicht: lange in ein Textfeld des Editors drücken, „Einfügen“ wählen – kommt das Blatt dann? – entfällt, die Punkte 110–112 prüfen dasselbe (seit Paket 29 mit eigenem Feld unter den Knöpfen, Nr. 245).
 
 **Paket 20, F33 vom 15.12.2026 (Nr. 229–230)**
 
@@ -658,13 +660,13 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 - [ ] 87. Eine Einkaufsliste mit 10–15 Einträgen anlegen (gern aus zwei Rezepten und ein paar getippten). Stehen deutlich mehr
   Einträge auf dem Bildschirm als vorher? Sind Text, Menge rechts und das Kästchen gut zu lesen und zu treffen? Dasselbe mit der
   größten Systemschrift: Wird das Kästchen mit größer, bricht ein langer Name um statt abgeschnitten zu werden? (ab Paket 31)
-- [ ] 88. Gruppen-Überschriften: klein, grau, normale Schreibweise, mit Anzahl („Gemüse · 3“)? Stören sie beim Lesen der Liste?
-- [ ] 89. Schnell drei oder vier Einträge nacheinander abhaken: Erscheint der Haken sofort beim Tippen? Bleibt alles am Platz,
+- [x] 88. Gruppen-Überschriften: klein, grau, normale Schreibweise, mit Anzahl („Gemüse · 3“)? Stören sie beim Lesen der Liste?
+- [x] 89. Schnell drei oder vier Einträge nacheinander abhaken: Erscheint der Haken sofort beim Tippen? Bleibt alles am Platz,
   solange du tippst, und rutschen die abgehakten etwa drei Sekunden nach dem letzten Tipp gemeinsam nach unten unter
   „Erledigt (n)“? Wirkt die Bewegung ruhig?
 - [ ] 90. Hängt beim Abhaken etwas, oder wird ein Tipp verschluckt? Absichtlich etwas unsauber tippen (Finger leicht seitlich
   bewegen), auch direkt nach einem Wischen zum Löschen. Einen Doppeltipp versuchen: Bleibt der Eintrag abgehakt?
-- [ ] 91. Einen abgehakten, noch grauen Eintrag vor dem Rutschen noch einmal antippen: Ist der Haken weg, und bleibt er an seinem
+- [x] 91. Einen abgehakten, noch grauen Eintrag vor dem Rutschen noch einmal antippen: Ist der Haken weg, und bleibt er an seinem
   Platz? „Erledigt (n)“ aufklappen, einen Eintrag antippen: Steht er wieder in seiner Gruppe? App schließen und neu öffnen: Ist
   „Erledigt“ noch so auf- oder zugeklappt wie vorher?
 - [ ] 92. Mit Sync auf beiden Handys: Auf einem Handy abhaken. Kommt der Haken auf dem anderen an, und steht der Eintrag dort gleich
@@ -710,7 +712,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
   dann „Rückgängig“: Ist der Eintrag wieder da? Danach schnell mehrere Einträge abhaken: Zählt jeder Tipp? (Nr. 242)
 - [ ] 103. Größte Systemschrift, Einkaufsliste mit Mengen und langen Namen: Steht die Menge vorn in derselben Zeile, und bricht
   der Text sauber um, ohne in das Wolken-Symbol zu laufen? (Nr. 243) (ab Paket 31)
-- [ ] 104. „4 große Kartoffeln“ eintippen. Steht die Zeile „4 große Kartoffeln“ in der Gruppe Gemüse? (Nr. 243)
+- [x] 104. „4 große Kartoffeln“ eintippen. Steht die Zeile „4 große Kartoffeln“ in der Gruppe Gemüse? (Nr. 243)
 
 **Paket 29 vom 20.12.2026 (Nr. 245)**
 
@@ -726,7 +728,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Paket 28 vom 20.12.2026 (Nr. 244)**
 
-- [ ] 114. Einkaufsliste, „+“ neben den Reitern: drei Läden anlegen (etwa zwei Supermärkte und eine Drogerie), einen
+- [x] 114. Einkaufsliste, „+“ neben den Reitern: drei Läden anlegen (etwa zwei Supermärkte und eine Drogerie), einen
   umbenennen und mit den Pfeilen an eine andere Stelle schieben. Die Einkaufsliste verlassen und wieder öffnen: Steht „Alle“
   vorn, und stehen Läden mit gleich vielen Einträgen in dieser Reihenfolge? Zeigt jeder Reiter die Zahl offener
   Einträge? (Sortierung nach Anzahl: Punkt 179)
@@ -865,12 +867,12 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
   Passt, wenn: „2 Zitronen“ bleibt bei Schritt 3 bis 5 immer bei 2; stehen beide im selben Laden und sind beide offen,
   stehen sie direkt untereinander, Bio zuerst; nach dem Löschen steht „3 Zitronen“ da. (Nr. 253)
-- [ ] 139. Einkaufsliste: Werden Eigelb und Eier zusammengezählt?
+- [x] 139. Einkaufsliste: Werden Eigelb und Eier zusammengezählt?
   1. Ein Rezept mit „3 Eier“ und ein zweites mit „2 Eigelb“ auf die Liste setzen.
   2. Unter „Milchprodukte & Eier“ nachsehen.
 
   Passt, wenn: Es steht „5 Eier“ da, klein „für 3 ganze, 2 Eigelb“. (Nr. 253)
-- [ ] 140. Einkaufsliste: Wird ein selbst eingetippter Zitronensaft umgerechnet?
+- [x] 140. Einkaufsliste: Wird ein selbst eingetippter Zitronensaft umgerechnet?
   1. Im Eingabefeld „4 EL Zitronensaft“ eintippen und hinzufügen.
   2. Die Zeile lange drücken und das Blatt ansehen, dann die Anzahl auf 3 ändern und „Übernehmen“.
 
@@ -888,7 +890,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Paket 40 vom 22.12.2026 (Nr. 256–257)**
 
-- [ ] 143. Einkaufsliste: Bleibt ein abgehakter Eintrag oben in seiner Gruppe, bis alle zusammen nach „Erledigt“ gehen?
+- [x] 143. Einkaufsliste: Bleibt ein abgehakter Eintrag oben in seiner Gruppe, bis alle zusammen nach „Erledigt“ gehen?
   1. Unter „Einkauf“ vier Gemüse eintippen, jeweils mit „Hinzufügen“: „2 Zwiebeln“, „3 Karotten“, „1 Lauch“, „2 Zucchini“.
   2. Prüfen, dass alle vier unter einer Überschrift „Gemüse“ stehen.
   3. Den obersten Eintrag antippen (abhaken), kurz danach den dritten.
@@ -980,7 +982,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
   Passt, wenn: Die Liste zeigt jeweils nur diese Gerichtart, die Zahl am Reiter stimmt mit der Liste überein, und
   „Zufall“ zeigt oben „Dessert“ als Filter. (Nr. 261)
-- [ ] 154. Einkaufsliste: Werden Eier aus zwei Rezepten zusammengezählt?
+- [x] 154. Einkaufsliste: Werden Eier aus zwei Rezepten zusammengezählt?
   1. „3 Stück Eier“ eintippen, danach „1 Ei“.
 
   Passt, wenn: Eine Zeile „4 Eier“ dasteht. (Nr. 262)
@@ -1121,7 +1123,7 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 **Paket 50 vom 22.12.2026 (Nr. 276)**
 
-- [ ] 177. Schrittfotos im Editor, danach große Schrift: Ist der Text lesbar und bleibt alles im Bildschirm?
+- [x] 177. Schrittfotos im Editor, danach große Schrift: Ist der Text lesbar und bleibt alles im Bildschirm?
   1. Mit der Standard-Schriftgröße ein Rezept mit mindestens zwei Schrittfotos öffnen, auf „Bearbeiten“ tippen und zu
      „Fotos zu den Schritten“ scrollen.
   2. Bei einem der Fotos nacheinander auf Zuschneiden und Tauschen tippen und jeweils abbrechen. Danach das Foto löschen
@@ -1203,19 +1205,13 @@ Schriftgröße des Handys gar nicht in reciP an. Sie tragen deshalb den Hinweis 
 
 ## So geht es weiter
 
-- Neuer Chat im Repo `recip`. Als Erstes `CLAUDE.md` und diese Datei lesen, dann `git fetch` und prüfen,
-  welche PRs offen sind.
-- Pro Aufgabe ein eigener Branch von aktuellem `main`. Zwei Chats nie auf demselben Branch.
-- Nummern in `DECISIONS.md` vorher abstimmen, wenn mehrere Chats parallel schreiben: Feedback-Runde 84–94,
-  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, Paket 48 (F60, F63) 271–274 und 277, Paket 49 (F61) 275, Paket 50 (F62) 276, Paket 51 (F64) 278, Paket 52 (F65–F68) 279–281, Paket 53 (F69) 282, Paket 54 (F70) 283, danach ab 284. Handy-Prüfpunkte: 166–167 Paket 47, 168–173 und 178 Paket 48 (174–175 frei), 176 Paket 49, 177 Paket 50, 179 Paket 51, 180–181 Paket 52, 182 Paket 53, 183 Paket 54, danach ab 184. Nächste Rückmeldung F71, nächstes Paket 55.
+Der Ablauf (Runden, Freigaben, Auftrag und Übernahme eines Pakets, Handy-Prüfungen, nächste freie Nummern) steht in
+[`status.md`](status.md) und in `CLAUDE.md` unter „Working agreement“.
+
+- Vergebene Nummern in `DECISIONS.md`: Feedback-Runde 84–94,
+  Usability-Test 100–119, Sammel-Chat 120–122, Pakete A/B 130–145, Paket 5 146–165, Mengen im Schritt 166–167, Startseite (Paket 1 vom 13.12.) 168–171, Profilbilder und „Mehr“ (Paket 2) 172–176, Link und Screenshots (Paket 3) 177–181, Darstellung (F8, F9) 182–183, Angefangene Imports (F10) 184–188, KptnCook-Fotos (F7) 189–193, Auswahlmodus (Paket 7) 194–195, Doppelter Import (Paket 8, F13) 196–198 (199 frei), Zutaten zuordnen (F14–F16) 200–203, Umbau A 204–205, Umbau B 206–207, Umbau C 208, Doku-Aufräumen 209, Paket 11 (F18–F20) 210–212, Paket 12 (F21, F22) 213–214, Paket 13 (F23) 215, Paket 14 (F25) 216, Paket 15 (F27) 217, Paket 16 (F24, F29, F30) 218, 220–221, Paket 14 (F26) 219, Paket 17 (F28) 222, Paket 18 (F31) 223–225, Nachtrag 226–227, Paket 19 (F32) 228, Paket 20 (F33) 229–230, Paket 21 (F34) 231, Paket 22 (F35) 232–234, Paket 23 (F36) 235–236, Paket 24 (F37) 237, Paket 25 238–240, Paket 26 241, Paket 27 (F38–F40) 242–243, Paket 28 (F42) 244, Paket 29 (F41) 245, Paket 30 (F44) 246, Paket 31 (F45) 247, Paket 32 (F46) 248, Paket 33 (F47) 249, Paket 34 (F48, F50, F51) 250–252, Paket 37 (F52) 253, Paket 38 (F53) 254, Paket 39 (F54) 255, Paket 40 (F55, F56) 256–257, Paket 41 (F57) 258, Paket 42 (F58) 259, Paket 43 260–263, Paket 45 (Wochenplan) 264–267, Paket 46 268, Paket 47 (F59) 269–270, Paket 48 (F60, F63) 271–274 und 277, Paket 49 (F61) 275, Paket 50 (F62) 276, Paket 51 (F64) 278, Paket 52 (F65–F68) 279–281, Paket 53 (F69) 282, Paket 54 (F70) 283, Paket 55 (Arbeitsablauf) 284. Handy-Prüfpunkte: 166–167 Paket 47, 168–173 und 178 Paket 48 (174–175 frei), 176 Paket 49, 177 Paket 50, 179 Paket 51, 180–181 Paket 52, 182 Paket 53, 183 Paket 54.
 - Mit `/whats-new` (in jedem Chat mit diesem Repository) fasst Claude zusammen, was sich an der App seit einem
   Zeitpunkt geändert hat, z. B. `/whats-new seit gestern Abend` oder `/whats-new seit Paket 40`. Ohne Zeitangabe fragt
   der Chat nach. Der Befehl ändert nichts im Repository.
-- Jedes Paket mit sichtbaren Änderungen ergänzt oben in `apps/web/src/i18n/de/changelog.ts` einen Eintrag für
-  „Neu in reciP“ (deutsch, kurz, ohne Fachwörter und ohne Nummern, behobene Fehler mit „Behoben:“; Nr. 268, Regel in
-  `CLAUDE.md`). Die `id` eines veröffentlichten Eintrags nie ändern.
-- Vor jedem PR `main` in den Branch holen, dann `pnpm check`, `pnpm e2e` und `pnpm check:privacy`.
-- Umsetzungs-Chats legen keinen PR an und mergen nicht. Der koordinierende Chat legt den PR an und merged nach grünen
-  Tests, so ist es mit den Nutzern vereinbart. Bei Abweichungen vom Plan fragt er vorher.
 - Wenn eine Änderung die Bedienung verändert (etwa Knöpfe entfernen), die e2e-Hilfen in
   `apps/web/e2e/helpers.ts` mitziehen und die ganze e2e-Suite laufen lassen, nicht nur einzelne Tests.
