@@ -29,7 +29,7 @@ anlegen. Reine Änderungen an der Stand-Datei darf der Runden-Chat ohne Rückfra
 
 | Runde | Datum | Pakete | Wie oft musste der Nutzer schon Entschiedenes wiederholen | Offene Prüfungen am Ende |
 |---|---|---|---|---|
-| 1 | 23.12.2026 | 57, 58 | | |
+| 1 | 23.12.2026 | 57, 58, Aufräumen auf GitHub | 1 (Regel zu höchstens 20 offenen Prüfungen) | 122 |
 | 2 | | | | |
 
 Nach Runde 2 den Nutzer an die Auswertung der Retro erinnern. Vergleichstabelle und fertiger Auftrag stehen im privaten
@@ -39,18 +39,15 @@ Retro-Bericht (Titel: „Retro reciP: Arbeiten mit Claude Code“), Abschnitt �
 
 Sofort mit Begründung eintragen. Was in `DECISIONS.md` steht, hier wieder entfernen.
 
-- 23.12.2026: 122 Prüfungen sind offen, deshalb nur Fehler, keine Wünsche. Der Nutzer hat freigegeben: Paket 57 „Sicherung
-  teilen“ (Prüfpunkt 21, Sonnet, Entscheidung 286) und Paket 58 „Wischen in der Einkaufsliste“ (Prüfpunkt 90, Opus,
-  Entscheidung 287). Danach prüft er 21 und 90 erneut, neue Prüfpunkte nur, wenn nötig (184 für Paket 57, 185 für 58).
-- 23.12.2026: Die 61 alten, vollständig übernommenen Branches sind gelöscht (vom Nutzer am Mac, weil es aus dem Cloud-Chat
-  mit 403 abgelehnt wird).
+- Noch keine.
 
 ## Als Nächstes (gefundene Fehler)
 
-- Prüfpunkt 21 nicht bestanden, „Sicherung speichern und teilen“: Teilen geht nicht, es kommt eine Fehlermeldung.
-  Wortlaut nicht bekannt, Ursache offen.
-- Prüfpunkt 90 nicht bestanden, Einkaufsliste: Beim Wischen nach links erscheint der Papierkorb und der Name ist weg, die
-  Zeile bleibt aber noch kurz stehen, es hängt.
+- Keine bestätigten. Prüfpunkt 21 (Teilen, Paket 57) und 90 (Wischen, Paket 58) sind korrigiert und in der App, der Nutzer
+  prüft sie erneut. Die Texte auf der Prüfseite sind erneuert, das alte Ergebnis `fail` steht dort bis dahin noch.
+- Beim Lesen des Codes aufgefallen, nicht nachgestellt: Auf einem beschäftigten Handy könnte ein Doppeltipp einen Haken
+  wieder wegnehmen (`guardTap` misst die Verarbeitung statt den Tipp). Wird ein Eintrag gelöscht, während sein Haken noch
+  gespeichert wird, könnte er zurückkommen.
 
 ## Wünsche für die nächste Runde
 
@@ -144,6 +141,8 @@ GitHub ist an (Stand 23.12.2026), übernommene Branches verschwinden von selbst.
 
 ## Bekannt, ohne Auftrag
 
+- Einkaufsliste: Löschen allein durch weites Wischen ist nicht gebaut. Das würde die Bedienung ändern und wäre eine
+  Entscheidung des Nutzers (Nr. 287).
 - Mehrzahl (Nr. 283): Einheit im Dativ („mit 2 Zweigen Rosmarin“), Adjektiv vor Einheit („1 große Dose“), „1 Eier“ auf
   der Einkaufsliste bei halben Portionen, „1 Möhren von 3“ bei unveränderten Portionen, „3 frische, feste Tomaten“ wird
   falsch zerlegt.
