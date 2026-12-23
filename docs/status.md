@@ -29,7 +29,7 @@ anlegen. Reine Änderungen an der Stand-Datei darf der Runden-Chat ohne Rückfra
 
 | Runde | Datum | Pakete | Wie oft musste der Nutzer schon Entschiedenes wiederholen | Offene Prüfungen am Ende |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | 23.12.2026 | 57, 58 | | |
 | 2 | | | | |
 
 Nach Runde 2 den Nutzer an die Auswertung der Retro erinnern. Vergleichstabelle und fertiger Auftrag stehen im privaten
@@ -39,7 +39,11 @@ Retro-Bericht (Titel: „Retro reciP: Arbeiten mit Claude Code“), Abschnitt �
 
 Sofort mit Begründung eintragen. Was in `DECISIONS.md` steht, hier wieder entfernen.
 
-- Noch keine.
+- 23.12.2026: 122 Prüfungen sind offen, deshalb nur Fehler, keine Wünsche. Der Nutzer hat freigegeben: Paket 57 „Sicherung
+  teilen“ (Prüfpunkt 21, Sonnet, Entscheidung 286) und Paket 58 „Wischen in der Einkaufsliste“ (Prüfpunkt 90, Opus,
+  Entscheidung 287). Danach prüft er 21 und 90 erneut, neue Prüfpunkte nur, wenn nötig (184 für Paket 57, 185 für 58).
+- 23.12.2026: Die 61 alten, vollständig übernommenen Branches sind gelöscht (vom Nutzer am Mac, weil es aus dem Cloud-Chat
+  mit 403 abgelehnt wird).
 
 ## Als Nächstes (gefundene Fehler)
 
@@ -103,7 +107,7 @@ Absatz unter „Was live ist“ in `handover-index.md`, Texte für neue Handy-Pr
 
 Schlägt ein Testlauf fehl, die Ursache klären. Ohne Klärung neu starten nur beim bekannten Wackler U16 in
 `import.spec.ts`. Branches kann ein Cloud-Chat nicht löschen. Der Schalter „Automatically delete head branches“ auf
-GitHub ist aus (Stand 22.12.2026).
+GitHub ist an (Stand 23.12.2026), übernommene Branches verschwinden von selbst.
 
 ## Feste Vorgaben des Nutzers
 
@@ -166,4 +170,4 @@ GitHub ist aus (Stand 22.12.2026).
 
 ## Nächste freie Nummern
 
-Entscheidung 286 (199 bleibt frei), Paket 57, Rückmeldung F71, Prüfpunkt 184.
+Entscheidung 288 (199 bleibt frei), Paket 59, Rückmeldung F71, Prüfpunkt 186.
