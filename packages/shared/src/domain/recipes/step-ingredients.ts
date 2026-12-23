@@ -120,7 +120,7 @@ const PHRASE_OWNER_SCORE = 4;
 const ALTERNATIVE_FACTOR = 0.7;
 
 /** Marks the step words of every occurrence of a multi-word name as owned by that ingredient. */
-function claimPhrase(stepWords: string[], words: string[], best: { score: number; len: number; owners: Set<number> }[], idx: number, score = PHRASE_OWNER_SCORE): void {
+function claimPhrase(stepWords: string[], words: string[], best: { score: number; len: number; owners: Set<number> }[], idx: number): void {
   const n = words.length;
   for (let i = 0; i + n <= stepWords.length; i++) {
     const fits = words.every((w, k) => {
@@ -130,9 +130,9 @@ function claimPhrase(stepWords: string[], words: string[], best: { score: number
     if (!fits) continue;
     for (let k = 0; k < n; k++) {
       const b = best[i + k]!;
-      if (b.score > score) continue;
-      if (b.score < score) {
-        b.score = score;
+      if (b.score > PHRASE_OWNER_SCORE) continue;
+      if (b.score < PHRASE_OWNER_SCORE) {
+        b.score = PHRASE_OWNER_SCORE;
         b.len = 0;
         b.owners = new Set();
       }
@@ -183,11 +183,7 @@ function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boole
   const hit = new Set<number>();
   candidates.forEach(({ variants, staple }, idx) => {
     for (const v of variants) {
-      if (v.words.length > 1 && v.weight === 1) {
-        // counts only where no other line claims the words
-        claimPhrase(stepWords, v.words, best, idx, 3 * ALTERNATIVE_FACTOR);
-        continue;
-      }
+      if (v.words.length > 1 && v.weight === 1) continue;
       if (v.words.length > 1) {
         const phrase = ` ${v.words.join(' ')}`;
         if (padded.includes(`${phrase} `) || padded.includes(`${phrase}n `) || padded.includes(`${phrase}en `) || padded.includes(`${phrase}e `)) {
@@ -208,6 +204,14 @@ function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boole
           b.owners = new Set([idx]);
         } else if (s === b.score && name.length === b.len) b.owners.add(idx);
       });
+    }
+  });
+  // "Kokos-Milch" out of "Kokos-Milch oder Sahne": wins over "Milch", not over a line of its own
+  candidates.forEach(({ variants }, idx) => {
+    for (const v of variants) {
+      if (v.weight !== 1 || v.words.length < 2) continue;
+      const own = stepWords.some((_, i) => v.words.every((w, k) => stepWords[i + k] === w && best[i + k]!.score >= PHRASE_OWNER_SCORE && !best[i + k]!.owners.has(idx)));
+      if (!own) claimPhrase(stepWords, v.words, best, idx);
     }
   });
   for (const b of best) for (const o of b.owners) hit.add(o);

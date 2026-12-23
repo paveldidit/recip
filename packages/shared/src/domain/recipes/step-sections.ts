@@ -55,6 +55,13 @@ export function pickSections(candidates: readonly string[], hinted: readonly str
 const LEADING_FOR = /^(?:für|fuer|for)\s+(?:(?:den|die|das|the)\s+)?/iu;
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** "Pasta und Gemüse", not "roten, weichen Linsen" or "Linsen und zum Servieren": German nouns are capitalised. */
+function severalThings(core: string): boolean {
+  const parts = core.replace(/\([^)]*\)/g, ' ').split(/\s+(?:und|and)\s+|[&+,/]/i).map((p) => p.trim()).filter((p) => p && !/^(?:zum|zur|to|for)\s/i.test(p));
+  const nouns = parts.filter((p) => /^\p{Lu}/u.test(p.split(/\s+/).at(-1)!));
+  return (nouns.length > 0 ? nouns : parts).length > 1;
+}
+
 /**
  * Where a step only repeats a section heading (F71, decision 289): "Für Pasta und Gemüse" says which part the step
  * belongs to, it does not ask for pasta. The finished dish of a one-word heading ("Nussmus-Creme") counts without
@@ -70,7 +77,7 @@ export function sectionPhrases(sections: readonly string[], names: readonly stri
     const pattern = words.map(escapeRe).join(String.raw`\s+`);
     const last = wordsOf(core).at(-1) ?? '';
     const dish = words.length === 1 && sectionDishWords.some((w) => last.endsWith(w)) && !listed.some((n) => n.includes(` ${wordsOf(core).join(' ')} `));
-    if (!dish && headingNouns(section).length < 2) return [];
+    if (!dish && !severalThings(core)) return [];
     const lead = String.raw`(?:für|fuer|for)\s+(?:(?:den|die|das|the)\s+)?`;
     return [new RegExp(String.raw`(?<![\p{L}-])${dish ? `(?:${lead})?` : lead}${pattern}(?![\p{L}-])`, 'giu')];
   });

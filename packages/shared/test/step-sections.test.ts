@@ -304,4 +304,17 @@ describe('section headings repeated in the steps (F71, decision 289)', () => {
   it('prefers an inflected own line over "A oder B"', () => {
     expect(run(section(undefined, '1 reife Quitte', '200 g Quitten oder Birnen'), 'Die Quitten schälen.')).toContain('1 reife Quitte list');
   });
+  it('finds a hyphenated alternative next to the plain food', () => {
+    const list = section(undefined, '500 ml Milch', '2 EL Hafer-Milch oder Sahne');
+    expect(run(list, '2 EL Hafer-Milch zugeben.')).toEqual(['2 EL Hafer-Milch oder Sahne list']);
+    expect(doubled(list, '2 EL Hafer-Milch zugeben.')).toBe('4 EL Hafer-Milch zugeben.');
+  });
+  it('keeps "ohne" before the finished dish', () => {
+    const list = [...section('Tomatensauce', '400 g Tomaten'), ...section('Nudeln', '250 g Nudeln')];
+    expect(run(list, 'Die Tomaten einkochen.', 'Nudeln ohne Tomatensauce und Salz servieren.')).toEqual(['250 g Nudeln list']);
+  });
+  it.each(['Für die roten, weichen Linsen', 'Für die Linsen und zum Servieren'])('keeps the heading "%s", which is about one food', (heading) => {
+    const both = [`${heading} die Gemüsebrühe aufkochen.`, 'Linsen abschmecken.'];
+    expect(stepIngredientAmounts(both, 0, section(heading, '200 g rote Linsen', '500 ml Gemüsebrühe'), lookup).items).toHaveLength(2);
+  });
 });

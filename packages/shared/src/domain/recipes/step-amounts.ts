@@ -115,13 +115,16 @@ function basicsOf(ing: RecipeIngredient): ImpliedKind[] {
   return kind ? [kind] : [];
 }
 
+/** Stands for a masked section heading (F71): ends the search for the ingredient after "2 EL" or "die Hälfte der", but no clause. */
+const GAP = '|';
+
 /** Basics a text names as whole words, not after a negation ("ohne Salz"). */
 function basicsNamed(text: string): Set<ImpliedKind> {
   const out = new Set<ImpliedKind>();
   for (const d of impliedIngredients) {
     for (const m of text.matchAll(d.words)) {
       const clause = text.slice(0, m.index).split(/[.,;:!?()]/).pop() ?? '';
-      if (!impliedNegation.test(clause)) out.add(d.kind);
+      if (!impliedNegation.test(clause.replaceAll(GAP, ' '))) out.add(d.kind);
     }
   }
   return out;
@@ -232,8 +235,7 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
   const sections = [...new Set(list.map(sectionOf))];
   const nouns = sectionNouns(sections);
   const headings = steps ? sectionPhrases(sections, base.names) : [];
-  // the comma ends the search for the ingredient after an amount or "die Hälfte der"
-  const gap = (length: number) => ','.padEnd(length);
+  const gap = (length: number) => GAP.padEnd(length);
   const withoutHeadings = (step: string, mask?: (phrase: string) => string) =>
     headings.reduce(
       (text, re) =>
@@ -392,12 +394,12 @@ function isLabelled(before: string, ing: RecipeIngredient | undefined, m: Matche
 }
 
 const wordsAfter = (text: string): string[] => {
-  const part = /^[^,;:!?()]*/.exec(text)?.[0] ?? '';
+  const part = /^[^,;:!?()|]*/.exec(text)?.[0] ?? '';
   // a sentence end ("Öl. Dann"), not a dot in "Pck."
   return part.split(/\.(?:\s|$)/)[0]!.split(/\s+/).filter(Boolean);
 };
 const wordsBefore = (text: string): string[] => {
-  const parts = text.split(/[,;:!?()]|\.(?:\s|$)/);
+  const parts = text.split(/[,;:!?()|]|\.(?:\s|$)/);
   return (parts[parts.length - 1] ?? '').split(/\s+/).filter(Boolean);
 };
 const isCapitalised = (w: string) => /^\p{Lu}/u.test(w);
