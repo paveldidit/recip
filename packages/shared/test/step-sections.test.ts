@@ -246,7 +246,7 @@ describe('section headings repeated in the steps (F71, decision 289)', () => {
   it('keeps the measured water for rice named in the heading only', () => {
     const list = section('Für Reis und Gemüse', '200 g Reis', '400 ml Wasser');
     const both = ['Für Reis und Gemüse Wasser zum Kochen bringen und quellen lassen.', 'Reis abschmecken.'];
-    expect(stepIngredientAmounts(both, 0, list, lookup).items.map((it) => `${it.ingredient.raw} ${it.source}`)).toEqual(['400 ml Wasser list']);
+    expect(stepIngredientAmounts(both, 0, list, lookup).items.map((it) => `${it.ingredient.raw} ${it.source}`)).toEqual(['200 g Reis list', '400 ml Wasser list']);
   });
   it('keeps the heading when the ingredient is in another section too', () => {
     const list = [...section('Für den Teig', '200 g Mehl', '100 g Butter'), ...section('Für die Nudeln mit Butter', '250 g Nudeln', '20 g Butter')];
@@ -291,5 +291,17 @@ describe('section headings repeated in the steps (F71, decision 289)', () => {
     const list = section('For the pasta and sauce', '300 g pasta');
     const both = ['For the pasta and sauce, boil until al dente.', 'Loosen with some pasta water.'];
     expect(stepIngredientAmounts(both, 0, list, lookup).items.map((it) => it.ingredient.raw)).toEqual(['300 g pasta']);
+  });
+  it('keeps the heading in the first step that names nothing else', () => {
+    const list = [...section('Für Nudeln und Soße', '250 g Nudeln', '1 TL Salz'), ...section('Für den Salat', '1 Gurke')];
+    const both = ['Für Nudeln und Soße Salzwasser aufkochen und 8 Minuten garen.', 'Nudeln mit der Soße mischen.'];
+    expect(stepIngredientAmounts(both, 0, list, lookup).items[0]!.ingredient.raw).toBe('250 g Nudeln');
+  });
+  it('does not count an amount of the finished dish as naming the ingredient', () => {
+    const both = ['Für die Erdnuss-Creme alles glatt rühren.', '2 EL Erdnuss-Creme über die Zucchini geben.'];
+    expect(stepIngredientAmounts(both, 0, bowl, lookup).items.map((it) => it.ingredient.raw)).toContain('2 Erdnüsse');
+  });
+  it('prefers an inflected own line over "A oder B"', () => {
+    expect(run(section(undefined, '1 reife Quitte', '200 g Quitten oder Birnen'), 'Die Quitten schälen.')).toContain('1 reife Quitte list');
   });
 });

@@ -116,6 +116,8 @@ function wordScore(stepWord: string, stepSingulars: string[], name: string, name
 }
 
 const PHRASE_OWNER_SCORE = 4;
+/** An exact name out of "A oder B" stays below an inflected head word of another line (2.5 * 0.9). */
+const ALTERNATIVE_FACTOR = 0.7;
 
 /** Marks the step words of every occurrence of a multi-word name as owned by that ingredient. */
 function claimPhrase(stepWords: string[], words: string[], best: { score: number; len: number; owners: Set<number> }[], idx: number, score = PHRASE_OWNER_SCORE): void {
@@ -183,7 +185,7 @@ function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boole
     for (const v of variants) {
       if (v.words.length > 1 && v.weight === 1) {
         // counts only where no other line claims the words
-        claimPhrase(stepWords, v.words, best, idx, 3 * 0.8);
+        claimPhrase(stepWords, v.words, best, idx, 3 * ALTERNATIVE_FACTOR);
         continue;
       }
       if (v.words.length > 1) {
@@ -197,7 +199,7 @@ function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boole
       }
       const name = v.words[0]!;
       stepWords.forEach((w, wi) => {
-        const s = wordScore(w, singulars[wi]!, name, v.singulars, staple || v.weight === 1) * (v.weight === 3 ? 1 : v.weight === 2 ? 0.9 : 0.8);
+        const s = wordScore(w, singulars[wi]!, name, v.singulars, staple || v.weight === 1) * (v.weight === 3 ? 1 : v.weight === 2 ? 0.9 : ALTERNATIVE_FACTOR);
         if (s <= 0) return;
         const b = best[wi]!;
         if (s > b.score || (s === b.score && name.length > b.len)) {

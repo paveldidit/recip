@@ -234,12 +234,12 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
   const headings = steps ? sectionPhrases(sections, base.names) : [];
   // the comma ends the search for the ingredient after an amount or "die Hälfte der"
   const gap = (length: number) => ','.padEnd(length);
-  const withoutHeadings = (step: string, mask: (phrase: string) => string = (phrase) => gap(phrase.length)) =>
+  const withoutHeadings = (step: string, mask?: (phrase: string) => string) =>
     headings.reduce(
       (text, re) =>
         [...text.matchAll(re)].reduce((out, m) => {
-          const masked = out.slice(0, m.index) + mask(m[0]) + out.slice(m.index + m[0].length);
-          return sameSpans(spansIn(out, base), spansIn(masked, base)) ? masked : out;
+          const masked = out.slice(0, m.index) + (mask?.(m[0]) ?? gap(m[0].length)) + out.slice(m.index + m[0].length);
+          return !mask || sameSpans(spansIn(out, base), spansIn(masked, base)) ? masked : out;
         }, text),
       step,
     );
@@ -247,19 +247,26 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
   // several sections with the same ingredient: unclear whose line a step means, so the heading stays
   const elsewhere = new Set((headings.length > 0 ? steps!.flatMap((s) => keysOf(utilityUses(withoutHeadings(blank(s)), () => false).text)) : []).filter((k) => (sectionsByKey.get(k)?.size ?? 0) < 2));
   /** Keeps the words no step names otherwise, and a phrase that an amount belongs to ("2 EL Nussmus-Creme"). */
-  const unheaded = (step: string) =>
-    withoutHeadings(step, (phrase) => {
-      if (keysOf(phrase).every((k) => elsewhere.has(k))) return gap(phrase.length);
+  const unheaded = (step: string, earlier: string[] = []) => {
+    if (headings.length === 0) return step;
+    // "Für Nudeln und Soße Salzwasser aufkochen": without another ingredient the step is about the heading's, the first time
+    const rest = utilityUses(withoutHeadings(step), () => false).text;
+    const alone = !base.find(rest).some((i) => i < base.listCount && basicsOf(list[i]!).length === 0);
+    const before = alone ? new Set(earlier.flatMap((s) => keysOf(withoutHeadings(s)))) : elsewhere;
+    const known = (k: string) => elsewhere.has(k) && before.has(k);
+    return withoutHeadings(step, (phrase) => {
+      if (keysOf(phrase).every(known)) return gap(phrase.length);
       return phrase.replace(/[\p{L}-]+/gu, (word) => {
         const keys = keysOf(word);
-        return keys.length > 0 && keys.every((k) => elsewhere.has(k)) ? gap(word.length) : word;
+        return keys.length > 0 && keys.every(known) ? gap(word.length) : word;
       });
     });
+  };
   return (step, earlier) => {
     // a side clause gives no hint for the section, even when its ingredient stays
     const hints = blank(step);
     const headed = read(step, hints, earlier);
-    const text = unheaded(headed);
+    const text = unheaded(headed, earlier);
     if (!shared) return { text, headed, matcher: base };
     const only = [...new Set(keysOf(hints))].map((k) => [...(sectionsByKey.get(k) ?? [])]).filter((s) => s.length === 1).map((s) => s[0]!);
     const hinted = hintedSections(hints, nouns, only);
