@@ -7,6 +7,8 @@ sie ganz liest. Die Regeln zu Aufteilung, Freigaben, Prüfen, Nacharbeit, Modell
 
 ## So startet ein Runden-Chat
 
+Der Nutzer tippt in einem neuen Chat `/runde`.
+
 1. `CLAUDE.md` und diese Datei lesen, `git fetch`, offene PRs ansehen, Prüfseite auslesen.
 2. Dem Nutzer in fünf Sätzen sagen, was gilt und was offen ist.
 3. Fehler von der Prüfseite zuerst. Wünsche erst, wenn höchstens 20 Prüfungen offen sind.
@@ -20,7 +22,8 @@ sie ganz liest. Die Regeln zu Aufteilung, Freigaben, Prüfen, Nacharbeit, Modell
 5. Dem Nutzer sagen, dass der Chat archiviert werden kann.
 
 Änderungen an dieser Datei gehen wie alles über Branch und PR. Der Runden-Chat darf dafür selbst einen kleinen Doku-PR
-anlegen.
+anlegen. Reine Änderungen an der Stand-Datei darf der Runden-Chat ohne Rückfrage übernehmen: Der PR ändert nur
+`docs/status.md`, die Testläufe sind grün, nichts Privates steht darin.
 
 ## Runden
 
@@ -163,4 +166,4 @@ GitHub ist aus (Stand 22.12.2026).
 
 ## Nächste freie Nummern
 
-Entscheidung 285 (199 bleibt frei), Paket 56, Rückmeldung F71, Prüfpunkt 184.
+Entscheidung 286 (199 bleibt frei), Paket 57, Rückmeldung F71, Prüfpunkt 184.
