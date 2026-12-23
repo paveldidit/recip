@@ -41,8 +41,8 @@ Sofort mit Begründung eintragen. Was in `DECISIONS.md` steht, hier wieder entfe
 
 - 23.12.2026: Der Nutzer will zuerst nur die alten Branches auf GitHub löschen. Die Korrekturen zu den Prüfpunkten 21 und
   90 sind vorgeschlagen (Paket 57 und 58), aber nicht freigegeben und nicht gestartet.
-- 23.12.2026: 61 Branches sind vollständig in `main`, das Löschen ist freigegeben. Aus dem Cloud-Chat wird es abgelehnt
-  (403), der Nutzer macht es selbst.
+- 23.12.2026: Die 61 alten, vollständig übernommenen Branches sind gelöscht (vom Nutzer am Mac, weil es aus dem Cloud-Chat
+  mit 403 abgelehnt wird).
 
 ## Als Nächstes (gefundene Fehler)
 
@@ -106,7 +106,7 @@ Absatz unter „Was live ist“ in `handover-index.md`, Texte für neue Handy-Pr
 
 Schlägt ein Testlauf fehl, die Ursache klären. Ohne Klärung neu starten nur beim bekannten Wackler U16 in
 `import.spec.ts`. Branches kann ein Cloud-Chat nicht löschen. Der Schalter „Automatically delete head branches“ auf
-GitHub ist aus (Stand 22.12.2026).
+GitHub ist an (Stand 23.12.2026), übernommene Branches verschwinden von selbst.
 
 ## Feste Vorgaben des Nutzers
 
