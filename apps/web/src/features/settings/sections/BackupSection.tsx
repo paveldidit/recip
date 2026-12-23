@@ -54,7 +54,7 @@ export default function BackupSection() {
         <input
           ref={fileRef}
           type="file"
-          accept="application/json,.json"
+          accept="application/json,.json,text/plain,.txt"
           className="sr-only"
           tabIndex={-1}
           aria-hidden

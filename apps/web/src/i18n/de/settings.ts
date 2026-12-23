@@ -234,7 +234,7 @@ export const settings = {
     import: 'Datei importieren',
     exported: 'Gespeichert als „{file}“ bei den Downloads. Auf dem iPhone findest du sie in der App „Dateien“ unter „Downloads“.',
     share: 'Datei teilen',
-    shareHint: 'Zum Beispiel in iCloud Drive, Google Drive oder per Nachricht an dich selbst.',
+    shareHint: 'Zum Beispiel in iCloud Drive, Google Drive oder per Nachricht an dich selbst. Geteilt wird die Sicherung als Textdatei (.txt), die du genauso importieren kannst.',
     shared: 'Sicherung geteilt.',
     shareFailed: 'Teilen hat nicht geklappt. Die Datei liegt trotzdem bei den Downloads.',
     imported: { one: 'Import fertig: {n} Eintrag übernommen.', many: 'Import fertig: {n} Einträge übernommen.' },
