@@ -16,6 +16,15 @@ export interface ChangelogEntry {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: 'paket-58',
+    date: '2026-12-23',
+    title: 'Wischen auf der Einkaufsliste',
+    items: [
+      'Behoben: Wischst du einen Eintrag nach links, bleibt sein Name neben dem Papierkorb stehen.',
+      'Behoben: Auch schnelles Wischen zeigt den Papierkorb. Tippst du darauf, verschwindet der Eintrag sofort.',
+    ],
+  },
+  {
     id: 'paket-54',
     date: '2026-12-22',
     title: 'Mengen im Schritt',
