@@ -322,6 +322,9 @@ wo die Einzelheiten stehen. Die Einzelübergaben stehen daneben:
   steht in `status.md`, die Regeln in `CLAUDE.md`, die Handy-Prüfungen auf der privaten Seite „reciP prüfen“.
 - **Befehl `/runde`, Paket 56 (23.12.2026)** (Nr. 285). An der App ist nichts geändert. In einem neuen Chat `/runde`
   tippen, dann liest Claude den Stand und die Prüfseite und schlägt den Rundenplan vor.
+- **Sicherung teilen, Paket 57 (23.12.2026)** (Nr. 286). „Datei teilen“ unter „Daten sichern“ schlug auf Android fehl,
+  weil Chrome keine `.json`-Dateien teilt. Geteilt wird jetzt eine Textdatei (`.txt`) mit demselben Inhalt, „Datei
+  importieren“ nimmt beide. Der Download bleibt `.json`. Auf dem Handy noch nicht geprüft (Punkt 21).
 
 ## Fertig, aber noch nicht in `main`
 

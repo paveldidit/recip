@@ -16,6 +16,15 @@ export interface ChangelogEntry {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: 'paket-57',
+    date: '2026-12-23',
+    title: 'Sicherung teilen',
+    items: [
+      'Behoben: „Datei teilen“ unter „Daten sichern“ zeigt auf Android keine Fehlermeldung mehr.',
+      'Die geteilte Sicherung ist eine Textdatei (.txt). „Datei importieren“ liest sie genauso wie die heruntergeladene Datei.',
+    ],
+  },
+  {
     id: 'paket-54',
     date: '2026-12-22',
     title: 'Mengen im Schritt',
