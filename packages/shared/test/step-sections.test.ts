@@ -330,4 +330,14 @@ describe('section headings repeated in the steps (F71, decision 289)', () => {
     const pasta = section('Für die Nudeln mit Butter und Käse', '250 g Nudeln', '20 g Butter', '50 g Käse', '1 Zwiebel');
     expect(run(pasta, 'Nudeln, Butter und Käse bereitstellen.', 'Für die Nudeln mit Butter und Käse die Zwiebel würfeln.')).toContain('250 g Nudeln list');
   });
+  it('keeps English headings with "and"', () => {
+    const list = section('For the sweet and sour chicken', '400 g chicken', '2 tbsp cornstarch');
+    expect(run(list, 'Dice the chicken.', 'For the sweet and sour chicken, toss with the cornstarch.')).toHaveLength(2);
+  });
+  it('counts listed pasta water and a bare number after the heading as ingredients of the step', () => {
+    const both = ['Für die Erdnuss-Creme 100 ml heißes Nudelwasser abschöpfen.', '3 EL Erdnussmus und 2 Erdnüsse verrühren.'];
+    expect(stepIngredientAmounts(both, 0, bowl, lookup).items.map((it) => it.ingredient.raw)).toEqual(['100 ml heißes Nudelwasser']);
+    const list = section('Für Pasta und Gemüse', '160 g Pasta', '200 g Karotten');
+    expect(run(list, 'Die Pasta kochen.', 'Für Pasta und Gemüse 2 Karotten würfeln.').join()).not.toContain('Pasta');
+  });
 });

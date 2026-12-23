@@ -43,10 +43,12 @@ Sofort mit Begründung eintragen. Was in `DECISIONS.md` steht, hier wieder entfe
 
 ## Als Nächstes (gefundene Fehler)
 
-- Paket 59 (F71, Nr. 289) ist fertig auf dem Branch `claude/sleepy-goodall-famwve`, noch kein PR. Prüfpunkt 186 muss noch auf
+- Paket 59 (F71, Nr. 289) ist mit PR 86 übernommen. Prüfpunkt 186 muss noch auf
   die Prüfseite.
 - Beim Ändern der Portionen bleiben Teilmengen ohne Zutatennamen stehen („in 120 g Streifen und 80 g Blattspitzen
   trennen“, Nr. 289).
+- Kochmodus, sehr selten: Steht vor der Überschrift ein Nebensatz („Während …, für Pasta und Gemüse Salzwasser aufkochen“), kann
+  die Zutat der Überschrift in zwei Schritten stehen. Bei englischen Überschriften mit „and“ gilt Nr. 289 nicht.
 - Sonst keine bestätigten. Prüfpunkt 21 (Teilen, Paket 57) und 90 (Wischen, Paket 58) sind korrigiert und in der App, der Nutzer
   prüft sie erneut. Die Texte auf der Prüfseite sind erneuert, das alte Ergebnis `fail` steht dort bis dahin noch.
 - Beim Lesen des Codes aufgefallen, nicht nachgestellt: Auf einem beschäftigten Handy könnte ein Doppeltipp einen Haken

@@ -60,10 +60,9 @@ function severalThings(core: string): boolean {
   const words = core.replace(/\([^)]*\)/g, ' ').split(/\s+/);
   const cut = words.findIndex((w, i) => i > 0 && PHRASE_STARTS.has(foldText(w)));
   const about = (cut > 0 ? words.slice(0, cut) : words).join(' ');
-  // commas in lower case join adjectives ("crispy, spicy tofu")
-  const parts = about.split(/\p{Lu}/u.test(about) ? /\s+(?:und|and)\s+|[&+,/]/i : /\s+and\s+|[&+/]/i).map((p) => p.trim()).filter((p) => p && !/^(?:zum|zur|to|for)\s/i.test(p));
-  const nouns = parts.filter((p) => /^\p{Lu}/u.test(p.split(/\s+/).at(-1)!));
-  return (nouns.length > 0 ? nouns : parts).length > 1;
+  // not "and": without capitals "sweet and sour chicken" looks like two things
+  const parts = about.split(/\s+und\s+|[&+,/]/i).map((p) => p.trim()).filter((p) => p && !/^(?:zum|zur|to|for)\s/i.test(p));
+  return parts.filter((p) => /^\p{Lu}/u.test(p.split(/\s+/).at(-1)!)).length > 1 && !/\sand\s/i.test(about);
 }
 
 /**

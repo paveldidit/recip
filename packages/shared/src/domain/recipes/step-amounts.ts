@@ -241,7 +241,7 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
       (text, re) =>
         [...text.matchAll(re)].reduce((out, m) => {
           const masked = out.slice(0, m.index) + (mask?.(m[0]) ?? gap(m[0].length)) + out.slice(m.index + m[0].length);
-          return !mask || sameSpans(spansIn(out, base), spansIn(masked, base)) ? masked : out;
+          return !mask || keepsSpans(spansIn(out, base), spansIn(masked, base)) ? masked : out;
         }, text),
       step,
     );
@@ -251,7 +251,7 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
   /** Names no ingredient besides its heading; salt, water and an oil without an amount do not count. */
   const alone = (step: string) => {
     const rest = utilityUses(withoutHeadings(step), () => false).text;
-    return !base.find(rest).some((i) => i < base.listCount && basicsOf(list[i]!).length === 0) && !spansIn(rest, base).some((s) => s.ingredientIndex < base.listCount);
+    return !base.find(rest).some((i) => i < base.listCount && basicsOf(list[i]!).length === 0) && !spansIn(withoutHeadings(step), base).some((s) => s.ingredientIndex < base.listCount);
   };
   /** Keeps the words no step names otherwise, and a phrase that an amount belongs to ("2 EL Nussmus-Creme"). */
   const unheaded = (step: string, earlier: string[] = []) => {
@@ -279,9 +279,9 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
   };
 }
 
-/** The same amounts at the same places for the same ingredients. */
-const sameSpans = (a: StepAmountSpan[], b: StepAmountSpan[]) =>
-  a.length === b.length && a.every((s, i) => s.start === b[i]!.start && s.ingredientIndex === b[i]!.ingredientIndex);
+/** No amount is lost or moves to another ingredient. */
+const keepsSpans = (before: StepAmountSpan[], after: StepAmountSpan[]) =>
+  before.every((s) => after.some((o) => o.start === s.start && o.ingredientIndex === s.ingredientIndex));
 
 /** The matcher without the lines of other sections: "Olivenöl" in a step about the dressing is the dressing's (F65). */
 function inSection(base: Matcher, pick: (sections: string[]) => string[]): Matcher {
