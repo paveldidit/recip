@@ -38,6 +38,19 @@ export function pruneOptimistic(optimistic: Optimistic, rows: ShoppingRow[]): Op
   return changed ? next : optimistic;
 }
 
+/** Rows without those just deleted (decision 287). A combined row that got a new record meanwhile stays. */
+export function withoutRemoved(rows: ShoppingRow[], removed: ReadonlySet<string>): ShoppingRow[] {
+  return removed.size === 0 ? rows : rows.filter((r) => !r.itemIds.every((id) => removed.has(id)));
+}
+
+/** Forgets deleted records the stored rows no longer contain. Returns the same set when nothing changed. */
+export function pruneRemoved(removed: ReadonlySet<string>, rows: ShoppingRow[]): ReadonlySet<string> {
+  if (removed.size === 0) return removed;
+  const stored = new Set(rows.flatMap((r) => r.itemIds));
+  const next = [...removed].filter((id) => stored.has(id));
+  return next.length === removed.size ? removed : new Set(next);
+}
+
 /**
  * Double-tap guard: true when one of the records was tapped less than `windowMs` ago.
  * Records the tap in `lastTaps` (record id → time) when it is not guarded.

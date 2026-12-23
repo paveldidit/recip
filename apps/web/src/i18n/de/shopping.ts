@@ -7,6 +7,7 @@ export const shopping = {
   progress: 'Fortschritt beim Einkaufen',
   notSynced: 'Noch nicht übertragen',
   checkFailed: 'Der Haken konnte nicht gespeichert werden.',
+  removeFailed: 'Der Eintrag konnte nicht gelöscht werden.',
   editFailed: 'Die Änderung konnte nicht gespeichert werden.',
   /** Collapsed section of ticked entries at the end (decision 233). */
   doneToggle: 'Erledigt ({n})',
