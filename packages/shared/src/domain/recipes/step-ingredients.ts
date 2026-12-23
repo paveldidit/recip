@@ -192,7 +192,7 @@ function findIn(step: string, candidates: { ing: RecipeIngredient; staple: boole
       }
       const name = v.words[0]!;
       stepWords.forEach((w, wi) => {
-        const s = wordScore(w, singulars[wi]!, name, v.singulars, staple) * (v.weight === 3 ? 1 : v.weight === 2 ? 0.9 : 0.8);
+        const s = wordScore(w, singulars[wi]!, name, v.singulars, staple || v.weight === 1) * (v.weight === 3 ? 1 : v.weight === 2 ? 0.9 : 0.8);
         if (s <= 0) return;
         const b = best[wi]!;
         if (s > b.score || (s === b.score && name.length > b.len)) {

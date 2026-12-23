@@ -187,6 +187,8 @@ const identity = (ing: RecipeIngredient | undefined) => ing?.ingredientId ?? `na
 /** One step prepared for matching: its text without side clauses (F66) and the matcher for its section (F65). */
 interface StepContext {
   text: string;
+  /** `text` with the section headings (F71). */
+  headed: string;
   matcher: Matcher;
   /** The step has hints for more than one section. */
   several?: true;
@@ -250,11 +252,12 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
   return (step, earlier) => {
     // a side clause gives no hint for the section, even when its ingredient stays
     const hints = blank(step);
-    const text = unheaded(read(step, hints, earlier));
-    if (!shared) return { text, matcher: base };
+    const headed = read(step, hints, earlier);
+    const text = unheaded(headed);
+    if (!shared) return { text, headed, matcher: base };
     const only = [...new Set(keysOf(hints))].map((k) => [...(sectionsByKey.get(k) ?? [])]).filter((s) => s.length === 1).map((s) => s[0]!);
     const hinted = hintedSections(hints, nouns, only);
-    return { text, matcher: inSection(base, (candidates) => pickSections(candidates, hinted)), ...(hinted.length > 1 ? { several: true as const } : {}) };
+    return { text, headed, matcher: inSection(base, (candidates) => pickSections(candidates, hinted)), ...(hinted.length > 1 ? { several: true as const } : {}) };
   };
 }
 
@@ -638,10 +641,10 @@ export function stepIngredientAmounts(
   const context = read(steps[stepIndex] ?? '', steps.slice(0, stepIndex));
   const { text: step, matcher } = context;
   const uses = usesOf(context);
-  // "200 ml Nudelwasser" as a list line is that line, not water as a tool (F71); "pasta water" is not the pasta
-  const listedWater = (i: number) => i < ingredients.length && /wasser|water/i.test(ingredients[i]!.name ?? '') && !utilityKindOf(ingredients[i]!, lookup);
-  const tools = utilityUses(step, (phrase) => matcher.find(phrase).some(listedWater));
-  const measured = measuredWaterFoods.some((re) => re.test(steps[stepIndex] ?? ''));
+  // "200 ml heißes Nudelwasser" as a list line is that line, not water as a tool (F71)
+  const lines = ingredients.filter((ing) => !utilityKindOf(ing, lookup)).map((ing) => ` ${foldText(ing.name ?? '')} `);
+  const tools = utilityUses(step, (phrase) => lines.some((name) => name.includes(` ${foldText(phrase).replace(/wasser[ns]$/, 'wasser')} `)));
+  const measured = measuredWaterFoods.some((re) => re.test(context.headed));
   const indexes = (text: string) => new Set(matcher.find(text));
   const named = indexes(step);
   // named outside the water phrases ("Mit Salz abschmecken" next to "in Salzwasser kochen")
@@ -732,9 +735,9 @@ function utilityUses(step: string, listed: (phrase: string) => boolean): { kinds
   };
   for (const { pattern, uses } of utilityPhrases) {
     for (const m of step.matchAll(pattern)) {
+      if (/salz|salt/i.test(m[0])) kinds.add('salt');
       if (listed(m[0])) continue;
       for (const k of uses) kinds.add(k);
-      if (/salz|salt/i.test(m[0])) kinds.add('salt');
       blank(m);
     }
   }

@@ -259,4 +259,24 @@ describe('section headings repeated in the steps (F71, decision 289)', () => {
     const list = section(undefined, '100 g brauner Zucker', '1 EL Zucker oder Honig');
     expect(doubled(list, '100 g Zucker unterrühren.')).toBe('200 g Zucker unterrühren.');
   });
+  it('does not take the water of rice that cooks on the side', () => {
+    const list = section(undefined, '200 g Reis', '400 ml Wasser', '1 TL Salz', '500 g Brokkoli');
+    expect(run(list, 'Reis in Wasser aufkochen.', 'Während der Reis gart, den Brokkoli in Salzwasser kochen.')).toContain('400 ml Wasser utility');
+  });
+  it('keeps a heading about one ingredient with an adjective', () => {
+    const list = section('Für die roten Linsen', '200 g rote Linsen', '500 ml Gemüsebrühe');
+    const both = ['Für die roten Linsen die Gemüsebrühe aufkochen.', 'Die Linsen abschmecken.'];
+    expect(stepIngredientAmounts(both, 0, list, lookup).items).toHaveLength(2);
+  });
+  it('reads the longer heading first', () => {
+    const list = [...section('Für die Soße', '200 g Tomaten'), ...section('Für Nudeln und Soße', '250 g Nudeln', '50 g Käse')];
+    expect(run(list, 'Nudeln kochen.', 'Für Nudeln und Soße den Käse reiben.')).toEqual(['50 g Käse list']);
+  });
+  it('keeps the salt of "salted water" next to another water', () => {
+    const list = section('For the noodles', '200 g noodles', '200 ml sparkling water', '1 tsp salt');
+    expect(run(list, 'Boil the noodles in salted water.')).toContain('1 tsp salt utility');
+  });
+  it('does not take "Puderzucker" for "Zucker oder Ahornsirup"', () => {
+    expect(run(section(undefined, '2 EL Zucker oder Ahornsirup'), 'Mit Puderzucker bestäuben.')).toEqual([]);
+  });
 });
