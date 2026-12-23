@@ -49,14 +49,14 @@ const SWIPE_PX = 16;
 /** How long a deleted row stays hidden once its deletion is stored, until the list has been read again (decision 287). */
 const HIDE_AFTER_REMOVAL_MS = 1000;
 
-/** Removal message with "Rückgängig" (U5). The entries come back once `onUndo` is through. */
-function undoToast(text: string, ids: string[], onUndo?: () => Promise<unknown>) {
+/** Removal message with "Rückgängig" (U5). */
+function undoToast(text: string, ids: string[], undo: () => Promise<unknown> = () => restoreShoppingItems(ids)) {
   if (ids.length === 0) return;
   toast(text, {
     durationMs: 6000,
     action: {
       label: t.common.undo,
-      onClick: () => void Promise.resolve(onUndo?.()).then(() => restoreShoppingItems(ids)),
+      onClick: () => void undo(),
     },
   });
 }
@@ -71,6 +71,8 @@ export default function ShoppingPage() {
   /** Last tap on a delete button: the next row moves up under the finger, a double tap must not tick it (decision 287). */
   const deleteTap = useRef<TapPoint | null>(null);
   const showAgain = (ids: string[]) => setRemoved((s) => (ids.some((id) => s.has(id)) ? new Set([...s].filter((id) => !ids.includes(id))) : s));
+  /** Running `HIDE_AFTER_REMOVAL_MS` timers by the first record id of the row. */
+  const hideTimers = useRef(new Map<string, number>());
   useEffect(() => {
     if (!stored) return;
     setOptimistic((m) => pruneOptimistic(m, stored));
@@ -188,19 +190,22 @@ export default function ShoppingPage() {
 
   const remove = (row: ShoppingRow) => {
     setOpenKey(null);
+    const timerKey = row.itemIds[0] ?? '';
+    // deleted, undone and deleted again: the first deletion must not end the hiding of this one
+    window.clearTimeout(hideTimers.current.get(timerKey));
     setRemoved((s) => new Set([...s, ...row.itemIds]));
     const removal = removeShoppingItems(row.itemIds).then(
       // normally long forgotten by then; a record that came back meanwhile (sync) must not stay hidden
-      () => void window.setTimeout(() => showAgain(row.itemIds), HIDE_AFTER_REMOVAL_MS),
+      () => void hideTimers.current.set(timerKey, window.setTimeout(() => showAgain(row.itemIds), HIDE_AFTER_REMOVAL_MS)),
       () => {
         showAgain(row.itemIds);
         toast(t.shopping.removeFailed, { tone: 'error' });
       },
     );
-    undoToast(fmt(t.shopping.itemRemoved, { name: row.text }), row.itemIds, () => {
-      showAgain(row.itemIds);
-      return removal; // a deletion still being written must not win over the undo
-    });
+    undoToast(fmt(t.shopping.itemRemoved, { name: row.text }), row.itemIds, () =>
+      // after a deletion still being written, and shown only once restored, so the row does not come and go
+      removal.then(() => restoreShoppingItems(row.itemIds)).finally(() => showAgain(row.itemIds)),
+    );
   };
 
   return (

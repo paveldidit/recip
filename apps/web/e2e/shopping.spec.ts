@@ -235,11 +235,21 @@ test('a deleted row is gone at once, before the database has answered (decision 
   await page.getByRole('listitem').filter({ has: soap }).getByRole('button', { name: 'Eintrag löschen' }).click();
   await expect(soap).toHaveCount(0, { timeout: 500 });
   await expect(page.getByText('3 offen · 0 erledigt')).toBeVisible({ timeout: 500 });
-  // undo right away, while the deletion is still being written
+  // undo right away, while the deletion is still being written: the row comes back once and stays
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: boolean[] };
+    w.seen = [];
+    const look = () => {
+      const there = [...document.querySelectorAll('[role=checkbox]')].some((e) => e.textContent?.includes('Spülmittel'));
+      if (w.seen.at(-1) !== there) w.seen.push(there);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
   await page.getByRole('button', { name: 'Rückgängig' }).click();
-  await expect(soap).toBeVisible();
-  await page.waitForTimeout(4000);
-  await expect(soap).toBeVisible();
+  await expect(soap).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(2500);
+  expect(await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen)).toEqual([false, true]);
   await page.reload();
   await expect(soap).toBeVisible();
 });
@@ -306,6 +316,35 @@ test('an entry that is back in the database right after its deletion is shown ag
   await expect(soap).toHaveCount(0, { timeout: 500 });
   await expect(soap).toBeVisible({ timeout: 4000 });
   await expect(page.getByText('4 offen · 0 erledigt')).toBeVisible();
+});
+
+test('deleted, undone and deleted again within a second, the entry stays away (decision 287)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { slowWrites?: boolean };
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+      if (w.slowWrites) {
+        const end = performance.now() + 2500;
+        const spin = () => {
+          if (performance.now() < end) this.count().onsuccess = spin;
+        };
+        spin();
+      }
+      return put.apply(this, args);
+    };
+  });
+  await addShoppingItems(page, ITEMS);
+  const soap = page.getByRole('checkbox', { name: /Spülmittel/ });
+  await soap.press('Delete');
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(soap).toBeVisible();
+  await page.evaluate(() => ((window as unknown as { slowWrites?: boolean }).slowWrites = true));
+  await soap.press('Delete');
+  // the first deletion's time is over long before the second one is stored
+  for (let i = 0; i < 15; i++) {
+    await expect(soap).toHaveCount(0, { timeout: 50 });
+    await page.waitForTimeout(100);
+  }
 });
 
 test('phone check 90: sideways tap, swipe then tap another entry, double tap (decisions 232, 287)', async ({ page }) => {
