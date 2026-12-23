@@ -261,6 +261,32 @@ test('a double tap on the delete button does not tick the entry that moves up (d
   await expect(page.getByText('1 offen · 1 erledigt')).toBeVisible();
 });
 
+test('a double tap on the delete button is recognised while the phone is busy (decision 287)', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'needs CDP to send taps while the page is blocked');
+  await addShoppingItems(page, ['2 Zwiebeln', '3 Karotten', '1 Lauch']);
+  const first = page.getByRole('checkbox').first();
+  const box = (await first.boundingBox())!;
+  await swipeLeft(first);
+  await page.waitForTimeout(300);
+  const cdp = await page.context().newCDPSession(page);
+  const at = { x: box.x + box.width - 30, y: box.y + box.height / 2, button: 'left', clickCount: 1 } as const;
+  // both halves are sent without waiting for the page, so they carry the time of the tap
+  const tap = () =>
+    Promise.all([cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at }), cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at })]);
+  await tap();
+  await expect(page.getByRole('checkbox')).toHaveCount(2, { timeout: 200 });
+  // the page is blocked for 700 ms; the second tap comes early in that time and is handled only afterwards
+  const busy = page.evaluate(() => {
+    const end = performance.now() + 700;
+    while (performance.now() < end);
+  });
+  await page.waitForTimeout(50);
+  await tap();
+  await busy;
+  await page.waitForTimeout(300);
+  await expect(page.getByText('2 offen · 0 erledigt')).toBeVisible();
+});
+
 test('phone check 90: sideways tap, swipe then tap another entry, double tap (decisions 232, 287)', async ({ page }) => {
   await addShoppingItems(page, ITEMS);
   const row = (name: RegExp) => page.getByRole('checkbox', { name });

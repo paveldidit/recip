@@ -64,7 +64,7 @@ export function guardTap(lastTaps: Map<string, number>, itemIds: readonly string
 export interface TapPoint {
   x: number;
   y: number;
-  /** `performance.now()` */
+  /** `timeStamp` of the event: when the finger tapped, not when a busy phone got round to handling it. */
   at: number;
 }
 

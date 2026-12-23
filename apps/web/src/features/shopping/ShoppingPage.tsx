@@ -243,7 +243,7 @@ export default function ShoppingPage() {
         role="tabpanel"
         aria-labelledby={`shop-tab-${tab}`}
         onClickCapture={(e) => {
-          if (isRepeatedTap(deleteTap.current, { x: e.clientX, y: e.clientY, at: performance.now() })) e.stopPropagation();
+          if (isRepeatedTap(deleteTap.current, { x: e.clientX, y: e.clientY, at: e.timeStamp })) e.stopPropagation();
         }}
       >
         {!rows ? (
@@ -632,7 +632,7 @@ function ListRow({
         type="button"
         tabIndex={revealed ? 0 : -1}
         aria-label={t.shopping.deleteItem}
-        onClick={(e) => onDelete({ x: e.clientX, y: e.clientY, at: performance.now() })}
+        onClick={(e) => onDelete({ x: e.clientX, y: e.clientY, at: e.timeStamp })}
         className={cx(
           'absolute inset-y-0 right-0 flex items-center justify-center bg-danger-soft text-danger',
           drag === null && 'transition-[clip-path] duration-200',
