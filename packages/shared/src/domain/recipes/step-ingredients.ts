@@ -1,5 +1,6 @@
 import type { Ingredient } from '../../models/ingredient';
 import type { RecipeIngredient } from '../../models/recipe';
+import { impliedIngredients } from '../../../config/implied-step-ingredients';
 import { STOP_WORDS, foldText, normalizeIngredientName, singularCandidates } from '../ingredients/normalize';
 
 /** Parts that may follow an ingredient inside a German compound ("Zwiebelwürfel", "Tomatenmark" is not one). */
@@ -82,10 +83,22 @@ function variantsOf(names: string[]): NameVariant[] {
   return out;
 }
 
-/** "Zitronensaft oder Apfelessig" → both names, only when each part is one noun ("rote oder gelbe Paprika" is one food). */
-function alternativesIn(name: string): string[] {
+/**
+ * "Zitronensaft oder Apfelessig" → a variant for each, only when both are one noun ("rote oder gelbe Paprika" is one
+ * food). Weight 2: a line of its own for one of them wins. Not for "Öl" or "Salz", which the basics find (F48), and not
+ * for very short names ("Ei" would fit "ein").
+ */
+function alternativesIn(name: string): NameVariant[] {
   const parts = name.split(/\s+oder\s+/);
-  return parts.length > 1 && parts.every((p) => /^\p{Lu}[\p{L}-]*\p{L}$/u.test(p) && !isDescriptor(foldText(p))) ? parts : [];
+  if (parts.length < 2 || !parts.every((p) => /^\p{Lu}[\p{L}-]*\p{L}$/u.test(p) && !isDescriptor(foldText(p)))) return [];
+  return parts
+    .filter((p) => !impliedIngredients.some((d) => p.match(d.words)))
+    .map((p) => foldText(p).replace(/-/g, ' '))
+    .filter((p) => p.length >= 3)
+    .map((p) => {
+      const words = p.split(' ');
+      return { words, weight: 2, singulars: words.length === 1 ? singularCandidates(p) : [] };
+    });
 }
 
 function wordScore(stepWord: string, stepSingulars: string[], name: string, nameSingulars: string[], staple = false): number {
@@ -150,11 +163,7 @@ export function stepIngredientFinder(ingredients: RecipeIngredient[], lookup: (i
     return {
       ing,
       staple: !!cat?.isStaple,
-      variants: [
-        ...variantsOf(names.filter(Boolean)),
-        // weight 2: a line of its own for one of them wins
-        ...alternativesIn(ing.name ?? '').map((n) => ({ words: [foldText(n)], weight: 2, singulars: singularCandidates(foldText(n)) })),
-      ],
+      variants: [...variantsOf(names.filter(Boolean)), ...alternativesIn(ing.name ?? '')],
     };
   });
   return (text) => findIn(text, candidates);

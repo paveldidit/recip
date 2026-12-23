@@ -218,4 +218,24 @@ describe('section headings repeated in the steps (F71, decision 289)', () => {
     const peppers = section(undefined, '1 rote oder gelbe Paprika', '1 rote Zwiebel');
     expect(run(peppers, 'Die rote Zwiebel würfeln.')).toEqual(['1 rote Zwiebel list']);
   });
+  it('does not move an amount, "die Hälfte" or "etwas" of the finished dish to the next ingredient', () => {
+    const pasta = [...section('Tomatensauce', '400 g Tomaten'), ...section('Nudeln', '250 g Nudeln')];
+    expect(run(pasta, 'Die Tomaten einkochen.', 'Die Hälfte der Tomatensauce über die Nudeln geben.')).toEqual(['250 g Nudeln list']);
+    expect(run(bowl, ...steps, 'Etwas Erdnuss-Creme über die Zucchini geben.')).toEqual(['2 Zucchini list']);
+    expect(run(bowl, ...steps, '3 EL Erdnuss-Creme über die Zucchini geben.')).toContain('2 Zucchini list');
+  });
+  it('keeps an ingredient that is only named in a side clause otherwise', () => {
+    const both = ['Für Reis und Gemüse die Zucchini schneiden.', 'Während der Reis kocht, die Zucchini braten.'];
+    expect(run(bowl, both[0]!, both[1]!)).toEqual(['2 Zucchini list']);
+    expect(stepIngredientAmounts(both, 0, bowl, lookup).items.map((it) => it.ingredient.raw)).toEqual(['150 g Reis', '2 Zucchini']);
+  });
+  it('decides word by word in a heading with two ingredients', () => {
+    const list = section('Für Reis und Bohnen', '150 g Reis', '1 Dose Bohnen');
+    expect(run(list, 'Für Reis und Bohnen den Reis kochen.', 'Für Reis und Bohnen die Dose abgießen.')).toEqual(['1 Dose Bohnen list']);
+  });
+  it('reads short names, basics and hyphens in "A oder B"', () => {
+    expect(run(section(undefined, '1 Ei oder Leinsamen'), 'Den Teig in ein Tuch wickeln.')).toEqual([]);
+    expect(doubled(section(undefined, '2 EL Öl oder Butter'), '2 EL Öl oder Butter erhitzen.')).toBe('4 EL Öl oder Butter erhitzen.');
+    expect(doubled(section(undefined, '1 EL Ahorn-Sirup oder Honig'), '1 EL Ahorn-Sirup oder Honig zugeben.')).toBe('2 EL Ahorn-Sirup oder Honig zugeben.');
+  });
 });

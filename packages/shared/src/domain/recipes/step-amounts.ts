@@ -224,19 +224,28 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
   const sections = [...new Set(list.map(sectionOf))];
   const nouns = sectionNouns(sections);
   const headings = steps ? sectionPhrases(sections, list.map((ing) => ing.name ?? ing.raw)) : [];
-  const withoutHeadings = (step: string, keep?: (phrase: string, blanked: string) => boolean) =>
+  // the comma ends the search for the ingredient after an amount or "die Hälfte der"
+  const gap = (length: number) => ','.padEnd(length);
+  const withoutHeadings = (step: string, mask: (phrase: string) => string = (phrase) => gap(phrase.length)) =>
     headings.reduce(
       (text, re) =>
         [...text.matchAll(re)].reduce((out, m) => {
-          const blanked = out.slice(0, m.index) + ' '.repeat(m[0].length) + out.slice(m.index + m[0].length);
-          return keep?.(m[0], blanked) ? out : blanked;
+          const masked = out.slice(0, m.index) + mask(m[0]) + out.slice(m.index + m[0].length);
+          return sameSpans(spansIn(out, base), spansIn(masked, base)) ? masked : out;
         }, text),
       step,
     );
-  const elsewhere = new Set(headings.length > 0 ? steps!.flatMap((s) => keysOf(withoutHeadings(s))) : []);
-  /** Keeps what no step names otherwise, and a word that an amount belongs to ("2 EL Nussmus-Creme"). */
+  // a side clause is no mention: it goes itself when an earlier step names the ingredient
+  const elsewhere = new Set(headings.length > 0 ? steps!.flatMap((s) => keysOf(withoutHeadings(blank(s)))) : []);
+  /** Keeps the words no step names otherwise, and a phrase that an amount belongs to ("2 EL Nussmus-Creme"). */
   const unheaded = (step: string) =>
-    withoutHeadings(step, (phrase, blanked) => keysOf(phrase).some((k) => !elsewhere.has(k)) || spansIn(blanked, base).length < spansIn(step, base).length);
+    withoutHeadings(step, (phrase) => {
+      if (keysOf(phrase).every((k) => elsewhere.has(k))) return gap(phrase.length);
+      return phrase.replace(/[\p{L}-]+/gu, (word) => {
+        const keys = keysOf(word);
+        return keys.length > 0 && keys.every((k) => elsewhere.has(k)) ? gap(word.length) : word;
+      });
+    });
   return (step, earlier) => {
     // a side clause gives no hint for the section, even when its ingredient stays
     const hints = blank(step);
@@ -247,6 +256,10 @@ function contextReader(base: Matcher, steps?: string[]): (step: string, earlier?
     return { text, matcher: inSection(base, (candidates) => pickSections(candidates, hinted)), ...(hinted.length > 1 ? { several: true as const } : {}) };
   };
 }
+
+/** The same amounts at the same places for the same ingredients. */
+const sameSpans = (a: StepAmountSpan[], b: StepAmountSpan[]) =>
+  a.length === b.length && a.every((s, i) => s.start === b[i]!.start && s.ingredientIndex === b[i]!.ingredientIndex);
 
 /** The matcher without the lines of other sections: "Olivenöl" in a step about the dressing is the dressing's (F65). */
 function inSection(base: Matcher, pick: (sections: string[]) => string[]): Matcher {
