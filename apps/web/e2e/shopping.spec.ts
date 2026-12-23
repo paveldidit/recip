@@ -287,6 +287,27 @@ test('a double tap on the delete button is recognised while the phone is busy (d
   await expect(page.getByText('2 offen · 0 erledigt')).toBeVisible();
 });
 
+test('an entry that is back in the database right after its deletion is shown again (decision 287)', async ({ page }) => {
+  // stands for a sync or a queued tick that revives the record before the list has been read again
+  await page.addInitScript(() => {
+    const w = window as unknown as { revive?: boolean };
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+      const value = args[0] as { deleted?: boolean } | undefined;
+      if (w.revive && value?.deleted) args[0] = { ...value, deleted: undefined };
+      return put.apply(this, args);
+    };
+  });
+  await addShoppingItems(page, ITEMS);
+  await page.evaluate(() => ((window as unknown as { revive?: boolean }).revive = true));
+  const soap = page.getByRole('checkbox', { name: /Spülmittel/ });
+  await swipeLeft(soap);
+  await page.getByRole('listitem').filter({ has: soap }).getByRole('button', { name: 'Eintrag löschen' }).click();
+  await expect(soap).toHaveCount(0, { timeout: 500 });
+  await expect(soap).toBeVisible({ timeout: 4000 });
+  await expect(page.getByText('4 offen · 0 erledigt')).toBeVisible();
+});
+
 test('phone check 90: sideways tap, swipe then tap another entry, double tap (decisions 232, 287)', async ({ page }) => {
   await addShoppingItems(page, ITEMS);
   const row = (name: RegExp) => page.getByRole('checkbox', { name });
