@@ -315,3 +315,4 @@ neuere auf der privaten Prüfseite (siehe `status.md`).
 | F69 | KI-Chat: Mengen in jedem Schritt, Gerichtart und Küche immer angeben | 53 | umgesetzt |
 | F70 | Mehrzahl im Schritt-Text und in der Zutatenliste beim Ändern der Portionen | 54 | umgesetzt |
 | F71 | Überschrift im Schritt („Für Pasta und Gemüse“) nicht als Zutat zeigen | 59 | umgesetzt |
+| F72 | KI-Chat: Zutatengruppe im Schritt nur nennen, wenn es sonst unklar ist | 60 | umgesetzt |
