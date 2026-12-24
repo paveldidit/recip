@@ -15,9 +15,9 @@ describe('AI chat prompt (decisions 223, 251)', () => {
 describe('AI chat prompt: amounts per step, meal type and cuisine (decision 282)', () => {
   const line = (key: string) => t.import.chat.prompt.split('\n').filter((l) => l.startsWith(`- ${key}`));
 
-  it('asks for the amounts and the ingredient group in every step', () => {
+  it('asks for the amounts in every step, and for the ingredient group only when it is unclear (decision 290)', () => {
     expect(line('recipeInstructions')).toEqual([
-      '- recipeInstructions: Liste von HowToStep mit text, ein Arbeitsschritt pro Eintrag, ohne Nummern. Im text jede Zutat, die in diesem Schritt dazukommt, mit demselben Namen wie in recipeIngredient und mit der Menge nennen, die hier gebraucht wird, z. B. "2 EL Olivenöl und 1 TL Salz verrühren". Wird eine Zutat auf mehrere Schritte verteilt, in jedem Schritt nur die Teilmenge nennen; zusammen ergeben sie die Menge aus recipeIngredient. Hat eine Zutat dort keine Menge, auch im Schritt keine nennen. Gibt es Zutatengruppen, im Schritt sagen, für welche Gruppe er ist, z. B. "für den Teig".',
+      '- recipeInstructions: Liste von HowToStep mit text, ein Arbeitsschritt pro Eintrag, ohne Nummern. Im text jede Zutat, die in diesem Schritt dazukommt, mit demselben Namen wie in recipeIngredient und mit der Menge nennen, die hier gebraucht wird, z. B. "2 EL Olivenöl und 1 TL Salz verrühren". Wird eine Zutat auf mehrere Schritte verteilt, in jedem Schritt nur die Teilmenge nennen; zusammen ergeben sie die Menge aus recipeIngredient. Hat eine Zutat dort keine Menge, auch im Schritt keine nennen. Die Zutatengruppe nur nennen, wenn dieselbe Zutat in mehreren Gruppen steht und sonst unklar wäre, welche gemeint ist, z. B. "2 EL Olivenöl für das Dressing". Sonst Schritte nicht mit "Für den Teig" oder Ähnlichem einleiten.',
     ]);
   });
 

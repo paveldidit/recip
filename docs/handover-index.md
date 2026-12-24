@@ -334,6 +334,9 @@ wo die Einzelheiten stehen. Die Einzelübergaben stehen daneben:
   Gemüse“ am Anfang eines Schritts zeigt im Kochmodus nicht mehr die Pasta an. Nudelwasser aus der Zutatenliste steht nicht
   mehr doppelt da, und die Menge vor „Zitronensaft oder Apfelessig“ ändert sich mit den Portionen. Auf dem Handy noch nicht
   geprüft (Punkt 186).
+- **Prompt für den KI-Chat, Paket 60 (F72, 24.12.2026)** (Branch `claude/sleepy-goodall-famwve`, Nr. 290). Die KI nennt die
+  Zutatengruppe im Schritt nur noch, wenn dieselbe Zutat in mehreren Gruppen steht. Der Prompt muss dafür neu kopiert werden.
+  Mit einem echten KI-Chat noch nicht geprüft (Punkt 187).
 
 ## Fertig, aber noch nicht in `main`
 

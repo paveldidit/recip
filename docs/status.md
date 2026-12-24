@@ -43,8 +43,8 @@ Sofort mit Begründung eintragen. Was in `DECISIONS.md` steht, hier wieder entfe
 
 ## Als Nächstes (gefundene Fehler)
 
-- Paket 59 (F71, Nr. 289) ist mit PR 86 übernommen. Prüfpunkt 186 muss noch auf
-  die Prüfseite.
+- Paket 59 (F71, Nr. 289) und Paket 60 (F72, Nr. 290) sind fertig. Die Prüfpunkte 186 und 187 müssen noch auf die
+  Prüfseite.
 - Beim Ändern der Portionen bleiben Teilmengen ohne Zutatennamen stehen („in 120 g Streifen und 80 g Blattspitzen
   trennen“, Nr. 289).
 - Kochmodus, sehr selten: Steht vor der Überschrift ein Nebensatz („Während …, für Pasta und Gemüse Salzwasser aufkochen“), kann
@@ -138,7 +138,7 @@ GitHub ist an (Stand 23.12.2026), übernommene Branches verschwinden von selbst.
 ## Wartet auf den Nutzer (nicht drängen)
 
 - Das Rezept aus F68 einmal bearbeiten und speichern, damit der Name stimmt.
-- Den Prompt für den KI-Chat vor dem nächsten Import neu kopieren (F69).
+- Den Prompt für den KI-Chat vor dem nächsten Import neu kopieren (F69, F72).
 - Rückmeldung vom iPhone zu „Foto einfügen“ (F41, Prüfpunkte 110–112).
 - Denselben Screenshot noch einmal importieren (F46, Punkte 11 und 124).
 - Melden, falls beim KptnCook-Import mehr fehlt als Salz, Pfeffer, Öl, Wasser, oder falls der Editor einfriert.
@@ -175,4 +175,4 @@ GitHub ist an (Stand 23.12.2026), übernommene Branches verschwinden von selbst.
 
 ## Nächste freie Nummern
 
-Entscheidung 290 (199 bleibt frei), Paket 60, Rückmeldung F72, Prüfpunkt 187.
+Entscheidung 291 (199 bleibt frei), Paket 61, Rückmeldung F73, Prüfpunkt 188.
