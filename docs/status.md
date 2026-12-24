@@ -43,8 +43,8 @@ Sofort mit Begründung eintragen. Was in `DECISIONS.md` steht, hier wieder entfe
 
 ## Als Nächstes (gefundene Fehler)
 
-- Paket 59 (F71, Nr. 289) und Paket 60 (F72, Nr. 290) sind fertig. Die Prüfpunkte 186 und 187 müssen noch auf die
-  Prüfseite.
+- Paket 59 (F71, Nr. 289) und Paket 60 (F72, Nr. 290) sind in der App. Die Prüfpunkte 186 und 187 stehen
+  auf der Prüfseite, der Nutzer prüft sie.
 - Beim Ändern der Portionen bleiben Teilmengen ohne Zutatennamen stehen („in 120 g Streifen und 80 g Blattspitzen
   trennen“, Nr. 289).
 - Kochmodus, sehr selten: Steht vor der Überschrift ein Nebensatz („Während …, für Pasta und Gemüse Salzwasser aufkochen“), kann
@@ -89,7 +89,7 @@ Besonderheiten:
 - 122: Der Umbruch langer Titel sah etwas seltsam aus, wurde aber akzeptiert. Paket 49 hat den Umbruch geändert, erneut
   ansehen.
 
-Stand 23.12.2026: 13 Ergebnisse „ok“, 2 „fail“, 135 Prüfungen insgesamt auf der Seite.
+Stand 24.12.2026: 13 Ergebnisse „ok“, 2 „fail“, 137 Prüfungen insgesamt auf der Seite.
 
 ## Paket beauftragen und übernehmen
 
